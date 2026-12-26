@@ -972,11 +972,10 @@ reads as "the editor is not running". Two windows on one workspace contribute
 
 ## A page in the editing area (D4 §5 / W15)
 
-Settings is a page, not a side panel. Choosing the Settings activity calls
-`WebworkWorkspaceController.openSettings`, which reveals the window's one
-**Settings tab** (`WebworkSettingsTab`, a pane tab like a section, file or view
-tab) or adds it to the active pane; the layout remembers it
-(`WebworkSettingsTabLayout`). The page lays its sections out in two columns
+Settings is a page, not a side panel. Showing the Configuration entry calls
+`WebworkTabs.openSettings`, which reveals the window's one **Settings tab**
+(`WebworkSettingsTab`, a pane tab like a section, file or view tab) or adds it
+to the active pane; the layout remembers it by its URI (`webwork:/settings`). The page lays its sections out in two columns
 from `WebworkSettingsPanel.twoColumnsFrom` (900 lp) and in one below, and a
 field's help text wraps rather than being cut. Its tab labels scroll sideways
 when they do not both fit.
@@ -1293,6 +1292,27 @@ one `updatePreferences` mutation. The app-scoped settings panel carries the
 other layers of the AI switch: the global one and, since D13 §4.2's folder
 layer landed, one switch per open folder (`ai.folderEnabled`).
 
+## Unsaved work on the device (D4 §4.3)
+
+Webwork never saves to a document's storage by itself: **Save** and **Save
+all** are the only ways a document reaches it, one commit each. What is not
+saved is kept on the device. With a local-copies medium
+(`WebworkLifecycleController(localCopiesMedium: …)`, the root's: the
+app-support directory on the desktop and in Webforge, IndexedDB in the
+browser) the app state builds a `WebworkAutosave`, which writes a document's
+copy (core's `WebworkLocalCopies`) about two seconds after a change and then
+every `autosaveInterval` (the device key, adopted by the device binding) while
+editing goes on, and at once when the app is hidden or quits
+(`webworkKeepUnsavedOnDevice`). `WebworkLifecycleController.open` applies a
+document's copy — conflicts recorded as a sync merge's, an unreadable copy set
+aside with a notice — and a successful `save` or Save as (`convert`) drops it;
+so does Discard. The tab beside its dirty dot and the status line's dirty
+field say "unsaved — kept on this device", or "unsaved — not kept on this
+device" while the writes fail (`WebworkAutosave.failing`,
+`WebworkAppState.unsavedNoteOf`). Save all lists the unsaved documents first
+(`showWebworkSaveAllDialog`); quitting asks *Save all and quit*, *Quit* (the
+default) or *Cancel* (`showWebworkQuitUnsavedDialog`) and loses nothing.
+
 ## Unsaved work on close and exit (D4 §4.5)
 
 `close_flow.dart`. A tab is a view — a document stays open in the Explorer
@@ -1304,10 +1324,13 @@ record). Save runs the Save button's steps (`runWebworkSaveDocument`);
 discard closes the document; cancel leaves the tab and the document exactly as
 they were, and so does a save that did not happen. `runWebworkSaveAll` saves
 the documents dirty when it is pressed. A quit asks `runWebworkExitGuard`
-through the shell's `AppLifecycleListener`: every dirty document first, then —
+through the shell's `AppLifecycleListener`: the unsaved documents first (where
+the device keeps them, the one question above; otherwise each as a close
+would), then —
 in a separate dialog that allows quitting — commits and annotations not yet
 delivered, since both survive a restart. `webworkWorkAtRisk` is the one
-question for a host with no dialogs of its own; the browser root asks it from
+question for a host with no dialogs of its own (an unsaved document the device
+keeps is not at risk); the browser root asks it from
 `beforeunload`. `webworkWorkAtRiskReason` says the same in a sentence per kind
 of work, for a host that asks one question for everything it shows: inside
 Tom Forge the shell is built with `WebworkShell(guardsExit: false)` and the

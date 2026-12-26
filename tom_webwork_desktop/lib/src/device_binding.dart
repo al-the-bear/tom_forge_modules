@@ -63,6 +63,8 @@ class WebworkDesktopDeviceBinding {
     if (device == null) return;
     app.device
       ..adoptThemeOverride(device.appearanceThemeMode)
+      // D4 §4.3: how often the autosave writes the local copies.
+      ..adoptAutosaveInterval(device.autosaveInterval)
       ..persistThemeOverride = (mode) async {
         device.appearanceThemeMode = mode;
         return _save(device, 'Set the Webwork theme for this device');

@@ -8,6 +8,7 @@
 library;
 
 import 'package:tom_core_sync/tom_core_sync.dart';
+
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/gestures.dart' show kSecondaryButton;
@@ -29,28 +30,28 @@ const locatorC = 'mem:/vault/c.webwork';
 const idRoot = 'd1180000-0000-4000-8000-000000000001';
 const idChild = 'd1180000-0000-4000-8000-000000000002';
 
-WebworkDocument _doc(String title) => WebworkDocument.of(rootId: idRoot, sections: [
-  WebworkSection(
-    id: idRoot,
-    headline: title,
-    type: WebworkBodyKind.container,
-    children: const [WebworkChild(ref: WebworkRef(sectionId: idChild))],
-  ),
-  WebworkSection(
-    id: idChild,
-    headline: 'Chapter',
-    type: WebworkBodyKind.richtext,
-  ),
-]);
+WebworkDocument _doc(String title) => WebworkDocument.of(
+  rootId: idRoot,
+  sections: [
+    WebworkSection(
+      id: idRoot,
+      headline: title,
+      type: WebworkBodyKind.container,
+      children: const [WebworkChild(ref: WebworkRef(sectionId: idChild))],
+    ),
+    WebworkSection(
+      id: idChild,
+      headline: 'Chapter',
+      type: WebworkBodyKind.richtext,
+    ),
+  ],
+);
 
 /// A sync controller reporting [pending] undelivered commits, as the journal
 /// would after an offline stretch.
 class _PendingSync extends WebworkSyncController {
   _PendingSync(this.pending)
-    : super(
-        scheduler: TomSyncScheduler(),
-        journal: TomMemoryCommitJournal(),
-      );
+    : super(scheduler: TomSyncScheduler(), journal: TomMemoryCommitJournal());
 
   final int pending;
 
@@ -290,8 +291,14 @@ void main() {
       await tester.pumpAndSettle();
       final bSaves = b.saveCount;
 
+      await tester.tap(
+        find.byKey(const Key('forge.actionBar.webwork.saveAll')),
+      );
+      await tester.pumpAndSettle();
+      // D4 §4.3: Save all lists the unsaved documents first.
+      expect(find.byKey(const Key('webwork-save-all')), findsOneWidget);
       await tester.runAsync(() async {
-        await tester.tap(find.byKey(const Key('forge.actionBar.webwork.saveAll')));
+        await tester.tap(find.byKey(const Key('webwork-save-all-confirm')));
         await Future<void>.delayed(const Duration(milliseconds: 300));
       });
       await tester.pumpAndSettle();

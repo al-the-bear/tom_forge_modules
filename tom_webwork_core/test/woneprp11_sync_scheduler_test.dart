@@ -72,6 +72,9 @@ class Workspace {
   /// document flavour has an open document behind it.
   final List<WebworkOpenDocument> opens;
 
+  /// The document units, so an edit can be saved ([edit]).
+  final List<WebworkDocumentSyncUnit> units;
+
   static DateTime now = t0;
 
   Workspace._(
@@ -81,6 +84,7 @@ class Workspace {
     this.scheduler,
     this.engines,
     this.opens,
+    this.units,
   );
 
   static Future<Workspace> of(int documents) async {
@@ -91,16 +95,19 @@ class Workspace {
     final scheduler = TomSyncScheduler(clock: () => now);
     final engines = <TomSyncEngine>[];
     final opens = <WebworkOpenDocument>[];
+    final units = <WebworkDocumentSyncUnit>[];
     for (var n = 1; n <= documents; n++) {
       final open = WebworkOpenDocument(
         locator: locatorFor(n),
         document: seedDoc(),
       );
       await store.save(open, now: t0);
+      final unit = WebworkDocumentSyncUnit(store: store, open: open);
       final engine = TomSyncEngine(
-        unit: WebworkDocumentSyncUnit(store: store, open: open),
+        unit: unit,
         journal: TomMemoryCommitJournal(),
       );
+      units.add(unit);
       opens.add(open);
       engines.add(engine);
       scheduler.add(engine);
@@ -108,13 +115,23 @@ class Workspace {
     // Only the ticks under test should count.
     storage.headOfCalls = 0;
     storage.headsOfCalls = 0;
-    return Workspace._(remote, storage, store, scheduler, engines, opens);
+    return Workspace._(
+      remote,
+      storage,
+      store,
+      scheduler,
+      engines,
+      opens,
+      units,
+    );
   }
 
   TomSyncEngine engine(int n) => engines[n - 1];
 
   WebworkOpenDocument open(int n) => opens[n - 1];
 
+  /// Edits document [n] and saves it, as the user's Save does: only a saved
+  /// state is pushed (D28 §3).
   void edit(int n, String body, {required DateTime when}) {
     final doc = open(n).document;
     doc.updateContent(idIntro, {
@@ -122,6 +139,7 @@ class Workspace {
       'text': body,
     });
     restateSection(doc, idIntro, updated: when);
+    units[n - 1].requestSave();
   }
 
   Future<void> dispose() async {
@@ -478,39 +496,46 @@ void main() {
       expect(reopened.document.sections[idIntro]!.content['text'], 'original');
     });
 
-    test('WONEPRP11-16: an unreachable backend tells an idle document without '
-        'spending its request, and lets a busy one find out itself [0928]',
-        () async {
-      final ws = await Workspace.of(2);
-      addTearDown(ws.dispose);
-      ws.edit(1, 'work at risk', when: at(1));
-      ws.storage.readsFail = true;
-      ws.storage.writesFail = true;
-      ws.storage.headOfCalls = 0;
+    test(
+      'WONEPRP11-16: an unreachable backend tells an idle document without '
+      'spending its request, and lets a busy one find out itself [0928]',
+      () async {
+        final ws = await Workspace.of(2);
+        addTearDown(ws.dispose);
+        ws.edit(1, 'work at risk', when: at(1));
+        ws.storage.readsFail = true;
+        ws.storage.writesFail = true;
+        ws.storage.headOfCalls = 0;
 
-      await ws.scheduler.tick();
+        await ws.scheduler.tick();
 
-      expect(ws.scheduler.lastError, isA<TomStorageException>());
-      expect(
-        ws.engine(1).status.offline,
-        isTrue,
-        reason: 'it had work, so it tried and found out',
-      );
-      expect(
-        ws.engine(2).status.offline,
-        isTrue,
-        reason: 'the batch met the outage on its behalf — an idle document '
-            'never cycles, so without being told it would read "Synced" '
-            'against a remote nobody has reached',
-      );
-      expect(
-        ws.engine(2).state,
-        TomSyncState.clean,
-        reason: 'being told cost it nothing: no cycle, so no local work',
-      );
-      expect(ws.storage.headOfCalls, 1,
-          reason: 'one request beyond the shared batch, and it is the busy '
-              "document's own — the idle one was told, not cycled");
-    });
+        expect(ws.scheduler.lastError, isA<TomStorageException>());
+        expect(
+          ws.engine(1).status.offline,
+          isTrue,
+          reason: 'it had work, so it tried and found out',
+        );
+        expect(
+          ws.engine(2).status.offline,
+          isTrue,
+          reason:
+              'the batch met the outage on its behalf — an idle document '
+              'never cycles, so without being told it would read "Synced" '
+              'against a remote nobody has reached',
+        );
+        expect(
+          ws.engine(2).state,
+          TomSyncState.clean,
+          reason: 'being told cost it nothing: no cycle, so no local work',
+        );
+        expect(
+          ws.storage.headOfCalls,
+          1,
+          reason:
+              'one request beyond the shared batch, and it is the busy '
+              "document's own — the idle one was told, not cycled",
+        );
+      },
+    );
   });
 }

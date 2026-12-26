@@ -120,9 +120,17 @@ class Device {
   final WebworkDocumentStore store;
   final WebworkOpenDocument open;
   final TomCommitJournal journal;
+  final WebworkDocumentSyncUnit unit;
   final TomSyncEngine engine;
 
-  Device._(this.storage, this.store, this.open, this.journal, this.engine);
+  Device._(
+    this.storage,
+    this.store,
+    this.open,
+    this.journal,
+    this.unit,
+    this.engine,
+  );
 
   static Device over(
     TomMemoryRemote remote,
@@ -134,15 +142,14 @@ class Device {
     final backend = storage ?? TomMemoryStorage(remote);
     final documentStore = store ?? WebworkDocumentStore(backends: [backend]);
     final queue = journal ?? TomMemoryCommitJournal();
+    final unit = WebworkDocumentSyncUnit(store: documentStore, open: open);
     return Device._(
       backend,
       documentStore,
       open,
       queue,
-      TomSyncEngine(
-        unit: WebworkDocumentSyncUnit(store: documentStore, open: open),
-        journal: queue,
-      ),
+      unit,
+      TomSyncEngine(unit: unit, journal: queue),
     );
   }
 
@@ -169,12 +176,11 @@ class Device {
 
   WebworkDocument get document => open.document;
 
-  /// Edits a section in place — how an editor mutates a document.
-  ///
-  /// Nothing tells the engine: the body goes through the D2 §2.3 mutation API,
-  /// the §8.2 event carries origin `user`, and the unit dirties for the real
-  /// reason. That is the point of the harness — a scenario that nudged the
-  /// engine by hand would prove the state machine and not the wiring.
+  /// Edits a section in place — how an editor mutates a document — and
+  /// saves it, as the user's explicit Save does (D28 §3 as amended: only a
+  /// saved state is pushed). The body goes through the D2 §2.3 mutation
+  /// API; [save] then makes the document's state the one the loop pushes.
+  /// [editUnsaved] edits without saving.
   ///
   /// The stamp is then pinned through the restore path ([restateSection]),
   /// because §8.3 reconciles on `updated` and a sync test that took the wall
@@ -189,7 +195,21 @@ class Device {
       'text': body,
     });
     restateSection(doc, sectionId, updated: when);
+    save();
   }
+
+  /// Edits a section without saving: unsaved work the loop leaves alone.
+  void editUnsaved(String sectionId, String body, {required DateTime when}) {
+    final doc = open.document;
+    doc.updateContent(sectionId, {
+      ...doc.sections[sectionId]!.content,
+      'text': body,
+    });
+    restateSection(doc, sectionId, updated: when);
+  }
+
+  /// The user's explicit save: the document's state is the one to push.
+  void save() => unit.requestSave();
 
   /// Adds a pre-stamped section through §2.3 `attachSection`, which is the
   /// creation path an editor uses and which emits origin `user`.
@@ -200,6 +220,7 @@ class Device {
   /// so the fixture's `updated` stamp survives.
   void addSection(WebworkSection section) {
     open.document.attachSection(section);
+    save();
   }
 }
 

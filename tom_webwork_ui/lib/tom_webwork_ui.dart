@@ -106,6 +106,8 @@ export 'src/keys/key_prompt.dart';
 // Document lifecycle. `WebworkDocumentFormat` now lives in tom_webwork_core,
 // which owns it because the storage backends switch on it.
 export 'src/lifecycle/close_flow.dart';
+export 'src/lifecycle/autosave.dart';
+export 'src/lifecycle/unsaved_dialogs.dart';
 export 'src/lifecycle/lifecycle_controller.dart';
 export 'src/lifecycle/open_flow.dart';
 export 'src/lifecycle/restore_flow.dart';

@@ -8,7 +8,8 @@ import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
 import 'package:tom_credentials_ui/tom_credentials_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_basics/utilities.dart';
-import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomAuthState;
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
+    show TomAuthState;
 import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
@@ -366,18 +367,24 @@ class _DirtyField extends StatelessWidget {
     final dirty = document.dirty;
     final savedAt = open.savedAt;
     final clock = savedAt == null ? null : webworkStatusClock(savedAt);
-    final label = switch ((clock, dirty)) {
-      (null, true) => textScope.text('status.dirty.updatedText.label'),
-      (null, false) => textScope.text('status.dirty.notSavedYetText.label'),
-      (final time?, true) => textScope.text(
-        'status.dirty.modifiedSavedText.label',
-        params: {'time': time},
-      ),
-      (final time?, false) => textScope.text(
-        'status.dirty.savedText.label',
-        params: {'time': time},
-      ),
-    };
+    // D4 §4.3: whether the unsaved work is kept on the device.
+    final note = dirty
+        ? WebworkAppState.of(context).unsavedNoteOf(open.locator)
+        : null;
+    final label =
+        note ??
+        switch ((clock, dirty)) {
+          (null, true) => textScope.text('status.dirty.updatedText.label'),
+          (null, false) => textScope.text('status.dirty.notSavedYetText.label'),
+          (final time?, true) => textScope.text(
+            'status.dirty.modifiedSavedText.label',
+            params: {'time': time},
+          ),
+          (final time?, false) => textScope.text(
+            'status.dirty.savedText.label',
+            params: {'time': time},
+          ),
+        };
     final unsaved = document.unsavedSectionIds.length;
     return _PopoverField(
       id: 'webwork-status-dirty',

@@ -48,6 +48,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
 import 'package:tom_credentials_ui/tom_credentials_ui.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -71,6 +72,7 @@ import 'package:tom_tool_installer/tom_tool_installer.dart'
     show AgentSdkMessage, AgentSdkMessageCode;
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
+
 import 'support/status_line_host.dart';
 
 // ── The sizes ──────────────────────────────────────────────────────────────
@@ -1923,6 +1925,24 @@ void main() {
       );
 
       dialog(
+        'WONEQRC7-42',
+        'showWebworkQuitUnsavedDialog, many long names',
+        (context, _) => showWebworkQuitUnsavedDialog(
+          context,
+          documents: [for (var i = 0; i < 12; i++) '$longHeadline $i'],
+        ),
+      );
+
+      dialog(
+        'WONEQRC7-43',
+        'showWebworkSaveAllDialog, many long names',
+        (context, _) => showWebworkSaveAllDialog(
+          context,
+          documents: [for (var i = 0; i < 12; i++) '$longHeadline $i'],
+        ),
+      );
+
+      dialog(
         'WONEQRC7-29',
         'showWebworkPrintDialog, every target',
         (context, _) => showWebworkPrintDialog(
@@ -2067,9 +2087,8 @@ void main() {
             ..record(
               'chat',
               LlmUserPrompt(
-                instruction: [
-                  for (var n = 0; n < 12; n++) tallHeadline(n),
-                ].join(' '),
+                instruction: [for (var n = 0; n < 12; n++) tallHeadline(n)]
+                    .join(' '),
               ),
               runId: run,
             )
@@ -2135,9 +2154,8 @@ void main() {
       }
       expect(helpers, isNotEmpty, reason: 'the scan found no helper at all');
 
-      final sweepSource = File(
-        'test/qr8_shell_width_sweep_test.dart',
-      ).readAsStringSync();
+      final sweepSource = File('test/qr8_shell_width_sweep_test.dart')
+          .readAsStringSync();
       final unswept = [
         for (final entry in helpers.entries)
           if (!RegExp('\\b${entry.key}\\b').hasMatch(sweepSource))

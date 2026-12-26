@@ -59,7 +59,7 @@ void main() {
       await seedRemote(remote);
       final b = await joinRemote(remote, journal: journal);
       final engine = TomSyncEngine(
-        unit: WebworkDocumentSyncUnit(store: b.store, open: b.open),
+        unit: b.unit,
         journal: journal,
         diagnostics: log,
       );
@@ -106,7 +106,7 @@ void main() {
     await seedRemote(remote);
     final b = await joinRemote(remote, journal: journal);
     final engine = TomSyncEngine(
-      unit: WebworkDocumentSyncUnit(store: b.store, open: b.open),
+      unit: b.unit,
       journal: journal,
       diagnostics: log,
     );

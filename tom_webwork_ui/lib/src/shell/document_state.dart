@@ -54,6 +54,10 @@ class WebworkDocumentState {
   /// relay, the indexes and the repaint, on one subscription.
   StreamSubscription<WebworkChangeEvent>? reactions;
 
+  /// The autosave's subscription (D4 §4.3): every change but a load
+  /// schedules the document's local copy.
+  StreamSubscription<WebworkChangeEvent>? autosaveFeed;
+
   /// Stops the subscriptions; the history stays (it moves with the document
   /// on a Save as).
   void release() {
@@ -61,6 +65,8 @@ class WebworkDocumentState {
     searchFeed = null;
     unawaited(reactions?.cancel());
     reactions = null;
+    unawaited(autosaveFeed?.cancel());
+    autosaveFeed = null;
     items = null;
     events = null;
   }

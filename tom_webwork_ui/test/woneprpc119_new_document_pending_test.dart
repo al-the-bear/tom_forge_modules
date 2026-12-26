@@ -1,23 +1,20 @@
-/// woneprpc119 — a document that has never been pushed reads as pending.
+/// woneprpc119 — a document that has never been pushed reads as pending once
+/// the user saved it, and not before.
 ///
-/// `woneprpb33` widened `WebworkDocumentSyncUnit.hasLocalChanges` to
-/// `_hasLocalChanges || open.head == null`: a document created in memory has no
-/// remote revision it could equal, so *all* of it is work the remote does not
-/// have. Core asserts that (B33-5, `needsCycle(null)`); nothing asserted what
-/// the **user** is shown, and that is the half that fails silently.
+/// D28 §3 (amended by 03a_woneb8): `dirty` means **saved but not yet pushed**.
+/// A document created in memory is unsaved work (D4 §4.3) — the dirty-state
+/// field and its local copy say so — but the sync indicator does not call it
+/// pending, because the loop pushes nothing the user has not saved. Once it is
+/// saved it is pending until a cycle lands it.
 ///
-/// Before the widening a brand-new document sat `clean`, never satisfied
-/// `needsCycle`, and never reached the remote — so the D28 §8 indicator said
-/// "synced" about a document that had never been sent anywhere. A core-only
-/// test would not catch a regression, because the shell caches each engine's
-/// status in `WebworkSyncController` and computes the workspace aggregate
-/// separately from the per-document one: three places the answer could be lost
-/// between the unit and the line of text a person reads.
+/// What the **user** is shown is asserted here, not in core: the shell caches
+/// each engine's status in `WebworkSyncController` and computes the workspace
+/// aggregate separately from the per-document one — three places the answer
+/// could be lost between the unit and the line of text a person reads.
 ///
-/// The fixtures here deliberately do **not** use `woneprp12`'s `opened()`
-/// helper. That one supplies `head: 'h0'` on purpose — a unit with no head
-/// starts dirty, which would make every "an edit makes it dirty" test vacuous —
-/// so it is exactly the wrong fixture for this property.
+/// The fixtures deliberately do **not** use `woneprp12`'s `opened()` helper,
+/// which supplies `head: 'h0'`: the missing head is what says "the remote has
+/// never seen this".
 library;
 
 import 'package:tom_core_sync/tom_core_sync.dart';
@@ -33,10 +30,16 @@ const locA = 'mem:/library/a.webwork';
 const locB = 'mem:/library/b.webwork';
 
 WebworkDocument doc() {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-    id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+      ),
+    ],
+  );
   d.markClean();
   return d;
 }
@@ -48,15 +51,20 @@ WebworkDocument doc() {
 WebworkOpenDocument created(String locator) =>
     WebworkOpenDocument(locator: locator, document: doc());
 
+/// The explicit Save as the loop sees it: the document's current state is
+/// the one it pushes (D28 §3).
+void save(TomSyncScheduler scheduler, String locator) =>
+    (scheduler.engineFor(locator)!.unit as WebworkDocumentSyncUnit)
+        .requestSave();
+
 WebworkSyncController newController(
   TomSyncScheduler scheduler,
   TomStorage storage,
-) =>
-    WebworkSyncController(
-      scheduler: scheduler,
-      journal: TomMemoryCommitJournal(),
-      documentStore: WebworkDocumentStore(backends: [storage]),
-    );
+) => WebworkSyncController(
+  scheduler: scheduler,
+  journal: TomMemoryCommitJournal(),
+  documentStore: WebworkDocumentStore(backends: [storage]),
+);
 
 void main() {
   late TomSyncScheduler scheduler;
@@ -77,41 +85,53 @@ void main() {
   });
 
   // ───────────────────────────────────────────────────────────────────────
-  group('A a never-committed document is pending on arrival', () {
-    test('WONEPRPC119-1: the per-document indicator does not say clean [0923]',
-        () {
+  group('A a never-committed document is unsaved, and pending once saved', () {
+    test('WONEPRPC119-1: on arrival the indicator does not call it pending; '
+        'saved, it does [0923]', () async {
       controller.track(created(locA));
+      expect(
+        controller.statusFor(locA)?.state,
+        TomSyncState.clean,
+        reason: 'unsaved work is not pushed, so it is not pending (D28 §3)',
+      );
 
-      // No edit, no `await`, no cycle — tracking alone. The document is
-      // entirely local work because the remote has never seen any of it.
-      expect(controller.statusFor(locA)?.state, TomSyncState.dirty,
-          reason: 'a document with no head has no remote revision it could '
-              'equal, so an indicator reading `synced` would be describing a '
-              'document that has never left the machine');
+      save(scheduler, locA);
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        controller.statusFor(locA)?.state,
+        TomSyncState.dirty,
+        reason: 'saved and never pushed: the remote has none of it',
+      );
     });
 
-    test('WONEPRPC119-2: and the workspace aggregate counts it [0923]', () {
-      // The second place the answer can be lost: the aggregate is computed
-      // separately from the per-document status, so one being right does not
-      // make the other right.
-      controller.track(created(locA));
+    test(
+      'WONEPRPC119-2: and the workspace aggregate counts it [0923]',
+      () async {
+        // The aggregate is computed separately from the per-document status,
+        // so one being right does not make the other right.
+        controller.track(created(locA));
+        expect(controller.aggregate.dirtyDocuments, 0);
 
-      expect(controller.aggregate.documentCount, 1);
-      expect(controller.aggregate.dirtyDocuments, 1);
-      expect(controller.aggregate.state, TomSyncState.dirty);
-    });
+        save(scheduler, locA);
+        await Future<void>.delayed(Duration.zero);
+        expect(controller.aggregate.documentCount, 1);
+        expect(controller.aggregate.dirtyDocuments, 1);
+        expect(controller.aggregate.state, TomSyncState.dirty);
+      },
+    );
 
-    test('WONEPRPC119-3: one new document makes a clean workspace pending '
-        '[0923]', () {
-      // The rollup choice that matters: a workspace is not "synced" because
-      // most of it is. `locB` arrives with a head, as an opened document does.
+    test('WONEPRPC119-3: one saved new document makes a clean workspace '
+        'pending [0923]', () async {
+      // A workspace is not "synced" because most of it is. `locB` arrives
+      // with a head, as an opened document does.
       controller.track(
         WebworkOpenDocument(locator: locB, document: doc(), head: 'h0'),
       );
+      controller.track(created(locA));
       expect(controller.aggregate.state, TomSyncState.clean);
 
-      controller.track(created(locA));
-
+      save(scheduler, locA);
+      await Future<void>.delayed(Duration.zero);
       expect(controller.aggregate.dirtyDocuments, 1);
       expect(controller.aggregate.state, TomSyncState.dirty);
     });
@@ -119,41 +139,52 @@ void main() {
 
   // ───────────────────────────────────────────────────────────────────────
   group('B and it clears once the document has landed', () {
-    test('WONEPRPC119-4: after one successful cycle both go clean [0923]',
-        () async {
-      // Without this the first assertions would also pass for an indicator
-      // permanently stuck on "pending", which is a different bug with the
-      // same first symptom.
-      controller.track(created(locA));
-      expect(controller.statusFor(locA)?.state, TomSyncState.dirty);
+    test(
+      'WONEPRPC119-4: after one successful cycle both go clean [0923]',
+      () async {
+        // Without this the first assertions would also pass for an indicator
+        // permanently stuck on "pending", which is a different bug with the
+        // same first symptom.
+        controller.track(created(locA));
+        save(scheduler, locA);
+        await Future<void>.delayed(Duration.zero);
+        expect(controller.statusFor(locA)?.state, TomSyncState.dirty);
 
-      await controller.syncNow(locator: locA);
+        await controller.syncNow(locator: locA);
 
-      expect(storage.remote.commits.length, 1, reason: 'the cycle really pushed');
-      expect(controller.statusFor(locA)?.state, TomSyncState.clean);
-      expect(controller.aggregate.state, TomSyncState.clean);
-      expect(controller.aggregate.dirtyDocuments, 0);
-    });
+        expect(
+          storage.remote.commits.length,
+          1,
+          reason: 'the cycle really pushed',
+        );
+        expect(controller.statusFor(locA)?.state, TomSyncState.clean);
+        expect(controller.aggregate.state, TomSyncState.clean);
+        expect(controller.aggregate.dirtyDocuments, 0);
+      },
+    );
 
-    test('WONEPRPC119-6: an *edited* document also goes clean, so the other '
-        'clause is covered too [0923]', () async {
-      // `hasLocalChanges` is two clauses — the edit flag and the missing head
-      // — and C119-4 exercises only the second: a never-committed document is
-      // dirty without anybody editing it, so a push that forgot to clear the
-      // flag would still read clean afterwards. This is the case that notices.
+    test('WONEPRPC119-6: an edited and saved document also goes clean '
+        '[0923]', () async {
+      // A document already on the remote, edited and saved: the push has to
+      // clear the save flag, or it would read pending forever.
       final open = WebworkOpenDocument(
-          locator: locA, document: doc(), head: 'h0');
+        locator: locA,
+        document: doc(),
+        head: 'h0',
+      );
       controller.track(open);
       expect(controller.statusFor(locA)?.state, TomSyncState.clean);
 
       open.document.updateHeadline(idRoot, 'Renamed');
-      // One turn, as `W12-36` does. The *engine* learns synchronously — that
-      // is `woneprpb33` — but the controller's cached status refreshes on the
-      // engine's status stream, which is deliberately **async**: publishing a
-      // status is what ends the chain a synchronous edit relay starts, so it
-      // must not run inside the mutation. The distinction is why C119-1 sees
-      // `dirty` with no pump at all: a document tracked while already dirty is
-      // read once at `track`, not awaited into place.
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        controller.statusFor(locA)?.state,
+        TomSyncState.clean,
+        reason: 'an edit alone is unsaved, not pending',
+      );
+      save(scheduler, locA);
+      // One turn: the controller's cached status refreshes on the engine's
+      // status stream, which is deliberately async.
       await Future<void>.delayed(Duration.zero);
       expect(controller.statusFor(locA)?.state, TomSyncState.dirty);
 
@@ -166,8 +197,7 @@ void main() {
 
     test('WONEPRPC119-5: a document that was already on the remote starts '
         'clean [0923]', () async {
-      // The anti-vacuity case. Were `hasLocalChanges` simply always true, every
-      // assertion above would pass and mean nothing.
+      // The anti-vacuity case: tracking alone pushes nothing.
       controller.track(
         WebworkOpenDocument(locator: locA, document: doc(), head: 'h0'),
       );

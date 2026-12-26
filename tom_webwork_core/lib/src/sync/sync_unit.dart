@@ -13,12 +13,18 @@ import 'dart:async';
 
 import 'package:tom_core_storage/tom_core_storage.dart';
 
-import '../model/change_event.dart';
 import '../model/section.dart';
 import '../storage/document_store.dart';
 import '../store/merge.dart';
 
 /// A document (D1) as a sync unit.
+///
+/// **Only what the user saved is pushed** (D28 §3 as amended, D4 §4.3): an
+/// edit makes the document unsaved, kept on the device, and the loop leaves
+/// it alone; an explicit save ([requestSave], or the store's own save, which
+/// is one cycle in itself) makes its current state the one to push. While
+/// the document has unsaved changes the background cycle only pulls and
+/// merges remote work into it, which stays unsaved.
 ///
 /// A thin adapter, and thin on purpose: [WebworkDocumentStore.save] already
 /// owns the CAS retry, the re-merge between attempts and the `.history/`
@@ -37,23 +43,33 @@ final class WebworkDocumentSyncUnit implements TomSyncUnit {
   /// push that follows, so they are held between the two phases.
   final Map<String, WebworkSection> _pendingHistory = {};
 
-  /// Synchronous, because this is a relay and not a queue.
-  ///
-  /// D2 §8.2 delivers change events synchronously, in mutation order. A relay
-  /// that added a microtask would leave the engine's `state` one turn behind
-  /// the document's actual content — so a shell that rebuilds in the same turn
-  /// as the mutation (which is what a Flutter editor does) paints `clean` over
-  /// a document that is already dirty. The engine does no work in the listener
-  /// beyond flipping a flag and publishing a status on its own **async**
-  /// controller, so nothing here re-enters a mutation.
+  /// Synchronous, because this is a relay and not a queue: the engine's
+  /// `state` turns `dirty` in the same turn as [requestSave], so a shell that
+  /// rebuilds then shows the save as waiting to be pushed.
   final StreamController<void> _edits =
       StreamController<void>.broadcast(sync: true);
-  StreamSubscription<WebworkChangeEvent>? _source;
   bool _hasLocalChanges = false;
 
-  WebworkDocumentSyncUnit({required this.store, required this.open}) {
-    _bind();
+  WebworkDocumentSyncUnit({required this.store, required this.open});
+
+  /// Makes the document's current state the one the loop pushes — the
+  /// user's explicit save — and wakes the engine to run a cycle at once.
+  /// Until it lands the document is `dirty` (saved, not yet pushed).
+  void requestSave() {
+    _hasLocalChanges = true;
+    if (!_edits.isClosed) _edits.add(null);
   }
+
+  /// The losers a pull produced that the next push writes to `.history/`
+  /// (D28 §5): a save that does not run through [push] takes them along
+  /// (`WebworkDocumentStore.save`'s `extraHistory`) and then calls
+  /// [historyDelivered].
+  Map<String, WebworkSection> get pendingHistory =>
+      Map.unmodifiable(_pendingHistory);
+
+  /// The [pendingHistory] reached `.history/` with a save made outside the
+  /// loop.
+  void historyDelivered() => _pendingHistory.clear();
 
   @override
   String get locator => open.locator;
@@ -70,18 +86,12 @@ final class WebworkDocumentSyncUnit implements TomSyncUnit {
   @override
   Stream<void> get edits => _edits.stream;
 
-  /// True once a `user`/`undo` change has arrived — **or** while the document
-  /// has never been committed at all.
-  ///
-  /// The second clause is not a convenience. A document created in memory and
-  /// handed to an engine has no revision on the remote it could be equal to, so
-  /// every byte of it is work the remote does not have; without this it would
-  /// sit `clean`, never satisfy [TomSyncEngine.needsCycle], and never
-  /// reach the remote — the silent-loss failure the change stream exists to
-  /// prevent. Callers reaching for `markEdited()` by hand instead would be
-  /// precisely the second write path seam S8 forbids.
+  /// True while a save is waiting to be pushed: [requestSave] was called, or
+  /// a push did not land. An edit alone never sets it — unsaved work stays
+  /// on the device until the user saves (D4 §4.3) — and neither does a
+  /// document never committed: it reaches its storage by being saved.
   @override
-  bool get hasLocalChanges => _hasLocalChanges || open.head == null;
+  bool get hasLocalChanges => _hasLocalChanges;
 
   /// Folds the container into the open document as one `merge` group.
   ///
@@ -125,27 +135,8 @@ final class WebworkDocumentSyncUnit implements TomSyncUnit {
     }
   }
 
-  /// Subscribes to the document's change stream (D2 §8.2), which is the only
-  /// change-propagation channel in the model — so the loop learns about an edit
-  /// the same way the search index and the TOC do.
-  ///
-  /// `merge` and `load` events are excluded: those are the loop's own work
-  /// coming back round, and treating them as local edits would make every pull
-  /// re-dirty the document and the loop never settle.
-  void _bind() {
-    _source = open.document.changes.listen((event) {
-      if (event.origin == WebworkChangeOrigin.user ||
-          event.origin == WebworkChangeOrigin.undo) {
-        _hasLocalChanges = true;
-        if (!_edits.isClosed) _edits.add(null);
-      }
-    });
-  }
-
   @override
   Future<void> dispose() async {
-    unawaited(_source?.cancel());
-    _source = null;
     await _edits.close();
   }
 }

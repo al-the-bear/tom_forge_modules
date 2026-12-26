@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Device-local copies and the explicit save (webwork 06_woneb3, D4 §4.3, D3 §1.1, D28 §3): `WebworkLocalCopies` writes, reads, applies (three-way, with conflicts), drops and sets aside the copies of documents with unsaved changes, encrypted as each document is (`webworkLocalCopiesFolder`, `webworkLocalCopiesBrowserStore`); the device key `autosaveInterval` (`WebworkDeviceKeys.autosaveInterval`, default 5 s, floor 1 s). `WebworkDocumentSyncUnit` pushes only what the user saved: an edit no longer makes it dirty, `requestSave()` does, and `pendingHistory` / `historyDelivered()` hand a pull's merge losers to the next save. The operation `webwork.autosave.failed`.
 - The device keys `areaBar` and `forge.rightPanel.layouts` (webwork 06_woneb1, D4 §2.7); the second is one of the `layoutKeys` a layout reset clears. `sidePanelWidth` is read once, into the Documents area's left panel width, and no longer written.
 - Takes `tom_todo_model ^8.0.0` again: the transitional `'>=7.9.0 <9.0.0'` is gone now that `tom_d4rt_dcli` 2.11.0 takes 8 (webwork todomodel8).
 - The Webwork reference types (`WebworkCoreText` and its siblings in export, structure, scripts, documents and spreadsheets) are `ForgeText.library` references (webwork 05d_woneb4): a Forge component's `ForgeTextScope` reads them at the root too, as `webworkResolveText` does.

@@ -1,5 +1,6 @@
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
+import 'package:tom_core_sync/tom_core_sync.dart' show TomSyncConflict;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../keys/key_controller.dart';
@@ -29,22 +30,57 @@ import '../keys/key_controller.dart';
 /// empty, the store serves plaintext bundles only and **refuses an encrypted
 /// locator by name** ("No document codec handles … containers") — a root that
 /// forgot the codec finds out at the first open, not by silence.
+///
+/// **Unsaved work stays on the device** (D4 §4.3): with [localCopies] an open
+/// applies the document's local copy, the autosave's record of its unsaved
+/// changes, and a successful save drops it.
 class WebworkLifecycleController {
   final WebworkDocumentStore store;
   final WebworkKeyController keys;
 
-  WebworkLifecycleController({
-    required this.keys,
+  /// The device-local copies of documents with unsaved changes, over the
+  /// medium the composition root gives ([localCopiesMedium]): the app-support
+  /// directory on the desktop, IndexedDB in the browser. Null: none are kept
+  /// (a host with no device storage).
+  final WebworkLocalCopies? localCopies;
+
+  /// The conflicts applying a local copy on open could not settle (the
+  /// copy's changes met remote work saved since), for the shell to record as
+  /// a sync merge's are (D28 §8).
+  void Function(String locator, List<TomSyncConflict> conflicts)?
+  onLocalCopyConflicts;
+
+  /// A local copy that could not be read on open (damaged, or written under
+  /// a key another app has since changed): the stored document opened
+  /// without it and the copy was set aside, for the shell to say so (D4
+  /// §4.3). [error] is the reason, for its type.
+  void Function(String locator, Object error)? onLocalCopyUnreadable;
+
+  factory WebworkLifecycleController({
+    required WebworkKeyController keys,
     required List<TomStorage> backends,
     List<WebworkDocumentCodec> codecs = const [],
     WebworkDocumentStore? store,
+    TomBundleMedium? localCopiesMedium,
     TomDiagnostics diagnostics = const TomNullDiagnostics(),
-  }) : store = store ??
-            WebworkDocumentStore(
-              backends: backends,
-              codecs: codecs,
-              diagnostics: diagnostics,
-            );
+  }) => WebworkLifecycleController._(
+    keys,
+    store ??
+        WebworkDocumentStore(
+          backends: backends,
+          codecs: codecs,
+          diagnostics: diagnostics,
+        ),
+    localCopiesMedium,
+  );
+
+  WebworkLifecycleController._(
+    this.keys,
+    this.store,
+    TomBundleMedium? localCopiesMedium,
+  ) : localCopies = localCopiesMedium == null
+          ? null
+          : WebworkLocalCopies(medium: localCopiesMedium, store: store);
 
   // ── Create ────────────────────────────────────────────────────────────────
 
@@ -71,14 +107,17 @@ class WebworkLifecycleController {
     // edit would leave the document dirty and push an inverse whose undo would
     // remove the root — an undo step for a document the user has not edited
     // yet, ending in a document with no root at all.
-    return WebworkDocument.of(rootId: rootId, sections: [
-      WebworkSection(
-        id: rootId,
-        headline: title,
-        type: WebworkBodyKind.container,
-        categories: categories,
-      ),
-    ]);
+    return WebworkDocument.of(
+      rootId: rootId,
+      sections: [
+        WebworkSection(
+          id: rootId,
+          headline: title,
+          type: WebworkBodyKind.container,
+          categories: categories,
+        ),
+      ],
+    );
   }
 
   /// Writes [document] to [locator] for the first time, failing if a container
@@ -99,7 +138,30 @@ class WebworkLifecycleController {
   ///
   /// For KDBX the P8 key flow applies: a [TomKeyRequiredException] means no
   /// configured key opened the file, so the caller prompts (W11) and retries.
-  Future<WebworkOpenDocument> open(String locator) => store.open(locator);
+  ///
+  /// A local copy of the document's unsaved changes (D4 §4.3) is applied to
+  /// what the storage holds: three-way merged against what the copy was made
+  /// on top of, so work saved elsewhere since is kept; the document is then
+  /// unsaved again, exactly as it was left.
+  Future<WebworkOpenDocument> open(String locator) async {
+    final open = await store.open(locator);
+    final copies = localCopies;
+    if (copies == null) return open;
+    final List<TomSyncConflict>? conflicts;
+    try {
+      conflicts = await copies.applyTo(open);
+    } catch (error) {
+      // An unreadable copy never stands between the user and the stored
+      // document: it opens, and the copy is kept aside until Start fresh.
+      await copies.setAside(locator);
+      onLocalCopyUnreadable?.call(locator, error);
+      return open;
+    }
+    if (conflicts != null && conflicts.isNotEmpty) {
+      onLocalCopyConflicts?.call(locator, conflicts);
+    }
+    return open;
+  }
 
   // ── Save ────────────────────────────────────────────────────────────────
 
@@ -109,11 +171,24 @@ class WebworkLifecycleController {
   /// merge — the concurrent changes were folded into its `document` in place,
   /// as one undoable entry (D2 §7), so the shell is already showing what
   /// landed.
+  ///
+  /// The only way a document reaches its storage (D4 §4.3): one commit per
+  /// call. [extraHistory] is what a background pull left for the next push to
+  /// keep in `.history/` (D28 §5). A save that lands drops the document's
+  /// local copy; one that throws keeps it.
   Future<WebworkSaveResult> save(
     WebworkOpenDocument open, {
     TomCommitProgressSink? onProgress,
-  }) =>
-      store.save(open, onProgress: onProgress);
+    Map<String, WebworkSection> extraHistory = const {},
+  }) async {
+    final result = await store.save(
+      open,
+      onProgress: onProgress,
+      extraHistory: extraHistory,
+    );
+    await localCopies?.drop(open.locator);
+    return result;
+  }
 
   // ── Save as ─────────────────────────────────────────────────────────────
 
@@ -121,12 +196,18 @@ class WebworkLifecycleController {
   /// [target] in [target]'s format (D4 §4.4, D1 §9). [open] and its container
   /// are not touched; the result carries the handle the document goes on
   /// under. See [WebworkDocumentStore.convert].
+  ///
+  /// The unsaved work goes with the document (D4 §4.3): written to [target],
+  /// it is saved there, so the source's local copy is dropped.
   Future<WebworkConversionResult> convert(
     WebworkOpenDocument open,
     String target, {
     TomCommitProgressSink? onProgress,
-  }) =>
-      store.convert(open, target, onProgress: onProgress);
+  }) async {
+    final result = await store.convert(open, target, onProgress: onProgress);
+    await localCopies?.drop(open.locator);
+    return result;
+  }
 
   void close() => store.close();
 }

@@ -16,6 +16,7 @@
 library;
 
 import 'package:tom_core_sync/tom_core_sync.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -30,10 +31,16 @@ const locB = 'mem:/library/b.webwork';
 final t0 = DateTime.utc(2026, 8, 2, 9);
 
 WebworkDocument doc() {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-    id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+      ),
+    ],
+  );
   return d;
 }
 
@@ -59,21 +66,23 @@ TomSyncStatus status(
   bool offline = false,
   DateTime? lastSyncedAt,
   DateTime? rateLimitedUntil,
-}) =>
-    TomSyncStatus(
-      locator: locator,
-      state: state,
-      pendingCount: pendingCount,
-      conflicts: conflicts,
-      offline: offline,
-      lastSyncedAt: lastSyncedAt,
-      lastError: null,
-      rateLimitedUntil: rateLimitedUntil,
-    );
+}) => TomSyncStatus(
+  locator: locator,
+  state: state,
+  pendingCount: pendingCount,
+  conflicts: conflicts,
+  offline: offline,
+  lastSyncedAt: lastSyncedAt,
+  lastError: null,
+  rateLimitedUntil: rateLimitedUntil,
+);
 
 TomMergeConflict<WebworkSection> conflict(String sectionId) {
   final section = WebworkSection(
-      id: sectionId, headline: 'S', type: WebworkBodyKind.richtext);
+    id: sectionId,
+    headline: 'S',
+    type: WebworkBodyKind.richtext,
+  );
   return TomMergeConflict<WebworkSection>(
     key: sectionId,
     base: null,
@@ -105,9 +114,13 @@ class _DeadStorage extends TomStorage {
       throw TomStorageException(locator, 'unreachable');
 
   @override
-  Future<String> commit(String locator, TomChangeset changeset,
-          {String? expectedHead, String? message, TomCommitProgressSink? onProgress}) async =>
-      throw TomStorageException(locator, 'unreachable');
+  Future<String> commit(
+    String locator,
+    TomChangeset changeset, {
+    String? expectedHead,
+    String? message,
+    TomCommitProgressSink? onProgress,
+  }) async => throw TomStorageException(locator, 'unreachable');
 
   @override
   Future<void> delete(String locator) async {}
@@ -129,13 +142,17 @@ TomSyncScheduler newScheduler() => TomSyncScheduler();
 WebworkSyncController newController(
   TomSyncScheduler scheduler, {
   TomStorage? storage,
-}) =>
-    WebworkSyncController(
-      scheduler: scheduler,
-      journal: TomMemoryCommitJournal(),
-      documentStore:
-          WebworkDocumentStore(backends: [storage ?? _DeadStorage()]),
-    );
+}) => WebworkSyncController(
+  scheduler: scheduler,
+  journal: TomMemoryCommitJournal(),
+  documentStore: WebworkDocumentStore(backends: [storage ?? _DeadStorage()]),
+);
+
+/// The explicit Save as the sync loop sees it (D28 §3): the document's
+/// current state is the one it pushes.
+void saveFor(WebworkSyncController sync, String locator) =>
+    (sync.scheduler!.engineFor(locator)!.unit as WebworkDocumentSyncUnit)
+        .requestSave();
 
 void main() {
   // ─────────────────────────────────────────────────────────────────────────
@@ -158,26 +175,31 @@ void main() {
       );
     });
 
-    test('W12-25: syncing outranks dirty, so the activity indicator can appear',
-        () {
-      // In a workspace where something is always dirty, ranking dirty higher
-      // would mean "something is happening right now" is never once shown.
-      expect(
-        WebworkAggregateSyncStatus.from([
-          status(locA, state: TomSyncState.dirty),
-          status(locB, state: TomSyncState.syncing),
-        ]).state,
-        TomSyncState.syncing,
-      );
-    });
+    test(
+      'W12-25: syncing outranks dirty, so the activity indicator can appear',
+      () {
+        // In a workspace where something is always dirty, ranking dirty higher
+        // would mean "something is happening right now" is never once shown.
+        expect(
+          WebworkAggregateSyncStatus.from([
+            status(locA, state: TomSyncState.dirty),
+            status(locB, state: TomSyncState.syncing),
+          ]).state,
+          TomSyncState.syncing,
+        );
+      },
+    );
 
     test('W12-26: conflicted outranks everything — it is the state needing a '
         'person', () {
       expect(
         WebworkAggregateSyncStatus.from([
           status(locA, state: TomSyncState.syncing),
-          status(locB,
-              state: TomSyncState.conflicted, conflicts: [conflict(idRoot)]),
+          status(
+            locB,
+            state: TomSyncState.conflicted,
+            conflicts: [conflict(idRoot)],
+          ),
         ]).state,
         TomSyncState.conflicted,
       );
@@ -186,10 +208,12 @@ void main() {
     test('W12-27: counts add up across documents', () {
       final aggregate = WebworkAggregateSyncStatus.from([
         status(locA, state: TomSyncState.dirty, pendingCount: 2),
-        status(locB,
-            state: TomSyncState.conflicted,
-            pendingCount: 3,
-            conflicts: [conflict(idRoot), conflict(locB)]),
+        status(
+          locB,
+          state: TomSyncState.conflicted,
+          pendingCount: 3,
+          conflicts: [conflict(idRoot), conflict(locB)],
+        ),
       ]);
       expect(aggregate.documentCount, 2);
       expect(aggregate.dirtyDocuments, 1);
@@ -237,15 +261,13 @@ void main() {
       expect(aggregate.rateLimitedUntil, later);
     });
 
-    test('W12-32: a scheduler-level deferral counts even when no engine saw it',
-        () {
+    test('W12-32: a scheduler-level deferral counts even when no engine saw it', () {
       // The batched head read was refused, so no document ever entered a cycle
       // to record a wait of its own — the workspace is still throttled.
       final until = t0.add(const Duration(minutes: 10));
-      final aggregate = WebworkAggregateSyncStatus.from(
-        [status(locA)],
-        schedulerDeferredUntil: until,
-      );
+      final aggregate = WebworkAggregateSyncStatus.from([
+        status(locA),
+      ], schedulerDeferredUntil: until);
       expect(aggregate.rateLimitedUntil, until);
     });
   });
@@ -259,8 +281,10 @@ void main() {
       expect((controller.scheduler?.isPolling ?? false), isFalse);
       expect(controller.statusFor(locA), isNull);
       expect(controller.aggregate.documentCount, 0);
-      expect(controller.settings.pollInterval,
-          WebworkSyncSettings.defaults.pollInterval);
+      expect(
+        controller.settings.pollInterval,
+        WebworkSyncSettings.defaults.pollInterval,
+      );
     });
 
     test('W12-34: tracking a document publishes its status', () async {
@@ -288,7 +312,8 @@ void main() {
       expect(controller.statuses, hasLength(1));
     });
 
-    test('W12-36: an edit re-reads as dirty through the controller', () async {
+    test('W12-36: a save re-reads as dirty through the controller; an edit '
+        'alone does not', () async {
       final scheduler = newScheduler();
       addTearDown(scheduler.dispose);
       final controller = newController(scheduler);
@@ -301,7 +326,14 @@ void main() {
 
       edit(open, 'edited');
       await Future<void>.delayed(Duration.zero);
+      expect(
+        controller.statusFor(locA)?.state,
+        TomSyncState.clean,
+        reason: 'an edit is unsaved, not pending (D28 §3)',
+      );
 
+      saveFor(controller, locA);
+      await Future<void>.delayed(Duration.zero);
       expect(controller.statusFor(locA)?.state, TomSyncState.dirty);
       expect(controller.aggregate.state, TomSyncState.dirty);
       expect(notified, greaterThan(0));
@@ -321,26 +353,28 @@ void main() {
       expect(controller.aggregate.documentCount, 0);
     });
 
-    test('W12-38: "Sync now" for one document reaches that engine only',
-        () async {
-      final storage = _DeadStorage();
-      final scheduler = newScheduler();
-      addTearDown(scheduler.dispose);
-      final controller = newController(scheduler, storage: storage);
-      addTearDown(controller.dispose);
+    test(
+      'W12-38: "Sync now" for one document reaches that engine only',
+      () async {
+        final storage = _DeadStorage();
+        final scheduler = newScheduler();
+        addTearDown(scheduler.dispose);
+        final controller = newController(scheduler, storage: storage);
+        addTearDown(controller.dispose);
 
-      final openA = opened(locA);
-      controller.track(openA);
-      controller.track(opened(locB));
-      edit(openA, 'edited');
+        final openA = opened(locA);
+        controller.track(openA);
+        controller.track(opened(locB));
+        edit(openA, 'edited');
 
-      await controller.syncNow(locator: locA);
+        await controller.syncNow(locator: locA);
 
-      // The unreachable backend is the observable: A cycled and recorded it,
-      // B never left `clean`.
-      expect(controller.statusFor(locA)?.offline, isTrue);
-      expect(controller.statusFor(locB)?.offline, isFalse);
-    });
+        // The unreachable backend is the observable: A cycled and recorded it,
+        // B never left `clean`.
+        expect(controller.statusFor(locA)?.offline, isTrue);
+        expect(controller.statusFor(locB)?.offline, isFalse);
+      },
+    );
 
     test('W12-39: "Sync now" with no locator is the whole workspace', () async {
       final scheduler = newScheduler();
@@ -378,30 +412,32 @@ void main() {
       expect(engine.direction, TomSyncDirection.pullOnly);
     });
 
-    test('W12-41: disabling sync stops the timer without forgetting the loop',
-        () {
-      final scheduler = newScheduler();
-      addTearDown(scheduler.dispose);
-      final controller = newController(scheduler);
-      addTearDown(controller.dispose);
+    test(
+      'W12-41: disabling sync stops the timer without forgetting the loop',
+      () {
+        final scheduler = newScheduler();
+        addTearDown(scheduler.dispose);
+        final controller = newController(scheduler);
+        addTearDown(controller.dispose);
 
-      // A document, because membership is one of the three things that decide
-      // whether a timer is wanted (`TomSyncScheduler._reschedule`) and this
-      // test is about one of the other two. An empty workspace arms no timer
-      // however loudly the loop is asked for, so without this the assertion
-      // below would pass or fail for a reason it is not about.
-      controller.track(opened(locA));
+        // A document, because membership is one of the three things that decide
+        // whether a timer is wanted (`TomSyncScheduler._reschedule`) and this
+        // test is about one of the other two. An empty workspace arms no timer
+        // however loudly the loop is asked for, so without this the assertion
+        // below would pass or fail for a reason it is not about.
+        controller.track(opened(locA));
 
-      scheduler.start();
-      expect((controller.scheduler?.isPolling ?? false), isTrue);
+        scheduler.start();
+        expect((controller.scheduler?.isPolling ?? false), isTrue);
 
-      controller.applySettings(WebworkSyncSettings(enabled: false));
-      expect((controller.scheduler?.isPolling ?? false), isFalse);
-      expect(scheduler.isRunning, isTrue);
+        controller.applySettings(WebworkSyncSettings(enabled: false));
+        expect((controller.scheduler?.isPolling ?? false), isFalse);
+        expect(scheduler.isRunning, isTrue);
 
-      controller.applySettings(WebworkSyncSettings());
-      expect((controller.scheduler?.isPolling ?? false), isTrue);
-    });
+        controller.applySettings(WebworkSyncSettings());
+        expect((controller.scheduler?.isPolling ?? false), isTrue);
+      },
+    );
   });
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -439,18 +475,21 @@ void main() {
       expect(controller.statusFor(locA)?.state, TomSyncState.clean);
     });
 
-    test('W12-44: resolving a whole document clears every row at once', () async {
-      final scheduler = newScheduler();
-      addTearDown(scheduler.dispose);
-      final controller = newController(scheduler);
-      addTearDown(controller.dispose);
+    test(
+      'W12-44: resolving a whole document clears every row at once',
+      () async {
+        final scheduler = newScheduler();
+        addTearDown(scheduler.dispose);
+        final controller = newController(scheduler);
+        addTearDown(controller.dispose);
 
-      final engine = controller.track(opened(locA))!;
-      engine.recordConflicts([conflict('s-1'), conflict('s-2')]);
-      await Future<void>.delayed(Duration.zero);
+        final engine = controller.track(opened(locA))!;
+        engine.recordConflicts([conflict('s-1'), conflict('s-2')]);
+        await Future<void>.delayed(Duration.zero);
 
-      controller.resolved(locA);
-      expect(controller.conflicts, isEmpty);
-    });
+        controller.resolved(locA);
+        expect(controller.conflicts, isEmpty);
+      },
+    );
   });
 }

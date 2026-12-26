@@ -13,6 +13,7 @@
 library;
 
 import 'package:tom_core_sync/tom_core_sync.dart';
+
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -45,16 +46,22 @@ const keyReason = 'the default key was rejected';
 // ── Fixtures ───────────────────────────────────────────────────────────────
 
 WebworkDocument doc() {
-  final d = WebworkDocument.of(rootId: idRoot, sections: [
-    WebworkSection(
-    id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
-    WebworkSection(
-      id: idIntro,
-      headline: 'Intro',
-      type: WebworkBodyKind.richtext,
-      content: {'text': 'live'},
-    ),
-  ]);
+  final d = WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+      ),
+      WebworkSection(
+        id: idIntro,
+        headline: 'Intro',
+        type: WebworkBodyKind.richtext,
+        content: {'text': 'live'},
+      ),
+    ],
+  );
   return d;
 }
 
@@ -62,7 +69,10 @@ WebworkDocument doc() {
 /// helper in `woneprp12_sync_controller_test.dart` for why the `head` matters.
 WebworkOpenDocument opened(String locator, [WebworkDocument? document]) =>
     WebworkOpenDocument(
-        locator: locator, document: document ?? doc(), head: 'h0');
+      locator: locator,
+      document: document ?? doc(),
+      head: 'h0',
+    );
 
 /// Dirties an open document through the D2 §2.3 mutation API, which is the one
 /// route from an edit to the sync indicator.
@@ -70,25 +80,24 @@ void edit(WebworkOpenDocument open, String headline) =>
     open.document.updateHeadline(idRoot, headline);
 
 WebworkSection text(String id, String headline, String body) => WebworkSection(
-      id: id,
-      headline: headline,
-      type: WebworkBodyKind.richtext,
-      content: {'text': body},
-    );
+  id: id,
+  headline: headline,
+  type: WebworkBodyKind.richtext,
+  content: {'text': body},
+);
 
 TomMergeConflict<WebworkSection> conflict({
   String sectionId = idIntro,
   WebworkSection? base,
   WebworkSection? ours,
   WebworkSection? theirs,
-}) =>
-    TomMergeConflict<WebworkSection>(
-      key: sectionId,
-      base: base,
-      ours: ours ?? text(sectionId, 'Intro', 'ours'),
-      theirs: theirs ?? text(sectionId, 'Intro', 'theirs'),
-      chosen: theirs ?? text(sectionId, 'Intro', 'theirs'),
-    );
+}) => TomMergeConflict<WebworkSection>(
+  key: sectionId,
+  base: base,
+  ours: ours ?? text(sectionId, 'Intro', 'ours'),
+  theirs: theirs ?? text(sectionId, 'Intro', 'theirs'),
+  chosen: theirs ?? text(sectionId, 'Intro', 'theirs'),
+);
 
 /// A backend that is reachable for nothing — enough to prove a cycle ran.
 class _DeadStorage extends TomStorage {
@@ -108,9 +117,13 @@ class _DeadStorage extends TomStorage {
       throw TomStorageException(locator, 'unreachable');
 
   @override
-  Future<String> commit(String locator, TomChangeset changeset,
-          {String? expectedHead, String? message, TomCommitProgressSink? onProgress}) async =>
-      throw TomStorageException(locator, 'unreachable');
+  Future<String> commit(
+    String locator,
+    TomChangeset changeset, {
+    String? expectedHead,
+    String? message,
+    TomCommitProgressSink? onProgress,
+  }) async => throw TomStorageException(locator, 'unreachable');
 
   @override
   Future<void> delete(String locator) async {}
@@ -169,9 +182,13 @@ class _KeyBlockedStorage extends TomStorage {
       throw _refusal(locator);
 
   @override
-  Future<String> commit(String locator, TomChangeset changeset,
-          {String? expectedHead, String? message, TomCommitProgressSink? onProgress}) async =>
-      throw _refusal(locator);
+  Future<String> commit(
+    String locator,
+    TomChangeset changeset, {
+    String? expectedHead,
+    String? message,
+    TomCommitProgressSink? onProgress,
+  }) async => throw _refusal(locator);
 
   @override
   Future<void> delete(String locator) async {}
@@ -232,20 +249,20 @@ WebworkAppState buildState({
 }
 
 Widget host(WebworkAppState state) => MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: const Scaffold(body: SafeArea(child: WebworkShell())),
-      ),
-    );
+  home: WebworkAppScope(
+    state: state,
+    child: const Scaffold(body: SafeArea(child: WebworkShell())),
+  ),
+);
 
 /// Hosts one widget under an app scope, for the surfaces the shell only shows
 /// in a layout this test does not need to reproduce.
 Widget hostWidget(WebworkAppState state, Widget child) => MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: Scaffold(body: SafeArea(child: child)),
-      ),
-    );
+  home: WebworkAppScope(
+    state: state,
+    child: Scaffold(body: SafeArea(child: child)),
+  ),
+);
 
 /// Opens [locator] and flags [conflicts] on it, the way a lost CAS race does.
 void flagConflicts(
@@ -258,6 +275,12 @@ void flagConflicts(
   state.sync.recordConflicts(locator, conflicts);
 }
 
+/// The explicit Save as the sync loop sees it (D28 §3): the document's
+/// current state is the one it pushes.
+void saveFor(WebworkSyncController sync, String locator) =>
+    (sync.scheduler!.engineFor(locator)!.unit as WebworkDocumentSyncUnit)
+        .requestSave();
+
 void main() {
   // The status line lives at the bottom of the desktop shell; give every
   // widget test a window wide enough to be the desktop layout.
@@ -265,8 +288,9 @@ void main() {
 
   // ─────────────────────────────────────────────────────────────────────────
   group('D the status indicator', () {
-    testWidgets('W12-45: a local-only workspace shows no indicator at all',
-        (tester) async {
+    testWidgets('W12-45: a local-only workspace shows no indicator at all', (
+      tester,
+    ) async {
       final state = buildState(syncing: false);
       addTearDown(state.dispose);
       await tester.pumpWidget(host(state));
@@ -280,8 +304,9 @@ void main() {
       expect(find.byKey(const Key('webwork-action-sync')), findsNothing);
     });
 
-    testWidgets('W12-46: a tracked clean document reads "Synced"',
-        (tester) async {
+    testWidgets('W12-46: a tracked clean document reads "Synced"', (
+      tester,
+    ) async {
       final state = buildState();
       addTearDown(state.dispose);
       await tester.pumpWidget(host(state));
@@ -289,8 +314,10 @@ void main() {
       await tester.pump();
 
       expect(find.text('Synced'), findsWidgets);
-      expect(find.byKey(const Key('webwork-sync-indicator-$locA')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-sync-indicator-$locA')),
+        findsOneWidget,
+      );
       // With one document open the workspace rollup would repeat the
       // document's own words, so the status line leaves it out (wonetesta7).
       expect(find.byKey(const Key('webwork-sync-indicator')), findsNothing);
@@ -306,13 +333,15 @@ void main() {
       state.tabs.openSection(locator: locB, sectionId: idIntro);
       await tester.pump();
 
-      expect(find.byKey(const Key('webwork-sync-indicator-$locB')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-sync-indicator-$locB')),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('webwork-sync-indicator')), findsOneWidget);
     });
 
-    testWidgets('W12-47: a local edit reads as unsynced, with no count',
-        (tester) async {
+    testWidgets('W12-47: a saved, unpushed change reads as unsynced, with '
+        'no count; an edit alone does not', (tester) async {
       final state = buildState();
       addTearDown(state.dispose);
       await tester.pumpWidget(host(state));
@@ -321,6 +350,12 @@ void main() {
       await tester.pump();
 
       edit(open, 'edited');
+      await tester.pump();
+      // D28 §3: an edit is unsaved work, which the loop does not push.
+      expect(find.text('Unsynced changes'), findsNothing);
+
+      saveFor(state.sync, locA);
+      await tester.pump();
       await tester.pump();
 
       // Deliberately *not* "1 pending change". The D28 §8 count is the D3 §4
@@ -349,8 +384,9 @@ void main() {
       expect(find.text('Offline'), findsWidgets);
     });
 
-    testWidgets('W12-48-B: a journaled commit is reported as a pending change',
-        (tester) async {
+    testWidgets('W12-48-B: a journaled commit is reported as a pending change', (
+      tester,
+    ) async {
       final state = buildState();
       addTearDown(state.dispose);
       // The controller's own journal, not one handed to this engine: every unit
@@ -373,8 +409,9 @@ void main() {
       expect(find.text('Offline — 1 pending change'), findsWidgets);
     });
 
-    testWidgets('W12-49: a conflict is clickable and lands in the merge view',
-        (tester) async {
+    testWidgets('W12-49: a conflict is clickable and lands in the merge view', (
+      tester,
+    ) async {
       final state = buildState();
       addTearDown(state.dispose);
       await tester.pumpWidget(host(state));
@@ -390,8 +427,9 @@ void main() {
       expect(find.byKey(const Key('tom-merge-empty')), findsNothing);
     });
 
-    testWidgets('W12-50: iconOnly drops the label and keeps the icon',
-        (tester) async {
+    testWidgets('W12-50: iconOnly drops the label and keeps the icon', (
+      tester,
+    ) async {
       final state = buildState();
       addTearDown(state.dispose);
       await tester.pumpWidget(
@@ -425,16 +463,24 @@ void main() {
       }
       await tester.pump();
       for (final locator in locators) {
-        expect(state.sync.keyRequiredFor(locator), keyReason,
-            reason: 'the fixture must actually reach the key-required state');
+        expect(
+          state.sync.keyRequiredFor(locator),
+          keyReason,
+          reason: 'the fixture must actually reach the key-required state',
+        );
       }
     }
 
     /// Answers the open W11 dialog, or dismisses it.
-    Future<void> answerKeyPrompt(WidgetTester tester, {bool grant = true}) async {
+    Future<void> answerKeyPrompt(
+      WidgetTester tester, {
+      bool grant = true,
+    }) async {
       if (grant) {
         await tester.enterText(
-            find.byKey(const Key('tom-key-passphrase')), 'hunter2');
+          find.byKey(const Key('tom-key-passphrase')),
+          'hunter2',
+        );
         await tester.tap(find.byKey(const Key('tom-key-confirm')));
       } else {
         await tester.tap(find.text('Cancel'));
@@ -449,13 +495,12 @@ void main() {
     /// locator on its tab, and "the prompt names this file" is a claim about
     /// the prompt.
     Finder inPrompt(String text) => find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.text(text),
-        );
+      of: find.byType(AlertDialog),
+      matching: find.text(text),
+    );
 
     testWidgets('WONEPRPB41-1: a key-blocked container reads as needing a key, '
-        'and keeps doing so when it is also conflicted [0906]',
-        (tester) async {
+        'and keeps doing so when it is also conflicted [0906]', (tester) async {
       final state = buildState(keyBlocked: true);
       addTearDown(state.dispose);
       await tester.pumpWidget(host(state));
@@ -488,7 +533,9 @@ void main() {
       state.sync.recordConflicts(locVault, [conflict()]);
       await tester.pump();
 
-      await tester.tap(find.byKey(const Key('webwork-sync-indicator-$locVault')));
+      await tester.tap(
+        find.byKey(const Key('webwork-sync-indicator-$locVault')),
+      );
       await tester.pumpAndSettle();
 
       expect(keyPrompt, findsOneWidget);
@@ -511,7 +558,9 @@ void main() {
       );
       await blockOn(tester, state, [locVault, locNotes]);
 
-      await tester.tap(find.byKey(const Key('webwork-sync-indicator-$locVault')));
+      await tester.tap(
+        find.byKey(const Key('webwork-sync-indicator-$locVault')),
+      );
       await tester.pumpAndSettle();
       expect(inPrompt(locVault), findsOneWidget);
       await answerKeyPrompt(tester);
@@ -595,8 +644,9 @@ void main() {
       expect(find.byKey(const Key('webwork-action-sync')), findsNothing);
     });
 
-    testWidgets('W12-52: pressing it runs a cycle for the whole workspace',
-        (tester) async {
+    testWidgets('W12-52: pressing it runs a cycle for the whole workspace', (
+      tester,
+    ) async {
       final state = buildState();
       addTearDown(state.dispose);
       await tester.pumpWidget(hostWidget(state, const WebworkSyncNowButton()));
@@ -616,13 +666,12 @@ void main() {
 
   // ─────────────────────────────────────────────────────────────────────────
   group('F the D5 §5 merge view', () {
-    testWidgets('W12-53: an empty queue says so rather than showing nothing',
-        (tester) async {
+    testWidgets('W12-53: an empty queue says so rather than showing nothing', (
+      tester,
+    ) async {
       final state = buildState();
       addTearDown(state.dispose);
-      await tester.pumpWidget(
-        hostWidget(state, const WebworkMergeView()),
-      );
+      await tester.pumpWidget(hostWidget(state, const WebworkMergeView()));
       expect(find.byKey(const Key('tom-merge-empty')), findsOneWidget);
     });
 
@@ -656,22 +705,23 @@ void main() {
       await tester.pump();
 
       expect(document.sections[idIntro]!.content['text'], 'theirs');
-      expect(state.workspace.isDirty(locA), isTrue,
-          reason: 'the resolution is an unsaved edit like any other');
+      expect(
+        state.workspace.isDirty(locA),
+        isTrue,
+        reason: 'the resolution is an unsaved edit like any other',
+      );
       expect(state.sync.conflicts, isEmpty);
       expect(find.byKey(const Key('tom-merge-empty')), findsOneWidget);
     });
 
-    testWidgets('W12-56: a side that deleted the section resolves to a deletion',
-        (tester) async {
-      final state = buildState();
-      addTearDown(state.dispose);
-      final document = doc();
-      await tester.pumpWidget(hostWidget(state, const WebworkMergeView()));
-      flagConflicts(
-        state,
-        locA,
-        [
+    testWidgets(
+      'W12-56: a side that deleted the section resolves to a deletion',
+      (tester) async {
+        final state = buildState();
+        addTearDown(state.dispose);
+        final document = doc();
+        await tester.pumpWidget(hostWidget(state, const WebworkMergeView()));
+        flagConflicts(state, locA, [
           TomMergeConflict<WebworkSection>(
             key: idIntro,
             base: text(idIntro, 'Intro', 'base'),
@@ -679,22 +729,23 @@ void main() {
             theirs: null,
             chosen: text(idIntro, 'Intro', 'ours'),
           ),
-        ],
-        document: document,
-      );
-      await tester.pump();
+        ], document: document);
+        await tester.pump();
 
-      // A null side is offered as an explicit "Delete", never as an absent
-      // button — the deletion has to be choosable to be reviewable.
-      await tester.tap(find.byKey(const Key('tom-merge-take-theirs')));
-      await tester.pump();
-      expect(find.byKey(const Key('tom-merge-result-delete')),
-          findsOneWidget);
+        // A null side is offered as an explicit "Delete", never as an absent
+        // button — the deletion has to be choosable to be reviewable.
+        await tester.tap(find.byKey(const Key('tom-merge-take-theirs')));
+        await tester.pump();
+        expect(
+          find.byKey(const Key('tom-merge-result-delete')),
+          findsOneWidget,
+        );
 
-      await tester.tap(find.byKey(const Key('tom-merge-confirm')));
-      await tester.pump();
-      expect(document.sections.containsKey(idIntro), isFalse);
-    });
+        await tester.tap(find.byKey(const Key('tom-merge-confirm')));
+        await tester.pump();
+        expect(document.sections.containsKey(idIntro), isFalse);
+      },
+    );
 
     testWidgets('W12-57: a missing base degrades to two panes, not a second '
         'layout', (tester) async {
@@ -730,33 +781,38 @@ void main() {
         id: idSecret,
         headline: 'Bank',
         type: WebworkBodyKind.password,
-        content: {'username': 'ada', 'url': 'https://b', 'password': TomProtectedValue.of('red')},
+        content: {
+          'username': 'ada',
+          'url': 'https://b',
+          'password': TomProtectedValue.of('red'),
+        },
       );
       final theirs = WebworkSection(
         id: idSecret,
         headline: 'Bank',
         type: WebworkBodyKind.password,
-        content: {'username': 'ada', 'url': 'https://b', 'password': TomProtectedValue.of('blue')},
+        content: {
+          'username': 'ada',
+          'url': 'https://b',
+          'password': TomProtectedValue.of('blue'),
+        },
       );
       await tester.pumpWidget(hostWidget(state, const WebworkMergeView()));
-      flagConflicts(
-        state,
-        locA,
-        [
-          TomMergeConflict<WebworkSection>(
-            key: idSecret,
-            base: null,
-            ours: ours,
-            theirs: theirs,
-            chosen: theirs,
-          ),
-        ],
-        document: document,
-      );
+      flagConflicts(state, locA, [
+        TomMergeConflict<WebworkSection>(
+          key: idSecret,
+          base: null,
+          ours: ours,
+          theirs: theirs,
+          chosen: theirs,
+        ),
+      ], document: document);
       await tester.pump();
 
-      expect(find.byKey(const Key('webwork-merge-password-table')),
-          findsWidgets);
+      expect(
+        find.byKey(const Key('webwork-merge-password-table')),
+        findsWidgets,
+      );
       // D10 forbids a plaintext surface, so the panes compare the passwords
       // without ever printing one.
       expect(find.text('red'), findsNothing);
@@ -765,7 +821,9 @@ void main() {
       expect(find.text('ada'), findsWidgets);
     });
 
-    testWidgets('W12-60: two conflicted documents are one queue', (tester) async {
+    testWidgets('W12-60: two conflicted documents are one queue', (
+      tester,
+    ) async {
       final state = buildState();
       addTearDown(state.dispose);
       await tester.pumpWidget(hostWidget(state, const WebworkMergeView()));
@@ -774,23 +832,24 @@ void main() {
       await tester.pump();
 
       expect(find.text('Resolve conflicts (2)'), findsOneWidget);
-      expect(find.byKey(const Key('tom-merge-conflict-list')),
-          findsOneWidget);
+      expect(find.byKey(const Key('tom-merge-conflict-list')), findsOneWidget);
     });
 
-    testWidgets('W12-61: scoping to one document hides the other\'s conflicts',
-        (tester) async {
-      final state = buildState();
-      addTearDown(state.dispose);
-      await tester.pumpWidget(
-        hostWidget(state, const WebworkMergeView(locator: locA)),
-      );
-      flagConflicts(state, locA, [conflict()]);
-      flagConflicts(state, locB, [conflict()]);
-      await tester.pump();
+    testWidgets(
+      'W12-61: scoping to one document hides the other\'s conflicts',
+      (tester) async {
+        final state = buildState();
+        addTearDown(state.dispose);
+        await tester.pumpWidget(
+          hostWidget(state, const WebworkMergeView(locator: locA)),
+        );
+        flagConflicts(state, locA, [conflict()]);
+        flagConflicts(state, locB, [conflict()]);
+        await tester.pump();
 
-      expect(find.text('Resolve conflicts (1)'), findsOneWidget);
-    });
+        expect(find.text('Resolve conflicts (1)'), findsOneWidget);
+      },
+    );
   });
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -799,22 +858,25 @@ void main() {
         'offering dead controls', (tester) async {
       final state = buildState(syncing: false);
       addTearDown(state.dispose);
-      await tester.pumpWidget(
-        hostWidget(state, const WebworkSettingsPanel()),
-      );
+      await tester.pumpWidget(hostWidget(state, const WebworkSettingsPanel()));
 
-      expect(find.byKey(const Key('webwork-settings-sync-unavailable')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('webwork-settings-sync-unavailable')),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('webwork-settings-sync')), findsNothing);
     });
 
-    testWidgets('W12-63: toggling the switch applies and persists',
-        (tester) async {
+    testWidgets('W12-63: toggling the switch applies and persists', (
+      tester,
+    ) async {
       final written = <WebworkSyncSettings>[];
-      final state = buildState(persistSettings: (settings) async {
-        written.add(settings);
-        return true;
-      });
+      final state = buildState(
+        persistSettings: (settings) async {
+          written.add(settings);
+          return true;
+        },
+      );
       addTearDown(state.dispose);
       await tester.pumpWidget(hostWidget(state, const WebworkSettingsPanel()));
 
@@ -823,12 +885,15 @@ void main() {
 
       expect(state.sync.settings.enabled, isFalse);
       expect(written.single.enabled, isFalse);
-      expect(find.byKey(const Key('webwork-settings-sync-unsaved')),
-          findsNothing);
+      expect(
+        find.byKey(const Key('webwork-settings-sync-unsaved')),
+        findsNothing,
+      );
     });
 
-    testWidgets('W12-64: a refused write is reported, not swallowed',
-        (tester) async {
+    testWidgets('W12-64: a refused write is reported, not swallowed', (
+      tester,
+    ) async {
       // Before any P8 key exists there is nowhere to put the settings (D3
       // §1.2/§1.3), so the edit is live but will not survive a restart. That
       // is a different promise from a saved one and the user gets to know.
@@ -839,10 +904,15 @@ void main() {
       await tester.tap(find.byKey(const Key('webwork-settings-sync-enabled')));
       await tester.pumpAndSettle();
 
-      expect(state.sync.settings.enabled, isFalse,
-          reason: 'the change is in effect even though it was not stored');
-      expect(find.byKey(const Key('webwork-settings-sync-unsaved')),
-          findsOneWidget);
+      expect(
+        state.sync.settings.enabled,
+        isFalse,
+        reason: 'the change is in effect even though it was not stored',
+      );
+      expect(
+        find.byKey(const Key('webwork-settings-sync-unsaved')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('W12-65: a poll interval under the floor is clamped, and the '
@@ -852,19 +922,26 @@ void main() {
       await tester.pumpWidget(hostWidget(state, const WebworkSettingsPanel()));
 
       await tester.enterText(
-          find.byKey(const Key('webwork-settings-sync-poll')), '5');
+        find.byKey(const Key('webwork-settings-sync-poll')),
+        '5',
+      );
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
 
-      expect(state.sync.settings.pollInterval,
-          WebworkSyncSettings.minPollInterval);
-      expect(state.sync.settings.requestedPollInterval,
-          const Duration(seconds: 5));
+      expect(
+        state.sync.settings.pollInterval,
+        WebworkSyncSettings.minPollInterval,
+      );
+      expect(
+        state.sync.settings.requestedPollInterval,
+        const Duration(seconds: 5),
+      );
       expect(find.textContaining('floor'), findsOneWidget);
     });
 
-    testWidgets('W12-66: targets round-trip as a comma-separated list',
-        (tester) async {
+    testWidgets('W12-66: targets round-trip as a comma-separated list', (
+      tester,
+    ) async {
       final state = buildState();
       addTearDown(state.dispose);
       await tester.pumpWidget(hostWidget(state, const WebworkSettingsPanel()));
@@ -876,22 +953,26 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
 
-      expect(state.sync.settings.targets,
-          {'github:/work', 'github:/personal'});
+      expect(state.sync.settings.targets, {'github:/work', 'github:/personal'});
     });
 
-    testWidgets('W12-67: direction is offered per open document only',
-        (tester) async {
+    testWidgets('W12-67: direction is offered per open document only', (
+      tester,
+    ) async {
       final state = buildState();
       addTearDown(state.dispose);
       await tester.pumpWidget(hostWidget(state, const WebworkSettingsPanel()));
       state.workspace.openDocument(opened(locA));
       await tester.pump();
 
-      expect(find.byKey(const Key('webwork-settings-sync-direction-$locA')),
-          findsOneWidget);
-      expect(find.byKey(const Key('webwork-settings-sync-direction-$locB')),
-          findsNothing);
+      expect(
+        find.byKey(const Key('webwork-settings-sync-direction-$locA')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('webwork-settings-sync-direction-$locB')),
+        findsNothing,
+      );
 
       final dropdown = find.descendant(
         of: find.byKey(const Key('webwork-settings-sync-direction-$locA')),
@@ -905,10 +986,11 @@ void main() {
       await tester.tap(find.text('Receive only').last);
       await tester.pumpAndSettle();
 
-      expect(state.sync.settings.directionFor(locA),
-          TomSyncDirection.pullOnly);
-      expect(state.sync.scheduler!.engineFor(locA)!.direction,
-          TomSyncDirection.pullOnly);
+      expect(state.sync.settings.directionFor(locA), TomSyncDirection.pullOnly);
+      expect(
+        state.sync.scheduler!.engineFor(locA)!.direction,
+        TomSyncDirection.pullOnly,
+      );
     });
   });
 
@@ -930,26 +1012,31 @@ void main() {
       expect(state.sync.conflicts.single.conflicts, hasLength(1));
     });
 
-    test('W12-69: resolving the last one retires the synthesized row entirely',
-        () {
-      final state = buildState(syncing: false);
-      addTearDown(state.dispose);
-      state.workspace.openDocument(opened(locA));
-      state.sync.recordConflicts(
-          locA, [conflict(sectionId: 's-1'), conflict(sectionId: 's-2')]);
+    test(
+      'W12-69: resolving the last one retires the synthesized row entirely',
+      () {
+        final state = buildState(syncing: false);
+        addTearDown(state.dispose);
+        state.workspace.openDocument(opened(locA));
+        state.sync.recordConflicts(locA, [
+          conflict(sectionId: 's-1'),
+          conflict(sectionId: 's-2'),
+        ]);
 
-      state.sync.resolved(locA, sectionId: 's-1');
-      expect(state.sync.statusFor(locA)?.conflicts, hasLength(1));
+        state.sync.resolved(locA, sectionId: 's-1');
+        expect(state.sync.statusFor(locA)?.conflicts, hasLength(1));
 
-      state.sync.resolved(locA, sectionId: 's-2');
-      // Removed rather than left `clean`: a permanent "Synced" on a document
-      // with no remote claims a convergence that never happened.
-      expect(state.sync.statusFor(locA), isNull);
-      expect(state.sync.hasConflicts, isFalse);
-    });
+        state.sync.resolved(locA, sectionId: 's-2');
+        // Removed rather than left `clean`: a permanent "Synced" on a document
+        // with no remote claims a convergence that never happened.
+        expect(state.sync.statusFor(locA), isNull);
+        expect(state.sync.hasConflicts, isFalse);
+      },
+    );
 
-    testWidgets('W12-70: and the indicator appears for it even with no loop',
-        (tester) async {
+    testWidgets('W12-70: and the indicator appears for it even with no loop', (
+      tester,
+    ) async {
       final state = buildState(syncing: false);
       addTearDown(state.dispose);
       await tester.pumpWidget(host(state));

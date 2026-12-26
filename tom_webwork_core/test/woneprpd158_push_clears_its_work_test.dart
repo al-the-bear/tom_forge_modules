@@ -23,18 +23,16 @@ import 'package:tom_core_storage/testing.dart';
 import 'support/memory_annotation_store.dart';
 import 'support/sync_devices.dart';
 
-TomSyncEngine _engineOver(Device device) => TomSyncEngine(
-  unit: WebworkDocumentSyncUnit(store: device.store, open: device.open),
-  journal: TomMemoryCommitJournal(),
-);
+/// An engine over [device]'s unit, the one its edits save through.
+TomSyncEngine _engineOver(Device device) =>
+    TomSyncEngine(unit: device.unit, journal: TomMemoryCommitJournal());
 
 void main() {
   group('the document unit', () {
-    test('WONEPRPD158-1: a document with a head, edited and pushed, costs no '
+    test('WONEPRPD158-1: a document with a head, saved and pushed, costs no '
         'further cycle per tick [1001]', () async {
-      // Dirty for the flag's reason and not the missing-head one: a document
-      // never committed goes clean on the head alone, which is why the cycle
-      // tests before this could not see a push that forgot to clear.
+      // Dirty for the save's reason: a push that forgot to clear the flag
+      // would cost a cycle on every tick.
       final remote = TomMemoryRemote();
       final a = await seedRemote(remote);
       final engine = _engineOver(a);
@@ -56,7 +54,7 @@ void main() {
       expect(engine.state, TomSyncState.clean);
     });
 
-    test('WONEPRPD158-2: an edit made while the push is in flight keeps one '
+    test('WONEPRPD158-2: a save made while the push is in flight keeps one '
         'more cycle, and is sent by it [1001]', () async {
       final remote = TomMemoryRemote();
       final a = await seedRemote(remote);
@@ -74,7 +72,7 @@ void main() {
       expect(
         engine.needsCycle(a.open.head),
         isTrue,
-        reason: 'the second edit was not in the bytes that landed',
+        reason: 'the second save was not in the bytes that landed',
       );
       await engine.syncNow();
       expect(engine.needsCycle(a.open.head), isFalse);
@@ -98,7 +96,7 @@ void main() {
         expect(
           WebworkDocumentSyncUnit(store: a.store, open: a.open).hasLocalChanges,
           isFalse,
-          reason: 'a fresh unit has seen no edit — the point is the old one',
+          reason: 'a fresh unit has seen no save — the point is the old one',
         );
         expect(
           engine.unit.hasLocalChanges,
@@ -117,7 +115,7 @@ void main() {
       // itself meets the moved container: it loses the race and merges into
       // the open document. Through the engine the cycle's pull would merge
       // first and hide a push that lost track of the document.
-      final unit = WebworkDocumentSyncUnit(store: b.store, open: b.open);
+      final unit = b.unit;
       addTearDown(unit.dispose);
 
       a.edit(idTasks, 'theirs', when: at(4));
@@ -142,7 +140,7 @@ void main() {
         unit.hasLocalChanges,
         isTrue,
         reason:
-            'an edit to the merged document has to reach the unit, or '
+            'a save of the merged document has to reach the unit, or '
             'it is never sent',
       );
     });
@@ -199,7 +197,9 @@ void main() {
         written = true;
         // Not awaited: the commit is synchronous inside `onCommit`, and the
         // dirty mark lands before the bytes are applied.
-        unawaited(annotations.addComment(idTasks, note('c2', 'during the commit')));
+        unawaited(
+          annotations.addComment(idTasks, note('c2', 'during the commit')),
+        );
       };
       await engine.syncNow();
       expect(

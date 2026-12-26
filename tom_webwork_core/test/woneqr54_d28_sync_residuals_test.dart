@@ -346,11 +346,15 @@ void main() {
         final aNotes = a.engineFor(
           WebworkOpenDocument(locator: bundle, document: _doc(bundleText)),
         );
+        // New documents reach the remote by being saved (D28 §3).
+        _save(aVault);
+        _save(aNotes);
         expect((await aVault.syncNow()).lastError, isNull);
         expect((await aNotes.syncNow()).lastError, isNull);
 
         final bVault = b.engineFor(await b.store.open(kdbx));
         _editText(_unitDoc(bVault), 'b, inside the vault', at(3));
+        _save(bVault);
         expect((await bVault.syncNow()).lastError, isNull);
         expect((await aVault.syncNow()).lastError, isNull);
         expect(
@@ -563,10 +567,7 @@ void main() {
         // No parameter at all, so a trigger has no slot to put data in.
         final Function trigger = b.engine.syncNow;
         expect(trigger, isA<Future<TomSyncStatus> Function()>());
-        expect(
-          trigger.runtimeType.toString(),
-          '() => Future<TomSyncStatus>',
-        );
+        expect(trigger.runtimeType.toString(), '() => Future<TomSyncStatus>');
 
         // A trigger with nothing to do: the cycle asks the remote itself, and
         // commits nothing.
@@ -730,6 +731,11 @@ WebworkDocument _doc(String body) {
   doc.updateContent(idIntro, {'text': body});
   return doc;
 }
+
+/// The user's explicit save of [engine]'s document: its state is the one
+/// the loop pushes.
+void _save(TomSyncEngine engine) =>
+    (engine.unit as WebworkDocumentSyncUnit).requestSave();
 
 WebworkDocument _unitDoc(TomSyncEngine engine) =>
     (engine.unit as WebworkDocumentSyncUnit).open.document;

@@ -12,6 +12,7 @@
 library;
 
 import 'package:tom_core_sync/tom_core_sync.dart';
+
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -164,6 +165,12 @@ List<String> _operations(_Rig r) => [for (final e in r.log.events) e.operation];
 TomDiagnosticEvent _last(_Rig r, String operation) =>
     r.log.events.lastWhere((e) => e.operation == operation);
 
+/// The explicit Save as the sync loop sees it (D28 §3): the document's
+/// current state is the one it pushes.
+void saveFor(WebworkSyncController sync, String locator) =>
+    (sync.scheduler!.engineFor(locator)!.unit as WebworkDocumentSyncUnit)
+        .requestSave();
+
 void main() {
   testWidgets(
     'WONEPRPD147-1: open, edit, save and sync — and a refused sync and a '
@@ -208,8 +215,10 @@ void main() {
       expect(save.fields['conflicts'], 0);
       expect(save.level, TomDiagnosticLevel.info);
 
-      // The loop pushes the next edit.
+      // The loop pushes the next saved change (D28 §3: an edit alone is
+      // unsaved and is not pushed).
       document.updateHeadline(idNote, 'Notes $contentMarker, synced');
+      saveFor(r.app.sync, locator);
       await tester.runAsync(() => r.app.sync.syncNow(locator: locator));
       final synced = _last(r, 'sync.cycle');
       expect(synced.fields['locator'], locator);
@@ -224,6 +233,7 @@ void main() {
         )
         ..rateLimitKind = TomRateLimitKind.throttle;
       document.updateHeadline(idNote, 'Notes $contentMarker, refused');
+      saveFor(r.app.sync, locator);
       await tester.runAsync(() => r.app.sync.syncNow(locator: locator));
       final refused = r.log.events
           .where((e) => e.operation.startsWith('sync.'))

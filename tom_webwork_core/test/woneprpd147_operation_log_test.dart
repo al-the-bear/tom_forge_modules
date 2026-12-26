@@ -23,12 +23,15 @@ import 'support/sync_devices.dart';
 import 'support/texts.dart';
 
 class _Device {
-  _Device(this.storage, this.store, this.open, this.engine);
+  _Device(this.storage, this.store, this.open, this.unit, this.engine);
 
   final TomMemoryStorage storage;
   final WebworkDocumentStore store;
   final WebworkOpenDocument open;
+  final WebworkDocumentSyncUnit unit;
   final TomSyncEngine engine;
+
+  /// Edits a section and saves it: only a saved state is pushed (D28 §3).
 
   void edit(String sectionId, String body) {
     final doc = open.document;
@@ -36,6 +39,7 @@ class _Device {
       ...doc.sections[sectionId]!.content,
       'text': body,
     });
+    unit.requestSave();
   }
 }
 
@@ -53,12 +57,13 @@ Future<_Device> _device(
   } else {
     open = await store.open(locator);
   }
+  final unit = WebworkDocumentSyncUnit(store: store, open: open);
   final engine = TomSyncEngine(
-    unit: WebworkDocumentSyncUnit(store: store, open: open),
+    unit: unit,
     journal: TomMemoryCommitJournal(),
     diagnostics: log,
   );
-  return _Device(storage, store, open, engine);
+  return _Device(storage, store, open, unit, engine);
 }
 
 TomDiagnosticEvent _last(TomInMemoryDiagnostics log, String op) =>
@@ -255,15 +260,14 @@ void main() {
   );
 
   group('a commit that did not land', () {
-    TomCommitFailedException failed(Object cause) =>
-        TomCommitFailedException(
-          locator,
-          changeset: TomChangeset(writes: const {}),
-          baseHead: 'h1',
-          version: 2,
-          commitMessage: null,
-          cause: cause,
-        );
+    TomCommitFailedException failed(Object cause) => TomCommitFailedException(
+      locator,
+      changeset: TomChangeset(writes: const {}),
+      baseHead: 'h1',
+      version: 2,
+      commitMessage: null,
+      cause: cause,
+    );
 
     test('WONEPRPD147-S10: is judged by what it met — an unreachable backend '
         'is retryable, and says what it met [1001]', () {

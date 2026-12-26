@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The device binding adopts the device key `autosaveInterval` (webwork 06_woneb3, D4 §4.3).
 - The device binding restores through `restoreWebworkWorkspace(store:)`, the open documents and the tabs kept by the area layout (webwork 06_woneb13); `WebworkDeviceLayoutStore` reads a mapping with the old editing-area entries into the layout's form and saves no write that changes nothing; `webworkEditingAreaEntries` is `tom_webwork_ui`'s.
 
 - `WebworkDeviceLayoutStore`: the area layout's state store over the device settings (webwork 06_woneb1, D4 §2.7) — the layout's entries beside the editing area's in `workspaceLayout`, a layout stored before the area layout read as the Documents area, `areaBar` and `forge.rightPanel.layouts` as keys of their own; the device binding restores the area layout before the editing area. New dependency: `tom_forge_kit`.

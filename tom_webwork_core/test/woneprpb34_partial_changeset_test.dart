@@ -206,6 +206,7 @@ void main() {
           webworkSectionFileName(doomed, device.document.sections[doomed]!.headline);
 
       device.document.detachSection(doomed);
+      device.save();
       await device.engine.syncNow();
 
       expect(lastDeletes(remote), {file});
@@ -226,6 +227,7 @@ void main() {
           webworkSectionFileName(idIntro, device.document.sections[idIntro]!.headline);
 
       device.document.updateHeadline(idIntro, 'Completely Different');
+      device.save();
       await device.engine.syncNow();
 
       final newFile = webworkSectionFileName(idIntro, 'Completely Different');
@@ -254,6 +256,7 @@ void main() {
       device.edit(idIntro, 'a', when: at(1));
       device.edit(bulkId(0), 'b', when: at(1));
       device.document.detachSection(bulkId(1));
+      device.save();
       await device.engine.syncNow();
 
       expect(remote.commits.length - before, 1,

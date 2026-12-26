@@ -271,7 +271,7 @@ void main() {
       expect(device.engine.status.pendingCount, 0);
     });
 
-    test('WONEPRP10-18: an edit moves clean → dirty [0728]', () async {
+    test('WONEPRP10-18: a saved edit moves clean → dirty [0728]', () async {
       final remote = TomMemoryRemote();
       await seedRemote(remote);
       final device = await joinRemote(remote);
@@ -285,8 +285,8 @@ void main() {
               'things the shell says differently');
     });
 
-    test('WONEPRP10-19: one cycle publishes a never-committed document and '
-        'returns it to clean [0728]', () async {
+    test('WONEPRP10-19: once saved, one cycle publishes a never-committed '
+        'document and returns it to clean [0728]', () async {
       final remote = TomMemoryRemote();
       final storage = TomMemoryStorage(remote);
       final store = WebworkDocumentStore(backends: [storage]);
@@ -298,8 +298,10 @@ void main() {
       );
       addTearDown(device.engine.dispose);
 
-      // Nothing dirties it by hand: a document with no head has never reached
-      // the remote, so all of it is local work and the unit says so.
+      // A document with no head reaches its storage only by a save
+      // (D28 §3): until then the loop leaves it alone.
+      expect(device.engine.state, TomSyncState.clean);
+      device.save();
       expect(device.engine.state, TomSyncState.dirty);
       final status = await device.engine.syncNow();
 
@@ -322,6 +324,7 @@ void main() {
       );
       addTearDown(device.engine.dispose);
 
+      device.save();
       await device.engine.syncNow();
 
       expect(remote.textSnapshot(locator)['webwork.yaml'], contains(idIntro));

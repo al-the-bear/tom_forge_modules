@@ -1,4 +1,5 @@
 import 'package:tom_core_sync/tom_core_sync.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -41,6 +42,7 @@ import 'forge_shell_actions.dart';
 import 'forge_status_items.dart';
 import 'forge_webwork_editor.dart';
 import 'webwork_application.dart';
+
 import 'package:tom_webwork_scripts/d4rt.dart';
 
 /// Opens the D3 §1.1 device settings container a hosted Webwork keeps its
@@ -50,11 +52,10 @@ import 'package:tom_webwork_scripts/d4rt.dart';
 /// from the platform secret store, but the bootstrap binds the document
 /// registry it opens — and the module's diagnostics sink, so a container that
 /// cannot be opened is a problem in Forge's Problems panel.
-typedef WebworkForgeSettingsOpener =
-    Future<WebworkAppSettings> Function(
-      TomKdbxKeyProvider keys,
-      TomDiagnostics diagnostics,
-    );
+typedef WebworkForgeSettingsOpener = Future<WebworkAppSettings> Function(
+  TomKdbxKeyProvider keys,
+  TomDiagnostics diagnostics,
+);
 
 /// The production [WebworkForgeSettingsOpener]: the container in [directory],
 /// its key minted into (and read back from) the platform keychain.
@@ -103,6 +104,7 @@ class WebworkForgeHosting {
     this.auditLog,
     this.formulaBackend,
     this.deviceLocation,
+    this.localCopiesMedium,
     this.fileDrop,
   });
 
@@ -211,6 +213,11 @@ class WebworkForgeHosting {
   /// device" tab; null for a host that keeps none.
   final String? deviceLocation;
 
+  /// Where the local copies of documents with unsaved changes are kept (D4
+  /// §4.3): `local-copies/` beside the device file. Null keeps none — the
+  /// unsaved work then lives only in memory.
+  final TomBundleMedium? localCopiesMedium;
+
   /// The drop target for files dragged in from the operating system (D2
   /// §2.5), the host's: it needs a platform plugin, which this package does
   /// not take. Null takes no drops.
@@ -257,6 +264,7 @@ WebworkAppState webworkForgeDefaultApp(WebworkForgeHosting hosting) {
       backends: hosting.backends,
       store: hosting.documents,
       diagnostics: hosting.diagnostics,
+      localCopiesMedium: hosting.localCopiesMedium,
     ),
     keys: hosting.keys,
     tokens: hosting.tokens,
@@ -786,6 +794,11 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
         deviceLocation: settingsLocation == null
             ? null
             : '$settingsLocation/${WebworkDeviceKeys.fileName}',
+        localCopiesMedium: settingsLocation == null
+            ? null
+            : TomDirectoryBundleMedium(
+                Directory('$settingsLocation/$webworkLocalCopiesFolder'),
+              ),
       ),
     );
     _appState.value = app;
@@ -2322,8 +2335,9 @@ class WebworkForgeStorage {
 /// Builds the module's storage tiers. The desktop ones unless a test says
 /// otherwise — the same builder the standalone root calls, so the two desktop
 /// hosts cannot drift into two tier sets.
-typedef WebworkForgeStorageTiers =
-    WebworkDesktopStorageTiers Function(WebworkForgeStorage storage);
+typedef WebworkForgeStorageTiers = WebworkDesktopStorageTiers Function(
+  WebworkForgeStorage storage,
+);
 
 /// The production [WebworkForgeStorageTiers]: `tom_webwork_desktop`'s
 /// desktop tiers, the cache sealed — when the device asks — under the platform
@@ -2369,8 +2383,9 @@ class WebworkForgeCollaboration {
 /// Builds the module's D11 store factory. The desktop one unless a test says
 /// otherwise — the same builder the standalone root calls, so the two desktop
 /// hosts cannot drift into two refusal policies.
-typedef WebworkForgeAnnotationStores =
-    TomAnnotationStoreFactory Function(WebworkForgeCollaboration collaboration);
+typedef WebworkForgeAnnotationStores = TomAnnotationStoreFactory Function(
+  WebworkForgeCollaboration collaboration,
+);
 
 /// The production [WebworkForgeAnnotationStores]: `tom_webwork_desktop`'s
 /// factory over the module's transports.

@@ -496,9 +496,13 @@ class WebworkTabs extends ChangeNotifier {
     switch (tab) {
       case WebworkTab():
         final section = workspace.sectionAt(tab.target);
+        final dirty = workspace.isDirty(tab.documentLocator);
         editor.describe(
           title: section?.headline ?? tab.sectionId,
-          dirty: workspace.isDirty(tab.documentLocator),
+          // D4 §4.3: whether the unsaved work is kept on the device, beside
+          // the dirty dot.
+          extension: dirty ? unsavedNoteOf?.call(tab.documentLocator) : null,
+          dirty: dirty,
         );
       case WebworkFileTab():
         editor.describe(title: tab.name);
@@ -509,6 +513,10 @@ class WebworkTabs extends ChangeNotifier {
         editor.describe(title: textScope.text('tabs.settingsEditor.title'));
     }
   }
+
+  /// What a dirty document's tab says about its unsaved work — kept on this
+  /// device or not (D4 §4.3) — or null to say nothing (set by the app).
+  String? Function(String locator)? unsavedNoteOf;
 
   /// The title of a view tab, from its registered view (set by the app).
   String Function(WebworkViewTab tab)? describeView;

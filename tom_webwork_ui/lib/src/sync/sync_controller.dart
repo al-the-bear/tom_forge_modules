@@ -9,11 +9,13 @@
 library;
 
 import 'package:tom_core_sync/tom_core_sync.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
-import 'package:tom_annotations_ui/tom_annotations_ui.dart' show TomAnnotationSyncLoop;
+import 'package:tom_annotations_ui/tom_annotations_ui.dart'
+    show TomAnnotationSyncLoop;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 /// One sync unit's conflicts, with the locator that identifies them.
@@ -350,11 +352,11 @@ class WebworkAggregateSyncStatus {
   /// workspace where something is always dirty, ranking dirty higher would mean
   /// the activity indicator never once appears.
   static int _severity(TomSyncState state) => switch (state) {
-        TomSyncState.clean => 0,
-        TomSyncState.dirty => 1,
-        TomSyncState.syncing => 2,
-        TomSyncState.conflicted => 3,
-      };
+    TomSyncState.clean => 0,
+    TomSyncState.dirty => 1,
+    TomSyncState.syncing => 2,
+    TomSyncState.conflicted => 3,
+  };
 }
 
 /// Binds the D4 shell to the D28 loop.
@@ -439,8 +441,8 @@ class WebworkSyncController extends ChangeNotifier
   /// the failures" is not a configuration anyone should be able to reach by
   /// forgetting an argument.
   WebworkSyncController.unsynced({this.documentStore, this.persistSettings})
-      : scheduler = null,
-        journal = null;
+    : scheduler = null,
+      journal = null;
 
   /// Whether this workspace has a sync loop at all.
   bool get isSyncing => scheduler != null;
@@ -503,6 +505,25 @@ class WebworkSyncController extends ChangeNotifier
     final store = documentStore;
     if (store == null) return null;
     return trackUnit(WebworkDocumentSyncUnit(store: store, open: open));
+  }
+
+  /// What a background pull merged out of [locator]'s document and left for
+  /// the next push to keep in `.history/` (D28 §5): an explicit save, which
+  /// does not run through the loop's push, takes it along
+  /// (`WebworkLifecycleController.save`'s `extraHistory`) and then calls
+  /// [historyDelivered].
+  Map<String, WebworkSection> pendingHistoryFor(String locator) =>
+      switch (scheduler?.engineFor(locator)?.unit) {
+        final WebworkDocumentSyncUnit unit => unit.pendingHistory,
+        _ => const {},
+      };
+
+  /// The [pendingHistoryFor] [locator] reached `.history/` with a save.
+  void historyDelivered(String locator) {
+    if (scheduler?.engineFor(locator)?.unit
+        case final WebworkDocumentSyncUnit unit) {
+      unit.historyDelivered();
+    }
   }
 
   /// Puts any D28 §9 sync unit under the loop — a document, or a folder's
@@ -709,26 +730,26 @@ class WebworkSyncController extends ChangeNotifier
   /// section anchor, and folding them together by anchor would discard comments
   /// nobody has read.
   ({List<TomSyncConflict> admit, List<TomSyncConflict> retire})
-      _reconcileRecords(
-    String locator,
-    List<TomSyncConflict> incoming,
-  ) {
+  _reconcileRecords(String locator, List<TomSyncConflict> incoming) {
     final flagged = _statuses[locator]?.conflicts ?? const <TomSyncConflict>[];
     bool sectionScoped(TomSyncConflict c) => c is! TomAnnotationConflict;
     final admit = <TomSyncConflict>[];
     final retire = <TomSyncConflict>[];
     for (final conflict in incoming) {
       if (conflict is TomConflictRecord<WebworkSection>) {
-        final covered = flagged.any((held) =>
-            sectionScoped(held) && held.anchor == conflict.key);
+        final covered = flagged.any(
+          (held) => sectionScoped(held) && held.anchor == conflict.key,
+        );
         if (!covered) admit.add(conflict);
         continue;
       }
       admit.add(conflict);
       if (!sectionScoped(conflict)) continue;
-      retire.addAll(flagged.whereType<TomConflictRecord<WebworkSection>>().where(
-            (record) => record.key == conflict.anchor,
-          ));
+      retire.addAll(
+        flagged.whereType<TomConflictRecord<WebworkSection>>().where(
+          (record) => record.key == conflict.anchor,
+        ),
+      );
     }
     return (admit: admit, retire: retire);
   }
@@ -744,13 +765,13 @@ class WebworkSyncController extends ChangeNotifier
   /// Every flagged conflict in the workspace, grouped by document and in the
   /// order the merges found them.
   List<WebworkDocumentConflicts> get conflicts => [
-        for (final status in _statuses.values)
-          if (status.conflicts.isNotEmpty)
-            WebworkDocumentConflicts(
-              locator: status.locator,
-              conflicts: status.conflicts,
-            ),
-      ];
+    for (final status in _statuses.values)
+      if (status.conflicts.isNotEmpty)
+        WebworkDocumentConflicts(
+          locator: status.locator,
+          conflicts: status.conflicts,
+        ),
+  ];
 
   /// Discards a flagged conflict once the D5 §5 merge view has resolved it —
   /// one section when [sectionId] is given, all of [locator]'s otherwise.
@@ -830,10 +851,7 @@ class WebworkSyncController extends ChangeNotifier
   }
 
   /// [_retireSynthesized] for one record rather than one anchor.
-  void _retireSynthesizedRecord(
-    String locator,
-    TomSyncConflict resolved,
-  ) {
+  void _retireSynthesizedRecord(String locator, TomSyncConflict resolved) {
     final prior = _statuses[locator];
     if (prior == null) return;
     _rewriteSynthesized(prior, [
@@ -869,8 +887,7 @@ class WebworkSyncController extends ChangeNotifier
   // ── Per-file keys (D28 §9, constraint 7) ────────────────────────────────
 
   /// Whether any tracked container is waiting for its key.
-  bool get needsKey =>
-      _statuses.values.any((status) => status.needsKey);
+  bool get needsKey => _statuses.values.any((status) => status.needsKey);
 
   /// Whether any document has a commit on the wire right now.
   ///
@@ -942,9 +959,9 @@ class WebworkSyncController extends ChangeNotifier
   /// allows every KDBX file its own key, so a workspace with three locked
   /// containers needs three prompts and the shell has to know which.
   List<String> get keyRequiredLocators => [
-        for (final status in _statuses.values)
-          if (status.needsKey) status.locator,
-      ];
+    for (final status in _statuses.values)
+      if (status.needsKey) status.locator,
+  ];
 
   /// Releases [locator]'s loop once the W11 prompt has registered its key with
   /// the `TomKdbxKeyProvider`, and cycles immediately.
@@ -987,10 +1004,12 @@ class WebworkSyncController extends ChangeNotifier
     adoptSettings(settings);
     final persist = persistSettings;
     if (persist == null) return;
-    unawaited(persist(settings).then((stored) {
-      _settingsPersisted = stored;
-      notifyListeners();
-    }));
+    unawaited(
+      persist(settings).then((stored) {
+        _settingsPersisted = stored;
+        notifyListeners();
+      }),
+    );
   }
 
   bool? _settingsPersisted;
@@ -1032,11 +1051,10 @@ class WebworkSyncController extends ChangeNotifier
     return null;
   }
 
-  WebworkAggregateSyncStatus get aggregate =>
-      WebworkAggregateSyncStatus.from(
-        _statuses.values,
-        schedulerDeferredUntil: scheduler?.deferredUntil,
-      );
+  WebworkAggregateSyncStatus get aggregate => WebworkAggregateSyncStatus.from(
+    _statuses.values,
+    schedulerDeferredUntil: scheduler?.deferredUntil,
+  );
 
   /// True once [dispose] has run.
   ///

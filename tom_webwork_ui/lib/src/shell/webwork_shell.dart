@@ -1,4 +1,5 @@
 import 'package:tom_annotations_ui/tom_annotations_ui.dart';
+
 import 'dart:async';
 
 import 'dart:ui' show AppExitResponse;
@@ -68,8 +69,16 @@ class _WebworkShellState extends State<WebworkShell> {
   /// Here because this is the shell's one permanent widget and the prompts
   /// need a navigator. Desktop platforms route a quit request through it; a
   /// browser tab has no exit request to intercept, so there it is inert.
-  late final AppLifecycleListener _exit =
-      AppLifecycleListener(onExitRequested: _onExitRequested);
+  ///
+  /// It also writes every pending local copy when the app is hidden (D4
+  /// §4.3): a browser tab moved to the background or closed, a phone app
+  /// sent away — after which the operating system may end it without asking.
+  late final AppLifecycleListener _exit = AppLifecycleListener(
+    onExitRequested: _onExitRequested,
+    onHide: _flushLocalCopies,
+  );
+
+  void _flushLocalCopies() => unawaited(_app?.autosave?.flush());
 
   /// A second quit request while the first one's prompts are open is answered
   /// "not now": the first request is the one the user is answering.
@@ -239,24 +248,24 @@ class _WebworkShellState extends State<WebworkShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || ai.pendingNotice != message) return;
       tomShowNotice(
-          ScaffoldMessenger.maybeOf(context),
-          kind: 'ai',
-          message: message,
-          key: const Key('webwork-ai-notice'),
-          // Times out although it carries Install: the status line's AI
-          // indicator offers Install for as long as the server is missing,
-          // and a notice that stays covers that line.
-          // The one shut gate the app can open itself — the AI
-          // server is not installed — offers that action beside the sentence.
-          // The dialog it opens says what Install downloads before anything
-          // is downloaded.
-          action: ai.needsServerInstall
-              ? SnackBarAction(
-                  key: const Key('webwork-ai-notice-install'),
-                  label: 'Install…',
-                  onPressed: () => showWebworkAiInstallDialog(context, ai),
-                )
-              : null,
+        ScaffoldMessenger.maybeOf(context),
+        kind: 'ai',
+        message: message,
+        key: const Key('webwork-ai-notice'),
+        // Times out although it carries Install: the status line's AI
+        // indicator offers Install for as long as the server is missing,
+        // and a notice that stays covers that line.
+        // The one shut gate the app can open itself — the AI
+        // server is not installed — offers that action beside the sentence.
+        // The dialog it opens says what Install downloads before anything
+        // is downloaded.
+        action: ai.needsServerInstall
+            ? SnackBarAction(
+                key: const Key('webwork-ai-notice-install'),
+                label: 'Install…',
+                onPressed: () => showWebworkAiInstallDialog(context, ai),
+              )
+            : null,
       );
       ai.clearNotice();
     });
@@ -323,20 +332,20 @@ class _WebworkShellState extends State<WebworkShell> {
 
   @override
   Widget build(BuildContext context) => Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        onKeyEvent: _onKey,
-        child: Focus(
-          autofocus: true,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final size = Size(constraints.maxWidth, constraints.maxHeight);
-              return switch (webworkLayoutModeFor(size)) {
-                WebworkLayoutMode.desktop => const WebworkDesktopShell(),
-                WebworkLayoutMode.phone => const WebworkPhoneShell(),
-              };
-            },
-          ),
-        ),
-      );
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: _onKey,
+    child: Focus(
+      autofocus: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = Size(constraints.maxWidth, constraints.maxHeight);
+          return switch (webworkLayoutModeFor(size)) {
+            WebworkLayoutMode.desktop => const WebworkDesktopShell(),
+            WebworkLayoutMode.phone => const WebworkPhoneShell(),
+          };
+        },
+      ),
+    ),
+  );
 }

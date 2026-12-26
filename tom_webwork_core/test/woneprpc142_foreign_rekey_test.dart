@@ -35,22 +35,26 @@ Credentials _key(String passphrase) =>
 
 WebworkDocument _doc() {
   final d = WebworkDocument(rootId: idRoot);
-  d.attachSection(WebworkSection(
-    id: idRoot,
-    headline: 'Handbook',
-    type: WebworkBodyKind.container,
-    created: t0,
-    updated: t0,
-    children: [WebworkChild(ref: WebworkRef(sectionId: idIntro))],
-  ));
-  d.attachSection(WebworkSection(
-    id: idIntro,
-    headline: 'Introduction',
-    type: WebworkBodyKind.richtext,
-    created: t0,
-    updated: t0,
-    content: {'text': 'before the re-key'},
-  ));
+  d.attachSection(
+    WebworkSection(
+      id: idRoot,
+      headline: 'Handbook',
+      type: WebworkBodyKind.container,
+      created: t0,
+      updated: t0,
+      children: [WebworkChild(ref: WebworkRef(sectionId: idIntro))],
+    ),
+  );
+  d.attachSection(
+    WebworkSection(
+      id: idIntro,
+      headline: 'Introduction',
+      type: WebworkBodyKind.richtext,
+      created: t0,
+      updated: t0,
+      content: {'text': 'before the re-key'},
+    ),
+  );
   return d;
 }
 
@@ -89,6 +93,7 @@ void main() {
   late TomKdbxKeyProvider keys;
   late WebworkDocumentStore store;
   late WebworkOpenDocument open;
+  late WebworkDocumentSyncUnit unit;
   late TomSyncEngine engine;
 
   final oldKey = _key('old passphrase');
@@ -106,10 +111,8 @@ void main() {
     );
     open = WebworkOpenDocument(locator: locator, document: _doc());
     await store.save(open, now: t0);
-    engine = TomSyncEngine(
-      unit: WebworkDocumentSyncUnit(store: store, open: open),
-      journal: TomMemoryCommitJournal(),
-    );
+    unit = WebworkDocumentSyncUnit(store: store, open: open);
+    engine = TomSyncEngine(unit: unit, journal: TomMemoryCommitJournal());
   });
 
   tearDown(() async {
@@ -118,51 +121,70 @@ void main() {
   });
 
   test(
-      'WONEPRPC142-1: a container re-keyed elsewhere blocks the next cycle '
-      'with "the default key was rejected", and nothing is written [0929]',
-      () async {
-    final headBefore = open.head;
-    await _foreignRekey(remote, oldKey, newKey);
-    final commitsBefore = remote.commits.length;
+    'WONEPRPC142-1: a container re-keyed elsewhere blocks the next cycle '
+    'with "the default key was rejected", and nothing is written [0929]',
+    () async {
+      final headBefore = open.head;
+      await _foreignRekey(remote, oldKey, newKey);
+      final commitsBefore = remote.commits.length;
 
-    final status = await engine.syncNow();
+      final status = await engine.syncNow();
 
-    expect(status.lastError, isA<TomKeyRequiredException>());
-    expect(status.keyRequiredReason, 'the default key was rejected');
-    expect(engine.needsKey, isTrue);
-    expect(status.offline, isFalse, reason: 'the bytes arrived; the key failed');
-    expect(open.head, headBefore);
-    expect(remote.commits.length, commitsBefore,
-        reason: 'a device that cannot open the container must not write it');
-  });
+      expect(status.lastError, isA<TomKeyRequiredException>());
+      expect(status.keyRequiredReason, 'the default key was rejected');
+      expect(engine.needsKey, isTrue);
+      expect(
+        status.offline,
+        isFalse,
+        reason: 'the bytes arrived; the key failed',
+      );
+      expect(open.head, headBefore);
+      expect(
+        remote.commits.length,
+        commitsBefore,
+        reason: 'a device that cannot open the container must not write it',
+      );
+    },
+  );
 
   test(
-      'WONEPRPC142-2: the new key releases the loop, and this device\'s next '
-      'save keeps the foreign key rather than restoring its own [0929]',
-      () async {
-    await _foreignRekey(remote, oldKey, newKey);
-    await engine.syncNow();
-    expect(engine.needsKey, isTrue);
+    'WONEPRPC142-2: the new key releases the loop, and this device\'s next '
+    'save keeps the foreign key rather than restoring its own [0929]',
+    () async {
+      await _foreignRekey(remote, oldKey, newKey);
+      await engine.syncNow();
+      expect(engine.needsKey, isTrue);
 
-    // What W11 does once the user types the new passphrase.
-    keys.setKeyFor(locator, newKey);
-    final released = await engine.keySupplied();
-    expect(engine.needsKey, isFalse);
-    expect(released.lastError, isNull);
-    expect(open.head, remote.headOf(locator));
+      // What W11 does once the user types the new passphrase.
+      keys.setKeyFor(locator, newKey);
+      final released = await engine.keySupplied();
+      expect(engine.needsKey, isFalse);
+      expect(released.lastError, isNull);
+      expect(open.head, remote.headOf(locator));
 
-    // A local edit after the release, published by the loop.
-    open.document.updateContent(idIntro, {'text': 'after the re-key'});
-    final pushed = await engine.syncNow();
-    expect(pushed.state, TomSyncState.clean);
+      // A local edit after the release, saved and published by the loop.
+      open.document.updateContent(idIntro, {'text': 'after the re-key'});
+      unit.requestSave();
+      final pushed = await engine.syncNow();
+      expect(pushed.state, TomSyncState.clean);
 
-    expect(await _opensWith(remote, newKey), isTrue,
-        reason: 'the re-key is the user\'s decision, made in another app');
-    expect(await _opensWith(remote, oldKey), isFalse,
-        reason: 'a save must never silently re-key the file back to this '
-            'device\'s default');
-    final reopened = await store.open(locator);
-    expect(reopened.document.sections[idIntro]!.content['text'],
-        'after the re-key');
-  });
+      expect(
+        await _opensWith(remote, newKey),
+        isTrue,
+        reason: 'the re-key is the user\'s decision, made in another app',
+      );
+      expect(
+        await _opensWith(remote, oldKey),
+        isFalse,
+        reason:
+            'a save must never silently re-key the file back to this '
+            'device\'s default',
+      );
+      final reopened = await store.open(locator);
+      expect(
+        reopened.document.sections[idIntro]!.content['text'],
+        'after the re-key',
+      );
+    },
+  );
 }

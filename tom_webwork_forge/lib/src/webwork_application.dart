@@ -65,11 +65,12 @@ class WebworkApplicationView extends ForgeView {
 }
 
 /// The lifecycle of the Webwork full-screen application: asked to close —
-/// and so asked when Forge quits — it objects with what
-/// [webworkWorkAtRiskReason] finds (unsaved documents and file tabs, changes
-/// not yet sent, annotations not yet delivered). The shell inside Forge does
-/// not guard the exit itself ([WebworkShell.guardsExit] false), so Forge's one
-/// quit dialog is the only question.
+/// and so asked when Forge quits — it writes the local copies of the unsaved
+/// documents (D4 §4.3) and objects with what [webworkWorkAtRiskReason] finds
+/// (unsaved documents and file tabs, changes not yet sent, annotations not
+/// yet delivered). The shell inside Forge does not guard the exit itself
+/// ([WebworkShell.guardsExit] false), so Forge's one quit dialog is the only
+/// question.
 class WebworkApplicationLifecycle extends ForgeApplicationLifecycle {
   WebworkApplicationLifecycle(this.state);
 
@@ -79,7 +80,10 @@ class WebworkApplicationLifecycle extends ForgeApplicationLifecycle {
   @override
   Future<String?> closing(ForgeApplication application) async {
     final app = state.value;
-    return app == null ? null : webworkWorkAtRiskReason(app);
+    if (app == null) return null;
+    // D4 §4.3: the unsaved work is on the device before Forge may quit.
+    await webworkKeepUnsavedOnDevice(app);
+    return webworkWorkAtRiskReason(app);
   }
 }
 

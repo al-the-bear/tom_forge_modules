@@ -25,7 +25,9 @@ import 'open_flow.dart';
 import '../merge/merge_view.dart';
 import '../shell/app_state.dart';
 import '../shell/dialogs.dart';
+
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
+
 import '../texts/resolve_text.dart';
 
 /// The serializer's warnings that the pre-save dialog did **not** already make.
@@ -157,11 +159,17 @@ Future<WebworkSaveResult?> runWebworkSaveDocument(
     locator: open.locator,
     action: () async {
       try {
-        return await app.lifecycle.save(
+        // D28 §5: what a background pull merged out goes to `.history/`
+        // with this save, the one push the user asked for.
+        final saved = await app.lifecycle.save(
           open,
           onProgress: (progress) =>
               app.sync.reportCommitProgress(open.locator, progress),
+          extraHistory: app.sync.pendingHistoryFor(open.locator),
         );
+        app.sync.historyDelivered(open.locator);
+        app.autosave?.saved(open.locator);
+        return saved;
       } finally {
         app.sync.reportCommitProgress(open.locator, null);
       }

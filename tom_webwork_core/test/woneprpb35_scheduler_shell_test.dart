@@ -40,22 +40,26 @@ String altLocator(int n) => 'alt:/library/alt$n.webwork';
 
 WebworkDocument seedDoc() {
   final doc = WebworkDocument(rootId: idRoot);
-  doc.attachSection(WebworkSection(
-    id: idRoot,
-    headline: 'Handbook',
-    type: WebworkBodyKind.container,
-    created: t0,
-    updated: t0,
-    children: [WebworkChild(ref: WebworkRef(sectionId: idIntro))],
-  ));
-  doc.attachSection(WebworkSection(
-    id: idIntro,
-    headline: 'Introduction',
-    type: WebworkBodyKind.richtext,
-    created: t0,
-    updated: t0,
-    content: {'text': 'original'},
-  ));
+  doc.attachSection(
+    WebworkSection(
+      id: idRoot,
+      headline: 'Handbook',
+      type: WebworkBodyKind.container,
+      created: t0,
+      updated: t0,
+      children: [WebworkChild(ref: WebworkRef(sectionId: idIntro))],
+    ),
+  );
+  doc.attachSection(
+    WebworkSection(
+      id: idIntro,
+      headline: 'Introduction',
+      type: WebworkBodyKind.richtext,
+      created: t0,
+      updated: t0,
+      content: {'text': 'original'},
+    ),
+  );
   return doc;
 }
 
@@ -95,6 +99,7 @@ class Shell {
   final TomSyncScheduler scheduler;
   final Map<String, TomSyncEngine> engines = {};
   final Map<String, WebworkOpenDocument> opens = {};
+  final Map<String, WebworkDocumentSyncUnit> units = {};
 
   static DateTime now = t0;
 
@@ -115,8 +120,7 @@ class Shell {
     final alt = AltStorage(altRemote);
     final store = WebworkDocumentStore(backends: [mem, alt]);
     final scheduler = TomSyncScheduler(clock: () => now);
-    final shell =
-        Shell._(mem, alt, memRemote, altRemote, store, scheduler);
+    final shell = Shell._(mem, alt, memRemote, altRemote, store, scheduler);
     for (var n = 1; n <= documents; n++) {
       await shell.openDocument(memLocator(n));
     }
@@ -132,10 +136,9 @@ class Shell {
   Future<TomSyncEngine> openDocument(String locator) async {
     final open = WebworkOpenDocument(locator: locator, document: seedDoc());
     await store.save(open, now: t0);
-    final engine = TomSyncEngine(
-      unit: WebworkDocumentSyncUnit(store: store, open: open),
-      journal: TomMemoryCommitJournal(),
-    );
+    final unit = WebworkDocumentSyncUnit(store: store, open: open);
+    final engine = TomSyncEngine(unit: unit, journal: TomMemoryCommitJournal());
+    units[locator] = unit;
     opens[locator] = open;
     engines[locator] = engine;
     scheduler.add(engine);
@@ -147,15 +150,21 @@ class Shell {
     await scheduler.remove(locator);
     await engines.remove(locator)?.dispose();
     opens.remove(locator);
+    units.remove(locator);
   }
 
   TomSyncEngine engine(String locator) => engines[locator]!;
 
+  /// Edits [locator]'s document and saves it, as the user's Save does: only
+  /// a saved state is pushed (D28 §3).
   void edit(String locator, String body, {required DateTime when}) {
     final doc = opens[locator]!.document;
-    doc.updateContent(
-        idIntro, {...doc.sections[idIntro]!.content, 'text': body});
+    doc.updateContent(idIntro, {
+      ...doc.sections[idIntro]!.content,
+      'text': body,
+    });
     restateSection(doc, idIntro, updated: when);
+    units[locator]!.requestSave();
   }
 
   void resetCounts() {
@@ -198,18 +207,23 @@ TomMemoryStorage _viewOf(TomMemoryRemote remote, String locator) =>
 
 void main() {
   group('A: the timer follows membership', () {
-    test(
-        'B35-1: a started scheduler with no open documents arms no timer '
+    test('B35-1: a started scheduler with no open documents arms no timer '
         '[0905]', () async {
       final shell = await Shell.of();
       addTearDown(shell.dispose);
 
       shell.scheduler.start();
 
-      expect(shell.scheduler.isRunning, isTrue,
-          reason: 'the shell has asked for the loop');
-      expect(shell.scheduler.isPolling, isFalse,
-          reason: 'an empty workspace would wake up only to find nothing');
+      expect(
+        shell.scheduler.isRunning,
+        isTrue,
+        reason: 'the shell has asked for the loop',
+      );
+      expect(
+        shell.scheduler.isPolling,
+        isFalse,
+        reason: 'an empty workspace would wake up only to find nothing',
+      );
     });
 
     test('B35-2: the first open arms the timer and the last close disarms it '
@@ -225,19 +239,28 @@ void main() {
       expect(shell.scheduler.isPolling, isTrue);
 
       await shell.closeDocument(memLocator(1));
-      expect(shell.scheduler.isPolling, isTrue,
-          reason: 'one document is still open');
+      expect(
+        shell.scheduler.isPolling,
+        isTrue,
+        reason: 'one document is still open',
+      );
 
       await shell.closeDocument(memLocator(2));
-      expect(shell.scheduler.isPolling, isFalse,
-          reason: 'nothing left to drive');
-      expect(shell.scheduler.isRunning, isTrue,
-          reason: 'the shell never withdrew its request for the loop — '
-              'reopening a document must arm the timer again');
+      expect(
+        shell.scheduler.isPolling,
+        isFalse,
+        reason: 'nothing left to drive',
+      );
+      expect(
+        shell.scheduler.isRunning,
+        isTrue,
+        reason:
+            'the shell never withdrew its request for the loop — '
+            'reopening a document must arm the timer again',
+      );
     });
 
-    test(
-        'B35-3: twelve open documents are one timer and one request per tick, '
+    test('B35-3: twelve open documents are one timer and one request per tick, '
         'and no engine keeps a clock of its own [0905]', () async {
       final shell = await Shell.of(documents: 12);
       addTearDown(shell.dispose);
@@ -246,17 +269,22 @@ void main() {
       await shell.scheduler.tick();
 
       expect(shell.mem.headsOfCalls, 1);
-      expect(shell.mem.headOfCalls, 0,
-          reason: 'no engine may fall back to its own head read');
-      expect(shell.mem.batches.single, hasLength(12),
-          reason: 'the one request answers for every open document');
+      expect(
+        shell.mem.headOfCalls,
+        0,
+        reason: 'no engine may fall back to its own head read',
+      );
+      expect(
+        shell.mem.batches.single,
+        hasLength(12),
+        reason: 'the one request answers for every open document',
+      );
       for (final engine in shell.engines.values) {
         expect(engine.isRunning, isFalse);
       }
     });
 
-    test(
-        'B35-4: a closed document stops costing requests — the batch shrinks '
+    test('B35-4: a closed document stops costing requests — the batch shrinks '
         '[0905]', () async {
       final shell = await Shell.of(documents: 4);
       addTearDown(shell.dispose);
@@ -281,8 +309,7 @@ void main() {
   });
 
   group('B: a refused batch reaches the engines it refused', () {
-    test(
-        'B35-6: every document on a throttled backend reports the wait, and '
+    test('B35-6: every document on a throttled backend reports the wait, and '
         'none reports an outage [0905]', () async {
       final shell = await Shell.of(documents: 3);
       addTearDown(shell.dispose);
@@ -292,18 +319,26 @@ void main() {
 
       for (final engine in shell.engines.values) {
         final status = engine.status;
-        expect(status.isRateLimited, isTrue,
-            reason: 'without this it would read "Synced" while nothing syncs');
+        expect(
+          status.isRateLimited,
+          isTrue,
+          reason: 'without this it would read "Synced" while nothing syncs',
+        );
         expect(status.rateLimitedUntil, at(30));
-        expect(status.offline, isFalse,
-            reason: 'the remote answered — in words, with a time');
-        expect(status.pendingCount, 0,
-            reason: 'nothing was built, so nothing is journaled');
+        expect(
+          status.offline,
+          isFalse,
+          reason: 'the remote answered — in words, with a time',
+        );
+        expect(
+          status.pendingCount,
+          0,
+          reason: 'nothing was built, so nothing is journaled',
+        );
       }
     });
 
-    test(
-        'B35-7: a quiet document that never cycles still has its wait retired '
+    test('B35-7: a quiet document that never cycles still has its wait retired '
         'when the quota returns [0905]', () async {
       final shell = await Shell.of(documents: 2);
       addTearDown(shell.dispose);
@@ -316,15 +351,18 @@ void main() {
       await shell.scheduler.tick();
 
       final status = shell.engine(memLocator(1)).status;
-      expect(status.isRateLimited, isFalse,
-          reason: 'a clean, unmoved document is never cycled, so the tick is '
-              'the only thing that can retire its wait');
+      expect(
+        status.isRateLimited,
+        isFalse,
+        reason:
+            'a clean, unmoved document is never cycled, so the tick is '
+            'the only thing that can retire its wait',
+      );
       expect(status.lastError, isNull);
       expect(status.state, TomSyncState.clean);
     });
 
-    test(
-        'B35-8: a throttled backend does not touch the engines of a healthy '
+    test('B35-8: a throttled backend does not touch the engines of a healthy '
         'one [0905]', () async {
       final shell = await Shell.of(documents: 2, altDocuments: 2);
       addTearDown(shell.dispose);
@@ -338,29 +376,38 @@ void main() {
     });
 
     test(
-        'B35-9: a document already offline is no longer offline once the batch '
-        'is refused for quota [0905]', () async {
-      final shell = await Shell.of(documents: 1);
-      addTearDown(shell.dispose);
-      final locator = memLocator(1);
-      shell.edit(locator, 'work at risk', when: at(1));
-      shell.mem.goOffline();
-      await shell.engine(locator).syncNow();
-      expect(shell.engine(locator).status.offline, isTrue);
+      'B35-9: a document already offline is no longer offline once the batch '
+      'is refused for quota [0905]',
+      () async {
+        final shell = await Shell.of(documents: 1);
+        addTearDown(shell.dispose);
+        final locator = memLocator(1);
+        shell.edit(locator, 'work at risk', when: at(1));
+        shell.mem.goOffline();
+        await shell.engine(locator).syncNow();
+        expect(shell.engine(locator).status.offline, isTrue);
 
-      // The transport comes back and immediately refuses us for quota.
-      shell.mem.writesFail = false;
-      shell.mem.rateLimitedUntil = at(30);
-      await shell.scheduler.tick();
+        // The transport comes back and immediately refuses us for quota.
+        shell.mem.writesFail = false;
+        shell.mem.rateLimitedUntil = at(30);
+        await shell.scheduler.tick();
 
-      final status = shell.engine(locator).status;
-      expect(status.offline, isFalse,
-          reason: 'the D28 §8 indicator tests offline first — a stale outage '
-              'would hide a remote that has just answered');
-      expect(status.rateLimitedUntil, at(30));
-      expect(status.pendingCount, 1,
-          reason: 'the journaled commit is still owed');
-    });
+        final status = shell.engine(locator).status;
+        expect(
+          status.offline,
+          isFalse,
+          reason:
+              'the D28 §8 indicator tests offline first — a stale outage '
+              'would hide a remote that has just answered',
+        );
+        expect(status.rateLimitedUntil, at(30));
+        expect(
+          status.pendingCount,
+          1,
+          reason: 'the journaled commit is still owed',
+        );
+      },
+    );
   });
 
   group('B\': an unreachable batch reaches the engines it could not ask', () {
@@ -369,8 +416,7 @@ void main() {
     // outage carries none — so the only thing that can clear it for a quiet
     // document is the next batch that succeeds.
 
-    test(
-        'B35-14: every document on an unreachable backend reports the outage, '
+    test('B35-14: every document on an unreachable backend reports the outage, '
         'and none reports a wait [0928]', () async {
       final shell = await Shell.of(documents: 3);
       addTearDown(shell.dispose);
@@ -380,23 +426,38 @@ void main() {
 
       for (final engine in shell.engines.values) {
         final status = engine.status;
-        expect(status.offline, isTrue,
-            reason: 'a quiet document never cycles, so the batch is the only '
-                'place this outage is ever met — without this it reads '
-                '"Synced" against a remote nobody has reached');
-        expect(status.isRateLimited, isFalse,
-            reason: 'nothing answered, so there is no instant to wait for');
-        expect(status.lastError, isA<TomStorageException>(),
-            reason: 'the verdict travels with its evidence');
-        expect(status.state, TomSyncState.clean,
-            reason: 'unreachable is a transport verdict, not local work');
-        expect(status.pendingCount, 0,
-            reason: 'nothing was built, so nothing is journaled');
+        expect(
+          status.offline,
+          isTrue,
+          reason:
+              'a quiet document never cycles, so the batch is the only '
+              'place this outage is ever met — without this it reads '
+              '"Synced" against a remote nobody has reached',
+        );
+        expect(
+          status.isRateLimited,
+          isFalse,
+          reason: 'nothing answered, so there is no instant to wait for',
+        );
+        expect(
+          status.lastError,
+          isA<TomStorageException>(),
+          reason: 'the verdict travels with its evidence',
+        );
+        expect(
+          status.state,
+          TomSyncState.clean,
+          reason: 'unreachable is a transport verdict, not local work',
+        );
+        expect(
+          status.pendingCount,
+          0,
+          reason: 'nothing was built, so nothing is journaled',
+        );
       }
     });
 
-    test(
-        'B35-15: a quiet document that never cycles has its outage retired by '
+    test('B35-15: a quiet document that never cycles has its outage retired by '
         'the next batch that succeeds [0928]', () async {
       final shell = await Shell.of(documents: 2);
       addTearDown(shell.dispose);
@@ -410,19 +471,26 @@ void main() {
       await shell.scheduler.tick();
 
       final status = shell.engine(memLocator(1)).status;
-      expect(status.offline, isFalse,
-          reason: 'an outage has no reset instant; the remote answering the '
-              'next batch is the only retraction a quiet document will ever '
-              'receive');
+      expect(
+        status.offline,
+        isFalse,
+        reason:
+            'an outage has no reset instant; the remote answering the '
+            'next batch is the only retraction a quiet document will ever '
+            'receive',
+      );
       expect(status.lastError, isNull);
       expect(status.state, TomSyncState.clean);
-      expect(shell.mem.headOfCalls, 0,
-          reason: 'retired without the document cycling — a cycle is the '
-              'request the batching exists not to spend');
+      expect(
+        shell.mem.headOfCalls,
+        0,
+        reason:
+            'retired without the document cycling — a cycle is the '
+            'request the batching exists not to spend',
+      );
     });
 
-    test(
-        'B35-16: an unreachable backend does not touch the engines of a '
+    test('B35-16: an unreachable backend does not touch the engines of a '
         'healthy one [0928]', () async {
       final shell = await Shell.of(documents: 2, altDocuments: 2);
       addTearDown(shell.dispose);
@@ -435,8 +503,7 @@ void main() {
       expect(shell.engine(altLocator(1)).status.lastError, isNull);
     });
 
-    test(
-        'B35-17: a document waiting out a quota is offline, not waiting, once '
+    test('B35-17: a document waiting out a quota is offline, not waiting, once '
         'the batch cannot reach the remote at all [0928]', () async {
       final shell = await Shell.of(documents: 1);
       addTearDown(shell.dispose);
@@ -453,15 +520,18 @@ void main() {
 
       final status = shell.engine(locator).status;
       expect(status.offline, isTrue);
-      expect(status.isRateLimited, isFalse,
-          reason: 'at most one transport verdict at a time — a stale wait '
-              'beside a fresh outage is the class of bug the total verdict '
-              'removed');
+      expect(
+        status.isRateLimited,
+        isFalse,
+        reason:
+            'at most one transport verdict at a time — a stale wait '
+            'beside a fresh outage is the class of bug the total verdict '
+            'removed',
+      );
       expect(status.rateLimitKind, isNull);
     });
 
-    test(
-        'B35-19: a refusal that states no instant still reads as a wait, '
+    test('B35-19: a refusal that states no instant still reads as a wait, '
         'until the next poll [0928]', () async {
       // `resetAt` is nullable on the exception. Before, the scheduler passed
       // it straight through, and a null reset was byte-for-byte the call that
@@ -479,29 +549,38 @@ void main() {
         clock: () => Shell.now,
       );
       addTearDown(engine.dispose);
-      final scheduler = TomSyncScheduler(clock: () => Shell.now)
-        ..add(engine);
+      final scheduler = TomSyncScheduler(clock: () => Shell.now)..add(engine);
       addTearDown(scheduler.dispose);
 
       await scheduler.tick();
 
       final status = engine.status;
-      expect(status.isRateLimited, isTrue,
-          reason: 'refused is refused, whether or not a time was stated');
-      expect(status.rateLimitedUntil, t0.add(engine.pollInterval),
-          reason: 'the loop re-polls at its own interval when no wait is '
-              'stated, so that is the instant to show');
+      expect(
+        status.isRateLimited,
+        isTrue,
+        reason: 'refused is refused, whether or not a time was stated',
+      );
+      expect(
+        status.rateLimitedUntil,
+        t0.add(engine.pollInterval),
+        reason:
+            'the loop re-polls at its own interval when no wait is '
+            'stated, so that is the instant to show',
+      );
       expect(status.offline, isFalse);
     });
 
-    test(
-        'B35-18: a document blocked on its key is not re-labelled offline by '
+    test('B35-18: a document blocked on its key is not re-labelled offline by '
         'an unreachable batch [0928]', () async {
       final shell = await Shell.of(documents: 1);
       addTearDown(shell.dispose);
       final locator = memLocator(1);
-      await otherDeviceEdits(shell.memRemote, locator, 'from elsewhere',
-          when: at(5));
+      await otherDeviceEdits(
+        shell.memRemote,
+        locator,
+        'from elsewhere',
+        when: at(5),
+      );
       shell.mem.keyRequiredReason = 'no key configured for this file';
       await shell.engine(locator).syncNow();
       expect(shell.engine(locator).status.needsKey, isTrue);
@@ -510,9 +589,13 @@ void main() {
       await shell.scheduler.tick();
 
       final status = shell.engine(locator).status;
-      expect(status.needsKey, isTrue,
-          reason: 'the key prompt is the one state a user can act on, and '
-              'the outage does not make the wrong key right');
+      expect(
+        status.needsKey,
+        isTrue,
+        reason:
+            'the key prompt is the one state a user can act on, and '
+            'the outage does not make the wrong key right',
+      );
       expect(status.offline, isFalse);
     });
   });
@@ -523,8 +606,7 @@ void main() {
     // backend's documents — including a local folder, which cannot rate-limit
     // anything.
 
-    test(
-        'C122-1: one backend refusing does not stop the next tick reaching '
+    test('C122-1: one backend refusing does not stop the next tick reaching '
         'the other [0928]', () async {
       final shell = await Shell.of(documents: 2, altDocuments: 2);
       addTearDown(shell.dispose);
@@ -533,15 +615,26 @@ void main() {
       shell.resetCounts();
 
       Shell.now = at(1);
-      await otherDeviceEdits(shell.altRemote, altLocator(1), 'moved elsewhere',
-          when: at(1));
+      await otherDeviceEdits(
+        shell.altRemote,
+        altLocator(1),
+        'moved elsewhere',
+        when: at(1),
+      );
       await shell.scheduler.tick();
 
-      expect(shell.alt.headsOfCalls, 1,
-          reason: 'the healthy backend is asked on every tick, as it would be '
-              'with no throttled neighbour at all');
-      expect(shell.mem.headsOfCalls, 0,
-          reason: 'the throttled one is not asked before its reset');
+      expect(
+        shell.alt.headsOfCalls,
+        1,
+        reason:
+            'the healthy backend is asked on every tick, as it would be '
+            'with no throttled neighbour at all',
+      );
+      expect(
+        shell.mem.headsOfCalls,
+        0,
+        reason: 'the throttled one is not asked before its reset',
+      );
       expect(
         shell.engine(altLocator(1)).status.lastSyncedAt,
         isNotNull,
@@ -549,8 +642,7 @@ void main() {
       );
     });
 
-    test(
-        'C122-2: `deferredUntil` reports the latest wait, so "paused until" '
+    test('C122-2: `deferredUntil` reports the latest wait, so "paused until" '
         'never promises a recovery that has not happened [0928]', () async {
       final shell = await Shell.of(documents: 1, altDocuments: 1);
       addTearDown(shell.dispose);
@@ -562,8 +654,7 @@ void main() {
       expect(shell.scheduler.deferredUntil, at(30));
     });
 
-    test(
-        'C122-3: the timer re-arms on the earliest wait, and on the poll '
+    test('C122-3: the timer re-arms on the earliest wait, and on the poll '
         'interval while any backend is healthy [0928]', () async {
       final shell = await Shell.of(documents: 1, altDocuments: 1);
       addTearDown(shell.dispose);
@@ -571,20 +662,25 @@ void main() {
       shell.alt.rateLimitedUntil = at(60);
       await shell.scheduler.tick();
 
-      expect(shell.scheduler.nextDelay, const Duration(minutes: 30),
-          reason: 'wake when the first backend is due, not the last');
+      expect(
+        shell.scheduler.nextDelay,
+        const Duration(minutes: 30),
+        reason: 'wake when the first backend is due, not the last',
+      );
 
       final healthy = await Shell.of(documents: 1, altDocuments: 1);
       addTearDown(healthy.dispose);
       healthy.mem.rateLimitedUntil = at(30);
       await healthy.scheduler.tick();
 
-      expect(healthy.scheduler.nextDelay, healthy.scheduler.pollInterval,
-          reason: 'a backend that is answering is due every interval');
+      expect(
+        healthy.scheduler.nextDelay,
+        healthy.scheduler.pollInterval,
+        reason: 'a backend that is answering is due every interval',
+      );
     });
 
-    test(
-        'C122-4: an expired wait is dropped, and the aggregate falls to the '
+    test('C122-4: an expired wait is dropped, and the aggregate falls to the '
         'next one still standing [0928]', () async {
       final shell = await Shell.of(documents: 1, altDocuments: 1);
       addTearDown(shell.dispose);
@@ -603,29 +699,35 @@ void main() {
     });
 
     test(
-        'C122-6: a document with local work on a waiting backend is not '
-        'cycled before the reset, while its healthy neighbour is [0928]',
-        () async {
-      final shell = await Shell.of(documents: 1, altDocuments: 1);
-      addTearDown(shell.dispose);
-      shell.mem.rateLimitedUntil = at(30);
-      await shell.scheduler.tick();
+      'C122-6: a document with local work on a waiting backend is not '
+      'cycled before the reset, while its healthy neighbour is [0928]',
+      () async {
+        final shell = await Shell.of(documents: 1, altDocuments: 1);
+        addTearDown(shell.dispose);
+        shell.mem.rateLimitedUntil = at(30);
+        await shell.scheduler.tick();
 
-      shell.edit(memLocator(1), 'waiting', when: at(1));
-      shell.edit(altLocator(1), 'going', when: at(1));
-      Shell.now = at(2);
-      shell.resetCounts();
-      await shell.scheduler.tick();
+        shell.edit(memLocator(1), 'waiting', when: at(1));
+        shell.edit(altLocator(1), 'going', when: at(1));
+        Shell.now = at(2);
+        shell.resetCounts();
+        await shell.scheduler.tick();
 
-      expect(shell.mem.headOfCalls, 0,
-          reason: 'every request before the reset is one more refusal');
-      expect(shell.engine(memLocator(1)).state, TomSyncState.dirty);
-      expect(shell.engine(altLocator(1)).state, TomSyncState.clean,
-          reason: 'the healthy backend pushed its edit on the same tick');
-    });
+        expect(
+          shell.mem.headOfCalls,
+          0,
+          reason: 'every request before the reset is one more refusal',
+        );
+        expect(shell.engine(memLocator(1)).state, TomSyncState.dirty);
+        expect(
+          shell.engine(altLocator(1)).state,
+          TomSyncState.clean,
+          reason: 'the healthy backend pushed its edit on the same tick',
+        );
+      },
+    );
 
-    test(
-        'C122-5: closing the last document on a throttled backend retires '
+    test('C122-5: closing the last document on a throttled backend retires '
         'that backend\'s wait [0928]', () async {
       final shell = await Shell.of(documents: 1, altDocuments: 1);
       addTearDown(shell.dispose);
@@ -635,9 +737,13 @@ void main() {
 
       await shell.closeDocument(memLocator(1));
 
-      expect(shell.scheduler.deferredUntil, isNull,
-          reason: 'no open document is waiting on it, so the status line '
-              'must not keep saying "paused"');
+      expect(
+        shell.scheduler.deferredUntil,
+        isNull,
+        reason:
+            'no open document is waiting on it, so the status line '
+            'must not keep saying "paused"',
+      );
       expect(shell.scheduler.nextDelay, shell.scheduler.pollInterval);
     });
   });
@@ -648,23 +754,32 @@ void main() {
     // remove, on the one path a user can repeat on demand.
 
     test(
-        'C123-1: Sync now over N documents on one backend is one head read and '
-        'N cycles [0928]', () async {
-      final shell = await Shell.of(documents: 4);
-      addTearDown(shell.dispose);
+      'C123-1: Sync now over N documents on one backend is one head read and '
+      'N cycles [0928]',
+      () async {
+        final shell = await Shell.of(documents: 4);
+        addTearDown(shell.dispose);
 
-      await shell.scheduler.syncAll();
+        await shell.scheduler.syncAll();
 
-      expect(shell.mem.headsOfCalls, 1);
-      expect(shell.mem.headOfCalls, 0,
-          reason: 'each cycle is handed the head the batch already read');
-      for (final engine in shell.engines.values) {
-        expect(engine.status.lastSyncedAt, isNotNull,
-            reason: 'a manual sync cycles every document, including a clean '
+        expect(shell.mem.headsOfCalls, 1);
+        expect(
+          shell.mem.headOfCalls,
+          0,
+          reason: 'each cycle is handed the head the batch already read',
+        );
+        for (final engine in shell.engines.values) {
+          expect(
+            engine.status.lastSyncedAt,
+            isNotNull,
+            reason:
+                'a manual sync cycles every document, including a clean '
                 'one — it is how a user asks to be told the truth about a '
-                'document they suspect is stale');
-      }
-    });
+                'document they suspect is stale',
+          );
+        }
+      },
+    );
 
     test('C123-2: two backends are one head read each [0928]', () async {
       final shell = await Shell.of(documents: 2, altDocuments: 3);
@@ -677,27 +792,32 @@ void main() {
       expect(shell.mem.headOfCalls + shell.alt.headOfCalls, 0);
     });
 
-    test(
-        'C123-3: a document outside the enabled targets, with sync disabled, '
+    test('C123-3: a document outside the enabled targets, with sync disabled, '
         'is still synced [0928]', () async {
       final shell = await Shell.of(documents: 1, altDocuments: 1);
       addTearDown(shell.dispose);
       shell.scheduler.applyPolicy(
-          WebworkSyncSettings(enabled: false, targets: {'alt:'}));
+        WebworkSyncSettings(enabled: false, targets: {'alt:'}),
+      );
 
       await shell.scheduler.tick();
-      expect(shell.mem.headsOfCalls + shell.alt.headsOfCalls, 0,
-          reason: 'the background loop honours the policy');
+      expect(
+        shell.mem.headsOfCalls + shell.alt.headsOfCalls,
+        0,
+        reason: 'the background loop honours the policy',
+      );
 
       await shell.scheduler.syncAll();
 
-      expect(shell.engine(memLocator(1)).status.lastSyncedAt, isNotNull,
-          reason: "a user's explicit request outranks a background policy");
+      expect(
+        shell.engine(memLocator(1)).status.lastSyncedAt,
+        isNotNull,
+        reason: "a user's explicit request outranks a background policy",
+      );
       expect(shell.mem.headsOfCalls, 1);
     });
 
-    test(
-        'C123-4: a refusal met during the manual read defers exactly as on '
+    test('C123-4: a refusal met during the manual read defers exactly as on '
         'the timer path, and cycles nothing on that backend [0928]', () async {
       final shell = await Shell.of(documents: 3, altDocuments: 1);
       addTearDown(shell.dispose);
@@ -707,18 +827,24 @@ void main() {
 
       expect(shell.scheduler.deferredUntil, at(30));
       expect(shell.mem.headsOfCalls, 1);
-      expect(shell.mem.headOfCalls, 0,
-          reason: 'every cycle would spend a request to be refused the same '
-              'way — one refusal, not four');
+      expect(
+        shell.mem.headOfCalls,
+        0,
+        reason:
+            'every cycle would spend a request to be refused the same '
+            'way — one refusal, not four',
+      );
       for (var n = 1; n <= 3; n++) {
         expect(shell.engine(memLocator(n)).status.rateLimitedUntil, at(30));
       }
-      expect(shell.engine(altLocator(1)).status.lastSyncedAt, isNotNull,
-          reason: 'the other backend is synced regardless');
+      expect(
+        shell.engine(altLocator(1)).status.lastSyncedAt,
+        isNotNull,
+        reason: 'the other backend is synced regardless',
+      );
     });
 
-    test(
-        'C123-5: pressing Sync now during a standing throttle asks once, and '
+    test('C123-5: pressing Sync now during a standing throttle asks once, and '
         'an answer retires the wait and syncs [0928]', () async {
       // A throttle, since woneprpd86: the one kind a manual pass asks
       // through. A quota's instant is the remote's own and a block's is
@@ -733,18 +859,22 @@ void main() {
 
       await shell.scheduler.syncAll();
 
-      expect(shell.mem.headsOfCalls, 1,
-          reason: 'the button asks through a throttle — the user asked');
-      expect(shell.scheduler.deferredUntil, isNull,
-          reason: 'the remote answered, so the wait is over');
+      expect(
+        shell.mem.headsOfCalls,
+        1,
+        reason: 'the button asks through a throttle — the user asked',
+      );
+      expect(
+        shell.scheduler.deferredUntil,
+        isNull,
+        reason: 'the remote answered, so the wait is over',
+      );
       expect(shell.engine(memLocator(1)).status.isRateLimited, isFalse);
       expect(shell.engine(memLocator(1)).status.lastSyncedAt, isNotNull);
     });
 
-    test(
-        'C123-6: on an unreachable backend a document with local work still '
-        'tries; a clean one spends nothing [0928]',
-        () async {
+    test('C123-6: on an unreachable backend a document with local work still '
+        'tries; a clean one spends nothing [0928]', () async {
       final shell = await Shell.of(documents: 2);
       addTearDown(shell.dispose);
       shell.edit(memLocator(1), 'queue me', when: at(1));
@@ -754,18 +884,25 @@ void main() {
       await shell.scheduler.syncAll();
 
       expect(shell.mem.headsOfCalls, 1);
-      expect(shell.mem.headOfCalls, 1,
-          reason: "exactly the dirty document's own attempt — the clean one "
-              'was told by the batch and has nothing to deliver');
+      expect(
+        shell.mem.headOfCalls,
+        1,
+        reason:
+            "exactly the dirty document's own attempt — the clean one "
+            'was told by the batch and has nothing to deliver',
+      );
       expect(shell.engine(memLocator(1)).status.offline, isTrue);
-      expect(shell.engine(memLocator(1)).state, TomSyncState.dirty,
-          reason: 'the edit is still owed; nothing was built, so nothing is '
-              'journaled until a read succeeds (C123-7)');
+      expect(
+        shell.engine(memLocator(1)).state,
+        TomSyncState.dirty,
+        reason:
+            'the edit is still owed; nothing was built, so nothing is '
+            'journaled until a read succeeds (C123-7)',
+      );
       expect(shell.engine(memLocator(2)).status.offline, isTrue);
     });
 
-    test(
-        'C123-7: when reads work and writes do not, Sync now journals the '
+    test('C123-7: when reads work and writes do not, Sync now journals the '
         'edit [0928]', () async {
       final shell = await Shell.of(documents: 2);
       addTearDown(shell.dispose);
@@ -775,15 +912,18 @@ void main() {
       await shell.scheduler.syncAll();
 
       expect(shell.mem.headsOfCalls, 1);
-      expect(shell.engine(memLocator(1)).status.pendingCount, 1,
-          reason: 'D3 §4 — the offline edit is journaled, which is what a '
-              'user pressing Sync now on a flaky connection most needs');
+      expect(
+        shell.engine(memLocator(1)).status.pendingCount,
+        1,
+        reason:
+            'D3 §4 — the offline edit is journaled, which is what a '
+            'user pressing Sync now on a flaky connection most needs',
+      );
     });
   });
 
   group('C: the transport verdict is total', () {
-    test(
-        'B35-10: an outage followed by a quota refusal leaves exactly one '
+    test('B35-10: an outage followed by a quota refusal leaves exactly one '
         'verdict standing [0905]', () async {
       final shell = await Shell.of(documents: 1);
       addTearDown(shell.dispose);
@@ -803,8 +943,7 @@ void main() {
       expect(status.needsKey, isFalse);
     });
 
-    test(
-        'B35-11: a quota refusal followed by a clean cycle clears both the '
+    test('B35-11: a quota refusal followed by a clean cycle clears both the '
         'wait and its evidence [0905]', () async {
       final shell = await Shell.of(documents: 1);
       addTearDown(shell.dispose);
@@ -820,49 +959,68 @@ void main() {
       final status = shell.engine(locator).status;
       expect(status.isRateLimited, isFalse);
       expect(status.offline, isFalse);
-      expect(status.lastError, isNull,
-          reason: 'evidence that outlives its verdict is worse than none');
+      expect(
+        status.lastError,
+        isNull,
+        reason: 'evidence that outlives its verdict is worse than none',
+      );
       expect(status.state, TomSyncState.clean);
     });
 
     test(
-        'B35-12: a journaled outage followed by a locked container reports the '
-        'key, not the outage [0905]', () async {
-      final shell = await Shell.of(documents: 1);
-      addTearDown(shell.dispose);
-      final locator = memLocator(1);
-      shell.edit(locator, 'local edit', when: at(1));
-      shell.mem.goOffline();
-      await shell.engine(locator).syncNow();
-      expect(shell.engine(locator).status.offline, isTrue);
-      expect(shell.engine(locator).status.pendingCount, 1);
+      'B35-12: a journaled outage followed by a locked container reports the '
+      'key, not the outage [0905]',
+      () async {
+        final shell = await Shell.of(documents: 1);
+        addTearDown(shell.dispose);
+        final locator = memLocator(1);
+        shell.edit(locator, 'local edit', when: at(1));
+        shell.mem.goOffline();
+        await shell.engine(locator).syncNow();
+        expect(shell.engine(locator).status.offline, isTrue);
+        expect(shell.engine(locator).status.pendingCount, 1);
 
-      // The transport is back, the remote has moved, and now the container
-      // will not open.
-      shell.mem.writesFail = false;
-      await otherDeviceEdits(shell.memRemote, locator, 'from elsewhere',
-          when: at(5));
-      shell.mem.keyRequiredReason = 'no key configured for this file';
-      await shell.engine(locator).syncNow();
+        // The transport is back, the remote has moved, and now the container
+        // will not open.
+        shell.mem.writesFail = false;
+        await otherDeviceEdits(
+          shell.memRemote,
+          locator,
+          'from elsewhere',
+          when: at(5),
+        );
+        shell.mem.keyRequiredReason = 'no key configured for this file';
+        await shell.engine(locator).syncNow();
 
-      final status = shell.engine(locator).status;
-      expect(status.needsKey, isTrue);
-      expect(status.offline, isFalse,
-          reason: 'the bytes arrived perfectly — telling the user to check '
-              'their network would send them after the wrong problem');
-      expect(status.isRateLimited, isFalse);
-      expect(status.pendingCount, 1,
-          reason: 'D3 §4 — the queued commit outlives the key prompt');
-    });
+        final status = shell.engine(locator).status;
+        expect(status.needsKey, isTrue);
+        expect(
+          status.offline,
+          isFalse,
+          reason:
+              'the bytes arrived perfectly — telling the user to check '
+              'their network would send them after the wrong problem',
+        );
+        expect(status.isRateLimited, isFalse);
+        expect(
+          status.pendingCount,
+          1,
+          reason: 'D3 §4 — the queued commit outlives the key prompt',
+        );
+      },
+    );
 
-    test(
-        'B35-13: supplying the key clears the block and the cycle settles '
+    test('B35-13: supplying the key clears the block and the cycle settles '
         '[0905]', () async {
       final shell = await Shell.of(documents: 1);
       addTearDown(shell.dispose);
       final locator = memLocator(1);
-      await otherDeviceEdits(shell.memRemote, locator, 'from elsewhere',
-          when: at(5));
+      await otherDeviceEdits(
+        shell.memRemote,
+        locator,
+        'from elsewhere',
+        when: at(5),
+      );
       shell.mem.keyRequiredReason = 'no key configured for this file';
       await shell.engine(locator).syncNow();
       expect(shell.engine(locator).status.needsKey, isTrue);
@@ -874,8 +1032,10 @@ void main() {
       expect(status.needsKey, isFalse);
       expect(status.offline, isFalse);
       expect(status.lastError, isNull);
-      expect(shell.opens[locator]!.document.sections[idIntro]!.content['text'],
-          'from elsewhere');
+      expect(
+        shell.opens[locator]!.document.sections[idIntro]!.content['text'],
+        'from elsewhere',
+      );
     });
   });
 }

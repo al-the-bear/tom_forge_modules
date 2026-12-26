@@ -1249,6 +1249,28 @@ part the migration changed is rewritten through the ordinary save, which puts
 the pre-migration bytes in `.history/<uuid>/` (mode a) or the entry's history
 (mode b) first.
 
+## Device-local copies (D4 §4.3, D3 §1.1)
+
+`storage/local_copies.dart`. `WebworkLocalCopies` keeps, on a medium outside
+the cache, the copy of every document with unsaved changes that the autosave
+writes (`tom_webwork_ui`'s `WebworkAutosave`): `local-copies/` beside
+`device.webwork.yaml` on the desktop (`webworkLocalCopiesFolder`), the
+IndexedDB store `webwork.localCopies` in the browser
+(`webworkLocalCopiesBrowserStore`). A copy is the document in its own
+container form, written by its own codec — **encrypted as the document is**
+(a KDBX document's copy is a KDBX container under the document's key; a folder
+bundle's copy is a ZIP of the same bundle; a plaintext copy holds no password
+section) — from a clone, so the working document stays dirty and keeps its
+version. Beside it the stored state it was made on top of (`.base`, skipped
+for a document never stored) and a record (`locator`, `head`, `writtenAt`),
+each written through a temporary file and named by a hash of the locator.
+
+`applyTo` three-way merges a copy into the document as storage holds it now,
+against the copy's own base when another device saved in between, and answers
+the conflicts. `drop` follows a successful save, Discard or Start fresh;
+`setAside` keeps a copy that cannot be read (until `dropSetAside`, Start
+fresh); `locators` lists the copies.
+
 ## The asset store (D21 §3)
 
 A document's embedded graphics live in `WebworkDocument.assets`, a
@@ -1614,6 +1636,15 @@ The loop is `tom_core_sync`'s: `TomSyncEngine` (one per unit),
 `WebworkSyncSettings`, the D3 §1.2 `sync` group, implements. What is Webwork's
 is its two units, `WebworkDocumentSyncUnit` and `TomCollaborationSyncUnit`.
 
+**A document is pushed only when the user saves it** (D28 §3, D4 §4.3). An
+edit makes a document unsaved — its device-local copy keeps it — but not
+`dirty`: `WebworkDocumentSyncUnit.hasLocalChanges` turns true only through
+`requestSave()` (or a push that failed and must be retried), so for an unsaved
+document the cycle only pulls and merges into the working copy, whose losers
+wait in `pendingHistory` for the next save (`historyDelivered()` once it took
+them). The shell's explicit save is the store's own CAS save, itself one
+cycle; it carries that history.
+
 What the D28 loop converges is a **sync unit**, not a document. §9's sentence is
 *"each open document (and each collaboration sidecar) is an independent sync
 unit… the collaboration file syncs by the **same loop**"*, and the word doing the
@@ -1903,6 +1934,7 @@ map is **data**: nothing is interpolated into a sentence on the way in.
 | `ai.session.failed` | warn | the AI session manager | A session's isolate stopped or failed without being asked to (§12.4): `session`, `reason` |
 | `ai.trail.write_failed` | warn | `LlmTrailFileWriter` (`tom_llm`), through `webworkTrailLog` | A session's trail file could not be written (D13 §12.6), once per episode — the trail carries on in memory: `path`, `error` (its type) |
 | `ai.unavailable` | warn | the AI controller | The §8 gate closed: `reason` |
+| `webwork.autosave.failed` | warn | the autosave (`tom_webwork_ui`'s `WebworkAutosave`) | A document's device-local copy could not be written (D4 §4.3); the next change tries again: `locator`, `error` (its type) |
 | `ai.transport.unmapped` | debug | the AI session manager | A far end sent a message type D13 §12.3 does not map, logged once per run by its type alone: `transport`, `type` |
 | `ai.node.resolved` | info / warn | the desktop root | The Node search the standalone transport runs on finished: `executable` and `version` (null when none at or above the floor was found — then warn), `setting` (`ai.nodePath`, when set), `path` (the entries searched), `looked` (every place and its outcome), `report` (the gate's sentence fragment) |
 | `settings.container.locked`, `settings.container.unreadable` | warn | the desktop root; `unreadable` also the browser root, when IndexedDB cannot be asked whether the container exists | The D3 §1.4 settings container would not open: `locator`, `reason` (the browser root: `error`, the failure's type) |

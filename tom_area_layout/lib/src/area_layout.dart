@@ -223,6 +223,8 @@ class TomAreaLayout extends StatelessWidget {
   static Key overlayKey(TomAreaPanel panel) =>
       ValueKey('tom.area.overlay.${panel.name}');
   static const Key overlayBarrierKey = ValueKey('tom.area.overlay.barrier');
+  static Key dirtyKey(ForgeEditor editor) =>
+      ValueKey('tom.area.dirty.${editor.uri}');
   static Key homeAreaKey(ForgeEditor editor) =>
       ValueKey('tom.area.homeArea.${editor.uri}');
 
@@ -2047,20 +2049,27 @@ class _EditorTab extends StatelessWidget {
                   ),
                 ),
               ),
-              ValueListenableBuilder<bool>(
-                valueListenable: editor.isDirty,
-                builder: (context, dirty, _) => dirty
-                    ? Padding(
-                        padding: const EdgeInsets.only(left: 6),
-                        child: Icon(
-                          Icons.circle,
-                          size: 8,
-                          semanticLabel: texts.text(
-                            'panes.modifiedIcon.semanticLabel',
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
+              // The dirty dot, with what the editor says about its unsaved
+              // work (`titleExtension`: "unsaved — kept on this device").
+              ListenableBuilder(
+                listenable: Listenable.merge([
+                  editor.isDirty,
+                  editor.titleExtension,
+                ]),
+                builder: (context, _) {
+                  if (!editor.isDirty.value) return const SizedBox.shrink();
+                  final note =
+                      editor.titleExtension.value ??
+                      texts.text('panes.modifiedIcon.semanticLabel');
+                  return Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Tooltip(
+                      key: TomAreaLayout.dirtyKey(editor),
+                      message: note,
+                      child: Icon(Icons.circle, size: 8, semanticLabel: note),
+                    ),
+                  );
+                },
               ),
               if (controller.homeAreaOfEditor(editor) case final home?
                   when homeGrade.isVisible)

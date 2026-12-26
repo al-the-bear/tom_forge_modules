@@ -31,6 +31,21 @@ class WebworkDeviceSettingsController extends ChangeNotifier {
   /// nothing past the session.
   Future<bool> Function(WebworkThemeMode? mode)? persistThemeOverride;
 
+  /// D4 §4.3: the time between the autosave's writes of the local copies
+  /// while editing goes on — the device key `autosaveInterval`, which the
+  /// root reads from the device file ([adoptAutosaveInterval]).
+  Duration get autosaveInterval => _autosaveInterval;
+  Duration _autosaveInterval = const Duration(
+    seconds: WebworkDeviceKeys.defaultAutosaveSeconds,
+  );
+
+  /// Takes the autosave interval the device file states.
+  void adoptAutosaveInterval(Duration interval) {
+    if (_autosaveInterval == interval) return;
+    _autosaveInterval = interval;
+    notifyListeners();
+  }
+
   /// This device's theme, or null when the roaming theme applies.
   WebworkThemeMode? get themeOverride => _themeOverride;
   WebworkThemeMode? _themeOverride;

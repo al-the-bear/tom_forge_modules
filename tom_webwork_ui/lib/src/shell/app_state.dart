@@ -1,10 +1,13 @@
 import 'package:tom_annotations_ui/tom_annotations_ui.dart';
+
 import '../collaboration/block_selection.dart';
+
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_query/tom_query.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart' show TomTodoAgentOffers;
 import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -40,6 +43,9 @@ import 'section_editor_grade.dart' show webworkSectionEditorGrade;
 import '../controller/workspace_controller.dart';
 import '../files/workspace_seam.dart';
 import '../keys/key_controller.dart';
+import '../lifecycle/autosave.dart';
+import '../lifecycle/unsaved_dialogs.dart'
+    show webworkUnreadableCopyMessage, webworkUnsavedNote;
 import '../lifecycle/lifecycle_controller.dart';
 import '../lifecycle/referenced_documents.dart';
 import '../navigation/explorer_controller.dart';
@@ -58,13 +64,18 @@ import 'shell_actions.dart';
 import '../actions/sheet_shift_flow.dart';
 import '../structure/section_picker.dart';
 import 'panels/settings_navigator.dart';
+
 import 'package:tom_webwork_export/tom_webwork_export.dart';
+
 import '../texts/resolve_text.dart';
 import '../tabs/kit_api.dart';
 import '../tabs/tab_editor.dart' show WebworkTabHistory;
 import '../tabs/tabs.dart';
+
 import 'package:tom_forge_kit/tom_forge_kit.dart'
     show DefaultKitApi, ForgeKitApi;
+
+import 'status_line.dart' show webworkDocumentDisplayName;
 
 /// The composition root the shell widgets read from: the workspace state, the
 /// document lifecycle, the key flow, the content-view registry, and the derived
@@ -698,7 +709,8 @@ class WebworkAppState extends ChangeNotifier
       ..addListener(_onTabsChanged)
       ..describeView = ((tab) => paneViews[tab.viewId]?.title(tab) ?? tab.path)
       ..fileDirty = ((tab) => workspaceHost?.isDirty(tab) ?? false)
-      ..historyOf = _historyOf;
+      ..historyOf = _historyOf
+      ..unsavedNoteOf = unsavedNoteOf;
     TomAuthorization.addListener(_onGradesChanged);
     this.preferences.addListener(_onPreferencesChanged);
     this.sync.addListener(_onSyncChanged);
@@ -723,7 +735,58 @@ class WebworkAppState extends ChangeNotifier
           message: message,
         );
     richText.addListener(notifyListeners);
+    // D28 §8: what applying a local copy on open could not settle is flagged
+    // as a sync merge's conflicts are.
+    lifecycle
+      ..onLocalCopyConflicts = this.sync.recordConflicts
+      ..onLocalCopyUnreadable = _reportUnreadableCopy;
+    autosave?.failing.addListener(_onAutosaveFailing);
     _syncIndex();
+  }
+
+  /// The autosave of the local copies of documents with unsaved changes
+  /// (D4 §4.3), or null when the root keeps none
+  /// (`WebworkLifecycleController.localCopies`). Nothing here saves to a
+  /// document's storage: only Save and Save all do.
+  late final WebworkAutosave? autosave = switch (lifecycle.localCopies) {
+    null => null,
+    final copies => WebworkAutosave(
+      copies: copies,
+      handleOf: workspace.handleFor,
+      interval: () => device.autosaveInterval,
+      diagnostics: diagnostics,
+    ),
+  };
+
+  /// What a document's unsaved work is, for its tab and the status line (D4
+  /// §4.3): "unsaved — kept on this device" where the autosave keeps it,
+  /// "unsaved — not kept on this device" while its writes fail, null where
+  /// the app keeps no local copies.
+  String? unsavedNoteOf(String locator) {
+    final keeping = autosave;
+    if (keeping == null) return null;
+    return webworkUnsavedNote(kept: !keeping.failing.value.contains(locator));
+  }
+
+  void _onAutosaveFailing() {
+    tabs.refresh();
+    notifyListeners();
+  }
+
+  /// Says that [locator]'s local copy could not be read: the stored document
+  /// opened without it, and the copy is kept aside until Start fresh (D4
+  /// §4.3). Logged with the error's type only (D3 §7.1).
+  void _reportUnreadableCopy(String locator, Object error) {
+    final notice = TomDiagnosticNotice(
+      operation: 'webwork.localCopy.unreadable',
+      level: TomDiagnosticLevel.warn,
+      fields: {'locator': locator, 'error': error.runtimeType.toString()},
+      message: webworkUnreadableCopyMessage(
+        webworkDocumentDisplayName(locator),
+      ),
+    );
+    diagnostics.log(notice.event);
+    reportNotice(notice);
   }
 
   /// The D35 §6 audit trail of every agent tool call made in this process.
@@ -815,7 +878,12 @@ class WebworkAppState extends ChangeNotifier
   Future<WebworkSaveResult?> _saveForScript(String locator) async {
     final open = workspace.handleFor(locator);
     if (open == null) return null;
-    final result = await lifecycle.save(open);
+    final result = await lifecycle.save(
+      open,
+      extraHistory: sync.pendingHistoryFor(locator),
+    );
+    sync.historyDelivered(locator);
+    autosave?.saved(locator);
     workspace.documentSaved(locator);
     if (result.conflicts.isNotEmpty) {
       sync.recordConflicts(locator, result.conflicts);
@@ -1248,6 +1316,8 @@ class WebworkAppState extends ChangeNotifier
     for (final locator in departed) {
       search.removeDocument(locator);
       _documentStates.remove(locator)?.dispose();
+      // Its local copy stays: the unsaved work comes back on the next open.
+      autosave?.forget(locator);
       sheetEngines.unfollow(locator);
       unawaited(sync.untrack(locator));
       unawaited(annotations?.release(locator) ?? Future.value());
@@ -1352,6 +1422,14 @@ class WebworkAppState extends ChangeNotifier
       ..items = _buildItemIndex(locator, document)
       ..events = _buildEventIndex(locator, document);
     _bindShellReactions(locator, document);
+    // D4 §4.3: every change but a load keeps the local copy current — a
+    // remote change merged into an unsaved document becomes part of the
+    // unsaved work.
+    if (autosave case final autosave?) {
+      state.autosaveFeed = document.changes.listen((event) {
+        if (event.origin != WebworkChangeOrigin.load) autosave.changed(locator);
+      });
+    }
   }
 
   /// (Re-)opens [locator]'s search subscription against [_followedDefaults].
@@ -1541,6 +1619,8 @@ class WebworkAppState extends ChangeNotifier
     // The controller's own state only; the **host** belongs to whoever built
     // it (D32 §1.2, and the resident worker isolate it holds).
     scripts.dispose();
+    autosave?.failing.removeListener(_onAutosaveFailing);
+    autosave?.dispose();
     for (final state in _documentStates.values) {
       state.dispose();
     }

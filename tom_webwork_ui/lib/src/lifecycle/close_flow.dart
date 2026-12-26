@@ -23,7 +23,9 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../controller/workspace_controller.dart';
 import '../shell/app_state.dart';
 import '../shell/dialogs.dart';
+import '../shell/status_line.dart' show webworkDocumentDisplayName;
 import 'save_flow.dart';
+import 'unsaved_dialogs.dart';
 
 /// The names D4 §4.5's prompt lists for [document]'s unsaved sections, in
 /// document order.
@@ -75,12 +77,16 @@ Future<bool> _settle(BuildContext context, String locator) async {
   if (document == null || !document.dirty) return true;
   final choice = await _ask(context, app, locator, document);
   if (!context.mounted) return false;
-  return switch (choice) {
-    WebworkDirtyChoice.cancel => false,
-    WebworkDirtyChoice.discard => true,
-    WebworkDirtyChoice.save =>
-      await runWebworkSaveDocument(context, locator) != null,
-  };
+  switch (choice) {
+    case WebworkDirtyChoice.cancel:
+      return false;
+    case WebworkDirtyChoice.discard:
+      // D4 §4.3: discarded work leaves the device too.
+      await app.autosave?.discard(locator);
+      return true;
+    case WebworkDirtyChoice.save:
+      return await runWebworkSaveDocument(context, locator) != null;
+  }
 }
 
 /// Closes [tab], guarding the document it
@@ -141,6 +147,7 @@ Future<bool> webworkMayCloseTab(
     case WebworkDirtyChoice.cancel:
       return false;
     case WebworkDirtyChoice.discard:
+      await app.autosave?.discard(locator);
       workspace.closeDocument(locator);
       return true;
     case WebworkDirtyChoice.save:
@@ -163,6 +170,10 @@ Future<bool> runWebworkCloseDocument(
 /// Saves every open dirty document with the Save button's own steps
 /// (D4 §2.4 save-all). Returns how many were saved.
 ///
+/// The unsaved documents of every area are listed first and saved once the
+/// user confirms (D4 §4.3): Save all is what sends work kept on this device
+/// to the documents' storage.
+///
 /// The set is taken once, before the first save: a document dirtied while the
 /// run is waiting on a dialog is the user's next change, not this command's.
 /// A document the user declines to save (strip warning, key prompt) is left
@@ -172,8 +183,16 @@ Future<bool> runWebworkCloseDocument(
 Future<int> runWebworkSaveAll(BuildContext context) async {
   final app = WebworkAppState.of(context);
   final workspace = app.workspace;
+  final dirty = workspace.dirtyDocuments.toList();
+  if (dirty.isNotEmpty &&
+      !await showWebworkSaveAllDialog(
+        context,
+        documents: [for (final l in dirty) webworkDocumentDisplayName(l)],
+      )) {
+    return 0;
+  }
   var saved = 0;
-  for (final locator in workspace.dirtyDocuments.toList()) {
+  for (final locator in dirty) {
     if (!context.mounted) break;
     if (await runWebworkSaveDocument(context, locator) != null) saved++;
   }
@@ -185,9 +204,10 @@ Future<int> runWebworkSaveAll(BuildContext context) async {
   return saved;
 }
 
-/// Whether leaving now would put work at risk: an unsaved document, a commit
-/// the D3 §4 journal has not delivered, or an annotation the D11 §7.3 queue
-/// has not. The one question a host with no dialogs of its own can ask — a
+/// Whether leaving now would put work at risk: an unsaved document the app
+/// keeps no local copy of (D4 §4.3: one it keeps comes back), a commit the
+/// D3 §4 journal has not delivered, or an annotation the D11 §7.3 queue has
+/// not. The one question a host with no dialogs of its own can ask — a
 /// browser tab's `beforeunload` — where [runWebworkExitGuard] asks the two
 /// halves separately.
 bool webworkWorkAtRisk(WebworkAppState app) =>
@@ -199,7 +219,14 @@ bool webworkWorkAtRisk(WebworkAppState app) =>
 /// `closing`) shows for Webwork.
 String? webworkWorkAtRiskReason(WebworkAppState app) {
   String count(int n, String one, String many) => n == 1 ? one : '$n $many';
-  final documents = app.workspace.dirtyDocuments.length;
+  // Unsaved documents whose changes the device keeps are not at risk; those
+  // whose copies cannot be written are.
+  final keeping = app.autosave;
+  final documents = keeping == null
+      ? app.workspace.dirtyDocuments.length
+      : app.workspace.dirtyDocuments
+            .where(keeping.failing.value.contains)
+            .length;
   final files = app.workspaceHost?.dirtyFiles.length ?? 0;
   final commits = app.sync.aggregate.pendingCount;
   final annotations = app.annotations?.offlineFailureCount ?? 0;
@@ -219,18 +246,58 @@ String? webworkWorkAtRiskReason(WebworkAppState app) {
   return lines.isEmpty ? null : lines.join(' ');
 }
 
-/// Whether the app may exit (D4 §4.5).
+/// Writes the local copy of every document that is still unsaved, now (D4
+/// §4.3): what a quit does before the app goes, so quitting never loses
+/// unsaved work. Nothing where the app keeps no local copies.
+Future<void> webworkKeepUnsavedOnDevice(WebworkAppState app) async {
+  final autosave = app.autosave;
+  if (autosave == null) return;
+  await Future.wait([
+    for (final locator in app.workspace.dirtyDocuments)
+      autosave.writeNow(locator),
+  ]);
+  await autosave.flush();
+}
+
+/// Whether the app may exit (D4 §4.5, §4.3).
 ///
-/// First every dirty document is settled as a close would settle it; a cancel,
-/// or a save that did not happen, keeps the app running. Then, separately,
+/// Where the app keeps unsaved work on the device (its autosave), quitting
+/// loses nothing: one question lists the unsaved documents and offers to
+/// save them now, saying they are kept and come back; quitting writes their
+/// local copies first. Without it, every dirty document is settled as a
+/// close would settle it. A cancel, or a save that did not happen, keeps the
+/// app running. Then, separately,
 /// work that is saved but not yet delivered is named — the D3 §4 commit
 /// journal and the D11 §7.3 annotation queue — and the user may leave anyway,
 /// because both survive the restart.
 Future<bool> runWebworkExitGuard(BuildContext context) async {
   final app = WebworkAppState.of(context);
-  for (final locator in app.workspace.dirtyDocuments.toList()) {
-    if (!context.mounted) return false;
-    if (!await _settle(context, locator)) return false;
+  final dirty = app.workspace.dirtyDocuments.toList();
+  final autosave = app.autosave;
+  if (autosave != null) {
+    if (dirty.isNotEmpty) {
+      final choice = await showWebworkQuitUnsavedDialog(
+        context,
+        documents: [for (final l in dirty) webworkDocumentDisplayName(l)],
+      );
+      if (choice == WebworkQuitChoice.cancel || !context.mounted) {
+        return false;
+      }
+      if (choice == WebworkQuitChoice.saveNow) {
+        for (final locator in dirty) {
+          if (!context.mounted) return false;
+          if (await runWebworkSaveDocument(context, locator) == null) {
+            return false;
+          }
+        }
+      }
+    }
+    await webworkKeepUnsavedOnDevice(app);
+  } else {
+    for (final locator in dirty) {
+      if (!context.mounted) return false;
+      if (!await _settle(context, locator)) return false;
+    }
   }
   // D36 §6.2: quitting lists dirty file tabs with the dirty documents.
   final host = app.workspaceHost;

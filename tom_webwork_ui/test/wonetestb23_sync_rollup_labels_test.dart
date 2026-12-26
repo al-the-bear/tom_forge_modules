@@ -5,6 +5,7 @@ library;
 
 import 'package:tom_sync_ui/tom_sync_ui.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
+
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+
 import 'support/status_line_host.dart';
 
 const idRoot = '00000000-0000-4000-8000-0000000b2300';
@@ -23,11 +25,7 @@ const locA = 'mem:/library/a.webwork';
 const locB = 'mem:/library/b.webwork';
 final DateTime now = DateTime.utc(2026, 10, 19, 12);
 
-TomSyncStatus _status(
-  String locator,
-  TomSyncState state, {
-  int pending = 0,
-}) =>
+TomSyncStatus _status(String locator, TomSyncState state, {int pending = 0}) =>
     TomSyncStatus(
       locator: locator,
       state: state,
@@ -60,30 +58,38 @@ class _QuietStorage extends TomStorage {
       throw TomStorageException(locator, 'unreachable');
 
   @override
-  Future<String> commit(String locator, TomChangeset changeset,
-          {String? expectedHead,
-          String? message,
-          TomCommitProgressSink? onProgress}) async =>
-      throw TomStorageException(locator, 'unreachable');
+  Future<String> commit(
+    String locator,
+    TomChangeset changeset, {
+    String? expectedHead,
+    String? message,
+    TomCommitProgressSink? onProgress,
+  }) async => throw TomStorageException(locator, 'unreachable');
 
   @override
   Future<void> delete(String locator) async {}
 }
 
 WebworkOpenDocument _opened(String locator) => WebworkOpenDocument(
-      locator: locator,
-      head: 'h0',
-      document: WebworkDocument.of(rootId: idRoot, sections: [
-        WebworkSection(
-            id: idRoot, headline: 'Root', type: WebworkBodyKind.container),
-        WebworkSection(
-          id: idIntro,
-          headline: 'Intro',
-          type: WebworkBodyKind.richtext,
-          content: {'text': 'live'},
-        ),
-      ]),
-    );
+  locator: locator,
+  head: 'h0',
+  document: WebworkDocument.of(
+    rootId: idRoot,
+    sections: [
+      WebworkSection(
+        id: idRoot,
+        headline: 'Root',
+        type: WebworkBodyKind.container,
+      ),
+      WebworkSection(
+        id: idIntro,
+        headline: 'Intro',
+        type: WebworkBodyKind.richtext,
+        content: {'text': 'live'},
+      ),
+    ],
+  ),
+);
 
 WebworkAppState _state() {
   final keys = WebworkKeyController(
@@ -106,25 +112,29 @@ WebworkAppState _state() {
 }
 
 String _label(WidgetTester tester, String key) => tester
-    .widget<Text>(find.descendant(
-      of: find.byKey(Key(key)),
-      matching: find.byType(Text),
-    ))
+    .widget<Text>(
+      find.descendant(of: find.byKey(Key(key)), matching: find.byType(Text)),
+    )
     .data!;
+
+/// The explicit Save as the sync loop sees it (D28 §3): the document's
+/// current state is the one it pushes.
+void saveFor(WebworkSyncController sync, String locator) =>
+    (sync.scheduler!.engineFor(locator)!.unit as WebworkDocumentSyncUnit)
+        .requestSave();
 
 void main() {
   group('WONETESTB23-P the labels', () {
     test('WONETESTB23-P1: a document says what it holds [1019]', () {
       expect(
-        webworkSyncPresentationForDocument(
-                _status(locA, TomSyncState.dirty))
+        webworkSyncPresentationForDocument(_status(locA, TomSyncState.dirty))
             .label,
         'Unsynced changes',
       );
       expect(
         webworkSyncPresentationForDocument(
-                _status(locA, TomSyncState.dirty, pending: 3))
-            .label,
+          _status(locA, TomSyncState.dirty, pending: 3),
+        ).label,
         '3 pending changes',
       );
     });
@@ -133,7 +143,8 @@ void main() {
         '[1019]', () {
       TomSyncPresentation of(List<TomSyncStatus> statuses) =>
           webworkSyncPresentationForWorkspace(
-              WebworkAggregateSyncStatus.from(statuses));
+            WebworkAggregateSyncStatus.from(statuses),
+          );
 
       final two = of([
         _status(locA, TomSyncState.dirty),
@@ -147,8 +158,11 @@ void main() {
         _status(locB, TomSyncState.clean),
       ]);
       expect(one.label, '1 document unsynced');
-      expect(one.label, isNot('Unsynced changes'),
-          reason: 'the document beside it already says that');
+      expect(
+        one.label,
+        isNot('Unsynced changes'),
+        reason: 'the document beside it already says that',
+      );
 
       // Pending changes stay in the tooltip: the label counts documents, so
       // a single dirty document's "3 pending changes" is not repeated either.
@@ -160,20 +174,22 @@ void main() {
       expect(queued.tooltip, contains('3 pending changes in all'));
     });
 
-    test('WONETESTB23-P3: a location rollup counts its documents too [1019]',
-        () {
-      final location = webworkSyncPresentationForLocation(
-        WebworkSyncLocationStatus(
-          location: 'mem:/library',
-          locators: const [locA, locB],
-          status: WebworkAggregateSyncStatus.from([
-            _status(locA, TomSyncState.dirty),
-            _status(locB, TomSyncState.dirty),
-          ]),
-        ),
-      );
-      expect(location.label, '2 documents unsynced');
-    });
+    test(
+      'WONETESTB23-P3: a location rollup counts its documents too [1019]',
+      () {
+        final location = webworkSyncPresentationForLocation(
+          WebworkSyncLocationStatus(
+            location: 'mem:/library',
+            locators: const [locA, locB],
+            status: WebworkAggregateSyncStatus.from([
+              _status(locA, TomSyncState.dirty),
+              _status(locB, TomSyncState.dirty),
+            ]),
+          ),
+        );
+        expect(location.label, '2 documents unsynced');
+      },
+    );
   });
 
   testWidgets('WONETESTB23-W1: with two unsynced documents open the status '
@@ -184,12 +200,14 @@ void main() {
     tester.view.physicalSize = const Size(1600, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: const Scaffold(body: SafeArea(child: StatusLineHost())),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WebworkAppScope(
+          state: state,
+          child: const Scaffold(body: SafeArea(child: StatusLineHost())),
+        ),
       ),
-    ));
+    );
     final a = _opened(locA);
     final b = _opened(locB);
     state.workspace
@@ -200,8 +218,11 @@ void main() {
 
     a.document.updateHeadline(idRoot, 'Edited A');
     b.document.updateHeadline(idRoot, 'Edited B');
-    // The relay is synchronous; the status reaches the controller over a
-    // stream, and the next frame paints it.
+    // Saved, not yet pushed (D28 §3). The save reaches the engines
+    // synchronously; the status reaches the controller over a stream, and
+    // the next frame paints it.
+    saveFor(state.sync, locA);
+    saveFor(state.sync, locB);
     await tester.pump();
     await tester.pump();
 

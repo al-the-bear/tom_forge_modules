@@ -156,7 +156,8 @@ implementation.
 
 - **What a device keeps, bound to a shell state** — `WebworkDesktopDeviceBinding`
   binds a `WebworkAppState` to a device settings file the way both desktop
-  roots do: this device's theme override (D4 §5), the AI trail panel, trail
+  roots do: this device's theme override (D4 §5), the autosave interval (D4
+  §4.3), the AI trail panel, trail
   files and sessions (D13 §12.5–§12.8, the trail directory resolved by the
   root's own rules), the D36 Workspace browser's roots, filters, presets and
   boards, and the pane layout (D4 §2.2), written as they change and restored

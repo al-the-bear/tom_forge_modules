@@ -169,6 +169,34 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   @visibleForTesting
   static const appearanceThemeModeKey = 'appearanceThemeMode';
 
+  /// D4 §4.3, D3 §1.1: seconds between writes of the local copies of
+  /// documents with unsaved changes while editing goes on.
+  static const autosaveIntervalKey = 'autosaveInterval';
+
+  /// [autosaveInterval]'s default, in seconds.
+  static const defaultAutosaveSeconds = 5;
+
+  /// [autosaveInterval]'s floor, in seconds.
+  static const minAutosaveSeconds = 1;
+
+  /// D4 §4.3: the time between the autosave's writes while editing goes on:
+  /// [autosaveIntervalKey] in seconds, [defaultAutosaveSeconds] when this
+  /// device states none or something that is no number, never below
+  /// [minAutosaveSeconds].
+  Duration get autosaveInterval {
+    final value = this[autosaveIntervalKey];
+    final seconds = value is num ? value.toDouble() : defaultAutosaveSeconds;
+    return Duration(
+      milliseconds:
+          (seconds < minAutosaveSeconds ? minAutosaveSeconds : seconds) *
+          1000 ~/
+          1,
+    );
+  }
+
+  set autosaveInterval(Duration? interval) => this[autosaveIntervalKey] =
+      interval == null ? null : interval.inMilliseconds / 1000;
+
   /// D34 §4.5: the formula backend id this device states, or null for the
   /// default (native). A value that is not a string states nothing.
   String? get formulaBackend {
@@ -224,8 +252,9 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   }
 
   set workspaceFilters(Map<String, Object?>? filters) =>
-      this[workspaceFiltersKey] =
-          (filters == null || filters.isEmpty) ? null : filters;
+      this[workspaceFiltersKey] = (filters == null || filters.isEmpty)
+      ? null
+      : filters;
 
   /// D36 §4.3: the user's presets as stored, or null.
   List<Object?>? get workspacePresets {
@@ -233,9 +262,8 @@ extension WebworkDeviceKeys on TomDeviceSettings {
     return value is List ? value.cast<Object?>() : null;
   }
 
-  set workspacePresets(List<Object?>? presets) =>
-      this[workspacePresetsKey] =
-          (presets == null || presets.isEmpty) ? null : presets;
+  set workspacePresets(List<Object?>? presets) => this[workspacePresetsKey] =
+      (presets == null || presets.isEmpty) ? null : presets;
 
   /// D36 §7.5: the todo-file boards as stored, or null.
   Map<String, Object?>? get workspaceBoards {
@@ -244,8 +272,9 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   }
 
   set workspaceBoards(Map<String, Object?>? boards) =>
-      this[workspaceBoardsKey] =
-          (boards == null || boards.isEmpty) ? null : boards;
+      this[workspaceBoardsKey] = (boards == null || boards.isEmpty)
+      ? null
+      : boards;
 
   /// D4 §3.2: the overlay cluster's corner, or null when this device states
   /// none and the default (lower right) applies. A value that names no corner
@@ -256,8 +285,10 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   }
 
   set overlayClusterCorner(String? corner) {
-    assert(corner == null || overlayClusterCorners.contains(corner),
-        'not a corner: $corner');
+    assert(
+      corner == null || overlayClusterCorners.contains(corner),
+      'not a corner: $corner',
+    );
     this[overlayClusterCornerKey] = corner;
   }
 
@@ -271,9 +302,9 @@ extension WebworkDeviceKeys on TomDeviceSettings {
 
   set overlayClusterArrangement(String? arrangement) {
     assert(
-        arrangement == null ||
-            overlayClusterArrangements.contains(arrangement),
-        'not an arrangement: $arrangement');
+      arrangement == null || overlayClusterArrangements.contains(arrangement),
+      'not an arrangement: $arrangement',
+    );
     this[overlayClusterArrangementKey] = arrangement;
   }
 
