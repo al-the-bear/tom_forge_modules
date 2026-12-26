@@ -1359,7 +1359,10 @@ center and resolves them when they end: sync conflicts, refusals and long
 offline spells, documents waiting for a key, a settings container or AI that
 needs setting up, local copies that cannot be written, annotations not
 delivered or whose block is gone, team annotations, failed script runs and
-appointments starting within `webworkAppointmentAlertLead`. A reminder's
+appointments whose alert has come — the appointment's own alerts (D9 §2.2),
+else the group's `appointmentAlerts` (`WebworkAppointmentAlertsSetting`,
+10 minutes by default), each alert its own entry, a later one replacing the
+one before (`WebworkNotificationKeys.appointmentAlert`). A reminder's
 Complete and Snooze go through `WebworkAppState.reminderActions`. The
 `notifications` settings group is `WebworkNotificationConfiguration`'s
 description; the roots hand the group to `notificationSettings` and bind the

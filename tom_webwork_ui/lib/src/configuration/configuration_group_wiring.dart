@@ -82,7 +82,8 @@ class _Touch extends ChangeNotifier {
 }
 
 /// A stream of [now] each time [source] changes, starting with the current
-/// answer.
+/// answer when it gains its first listener. A broadcast one (WONEPRPD20):
+/// cancelling it never waits on a source that is gone.
 Stream<ForgeStatusInfo> _follow(
   Listenable source,
   ForgeStatusInfo Function() now,
@@ -92,7 +93,7 @@ Stream<ForgeStatusInfo> _follow(
     if (!controller.isClosed) controller.add(now());
   }
 
-  controller = StreamController<ForgeStatusInfo>(
+  controller = StreamController<ForgeStatusInfo>.broadcast(
     onListen: () {
       source.addListener(tell);
       tell();

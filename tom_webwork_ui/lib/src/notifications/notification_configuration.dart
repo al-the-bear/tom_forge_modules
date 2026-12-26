@@ -6,8 +6,35 @@
 library;
 
 import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:tom_calendar_model/tom_calendar_model.dart'
+    show CalendarAlertLead;
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
+
+/// The alerts an appointment without its own comes with: leads `<n>m`,
+/// `<n>h`, `<n>d`, at most [CalendarAlertLead.maxAlerts] (D9 §2).
+class WebworkAppointmentAlertsSetting extends ForgeStringListSetting {
+  const WebworkAppointmentAlertsSetting({
+    required super.id,
+    required super.storage,
+    required super.label,
+    super.defaultValue,
+    super.help,
+  }) : super(itemPattern: r'\d{1,3}[mhd]');
+
+  @override
+  ForgeText? validate(List<String> value) {
+    final refused = super.validate(value);
+    if (refused != null) return refused;
+    if (value.length > CalendarAlertLead.maxAlerts) {
+      return const ForgeText.id(
+        'configuration.webworkNotificationsPanel.appointmentAlertsLimitMessage.text',
+        params: {'limit': CalendarAlertLead.maxAlerts},
+      );
+    }
+    return null;
+  }
+}
 
 /// The description of the `notifications` group.
 abstract final class WebworkNotificationConfiguration {
@@ -166,6 +193,22 @@ abstract final class WebworkNotificationConfiguration {
                 ),
                 defaultValue: WebworkNotificationSettings.defaultSnoozeSteps,
                 itemPattern: r'^(\d+[mhd]|tomorrow)$',
+              ),
+              const WebworkAppointmentAlertsSetting(
+                id: 'appointmentAlerts',
+                storage: ForgeSettingStorage(
+                  WebworkNotificationSettings.groupName,
+                  path: ['appointmentAlerts'],
+                  binding: binding,
+                ),
+                label: ForgeText.id(
+                  'configuration.webworkNotificationsPanel.appointmentAlertsField.label',
+                ),
+                help: ForgeText.id(
+                  'configuration.webworkNotificationsPanel.appointmentAlertsField.helper',
+                ),
+                defaultValue:
+                    WebworkNotificationSettings.defaultAppointmentAlerts,
               ),
               ForgeTimeSetting(
                 id: 'dateOnlyTime',

@@ -436,6 +436,7 @@
         "appPanelSwitch": {},
         "appSystemSwitch": {},
         "snoozeStepsField": {},
+        "appointmentAlertsField": {},
         "dateOnlyTimeField": {},
         "quietHoursFromField": {},
         "quietHoursToField": {},

@@ -1,7 +1,8 @@
 /// The D3 §1.2 `notifications` settings group (D4 §2.10): per source whether
 /// it shows in the right panel and raises system notifications, the snooze
-/// steps, the time a date-only reminder rings, quiet hours, per list whether
-/// it rings, and the bound of the device-local history.
+/// steps, the time a date-only reminder rings, the alerts an appointment
+/// without its own comes with, quiet hours, per list whether it rings, and
+/// the bound of the device-local history.
 ///
 /// Roaming — quiet hours and which lists ring are the person's, not the
 /// machine's — and never document state. A consumer of the settings store
@@ -11,6 +12,8 @@ library;
 
 import 'package:meta/meta.dart';
 import 'package:tom_basics/utilities.dart';
+import 'package:tom_calendar_model/tom_calendar_model.dart'
+    show CalendarAlertLead;
 import 'package:yaml/yaml.dart' as yaml;
 
 import '../model/errors.dart';
@@ -73,6 +76,7 @@ class WebworkNotificationSettings {
     this.sources = const {},
     this.snoozeSteps = defaultSnoozeSteps,
     this.dateOnlyTime = defaultDateOnlyTime,
+    this.appointmentAlerts = defaultAppointmentAlerts,
     this.quietHours,
     this.lists = const {},
     this.historyDays = defaultHistoryDays,
@@ -89,6 +93,10 @@ class WebworkNotificationSettings {
   /// Minutes after midnight a date-only reminder rings: 09:00.
   static const defaultDateOnlyTime = 9 * 60;
 
+  /// The alerts of an appointment that carries none of its own: one, 10
+  /// minutes before (D9 §2).
+  static const defaultAppointmentAlerts = ['10m'];
+
   static const defaultHistoryDays = 30;
   static const defaultHistoryEntries = 500;
 
@@ -102,6 +110,16 @@ class WebworkNotificationSettings {
 
   /// Minutes after midnight.
   final int dateOnlyTime;
+
+  /// How long before an appointment its alerts come when it carries none of
+  /// its own (`alerts` absent, D9 §2): each `<n>m`, `<n>h` or `<n>d`, at
+  /// most [CalendarAlertLead.maxAlerts], soonest first; empty rings none.
+  final List<String> appointmentAlerts;
+
+  /// [appointmentAlerts] as leads.
+  List<CalendarAlertLead> get appointmentAlertLeads => [
+    for (final a in appointmentAlerts) CalendarAlertLead.parse(a),
+  ];
 
   /// Null: no quiet hours.
   final WebworkQuietHours? quietHours;
@@ -156,6 +174,7 @@ class WebworkNotificationSettings {
   static const _keySources = 'sources';
   static const _keySnooze = 'snoozeSteps';
   static const _keyDateOnly = 'dateOnlyTime';
+  static const _keyAlerts = 'appointmentAlerts';
   static const _keyQuiet = 'quietHours';
   static const _keyLists = 'lists';
   static const _keyHistory = 'history';
@@ -163,6 +182,7 @@ class WebworkNotificationSettings {
     _keySources,
     _keySnooze,
     _keyDateOnly,
+    _keyAlerts,
     _keyQuiet,
     _keyLists,
     _keyHistory,
@@ -280,6 +300,26 @@ class WebworkNotificationSettings {
       return int.parse(match.group(1)!) * 60 + int.parse(match.group(2)!);
     }
 
+    var alerts = defaultAppointmentAlerts;
+    final rawAlerts = raw[_keyAlerts];
+    if (rawAlerts != null) {
+      final leads = rawAlerts is List
+          ? [for (final a in rawAlerts) CalendarAlertLead.tryParse('$a')]
+          : null;
+      if (leads == null ||
+          leads.contains(null) ||
+          leads.length > CalendarAlertLead.maxAlerts) {
+        throw WebworkFormatException(
+          'notifications.appointmentAlerts must be a list of at most '
+          '${CalendarAlertLead.maxAlerts} leads <n>m, <n>h or <n>d',
+          location: location,
+        );
+      }
+      alerts = [
+        for (final lead in CalendarAlertLead.canonical(leads.nonNulls))
+          lead.encode(),
+      ];
+    }
     final rawDateOnly = raw[_keyDateOnly];
     final dateOnly = rawDateOnly == null
         ? defaultDateOnlyTime
@@ -342,6 +382,7 @@ class WebworkNotificationSettings {
       sources: Map.unmodifiable(sources),
       snoozeSteps: List.unmodifiable(steps),
       dateOnlyTime: dateOnly,
+      appointmentAlerts: List.unmodifiable(alerts),
       quietHours: quiet,
       lists: Map.unmodifiable(lists),
       historyDays: days,
@@ -367,6 +408,8 @@ class WebworkNotificationSettings {
     if (!_sameList(snoozeSteps, defaultSnoozeSteps))
       _keySnooze: [...snoozeSteps],
     if (dateOnlyTime != defaultDateOnlyTime) _keyDateOnly: _hhmm(dateOnlyTime),
+    if (!_sameList(appointmentAlerts, defaultAppointmentAlerts))
+      _keyAlerts: [...appointmentAlerts],
     if (quietHours case final q?)
       _keyQuiet: {'from': _hhmm(q.from), 'to': _hhmm(q.to)},
     if (lists.isNotEmpty) _keyLists: {...lists},

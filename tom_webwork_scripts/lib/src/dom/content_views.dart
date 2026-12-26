@@ -957,6 +957,7 @@ class WebworkCalendarContentView extends WebworkContentView {
       createdIn: current.createdIn,
       recurrence: current.recurrence,
       exceptions: current.exceptions,
+      alerts: current.alerts,
     );
     _store(appointments);
   }

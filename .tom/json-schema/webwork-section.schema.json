@@ -664,6 +664,15 @@
                     },
                     "exceptions": {
                       "type": "array"
+                    },
+                    "alerts": {
+                      "type": "array",
+                      "maxItems": 5,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[0-9]{1,3}[mhd]$"
+                      },
+                      "description": "How long before the start each alert comes: minutes, hours or days (10m, 2h, 1d). Absent: the reader's default; empty: no alert."
                     }
                   },
                   "if": {

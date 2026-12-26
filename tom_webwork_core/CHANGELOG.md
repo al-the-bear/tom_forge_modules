@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The `notifications` group's `appointmentAlerts` (webwork 06_woneb16, D4 §2.10): the alerts an appointment without its own rings at, up to five leads `<n>m`, `<n>h`, `<n>d` (default `10m`; empty rings none), `WebworkNotificationSettings.appointmentAlertLeads`. A calendar section's appointments carry their own `alerts` (D9 §2.2, `tom_calendar_model` 0.4.0); the published section schema states them.
 - `WebworkSyncSettings.directions`: the documents that sync in one direction only, by locator, for the sync tile's map (webwork 06_woneb17).
 - The device key `outputBounds` (webwork 06_woneb8, D4 §2.11): per Output channel `{lines, bytes}`, `WebworkDeviceKeys.outputBoundFor`, `WebworkOutputBound.standard` (5 000 lines or 1 MiB).
 - Problems (webwork 06_woneb7, D4 §2.11): `WebworkProblems` with `WebworkProblem`, `WebworkProblemSource`, `WebworkProblemSeverity` and `WebworkProblemAnchor`, set per owner and source and replaced when a check runs again; `webworkDocumentProblems`, a document's own findings (unreadable parts, unresolved references and reference cycles, formula errors, missing item dependencies and dependency cycles); `WebworkItemOperations.missingDependencies`; `WebworkScriptProblem`.

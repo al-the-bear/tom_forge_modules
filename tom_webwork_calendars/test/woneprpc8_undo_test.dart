@@ -59,6 +59,11 @@ Widget host(WebworkSection section) => MaterialApp(
     );
 
 Future<void> save(WidgetTester tester) async {
+  // A focused field keeps itself in view: in the 800×600 test window the
+  // title field and Save no longer fit the dialog together, so the field
+  // lets go before the dialog scrolls to Save.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
   await tester.ensureVisible(find.byKey(const ValueKey('appointment-save')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('appointment-save')));

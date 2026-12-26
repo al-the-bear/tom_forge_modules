@@ -731,9 +731,30 @@ void main() {
       test('WONEBLCKA2-A7: Apple\'s placeholder alarm (ACTION:NONE) and the '
           'attendees are dropped with a report, once per name [1013]', () {
         final dropped = warnings(ICalendarWarningKind.droppedProperty);
-        for (final name in ['VALARM', 'ATTENDEE', 'ORGANIZER']) {
+        for (final name in ['ATTENDEE', 'ORGANIZER']) {
           expect(dropped.where((m) => m.contains(' $name ')), hasLength(1));
         }
+        // The placeholder is no alert (06_woneb16): reported as what it is.
+        expect(
+          dropped.where(
+            (m) => m.contains('is a placeholder that rings nothing'),
+          ),
+          isNotEmpty,
+        );
+        // Its display alarms are the events' alerts.
+        expect(
+          {
+            for (final e in r.events)
+              if (e.appointment.alerts != null)
+                e.appointment.title: [
+                  for (final a in e.appointment.alerts!) a.encode(),
+                ],
+          },
+          {
+            'Scrubbed event 5': ['14h'],
+            'Scrubbed event 9': ['15m'],
+          },
+        );
         expect(raw, contains('ACTION:NONE\r\nTRIGGER;VALUE=DATE-TIME:'));
       });
     });

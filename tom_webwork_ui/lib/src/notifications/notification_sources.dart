@@ -8,6 +8,8 @@ library;
 
 import 'dart:async';
 
+import 'package:tom_calendar_model/tom_calendar_model.dart'
+    show CalendarAlertLead, CalendarAppointment;
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'package:tom_core_storage/tom_core_storage.dart' show TomRateLimitKind;
 import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
@@ -24,10 +26,6 @@ import '../shell/status_line.dart' show webworkDocumentDisplayName;
 /// How long a document may be offline with unsynced work before it is an
 /// entry (D28 §8's "offline for long").
 const webworkOfflineLongAfter = Duration(minutes: 30);
-
-/// How long before an appointment starts its entry is raised. Appointments
-/// carry no alert of their own (D9); this is the alert every one gets.
-const webworkAppointmentAlertLead = Duration(minutes: 10);
 
 /// The name an entry gives a place: a document's display name, or a
 /// folder's last segment (an annotation store serves a folder).
@@ -58,8 +56,18 @@ abstract final class WebworkNotificationKeys {
       'anchorLost:$folder:$id';
   static String script(String locator, String sectionId, String runId) =>
       'script:$locator#$sectionId:$runId';
+
+  /// One occurrence of an appointment, the prefix of its alerts' keys.
   static String appointment(String locator, String id, DateTime start) =>
       'appointment:$locator:$id:${start.toUtc().toIso8601String()}';
+
+  /// One alert of an occurrence: [lead] before its start.
+  static String appointmentAlert(
+    String locator,
+    String id,
+    DateTime start,
+    CalendarAlertLead lead,
+  ) => '${appointment(locator, id, start)}:${lead.encode()}';
 }
 
 /// What a setup entry asks for — its action (`data['setup']`).
@@ -522,50 +530,84 @@ class WebworkNotificationSources {
 
   // ── Appointments (D9, D11 sidecar) ─────────────────────────────────────
 
+  /// Every timed appointment of an open document whose alert has come: its
+  /// own alerts (D9 §2), else the `notifications` group's
+  /// `appointmentAlerts`. Each alert of an occurrence is its own entry, raised
+  /// once when its time comes; a later alert of the same occurrence replaces
+  /// the one before it.
   void _appointments() {
     _armTimer();
     final now = _now.toUtc();
-    final until = now.add(webworkAppointmentAlertLead);
+    final defaults = app.notificationSettings.value.appointmentAlertLeads;
     for (final locator in app.workspace.documents.keys) {
       final index = app.eventIndexFor(locator);
       if (index == null) continue;
-      for (final day in {now, until}) {
-        for (final entry in index.eventsOn(day)) {
-          final appointment = entry.payload;
-          if (appointment.allDay) continue;
-          final start = appointment.start.toUtc();
-          if (start.isBefore(now) || start.isAfter(until)) continue;
-          final key = WebworkNotificationKeys.appointment(
-            locator,
-            appointment.id,
-            start,
-          );
-          _hold(
-            key,
-            () => WebworkNotification(
-              kind: WebworkNotificationKind.appointmentStarting,
-              severity: WebworkNotificationSeverity.important,
-              summary: _texts.text(
-                'notifications.appointmentStartingMessage.text',
-                params: {
-                  'title': appointment.title,
-                  'minutes': start.difference(now).inMinutes,
-                },
-              ),
-              raisedAt: _now,
-              dedupeKey: key,
-              anchors: [
-                WebworkNotificationAnchor(
-                  documentLocator: locator,
-                  itemId: entry.ownerId,
-                ),
-              ],
-              data: {'appointment': appointment.id},
-            ),
-          );
+      for (final entry in index.entries) {
+        final series = entry.payload;
+        if (series.allDay) continue;
+        final leads = series.alerts ?? defaults;
+        if (leads.isEmpty) continue;
+        // Leads are kept soonest first: the last reaches furthest ahead.
+        for (final start in series.occurrencesIn(
+          now,
+          now.add(leads.last.duration),
+        )) {
+          _appointmentAlert(locator, entry.ownerId, series, start, leads, now);
         }
       }
     }
+  }
+
+  /// Raises the alert of [series]'s occurrence at [start] whose time has come
+  /// — the shortest such lead — and ends the earlier ones it replaces.
+  void _appointmentAlert(
+    String locator,
+    String ownerId,
+    CalendarAppointment series,
+    DateTime start,
+    List<CalendarAlertLead> leads,
+    DateTime now,
+  ) {
+    final due = leads.where(
+      (lead) => !now.isBefore(start.subtract(lead.duration)),
+    );
+    if (due.isEmpty) return;
+    final lead = due.first;
+    final key = WebworkNotificationKeys.appointmentAlert(
+      locator,
+      series.id,
+      start,
+      lead,
+    );
+    _endAllBut(
+      '${WebworkNotificationKeys.appointment(locator, series.id, start)}:',
+      {key},
+    );
+    final until = start.difference(now);
+    final (unit, amount) = until.inMinutes < 1
+        ? ('now', 0)
+        : until.inMinutes < 120
+        ? ('minutes', until.inMinutes)
+        : until.inHours < 48
+        ? ('hours', until.inHours)
+        : ('days', until.inDays);
+    _hold(
+      key,
+      () => WebworkNotification(
+        kind: WebworkNotificationKind.appointmentStarting,
+        severity: WebworkNotificationSeverity.important,
+        summary: _texts.text(
+          'notifications.appointmentStartingMessage.text',
+          params: {'title': series.title, 'unit': unit, 'amount': amount},
+        ),
+        raisedAt: _now,
+        dedupeKey: key,
+        anchors: [
+          WebworkNotificationAnchor(documentLocator: locator, itemId: ownerId),
+        ],
+        data: {'appointment': series.id, 'alert': lead.encode()},
+      ),
+    );
   }
 
   /// Runs the minute timer while an open document holds a calendar section,

@@ -729,7 +729,11 @@
         "text": "The script \"${section}\" finished with errors."
       },
       "appointmentStartingMessage": {
-        "text": "\"${title}\" starts in ${minutes} min."
+        "text": "\"${title}\" starts %{if ${unit} == 'now'}now%{elseif ${unit} == 'minutes'}in ${amount} min%{elseif ${unit} == 'hours'}in ${amount} h%{else}in @{..appointmentDaysMessage.${amount|plural}}%{endif}."
+      },
+      "appointmentDaysMessage": {
+        "one": "1 day",
+        "other": "${amount} days"
       },
       "remindersDueMessage": {
         "one": "One reminder due",
@@ -913,6 +917,13 @@
         },
         "snoozeStepsField": {
           "label": "Snooze steps"
+        },
+        "appointmentAlertsField": {
+          "label": "Appointment alerts",
+          "helper": "How long before an appointment its alerts come — up to 5, each like 10m, 2h or 1d. An appointment with alerts of its own rings those."
+        },
+        "appointmentAlertsLimitMessage": {
+          "text": "At most ${limit} alerts."
         },
         "dateOnlyTimeField": {
           "label": "Time a date-only reminder rings"
