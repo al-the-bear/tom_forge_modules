@@ -1287,11 +1287,14 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
           continue;
         }
         final editor = _sections.remove(key)!;
+        // The tab's place (view mode, block, scroll) follows it to the copy.
+        final place = editor.saveState();
         shell.layout.closeEditor(editor);
         editor.dispose();
         final to = moved[locator];
         if (to != null && open[to]!.sections.containsKey(sectionId)) {
-          _hostSection(to, sectionId, shell, viewMode: editor.viewMode);
+          final copy = _hostSection(to, sectionId, shell);
+          if (place != null) copy.restoreState(place);
         }
       }
       _models
@@ -1420,16 +1423,14 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   ForgeWebworkSectionEditor _hostSection(
     String locator,
     String sectionId,
-    ForgeShellApi shell, {
-    WebworkViewMode? viewMode,
-  }) {
+    ForgeShellApi shell,
+  ) {
     final editor = ForgeWebworkSectionEditor(
       app: _app!,
       documentLocator: locator,
       sectionId: sectionId,
       textScope: textScope,
     );
-    if (viewMode != null) editor.viewMode = viewMode;
     _sections[(locator, sectionId)] = editor;
     _show(editor, shell);
     return editor;

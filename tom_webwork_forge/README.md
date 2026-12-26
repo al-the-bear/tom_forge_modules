@@ -242,13 +242,20 @@ document's tab: through `WebworkForgeModule.openSection`, the
 `webwork.openSectionTab` action ("Open section in its own tab", on an Explorer
 row's or a section's context menu and in the View menu), or a
 `<locator>#<sectionId>` URI handed to `openUri`, which is how Forge brings a
-section tab back. The sections of one document share its one history: Forge's
+section tab back. It is drawn by **the same tab editor** the standalone shell
+and Webforge's Webwork application show a section tab with: a
+`WebworkTabEditor` over a `WebworkTab` of its own (`tabEditor`, `tab`), which
+draws the section frame and its body graded by its editor and keeps the tab's
+view mode, scroll and selected block; the session's tabs know it as a hosted
+tab (`WebworkTabs.hostTab`), so the grade's read-only hold stays while it is
+open. The sections of one document share its one history: Forge's
 undo and redo, the dirty indicator and an explicit save act on the document,
 nothing is pushed into Forge's manager, and the history is not handed out
 (`getUndoHistoryMetadata` is null). Dirty is measured against the saved state,
 so undoing back to the last save clears it. The tab's view state is its view
-mode and the selected block. Closing a section tab leaves the document open;
-the document closing closes it, and a Save as moves it to the copy. Forge's
+mode, the selected block and its scroll. Closing a section tab leaves the
+document open; the document closing closes it, and a Save as moves it to the
+copy with its view state. Forge's
 undo conformance harness runs over a section editor
 (`test/wonecmpc31_section_editor_conformance_test.dart`).
 

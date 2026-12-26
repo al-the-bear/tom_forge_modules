@@ -514,48 +514,70 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
 }
 
 /// One **section** of a Webwork document presented to Forge as a tab of its
-/// own (D37 §2.3): the section frame and its registered body, as the
-/// standalone shell's tab draws it, in any Forge application's panels.
+/// own (D37 §2.3), in any Forge application's panels.
 ///
-/// Its URI is `<locator>#<sectionId>`. It is the document editor narrowed to
-/// one section, not a second editor: the sections of one document share the
-/// session's one document state and its one D2 §7 history, so undo and redo
-/// (Forge's `forge.edit.*`), the dirty indicator and an explicit save act on
-/// the document, exactly as the document editor's do, and nothing is pushed
-/// into Forge's manager. [getUndoHistoryMetadata] stays null (D2 §7).
+/// Its body is **the same tab editor** the standalone shell and Webforge's
+/// Webwork application show a section tab with: a [WebworkTabEditor] over a
+/// [WebworkTab] of its own ([tab]), which draws the section frame and its
+/// registered body graded by its editor (`editors.<type>Editor`), keeps the
+/// tab's view mode, scroll and selected block, and is held by this editor
+/// rather than by the area layout — the tabs know it as a hosted tab
+/// ([WebworkTabs.hostTab]), so its grade's read-only hold is kept.
 ///
-/// Its view state is the view mode it shows and the block last selected in
-/// it — ids, never content.
+/// Its URI is `<locator>#<sectionId>`. Around the tab editor it is the
+/// document editor narrowed to one section: the sections of one document
+/// share the session's one document state and its one D2 §7 history, so undo
+/// and redo (Forge's `forge.edit.*`), the dirty indicator and an explicit
+/// save act on the document, exactly as the document editor's do, and
+/// nothing is pushed into Forge's manager. [getUndoHistoryMetadata] stays
+/// null (D2 §7).
+///
+/// Its view state is the tab's: the view mode, the block last selected in it
+/// and how far it is scrolled — ids and a position, never content.
 class ForgeWebworkSectionEditor extends ForgeWebworkEditor {
   ForgeWebworkSectionEditor({
     required super.app,
     required super.documentLocator,
     required this.sectionId,
     super.textScope,
-  }) {
+  }) : tab = WebworkTab(
+         documentLocator: documentLocator,
+         sectionId: sectionId,
+       ) {
     _sectionTitle = ValueNotifier<String>(_headline());
     _sectionExtension = ValueNotifier<String?>(
       ForgeWebworkEditor._titleFor(documentLocator),
     );
+    tabEditor = WebworkTabEditor(tab);
+    app.tabs.hostTab(tab);
   }
 
   /// The section this tab shows.
   final String sectionId;
 
+  /// The tab model the tab editor draws: view mode, scroll, selected block.
+  final WebworkTab tab;
+
+  /// The tab editor that draws the section — the standalone shell's.
+  late final WebworkTabEditor tabEditor;
+
   @override
   String get editorId => ForgeWebworkEditor.sectionEditorId;
 
   /// The section as a frame and its host name it.
-  WebworkSectionTarget get target =>
-      WebworkSectionTarget(documentLocator, sectionId);
+  WebworkSectionTarget get target => tab.target;
 
   late final ValueNotifier<String> _sectionTitle;
   late final ValueNotifier<String?> _sectionExtension;
 
   /// What the tab shows: rendered, source or side by side (D4 §1.3).
-  WebworkViewMode get viewMode => _viewMode;
-  set viewMode(WebworkViewMode mode) => _setViewMode(mode);
-  WebworkViewMode _viewMode = WebworkViewMode.rendered;
+  WebworkViewMode get viewMode => tab.viewMode;
+  set viewMode(WebworkViewMode mode) {
+    if (tab.viewMode == mode) return;
+    // Through the tabs, as the tab's own view-mode control does: they tell
+    // whoever draws it.
+    app.tabs.setViewMode(tab, mode);
+  }
 
   /// The section's headline, falling back to its id.
   String _headline() => app.workspace.sectionAt(target)?.headline ?? sectionId;
@@ -568,10 +590,10 @@ class ForgeWebworkSectionEditor extends ForgeWebworkEditor {
 
   @override
   void dispose() {
+    app.tabs.unhostTab(tab);
     super.dispose();
     _sectionTitle.dispose();
     _sectionExtension.dispose();
-    _rebuild.dispose();
   }
 
   @override
@@ -587,34 +609,28 @@ class ForgeWebworkSectionEditor extends ForgeWebworkEditor {
   @override
   Uri get uri => Uri.parse('$documentLocator#$sectionId');
 
-  void _setViewMode(WebworkViewMode mode) {
-    if (_viewMode == mode) return;
-    _viewMode = mode;
-    if (!_stateChanges.isClosed) _stateChanges.add(null);
-    _rebuild.value++;
-  }
-
-  /// Bumped when the view mode changes, so both renderings redraw.
-  final ValueNotifier<int> _rebuild = ValueNotifier(0);
-
-  Widget _section() => ValueListenableBuilder<int>(
-    valueListenable: _rebuild,
-    builder: (context, _, _) => WebworkSectionEditor(
-      target: target,
-      viewMode: _viewMode,
-      onViewMode: _setViewMode,
-    ),
-  );
+  /// The tab editor's body, redrawn when the tabs change what it shows (a
+  /// view mode chosen in the frame or here).
+  Widget _section(BuildContext context, WebworkTabEditor editor) =>
+      ListenableBuilder(
+        listenable: app.tabs,
+        builder: (context, _) => editor.buildMain(context),
+      );
 
   @override
   Widget buildMain(BuildContext context) => WebworkAppScope(
     state: app,
-    child: KeyedSubtree(key: _mainKey, child: _section()),
+    child: KeyedSubtree(
+      key: _mainKey,
+      child: Builder(builder: (context) => _section(context, tabEditor)),
+    ),
   );
 
   @override
-  Widget buildCopy(BuildContext context) =>
-      WebworkAppScope(state: app, child: _section());
+  Widget buildCopy(BuildContext context) => WebworkAppScope(
+    state: app,
+    child: Builder(builder: (context) => _section(context, tabEditor)),
+  );
 
   /// The section, when its body reports no finer unit.
   @override
@@ -631,27 +647,38 @@ class ForgeWebworkSectionEditor extends ForgeWebworkEditor {
     ).toForgeTarget();
   }
 
-  /// The view mode and the block last selected in the section.
+  /// The tab's place: its view mode, the block last selected in the section
+  /// (the tab's, else the annotation anchor's when it is in this section)
+  /// and how far it is scrolled.
   @override
   Map<String, dynamic>? saveState() {
     final selection = app.blockSelection;
+    final block =
+        tab.selection ??
+        (selection != null && selection.appliesTo(documentLocator, sectionId)
+            ? selection.blockId
+            : null);
     return {
       'version': ForgeWebworkEditor.viewStateVersion,
-      'viewMode': _viewMode.name,
-      if (selection != null && selection.appliesTo(documentLocator, sectionId))
-        'block': selection.blockId,
+      'viewMode': tab.viewMode.name,
+      'block': ?block,
+      if (tab.scroll >= 1) 'scroll': tab.scroll.round(),
     };
   }
 
-  /// Restores the view mode, and the selected block as the anchor an
+  /// Restores the tab's place, and the selected block as the anchor an
   /// annotation is written against (D2 §4.1).
   @override
   void restoreState(Map<String, dynamic> state) {
     if (state['version'] != ForgeWebworkEditor.viewStateVersion) return;
     final mode = WebworkViewMode.values.asNameMap()[state['viewMode']];
-    if (mode != null) _setViewMode(mode);
+    if (mode != null) viewMode = mode;
+    if (state['scroll'] case final num scroll when scroll > 0) {
+      tab.scroll = scroll.toDouble();
+    }
     final block = state['block'];
     if (block is String) {
+      tab.selection = block;
       app.setBlockSelection(
         WebworkBlockSelection(
           documentLocator: documentLocator,

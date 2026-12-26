@@ -200,7 +200,7 @@ class WebworkAppState extends ChangeNotifier
   /// that closed or moved to another locator (Save as): whether any
   /// document's [isReadOnly] changed.
   bool _syncTabHolds() {
-    final open = tabs.sectionTabs.toSet();
+    final open = {...tabs.sectionTabs, ...tabs.hostedTabs};
     var changed = false;
     for (final entry in _readOnlyHolders.entries.toList()) {
       final stale = [

@@ -138,6 +138,23 @@ class WebworkTabs extends ChangeNotifier {
   Iterable<WebworkTab> get sectionTabs =>
       tabEditors.map((e) => e.tab).whereType<WebworkTab>();
 
+  /// The section tabs another host holds and draws with a [WebworkTabEditor]
+  /// of its own — Tom Forge's section tab in its panel applications (D37
+  /// §2.3) — which the area layout does not hold: their grade holds the
+  /// document read-only as an open tab's does.
+  Iterable<WebworkTab> get hostedTabs => _hosted;
+  final Set<WebworkTab> _hosted = {};
+
+  /// Tells the tabs that [tab] is shown by another host until [unhostTab].
+  void hostTab(WebworkTab tab) {
+    if (_hosted.add(tab) && !_disposed) notifyListeners();
+  }
+
+  /// [tab] is no longer shown by its host: its grade's hold goes.
+  void unhostTab(WebworkTab tab) {
+    if (_hosted.remove(tab) && !_disposed) notifyListeners();
+  }
+
   /// The editor showing [tab], or null when it is not open.
   WebworkTabEditor? editorOf(WebworkPaneTab tab) {
     for (final editor in tabEditors) {

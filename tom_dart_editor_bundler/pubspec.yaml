@@ -16,7 +16,7 @@ topics:
   - analyzer
 
 environment:
-  sdk: ^3.10.4
+  sdk: ^3.13.0
 
 dependencies:
   # CLI infrastructure (ToolRunner / ToolDefinition / arg + version + help
