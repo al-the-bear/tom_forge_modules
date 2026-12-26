@@ -1296,6 +1296,27 @@ panel and a system switch, the snooze steps (`snoozeDelay`), the time a
 date-only reminder rings, quiet hours, the history bound. A key it does not
 know, or a value of the wrong shape, is refused.
 
+## Problems (D4 §2.11)
+
+`problems/problems.dart`, `problems/document_problems.dart`. `WebworkProblems`
+is the list of findings about what is loaded, set per owner (a document's
+locator, a todo file's path) and source (`WebworkProblemSource`: document
+parts, references, formulas, sync, annotations, scripts, todo files, items,
+datasets) by whoever checks that source: a set replaces the source's
+findings, an empty one removes them, the same findings change nothing, and
+`clearOwner` drops an owner that is no longer loaded. Each `WebworkProblem`
+has its `WebworkProblemSeverity`, a message (a text reference), a
+`WebworkProblemAnchor` (document and section, or todo file and todo, with a
+cell or a line) and the headline that names it. `errorsAndWarnings` is the
+badge.
+
+`webworkDocumentProblems` answers a document's own sources: its unreadable
+parts, its references that do not resolve (one into a document that is only
+closed is no finding) and the reference cycles its tree runs into, its cells
+that evaluate to an error (given the sheets' engines), and its items'
+dependencies on items that are not there (`missingDependencies`) and
+dependency cycles (`dependencyCycles`, as info).
+
 ## The asset store (D21 §3)
 
 A document's embedded graphics live in `WebworkDocument.assets`, a

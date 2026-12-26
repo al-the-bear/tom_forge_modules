@@ -472,6 +472,18 @@ class TomAreaLayoutController extends ChangeNotifier
     _changed();
   }
 
+  /// The command of a bottom tab (D4 §2.11): shows the panel on [tabId], or
+  /// hides it when it already shows that tab in front.
+  void toggleBottomTab(String tabId) {
+    final state = _stateOf(activeArea.id);
+    if (state.bottomShown && bottomTabId == tabId) {
+      state.bottomShown = false;
+      _changed();
+      return;
+    }
+    selectBottomTab(tabId);
+  }
+
   /// Hides or shows the active area's bottom panel.
   void toggleBottomPanel() {
     final state = _stateOf(activeArea.id);

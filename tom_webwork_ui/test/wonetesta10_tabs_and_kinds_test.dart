@@ -49,6 +49,9 @@ class _StubHost implements WebworkWorkspaceHost {
 
   @override
   Future<void> redo(BuildContext context, WebworkFileTab tab) async {}
+
+  @override
+  void openTodo(String root, String path, String todoId) {}
 }
 
 class _Never implements Listenable {

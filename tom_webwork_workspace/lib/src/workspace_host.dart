@@ -139,6 +139,7 @@ class WebworkLocalWorkspaceHost extends ChangeNotifier
 
   /// Opens [path] of [root] in a tab and asks its editor to select the todo
   /// [todoId] (D36 §7.5).
+  @override
   void openTodo(String root, String path, String todoId) {
     _pendingSelection[_key(root, path)] = todoId;
     app.tabs.openFile(root: root, path: path);

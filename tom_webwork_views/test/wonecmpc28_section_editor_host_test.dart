@@ -84,6 +84,13 @@ class _Host extends ChangeNotifier implements WebworkSectionEditorHost {
   @override
   void openSection(WebworkSectionTarget target) => opened.add(target);
   @override
+  String? takeBlockReveal(WebworkSectionTarget target) => null;
+  @override
+  void reportScriptProblems(
+    WebworkSectionTarget target,
+    List<WebworkScriptProblem> diagnostics,
+  ) {}
+  @override
   Set<String> get categoryDefaults => const {};
   @override
   List<WebworkTreeNode> pathTo(WebworkDocument d, String sectionId) =>

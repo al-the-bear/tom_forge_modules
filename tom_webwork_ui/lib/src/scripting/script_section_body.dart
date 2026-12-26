@@ -144,6 +144,7 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
         onChanged: _writeSource,
         onDiagnostics: (found) {
           if (mounted) setState(() => _diagnostics = found);
+          _reportProblems(found);
         },
         onUnavailable: _fallBack,
       );
@@ -158,6 +159,29 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
       return;
     }
     _session = session;
+  }
+
+  /// Hands the analysis to the Problems list (D4 §2.11) through the host.
+  void _reportProblems(List<WebworkScriptDiagnostic> found) {
+    final host = widget.data.scope.host;
+    final locator = host?.locatorOf(widget.data.document);
+    if (host == null || locator == null) return;
+    host.reportScriptProblems(
+      WebworkSectionTarget(locator, widget.data.section.id),
+      [
+        for (final d in found)
+          (
+            line: d.line,
+            column: d.column,
+            message: d.message,
+            severity: switch (d.severity.toUpperCase()) {
+              'ERROR' => WebworkProblemSeverity.error,
+              'WARNING' => WebworkProblemSeverity.warning,
+              _ => WebworkProblemSeverity.info,
+            },
+          ),
+      ],
+    );
   }
 
   /// §3.6 / §3.7: the session failed after it opened. The plain field takes

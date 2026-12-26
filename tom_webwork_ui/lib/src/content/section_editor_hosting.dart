@@ -156,6 +156,17 @@ abstract interface class WebworkSectionEditorHost implements Listenable {
   /// Shows [target] (as a tab, in Webwork's shell).
   void openSection(WebworkSectionTarget target);
 
+  /// The block a jump asked [target]'s body to show — a cell for a sheet
+  /// (D4 §2.11's jump to a formula's cell) — taken once; null when none.
+  String? takeBlockReveal(WebworkSectionTarget target);
+
+  /// The analyzer's diagnostics of the script section [target], as its
+  /// editor reports each finished analysis: the Problems list's (D4 §2.11).
+  void reportScriptProblems(
+    WebworkSectionTarget target,
+    List<WebworkScriptProblem> diagnostics,
+  );
+
   /// The D2 §3.3 root-context categories.
   Set<String> get categoryDefaults;
 

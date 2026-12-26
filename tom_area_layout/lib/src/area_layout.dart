@@ -198,6 +198,10 @@ class TomAreaLayout extends StatelessWidget {
   static const Key bottomSeparatorKey = ValueKey('tom.area.separator.bottom');
   static const Key rightSeparatorKey = ValueKey('tom.area.separator.right');
   static Key leftTabKey(String tabId) => ValueKey('tom.area.leftTab.$tabId');
+
+  /// The count badge of a tab with a `badge`.
+  static Key tabBadgeKey(String tabId) => ValueKey('tom.area.tabBadge.$tabId');
+
   static Key bottomTabKey(String tabId) =>
       ValueKey('tom.area.bottomTab.$tabId');
   static Key paneKey(int index) => ValueKey('tom.area.pane.$index');
@@ -1420,6 +1424,31 @@ class _PanelTabButton extends StatelessWidget {
                     color: selected ? theme.colorScheme.primary : null,
                   ),
                 ),
+                if (tab.badge case final badge?)
+                  ValueListenableBuilder<int>(
+                    valueListenable: badge,
+                    builder: (context, count, _) => count == 0
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: Container(
+                              key: TomAreaLayout.tabBadgeKey(tab.id),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.secondaryContainer,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                '$count',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSecondaryContainer,
+                                ),
+                              ),
+                            ),
+                          ),
+                  ),
               ],
             ),
           ),

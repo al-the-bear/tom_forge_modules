@@ -78,7 +78,7 @@ class BoardCounter extends ChangeNotifier {
 
 /// The stub application's parts.
 class StubApplication {
-  StubApplication({this.boardGrade, this.notesBadge}) {
+  StubApplication({this.boardGrade, this.notesBadge, this.problemsBadge}) {
     controller = TomAreaLayoutController(
       areas: [
         TomAreaRegistration(
@@ -123,6 +123,7 @@ class StubApplication {
               title: () => 'Problems',
               icon: Icons.error_outline,
               builder: (context) => const Text('No problems'),
+              badge: problemsBadge,
             ),
             TomAreaTab(
               id: 'output',
@@ -202,6 +203,9 @@ class StubApplication {
 
   final TomAreaGrade? boardGrade;
   final ValueListenable<int>? notesBadge;
+
+  /// The Problems bottom tab's count.
+  final ValueListenable<int>? problemsBadge;
   final BoardCounter counter = BoardCounter();
   late final TomAreaLayoutController controller;
 

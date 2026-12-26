@@ -676,6 +676,10 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   /// The §6 binding, created on [activate] from the shell's diagnostics.
   TomDiagnostics _diagnostics = const TomNullDiagnostics();
   ForgeDiagnosticCollection? _collection;
+
+  /// D4 §2.11: the hosted app's Problems in Forge's Problems view.
+  WebworkForgeProblems? _problems;
+  ForgeDiagnosticCollection? _problemsCollection;
   ForgeShellApi? _shell;
   final Map<String, ForgeWebworkEditor> _open = {};
 
@@ -821,6 +825,18 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     if (systemNotifier case final notifier?) {
       unawaited(app.bindSystemNotifier(notifier));
     }
+    _problems?.dispose();
+    _problemsCollection?.dispose();
+    final shellForProblems = _shell;
+    if (shellForProblems != null) {
+      final collection = _problemsCollection = shellForProblems.diagnostics
+          .createCollection('webwork.problems');
+      _problems = WebworkForgeProblems(
+        collection,
+        app.problems,
+        resolve: webworkResolveText,
+      );
+    }
     _appState.value = app;
     _bindHosted(app);
     // D36: the Workspace area over local folders, its roots in device
@@ -931,6 +947,10 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     _workspaceBrowser?.dispose();
     _workspaceBrowser = null;
     _deviceBinding = null;
+    _problems?.dispose();
+    _problems = null;
+    _problemsCollection?.dispose();
+    _problemsCollection = null;
     app?.dispose();
     // After the states, which listen to these; before the diagnostics, which
     // the loop's last events go to.

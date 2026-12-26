@@ -528,6 +528,23 @@
       "offByDocumentMessage": {
         "text": "This document has AI switched off."
       }
+    },
+    "problems": {
+      "partUnreadableText": {
+        "label": "Part ${part} could not be read: ${cause}"
+      },
+      "referenceCycleText": {
+        "label": "${section} refers back to ${target}, which contains it"
+      },
+      "formulaErrorText": {
+        "label": "${cell} evaluates to ${error}"
+      },
+      "missingDependencyText": {
+        "label": "${item} depends on ${missing}, which is not in this document"
+      },
+      "dependencyCycleText": {
+        "label": "Dependency cycle: ${items}"
+      }
     }
   }
 }

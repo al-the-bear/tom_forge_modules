@@ -10,6 +10,8 @@ import '../notifications/activity_panel.dart'
         WebworkActivitySections;
 import '../notifications/notification_sources.dart';
 import '../notifications/system_notifications.dart';
+import '../problems/problem_sources.dart';
+import '../problems/problems_panel.dart' show WebworkProblemFilter;
 import '../notifications/notifications_panel.dart' show WebworkReminderActions;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
@@ -756,6 +758,10 @@ class WebworkAppState extends ChangeNotifier
     // the panel once if it is closed.
     _notificationFeed = notifications.changes.listen(_onNotification);
     notificationSources.start();
+    _problemFeed = problems.changes.listen(
+      (_) => problemCount.value = problems.errorsAndWarnings,
+    );
+    problemSources.start();
   }
 
   // ── Notifications (D4 §2.10) ────────────────────────────────────────────
@@ -774,6 +780,26 @@ class WebworkAppState extends ChangeNotifier
 
   /// The unread count, the Activity tab's badge.
   final ValueNotifier<int> unreadNotifications = ValueNotifier(0);
+
+  /// The Problems model (D4 §2.11): the findings of the loaded set, which
+  /// the bottom panel's Problems tab lists.
+  final WebworkProblems problems = WebworkProblems();
+
+  /// What keeps [problems] current.
+  late final WebworkProblemSources problemSources = WebworkProblemSources(this);
+
+  final Map<String, ValueNotifier<WebworkProblemFilter>> _problemFilters = {};
+
+  /// Area [areaId]'s Problems filter: each area keeps its own (D4 §2.11).
+  ValueNotifier<WebworkProblemFilter> problemFilterOf(String areaId) =>
+      _problemFilters.putIfAbsent(
+        areaId,
+        () => ValueNotifier(const WebworkProblemFilter()),
+      );
+
+  /// The badge of the Problems tab: errors and warnings.
+  final ValueNotifier<int> problemCount = ValueNotifier(0);
+  StreamSubscription<void>? _problemFeed;
 
   /// What raises the app state's own conditions and events.
   late final WebworkNotificationSources notificationSources =
@@ -1208,6 +1234,30 @@ class WebworkAppState extends ChangeNotifier
   void openSection(WebworkSectionTarget target) => tabs.openSection(
     locator: target.documentLocator,
     sectionId: target.sectionId,
+  );
+
+  final Map<String, String> _blockReveals = {};
+
+  /// Asks [sectionId]'s body in [locator] to show [blockId] once it is
+  /// drawn (a cell, for a sheet): what a Problems jump does after opening
+  /// the section.
+  void requestBlockReveal(String locator, String sectionId, String blockId) {
+    _blockReveals['$locator#$sectionId'] = blockId;
+    notifyListeners();
+  }
+
+  @override
+  String? takeBlockReveal(WebworkSectionTarget target) =>
+      _blockReveals.remove('${target.documentLocator}#${target.sectionId}');
+
+  @override
+  void reportScriptProblems(
+    WebworkSectionTarget target,
+    List<WebworkScriptProblem> diagnostics,
+  ) => problemSources.reportScriptDiagnostics(
+    target.documentLocator,
+    target.sectionId,
+    diagnostics,
   );
 
   @override
@@ -1697,6 +1747,13 @@ class WebworkAppState extends ChangeNotifier
   @override
   void dispose() {
     _disposed = true;
+    problemSources.dispose();
+    unawaited(_problemFeed?.cancel());
+    problems.dispose();
+    problemCount.dispose();
+    for (final filter in _problemFilters.values) {
+      filter.dispose();
+    }
     _systemNotifications?.dispose();
     notificationSources.dispose();
     unawaited(_notificationFeed?.cancel());

@@ -11,6 +11,7 @@ import 'package:tom_sheet_ui/tom_sheet_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+
 import 'texts/spreadsheets_text.dart';
 
 /// The headlines of the sheets [formula] reads through D7 §2.3 references,
@@ -197,6 +198,69 @@ class WebworkSheetSectionViewState extends State<WebworkSheetSectionView>
     _listen();
     _registerFrameCommands();
     _reportActionFocus();
+    widget.scope.host?.addListener(_onHost);
+    _revealSoon();
+  }
+
+  /// A cell a jump asked for (D4 §2.11: Problems jumps to a formula's
+  /// cell), taken from the host once the grid has loaded and applied over
+  /// the next frames: the grid fills its rows after it loads, and a cell
+  /// selected before that is dropped.
+  void _revealSoon([int attempts = 10]) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final manager = _grid.currentState?.stateManager;
+      if (manager != null) {
+        _pendingReveal ??= _takeReveal();
+        final pending = _pendingReveal;
+        if (pending != null) _select(manager, pending);
+      }
+      if (attempts > 0 && (manager == null || _pendingReveal != null)) {
+        _revealSoon(attempts - 1);
+        // A post-frame callback alone draws no frame.
+        WidgetsBinding.instance.scheduleFrame();
+      } else {
+        _pendingReveal = null;
+      }
+    });
+  }
+
+  /// The cell a jump asked for, while it is being applied.
+  CellAddress? _pendingReveal;
+
+  void _onHost() => _revealSoon();
+
+  CellAddress? _takeReveal() {
+    // Only the section's own tab shows a jump: an embedded copy of the sheet
+    // (a container rendering it, a cell) leaves it to the tab. A body gets
+    // the frame's commands only in a tab.
+    if (widget.onFrameCommands == null) return null;
+    final host = widget.scope.host;
+    final document = widget.section.document;
+    final locator = document == null ? null : host?.locatorOf(document);
+    if (host == null || locator == null) return null;
+    final cell = host.takeBlockReveal(
+      WebworkSectionTarget(locator, widget.section.id),
+    );
+    if (cell == null) return null;
+    try {
+      return CellAddress.parse(cell);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  void _select(PlutoGridStateManager manager, CellAddress address) {
+    final row = address.row - 1;
+    if (row < 0 || row >= manager.rows.length) return;
+    final field = CellAddress.lettersFromColumnIndex(address.column);
+    if (manager.currentCellPosition?.rowIdx == row &&
+        manager.currentColumnField == field) {
+      return;
+    }
+    final target = manager.rows[row].cells[field];
+    if (target == null) return;
+    manager.setCurrentCell(target, row, notify: true);
   }
 
   /// The cell the commands act on: the current one, or A1.
@@ -273,6 +337,10 @@ class WebworkSheetSectionViewState extends State<WebworkSheetSectionView>
   @override
   void didUpdateWidget(WebworkSheetSectionView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(widget.scope.host, oldWidget.scope.host)) {
+      oldWidget.scope.host?.removeListener(_onHost);
+      widget.scope.host?.addListener(_onHost);
+    }
     if (!identical(widget.scope.sheetEngines, oldWidget.scope.sheetEngines)) {
       _listen();
     }
@@ -640,6 +708,7 @@ class WebworkSheetSectionViewState extends State<WebworkSheetSectionView>
 
   @override
   void dispose() {
+    widget.scope.host?.removeListener(_onHost);
     // This runs only when the view itself goes away — clearing an anchor
     // that would otherwise outlive the section showing it.
     widget.onBlockSelected?.call(null);

@@ -58,6 +58,10 @@ abstract interface class WebworkWorkspaceHost {
   bool canRedo(WebworkFileTab tab);
   Future<void> undo(BuildContext context, WebworkFileTab tab);
   Future<void> redo(BuildContext context, WebworkFileTab tab);
+
+  /// Opens [path] of [root] in a tab with the todo [todoId] selected (D36
+  /// §7.5): a Problems jump to a todo file's finding (D4 §2.11).
+  void openTodo(String root, String path, String todoId);
 }
 
 /// Draws a file of one kind (D36 §5.3).

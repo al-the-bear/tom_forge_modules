@@ -348,7 +348,9 @@ extension WebworkItemOperations on WebworkDocument {
   void removeMembership(
     String id,
     WebworkRef container, {
-    ForgeText label = const WebworkCoreText('undo.removeFromContainerText.label'),
+    ForgeText label = const WebworkCoreText(
+      'undo.removeFromContainerText.label',
+    ),
     WebworkChangeOrigin origin = WebworkChangeOrigin.user,
   }) {
     final ref = container.encode();
@@ -789,6 +791,25 @@ extension WebworkItemOperations on WebworkDocument {
       ].where((d) => d.isNotEmpty).toList();
     }
     return _stronglyConnected(edges);
+  }
+
+  /// The dependency entries — `dependencies`, `blockedBy` — that name no
+  /// item of the document, each with the item that holds it, for the
+  /// problems view (D4 §2.11's Items source). A `<quest>/<id>` entry names
+  /// another quest's todo and is not judged here.
+  List<({String itemId, String missing})> missingDependencies() {
+    final ids = _allItemIds().toSet();
+    return [
+      for (final id in ids)
+        for (final dependency in {
+          ...item(id)!.dependencies,
+          ...item(id)!.blockedBy,
+        })
+          if (dependency.isNotEmpty &&
+              !dependency.contains('/') &&
+              !ids.contains(dependency))
+            (itemId: id, missing: dependency),
+    ];
   }
 
   // ── private ─────────────────────────────────────────────────────────────

@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- A jump to a cell (`takeBlockReveal`, the Problems list's jump to a formula) selects it in the sheet's tab once the grid has loaded (webwork 06_woneb7, D4 §2.11).
 - The grid's two undo labels are `WebworkSpreadsheetsText` references in `lib/resources/` (webwork 05d_woneb3); the coverage test checks the whole package.
 
 - The grid is `tom_sheet_ui`'s and the sheet `tom_sheet`'s (webwork

@@ -101,6 +101,8 @@ export 'src/serialize/section_projection.dart';
 export 'src/serialize/serialized_block.dart';
 export 'src/notifications/notification.dart';
 export 'src/notifications/notification_center.dart';
+export 'src/problems/document_problems.dart';
+export 'src/problems/problems.dart';
 export 'src/settings/agent_tool_settings.dart';
 export 'src/settings/ai_settings.dart';
 export 'src/settings/device_settings.dart';

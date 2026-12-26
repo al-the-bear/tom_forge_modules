@@ -27,6 +27,7 @@ class TomAreaTab {
     required WidgetBuilder this.builder,
     this.grade,
     this.available,
+    this.badge,
   }) : sections = const [];
 
   /// A tab holding several views, each a section of a harmonium.
@@ -37,6 +38,7 @@ class TomAreaTab {
     required this.sections,
     this.grade,
     this.available,
+    this.badge,
   }) : builder = null;
 
   /// Unique within its panel of its area: the remembered layout is keyed by
@@ -61,6 +63,10 @@ class TomAreaTab {
 
   /// Whether the tab is shown now.
   bool get isAvailable => available?.call() ?? true;
+
+  /// A count the tab button shows beside its title (a bottom tab's Problems
+  /// count); none while it is zero. Null: no badge.
+  final ValueListenable<int>? badge;
 }
 
 /// What an area's middle panel shows.

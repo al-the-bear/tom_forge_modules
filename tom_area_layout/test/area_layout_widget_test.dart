@@ -602,4 +602,37 @@ void main() {
       );
     });
   });
+
+  testWidgets('AREAUI-B1: a bottom tab\'s badge counts, none at zero; its '
+      'command shows the panel on it and hides it again', (tester) async {
+    final count = ValueNotifier(0);
+    addTearDown(count.dispose);
+    stub = StubApplication(problemsBadge: count);
+    await tester.pumpWidget(stub.app());
+    await tester.pumpAndSettle();
+
+    stub.controller.toggleBottomTab('problems');
+    await tester.pumpAndSettle();
+    expect(stub.controller.isBottomShown, isTrue);
+    expect(stub.controller.bottomTabId, 'problems');
+    expect(find.byKey(TomAreaLayout.tabBadgeKey('problems')), findsNothing);
+
+    count.value = 3;
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(TomAreaLayout.tabBadgeKey('problems')),
+        matching: find.text('3'),
+      ),
+      findsOneWidget,
+    );
+
+    // On another tab, the command brings Problems to front; on it, hides.
+    stub.controller.selectBottomTab('output');
+    stub.controller.toggleBottomTab('problems');
+    expect(stub.controller.bottomTabId, 'problems');
+    expect(stub.controller.isBottomShown, isTrue);
+    stub.controller.toggleBottomTab('problems');
+    expect(stub.controller.isBottomShown, isFalse);
+  });
 }

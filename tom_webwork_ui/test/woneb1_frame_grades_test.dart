@@ -170,6 +170,7 @@ void main() {
         'webwork.toggleLeftPanel',
         'webwork.toggleRightPanel',
         'webwork.toggleBottomPanel',
+        'webwork.toggleProblems',
         'webwork.maximizeMiddle',
         'webwork.maximizeAll',
         'webwork.focusNextRegion',

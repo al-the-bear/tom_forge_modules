@@ -1342,6 +1342,50 @@ encrypted document shows only its kind. While the permission can still be
 asked (a browser asks only from a click), the Notifications section shows
 **Allow system notifications**.
 
+## The bottom panel and Problems (D4 §2.11)
+
+The bottom panel is `tom_area_layout`'s, per area: shown or hidden, its
+height and maximize mode, the tab in front. Webwork's Documents area gives it
+the **Problems** tab (`webworkProblemsTab`); Output, Scripts and AI join it
+with their own todos. Each tab is shown and hidden by its own command
+(`webwork.toggleProblems`, Primary+Alt+M, through the layout's
+`toggleBottomTab`); a new problem only counts in the tab's badge
+(`WebworkAppState.problemCount`, errors and warnings) and never opens the
+panel.
+
+`WebworkAppState.problems` is `tom_webwork_core`'s `WebworkProblems`, kept
+current by `WebworkProblemSources`: each open document's own findings
+(`webworkDocumentProblems`: unreadable parts, references that do not resolve
+and reference cycles, cells evaluating to an error, dependencies on items
+that are not there and dependency cycles), recomputed once per burst of its
+§8.2 changes and its sheets' recalculations; sync conflicts and documents that
+cannot sync (a key needed, the storage refusing); annotations not delivered
+or on a block that is gone; a script section's analyzer diagnostics (as its
+editor reports them through the section-editor host's
+`reportScriptProblems`, while it is shown) and its last run's error; a todo
+file's schema findings while its tab is open (`tom_webwork_workspace`'s
+`WebworkReportingTodoFileValidator`). A closed document's or file's findings
+leave the list.
+
+`WebworkProblemsPanel` groups the findings by document or file and then by
+source, each group collapsible and one of more than `webworkProblemsBurst`
+findings collapsed at first; it filters by severity and source, each area
+keeping its own filter for the session (`problemFilterOf`); a row names its
+section by headline only (S9) and jumps to it — at its cell
+(`requestBlockReveal`, taken by the sheet's tab) or its script line
+(`scripts.requestReveal`), or to its todo in the todo file (the Workspace
+seam's `openTodo`).
+
+**Why Webwork's own tab and not `tom_forge_problems_view`.** Forge's view
+lists the kit's file diagnostics grouped by file only, filters by severity
+only (no info filter), cannot collapse a group, keeps its filter in the
+widget, and opens a file at a text position on a click. Webwork's findings
+need a grouping and a filter by source, collapsible burst groups, a filter
+per area, and jumps to a section, a cell, a script line or a todo — so D4
+§2.11's fallback applies. What the view would need is suggested to the
+tom_forge quest; in Webforge the findings also reach Forge's Problems view
+(`tom_webwork_forge`'s `WebworkForgeProblems`).
+
 ## Unsaved work on the device (D4 §4.3)
 
 Webwork never saves to a document's storage by itself: **Save** and **Save

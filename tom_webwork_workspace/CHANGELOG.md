@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `WebworkReportingTodoFileValidator`: a todo file's schema findings also reach the Problems list while its tab is open; `openTodo` implements the Workspace seam's (webwork 06_woneb7, D4 §2.11).
+
 - File tabs, the quest view and the Markdown view open and change through `WebworkAppState.tabs` (webwork 06_woneb13); a remembered file tab comes back through the area layout (`webworkTabEditorFor`).
 
 - A folder link in a file tab reveals the Workspace browser through the area layout's Documents tab (`webworkShowDocumentsTab`), the activity area being gone (webwork 06_woneb1).

@@ -17,6 +17,7 @@ import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_todos/tom_webwork_todos.dart';
+import 'package:tom_webwork_ui/tom_webwork_ui.dart' show WebworkTodoFileProblem;
 
 import '../file_tab_host.dart';
 import '../workspace_host.dart';
@@ -28,8 +29,14 @@ class WebworkTodoFileTabHost extends WebworkFileTabHost
     implements TomTodoFileEditorHost {
   WebworkTodoFileTabHost({required super.workspace, required super.tab});
 
+  /// The workspace's validator, its findings also handed to the Problems
+  /// list (D4 §2.11) under the file's path; closing the tab clears them.
   @override
-  TomTodoFileValidator get validator => workspace.validator;
+  late final TomTodoFileValidator validator = WebworkReportingTodoFileValidator(
+    base: workspace.validator,
+    report: (path, findings) =>
+        workspace.app.problemSources.reportTodoFile(tab, path, findings),
+  );
 
   @override
   TomTodoRelocator get relocator => workspace.relocator;
@@ -238,4 +245,38 @@ class WebworkTodoFileTransfer implements TomTodoFileTransfer {
     },
     child: child,
   );
+}
+
+/// A [TomTodoFileValidator] that also reports what it found: each finding
+/// with the id and title of the todo it is about, null for one about the
+/// file.
+class WebworkReportingTodoFileValidator extends TomTodoFileValidator {
+  WebworkReportingTodoFileValidator({
+    required TomTodoFileValidator base,
+    required this.report,
+  }) : super(schemas: base.schemas);
+
+  final void Function(String path, List<WebworkTodoFileProblem> findings)
+  report;
+
+  @override
+  Future<TomTodoFileValidation> validate(
+    TomTodoFile file,
+    String filePath,
+  ) async {
+    final validation = await super.validate(file, filePath);
+    TomTodoFileEntry? entryAt(int? index) => index == null
+        ? null
+        : file.entries.where((e) => e.index == index).firstOrNull;
+    report(filePath, [
+      for (final issue in validation.issues)
+        if (entryAt(issue.index) case final entry)
+          (
+            message: issue.toString(),
+            todoId: entry == null || entry.id.isEmpty ? null : entry.id,
+            title: entry?.item?.headline,
+          ),
+    ]);
+    return validation;
+  }
 }

@@ -33,6 +33,8 @@ export 'package:tom_area_layout/tom_area_layout.dart'
 import 'app_state.dart';
 import '../lifecycle/continue_flow.dart' show runWebworkStartFresh;
 import '../notifications/activity_panel.dart' show webworkRightTabs;
+import '../problems/problems_panel.dart'
+    show WebworkProblemsPanel, webworkProblemsTabId;
 import '../lifecycle/restore_flow.dart';
 import '../navigation/explorer_edits.dart' show WebworkExplorerSlot;
 import 'desktop_shell.dart' show WebworkTrailDock, WebworkWelcomePane;
@@ -146,6 +148,9 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
           ),
         ),
         state: webworkOpenDocumentsState(app),
+        // D4 §2.11: the bottom panel's tabs; Output, Scripts and AI join
+        // Problems with 06_woneb8 and 06_woneb9.
+        bottomTabs: [webworkProblemsTab(app, WebworkAreaIds.documents)],
       ),
     ],
     // D4 §2.10: the global right panel, its one tab Activity (Annotations
@@ -339,6 +344,14 @@ List<WebworkFrameAction> webworkFrameActions(WebworkAppState app) {
       TomAreaFrameActions.toggleBottomPanel,
       _primary(LogicalKeyboardKey.keyJ),
     ),
+    // D4 §2.11: each bottom tab hidden and shown by its own command.
+    own(
+      'webwork.toggleProblems',
+      const ForgeText.id('actions.toggleProblemsAction.label'),
+      Icons.error_outline,
+      (_, _) => layout.toggleBottomTab(webworkProblemsTabId),
+      shortcut: _primary(LogicalKeyboardKey.keyM, alt: true),
+    ),
     // D4 §2.6: the two maximize modes of the part holding the focus.
     toggle(
       'webwork.maximizeMiddle',
@@ -517,4 +530,28 @@ Future<void> _pickArea(
     ),
   );
   if (chosen != null) _show(layout, chosen);
+}
+
+/// The bottom panel's Problems tab of area [areaId] (D4 §2.11), its badge
+/// the errors and warnings.
+TomAreaTab webworkProblemsTab(WebworkAppState app, String areaId) {
+  final textScope = _uiTextScope();
+  return TomAreaTab(
+    id: webworkProblemsTabId,
+    title: () => textScope.text('bottomPanel.problemsTab.text'),
+    icon: Icons.error_outline,
+    // Narrowed by the bottom panel's own grade: a panel graded none shows
+    // none of its tabs.
+    grade: () {
+      final panel = textScope.auth('bottomPanel');
+      final tab = textScope.auth('bottomPanel.problemsTab');
+      return panel.index < tab.index ? panel : tab;
+    },
+    badge: app.problemCount,
+    builder: (_) => Semantics(
+      label: textScope.text('bottomPanel.title'),
+      container: true,
+      child: WebworkProblemsPanel(areaId: areaId),
+    ),
+  );
 }

@@ -57,6 +57,10 @@ its layout too; it never takes Forge's panel shell.
   panes (none below 96 lp); the middle panel never goes below
   `ForgeDimensions.middlePanelMinWidth`. The panel toggles at the end of the
   icon bar hide and show the left, bottom and right panels.
+- **A bottom tab's command and badge**: `toggleBottomTab` shows the bottom
+  panel on a tab, or hides it when that tab is already in front (a tab's own
+  show-and-hide command); a tab's `badge` (a `ValueListenable<int>`) is drawn
+  beside its title while it is not zero (`TomAreaLayout.tabBadgeKey`).
 - **Maximizing** (D4 §2.6): the middle panel (its editors), the bottom
   panel and the right panel each carry two buttons — over the middle
   section (`TomAreaMaximizeMode.coverMiddle`: between the side panels,
