@@ -53,7 +53,23 @@ import '../texts/package_scope.dart';
 /// variable, and the combination is what overflows, never the widest single
 /// field; so every text field is a flexible item ([ForgeStatusItem.flex])
 /// that ellipsizes, and only the icons keep their width.
-List<ForgeStatusItem> webworkStatusItems(WebworkAppState app) {
+List<ForgeStatusItem> webworkStatusItems(WebworkAppState app) =>
+    _statusItems(app, indicators: true);
+
+/// The status line's **fields** for [app] (D4 §2.3), without the three
+/// background indicators — the workspace's sync rollup, the undelivered
+/// annotations and why AI is unavailable: what a host that draws its own
+/// status bar shows as the Webwork application's items while Webwork is
+/// shown, keeping the indicators as items of its own in every application
+/// (D37 D-D37-3). The document's own storage and merge state, the AI trail
+/// chip and the clipboard countdown are fields.
+List<ForgeStatusItem> webworkStatusFieldItems(WebworkAppState app) =>
+    _statusItems(app, indicators: false);
+
+List<ForgeStatusItem> _statusItems(
+  WebworkAppState app, {
+  required bool indicators,
+}) {
   final ws = app.workspace;
   final tab = app.tabs.activeTab;
   final open = tab == null ? null : ws.handleFor(tab.documentLocator);
@@ -70,7 +86,7 @@ List<ForgeStatusItem> webworkStatusItems(WebworkAppState app) {
     if (location != null) (3, WebworkSyncIndicator(location: location)),
     // The rollup only when it can say more than the document's own
     // indicator: with one document open the two are the same words twice.
-    if (tab == null || ws.documents.length > 1)
+    if (indicators && (tab == null || ws.documents.length > 1))
       (3, const WebworkSyncIndicator()),
     if (tab == null || open == null)
       (4, const _NoSectionField())
@@ -84,15 +100,16 @@ List<ForgeStatusItem> webworkStatusItems(WebworkAppState app) {
     // D11 §7.3: annotation writes held in the offline journal. Beside the
     // sync indicator rather than inside it: a folder whose annotations are
     // undelivered may hold a document that is perfectly in sync.
-    if (app.annotations case final annotations?)
-      (
-        1,
-        webworkAnnotationUiScope().runInScope(
-          () => TomAnnotationIndicator(controller: annotations),
+    if (indicators)
+      if (app.annotations case final annotations?)
+        (
+          1,
+          webworkAnnotationUiScope().runInScope(
+            () => TomAnnotationIndicator(controller: annotations),
+          ),
         ),
-      ),
     // D13 §8: why AI is unavailable, the reason itself as the label.
-    (3, WebworkAiIndicator(controller: app.ai)),
+    if (indicators) (3, WebworkAiIndicator(controller: app.ai)),
     // D13 §12.5: the AI trail; absent on a root with no AI transport.
     (
       null,
@@ -115,6 +132,58 @@ List<ForgeStatusItem> webworkStatusItems(WebworkAppState app) {
         builder: (context, _) => widget,
       ),
   ];
+}
+
+/// The status line's fields ([webworkStatusFieldItems]) as one strip, for a
+/// host that draws its own status bar and shows them as the Webwork
+/// application's item (Tom Forge, D37 D-D37-3). Rebuilt as [app] changes;
+/// each text field shrinks by its flex, as on Webwork's own status line.
+///
+/// Drawn on Webwork's status-bar colours ([webworkStatusBarTheme]) rather
+/// than the host bar's: the coloured indicators (sync, the clipboard
+/// countdown) are drawn for that surface, and stay readable on it.
+class WebworkStatusFields extends StatelessWidget {
+  const WebworkStatusFields({super.key, required this.app});
+
+  /// The session the fields read.
+  final WebworkAppState app;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: app,
+    builder: (context, _) {
+      final theme = Theme.of(context);
+      final bar = webworkStatusBarTheme(theme);
+      final items = webworkStatusFieldItems(app);
+      final foreground = bar.statusBarForeground ?? theme.colorScheme.onSurface;
+      return ColoredBox(
+        color: bar.statusBarBackground,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: foreground),
+          child: IconTheme.merge(
+            data: IconThemeData(color: foreground),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Row(
+                children: [
+                  for (final (index, item) in items.indexed) ...[
+                    if (index > 0) const SizedBox(width: 10),
+                    if (item.flex case final flex?)
+                      Flexible(
+                        flex: flex,
+                        child: item.builder!(context, foreground),
+                      )
+                    else
+                      item.builder!(context, foreground),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// The shell theme Webwork's frame draws the status line in: the theme's own

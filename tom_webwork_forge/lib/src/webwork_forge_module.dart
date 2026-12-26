@@ -720,6 +720,10 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
 
   void _refreshStatusItems() => _statusItems.update(_app);
 
+  /// The mirror of the entries that need the user to Forge's notifications;
+  /// null while the module is not active.
+  WebworkForgeNotificationMirror? _notificationMirror;
+
   /// The documents open through this module, by locator.
   Map<String, ForgeWebworkEditor> get openEditors => Map.unmodifiable(_open);
 
@@ -879,12 +883,33 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
         icon: Icons.account_tree_outlined,
         layout: FullScreenLayout(
           view: WebworkApplicationView(_appState, textScope: textScope),
+          // Webwork's icon bar sits directly under Forge's title bar, which
+          // leaves out its own action cluster while Webwork is shown.
+          drawsOwnActionBar: true,
+          textScope: textScope,
         ),
         lifecycle: WebworkApplicationLifecycle(_appState),
+        // D37 §2.2 (as amended): while Webwork is shown, its frame's
+        // commands are in Forge's command search and menu, and its status
+        // fields in Forge's one status bar.
+        contributions: ForgeApplicationContributions(
+          actions: webworkApplicationActions(
+            _appState,
+            moduleActionIds: {for (final action in actions) action.id},
+          ),
+          statusBarItems: [webworkApplicationStatusFields(_appState)],
+        ),
       );
       shell.applications.add(application);
     }
     _webworkApplication = application;
+    // The entries that need the user, where any Forge application is shown.
+    _notificationMirror = WebworkForgeNotificationMirror(
+      app: app,
+      notifications: shell.notifications,
+      showApplication: () => shell.applications.activate(webworkApplicationId),
+      textScope: textScope,
+    );
     if (_settingsLoaded.isCompleted) _settingsLoaded = Completer<void>();
     if (_openSettings == null) {
       // No container, so no device settings: the cache runs on the platform
@@ -927,6 +952,8 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     // The application stays in the registry: deactivation is the shell going
     // away, and the last application of a registry cannot be closed. Its view
     // follows the state to null and says Webwork is not active.
+    _notificationMirror?.dispose();
+    _notificationMirror = null;
     final app = _app;
     _appState.value = null;
     if (app != null) {

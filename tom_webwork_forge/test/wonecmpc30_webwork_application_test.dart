@@ -51,7 +51,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      // The shell's own chrome: the icon bar and the status line.
+      // The shell's own icon bar; its status line is Forge's one status bar
+      // (06_woneb11, D-D37-3).
       expect(
         find.descendant(
           of: wonecmpc30Application,
@@ -64,7 +65,7 @@ void main() {
           of: wonecmpc30Application,
           matching: find.byType(ForgeStatusBar),
         ),
-        findsOneWidget,
+        findsNothing,
       );
 
       await hosted.close(tester);

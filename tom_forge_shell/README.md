@@ -40,6 +40,12 @@ asked for by making it the active one first) wherever it takes a
 `forgeModuleStatusItems`, `forgeModuleSettingsSections` and
 `forgeModuleExternalTools` read them (a `ForgeModule`'s from its members).
 
+A `StatusBarItem` — a module's, or an application's own while it is shown
+(`ForgeApplicationContributions.statusBarItems`) — is a `ForgeStatusItem` with
+everything the shared status bar draws, a widget of its own (`builder`) and a
+`flex` among them, so a hosted application's long fields shrink in Forge's one
+status row instead of overflowing it.
+
 ## The configuration side panel
 
 The side panel draws one `tom_configuration_ui` tile per section of the

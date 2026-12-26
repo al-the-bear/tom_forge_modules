@@ -43,7 +43,11 @@ import '../texts/resolve_text.dart';
 /// means an affordance has quietly disabled itself, which is worth saying once
 /// and never worth blocking on.
 class WebworkShell extends StatefulWidget {
-  const WebworkShell({super.key, this.guardsExit = true});
+  const WebworkShell({
+    super.key,
+    this.guardsExit = true,
+    this.drawsStatusLine = true,
+  });
 
   /// Whether the shell answers the platform's exit request with D4 §4.5's
   /// exit guard. True where Webwork is the app; false where a host asks one
@@ -51,6 +55,12 @@ class WebworkShell extends StatefulWidget {
   /// application answers through its lifecycle's `closing`), so the user is
   /// not asked twice.
   final bool guardsExit;
+
+  /// Whether the desktop shell draws its status line. True where Webwork is
+  /// the app; false where a host draws one status bar for everything it
+  /// shows (Tom Forge, D37 D-D37-3), and takes the fields as its own items
+  /// ([webworkStatusFieldItems], [WebworkStatusFields]).
+  final bool drawsStatusLine;
 
   @override
   State<WebworkShell> createState() => _WebworkShellState();
@@ -341,7 +351,9 @@ class _WebworkShellState extends State<WebworkShell> {
         builder: (context, constraints) {
           final size = Size(constraints.maxWidth, constraints.maxHeight);
           return switch (webworkLayoutModeFor(size)) {
-            WebworkLayoutMode.desktop => const WebworkDesktopShell(),
+            WebworkLayoutMode.desktop => WebworkDesktopShell(
+              drawsStatusLine: widget.drawsStatusLine,
+            ),
             WebworkLayoutMode.phone => const WebworkPhoneShell(),
           };
         },

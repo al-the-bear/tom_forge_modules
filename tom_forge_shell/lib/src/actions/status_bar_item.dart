@@ -22,6 +22,7 @@ class StatusBarItem extends ForgeStatusItem {
     super.color,
     super.emphasis,
     super.builder,
+    super.flex,
     required this.isActive,
   });
 

@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The Webwork full-screen application on the area layout as D37 amended says (webwork 06_woneb11): it draws its own action bar under Forge's title bar (`drawsOwnActionBar`), its status fields are its one item in Forge's status bar (`webworkApplicationStatusFields`) while the hosted shell draws no status line, the frame's commands are its contributions to Forge's command search and menu (`webworkApplicationActions`), and the notifications that need the user are mirrored to Forge's with *Show* (`WebworkForgeNotificationMirror`); `WebworkInItsTheme`. Texts: `application.showNotificationText`.
 - The configuration page draws `WebworkConfigurationPanel(withAccount: true)`, and the hosted Webwork keeps the `notifications` group through `persistNotificationSettings` (webwork 06_woneb10, D4 §5).
 - The hosted Webwork's diagnostics go through `WebworkSessionLog` into Forge's view and the Output tab's ring (webwork 06_woneb8, D4 §2.11).
 - `WebworkForgeProblems`: the hosted Webwork's Problems in Forge's Problems view, as analysis diagnostics under each document's URI (webwork 06_woneb7, D4 §2.11).

@@ -169,14 +169,42 @@ flavor and says so; macOS places both through `osascript`.
 
 Activating the module adds a static Forge application, `webwork`
 (`webworkApplicationId`), with a `FullScreenLayout` whose view
-(`WebworkApplicationView`) is **Webwork's own shell** — `WebworkShell` over
-the module's session state, in Webwork's light or dark theme as the
-`preferences` group and this device's theme say. Forge keeps its title bar,
-with the application switcher and the command search, and its status bar; its
-panels and in-window menu bar are absent (D37 §2). The view stays mounted while
-another application is shown, so switching back finds the shell as it was. On
-`deactivate` the application stays in the registry and its view says Webwork
-is not active.
+(`WebworkApplicationView`) is **Webwork's own frame on the area layout** —
+`WebworkShell` over the module's session state, the same composition the
+standalone root makes (its areas with their left, middle, right and bottom
+panels, the same kit editors), in Webwork's light or dark theme as the
+`preferences` group and this device's theme say (`WebworkInItsTheme`). Forge
+keeps its title bar, with the application switcher and the command search,
+and its status bar; its panels and in-window menu bar are absent (D37 §2). The
+view stays mounted while another application is shown, so switching back finds
+the shell as it was. On `deactivate` the application stays in the registry and
+its view says Webwork is not active. The layout is made in the module's scope,
+`tom_webwork_forge`, where its texts and authorization are mounted.
+
+While Webwork is shown (D37 §2.2 and D-D37-3 as amended):
+
+- **One command stack.** The application draws its own action bar
+  (`drawsOwnActionBar`): Webwork's icon bar sits directly under Forge's title
+  bar, which leaves out its action cluster.
+- **One status row.** Webwork's status line is not drawn
+  (`WebworkShell(drawsStatusLine: false)`); its D4 §2.3 fields are the
+  application's one item in Forge's status bar
+  (`webworkApplicationStatusFields`, `tom_webwork_ui`'s `WebworkStatusFields`:
+  the document's storage and merge state, document, key, section, dirty
+  state, view mode, the AI trail chip, the clipboard countdown) in Webwork's
+  status-bar colours, flexible so a long field shrinks; another application's
+  bar does not show them. The three background indicators stay the module's
+  items, in every application (below).
+- **The frame's commands in Forge.** Every Webwork action of the session's kit
+  that is not one of the module's own — the frame's (panel toggles, areas,
+  maximize modes, Start fresh, quick capture), Sync now, the formatting sheet —
+  is the application's contribution (`webworkApplicationActions`), in Forge's
+  command search and menu; each runs the session's own action of its id and
+  is graded as it. Their keys are handled in the application's focus scope.
+- **Notifications that need the user** (D4 §2.10's "Needs you") are mirrored
+  to Forge's notifications once each (`WebworkForgeNotificationMirror`), with
+  *Show*, which brings Webwork forward and opens the entry; the right panel
+  keeps them as Webwork's model and view.
 
 Quitting Forge asks one question for everything it shows. The hosted shell
 does not guard the exit itself (`WebworkShell(guardsExit: false)`); the

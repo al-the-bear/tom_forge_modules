@@ -42,6 +42,25 @@ void main() {
       expect(find.text('Stub sync'), findsNothing);
     });
 
+    testWidgets('HF-1b: a flexible status item stays flexible in Forge\'s '
+        'bar, so a long field shrinks instead of overflowing', (tester) async {
+      tester.view.physicalSize = const Size(700, 500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = _Harness.create(drawsOwnActionBar: false, flexibleLong: true);
+      await tester.pumpWidget(h.app());
+      await h.switchTo(tester, h.stub.application);
+
+      final long = find.textContaining('A long field');
+      expect(long, findsOneWidget);
+      expect(
+        find.ancestor(of: long, matching: find.byType(Flexible)),
+        findsWidgets,
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(long).width, lessThan(700));
+    });
+
     testWidgets('HF-2: an application drawing its own action bar replaces '
         "the title bar's action cluster while it is shown", (tester) async {
       final h = _Harness.create(drawsOwnActionBar: true);
@@ -125,7 +144,11 @@ class _Stub {
   final ForgeApplication application;
   final ValueNotifier<bool> syncVisible;
 
-  static _Stub create(ForgeShellApi shell, {required bool drawsOwnActionBar}) {
+  static _Stub create(
+    ForgeShellApi shell, {
+    required bool drawsOwnActionBar,
+    bool flexibleLong = false,
+  }) {
     final syncVisible = ValueNotifier(true);
     final application = forgeInScope(
       package,
@@ -143,6 +166,12 @@ class _Stub {
               visible: syncVisible,
               isActive: (_) => true,
             ),
+            if (flexibleLong)
+              StatusBarItem(
+                text: ValueNotifier('A long field ${'that goes on ' * 20}'),
+                flex: 1,
+                isActive: (_) => true,
+              ),
           ],
         ),
       ),
@@ -163,7 +192,10 @@ class _Harness {
   final ForgeApplication panels;
   final _Stub stub;
 
-  static _Harness create({required bool drawsOwnActionBar}) {
+  static _Harness create({
+    required bool drawsOwnActionBar,
+    bool flexibleLong = false,
+  }) {
     final shell = DefaultShellApi.withDefaults(
       fileSystemSeed: const {},
       appName: 'Hosting test',
@@ -174,7 +206,11 @@ class _Harness {
       title: 'Panels',
       layout: const PanelLayout(middlePanels: [MiddlePanelConfig()]),
     );
-    final stub = _Stub.create(shell, drawsOwnActionBar: drawsOwnActionBar);
+    final stub = _Stub.create(
+      shell,
+      drawsOwnActionBar: drawsOwnActionBar,
+      flexibleLong: flexibleLong,
+    );
     shell.applications
       ..add(panels)
       ..add(stub.application, activate: false);

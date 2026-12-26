@@ -19,7 +19,10 @@ import 'status_line.dart';
 /// Webwork's fields and indicators as its items ([webworkStatusItems]), in
 /// Webwork's colours ([webworkFrameTheme]).
 class WebworkDesktopShell extends StatelessWidget {
-  const WebworkDesktopShell({super.key});
+  const WebworkDesktopShell({super.key, this.drawsStatusLine = true});
+
+  /// Whether the status line is drawn ([WebworkShell.drawsStatusLine]).
+  final bool drawsStatusLine;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +38,7 @@ class WebworkDesktopShell extends StatelessWidget {
         iconBarGroups: (_) => webworkIconBarGroups(app),
         // D4 §2.3: the status line is the shared status bar with Webwork's
         // fields and indicators as its items.
-        statusItems: (_) => webworkStatusItems(app),
+        statusItems: drawsStatusLine ? (_) => webworkStatusItems(app) : null,
         statusRebuild: app,
       ),
     );
