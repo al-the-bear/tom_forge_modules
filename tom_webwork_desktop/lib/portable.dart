@@ -12,3 +12,4 @@ library;
 
 export 'src/app_settings.dart';
 export 'src/collaboration_sync_units.dart';
+export 'src/device_layout_store.dart';

@@ -92,6 +92,33 @@ class WebworkDesktopDeviceBinding {
         device.aiTrailAutoOpen = autoOpen ? null : false;
         return _save(device, 'Set whether an AI run opens the Webwork trail');
       };
+    _bindTrailSession(device);
+  }
+
+  void Function()? _trailSessionListener;
+
+  /// D4 §4.3: the session whose trail the panel showed — the AI run the user
+  /// left — comes back when it still exists, and is written as it changes.
+  void _bindTrailSession(TomDeviceSettings device) {
+    final trail = app.aiTrail;
+    if (_trailSessionListener case final previous?) {
+      trail.removeListener(previous);
+    }
+    final session = device.aiTrailSession;
+    if (session != null && trail.registry.byId(session) != null) {
+      trail.select(session);
+    }
+    var shown = trail.selected;
+    void follow() {
+      final now = trail.selected;
+      if (now == shown) return;
+      shown = now;
+      device.aiTrailSession = now;
+      unawaited(_save(device, 'Record the Webwork AI trail session'));
+    }
+
+    trail.addListener(follow);
+    _trailSessionListener = follow;
   }
 
   /// D13 §12.8: the sessions the user created are **device** settings,

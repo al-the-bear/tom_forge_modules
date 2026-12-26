@@ -73,6 +73,14 @@ WebworkLayoutMode webworkLayoutModeFor(Size size) =>
 sealed class WebworkPaneTab {
   WebworkViewMode viewMode;
 
+  /// How far the tab's body is scrolled, in logical pixels (D4 §4.3: where
+  /// the user left it). A position, never content.
+  double scroll = 0;
+
+  /// The block the selection was last in (D2 §4.1 block id), or null. A
+  /// position, never content; a body without blocks never sets it.
+  String? selection;
+
   WebworkPaneTab({this.viewMode = WebworkViewMode.rendered});
 }
 

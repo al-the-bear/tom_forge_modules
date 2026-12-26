@@ -1934,6 +1934,24 @@ void main() {
       );
 
       dialog(
+        'WONEQRC7-44',
+        'showWebworkContinueDialog, many long names',
+        (context, _) => showWebworkContinueDialog(
+          context,
+          documents: [for (var i = 0; i < 12; i++) '$longHeadline $i'],
+        ),
+      );
+
+      dialog(
+        'WONEQRC7-45',
+        'showWebworkStartFreshConfirmDialog, many long names',
+        (context, _) => showWebworkStartFreshConfirmDialog(
+          context,
+          documents: [for (var i = 0; i < 12; i++) '$longHeadline $i'],
+        ),
+      );
+
+      dialog(
         'WONEQRC7-43',
         'showWebworkSaveAllDialog, many long names',
         (context, _) => showWebworkSaveAllDialog(

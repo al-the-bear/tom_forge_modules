@@ -31,6 +31,7 @@ export 'package:tom_area_layout/tom_area_layout.dart'
     show TomAreaLayout, TomAreaLayoutController, TomPinnedAreaKind;
 
 import 'app_state.dart';
+import '../lifecycle/continue_flow.dart' show runWebworkStartFresh;
 import '../lifecycle/restore_flow.dart';
 import '../navigation/explorer_edits.dart' show WebworkExplorerSlot;
 import 'desktop_shell.dart' show WebworkTrailDock, WebworkWelcomePane;
@@ -406,6 +407,14 @@ List<WebworkFrameAction> webworkFrameActions(WebworkAppState app) {
       Icons.keyboard_arrow_up,
       (_, _) => _step(layout, -1),
       shortcut: _primary(LogicalKeyboardKey.pageUp, alt: true),
+    ),
+    // D4 §4.3: everything closed, the unsaved changes discarded after a
+    // confirmation, the default layout. No default keys (D12 §3.3).
+    own(
+      'webwork.startFresh',
+      const ForgeText.id('actions.startFreshAction.label'),
+      Icons.restart_alt,
+      (context, _) => unawaited(runWebworkStartFresh(context)),
     ),
     own(
       'webwork.commandSearch',

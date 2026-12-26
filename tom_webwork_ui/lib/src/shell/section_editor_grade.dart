@@ -117,6 +117,9 @@ class _WebworkGradedSectionEditorState
       target: tab.target,
       viewMode: tab.viewMode,
       onViewMode: widget.onViewMode,
+      // D4 §4.3: the block the user was in, kept with the tab.
+      focusBlockId: tab.selection,
+      onBlockSelected: (block) => app.tabs.setPlace(tab, selection: block),
     );
   }
 }

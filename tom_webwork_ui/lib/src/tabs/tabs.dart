@@ -85,6 +85,14 @@ class WebworkTabs extends ChangeNotifier {
   /// its tabs' placeholders say (D4 §2.7). Cleared when it opens.
   final Map<String, String> notReopened = {};
 
+  /// Whether a restore reopens the remembered documents: false while a
+  /// start that chose Start fresh restores the layout (D4 §4.3).
+  bool restoresDocuments = true;
+
+  /// The documents among [notReopened] that wait only for their key: their
+  /// tabs show locked until it is entered (D4 §4.3).
+  final Set<String> lockedDocuments = {};
+
   bool _disposed = false;
 
   // ── Reading ──────────────────────────────────────────────────────────────
@@ -372,6 +380,27 @@ class WebworkTabs extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// D4 §4.3: where the user is in [tab] — how far its body is scrolled and
+  /// the block the selection is in — kept with the layout like the view
+  /// mode, and written as it is: once per gesture, since a scroll is
+  /// recorded when it ends and a selection when the user puts it somewhere.
+  /// A selection that goes away (a click elsewhere, the body closing) keeps
+  /// the block it was last in.
+  void setPlace(WebworkPaneTab tab, {double? scroll, String? selection}) {
+    var changed = false;
+    if (scroll != null && (tab.scroll - scroll).abs() >= 1) {
+      tab.scroll = scroll < 0 ? 0 : scroll;
+      changed = true;
+    }
+    if (selection != null && tab.selection != selection) {
+      tab.selection = selection;
+      changed = true;
+    }
+    if (!changed || _disposed) return;
+    final editor = editorOf(tab);
+    if (editor != null) layout.editorStateChanged(editor);
+  }
+
   /// D4 §5's Reset pane layout: one pane holding every tab once, the phone
   /// overlay cluster back to its corner. Nothing closes.
   void resetLayout() {
@@ -570,6 +599,7 @@ class WebworkTabs extends ChangeNotifier {
         final document = workspace.documentAt(tab.documentLocator);
         if (document == null) continue;
         notReopened.remove(tab.documentLocator);
+        lockedDocuments.remove(tab.documentLocator);
         // The tab goes in first, so a pane holding only the placeholder
         // keeps its place.
         if (document.sections.containsKey(tab.sectionId)) {

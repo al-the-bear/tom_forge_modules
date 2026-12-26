@@ -180,6 +180,7 @@ void main() {
         'webwork.switchArea',
         'webwork.nextArea',
         'webwork.previousArea',
+        'webwork.startFresh',
         'webwork.commandSearch',
       ],
     );

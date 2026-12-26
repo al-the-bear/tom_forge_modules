@@ -22,12 +22,14 @@ typedef WebworkFailureExplainer = String? Function(Object error);
 /// open a document the same way and a refusal is reported the same way.
 ///
 /// [onOpened] runs once the document has landed and before it is shown; a root
-/// registers the location there.
+/// registers the location there. [reveal] false opens it without showing its
+/// root — a locked tab unlocked becomes the document's tab in its place.
 Future<void> runWebworkOpen(
   BuildContext context, {
   required Future<String?> Function(BuildContext context) pickLocator,
   Future<void> Function(String locator)? onOpened,
   WebworkFailureExplainer? explain,
+  bool reveal = true,
 }) async {
   final app = WebworkAppState.of(context);
   final locator = await pickLocator(context);
@@ -42,7 +44,7 @@ Future<void> runWebworkOpen(
   );
   if (open == null) return;
   await onOpened?.call(locator);
-  app.workspace.openDocument(open);
+  app.workspace.openDocument(open, reveal: reveal);
 }
 
 /// Creates a document: the W10 dialog (D4 §4.1) — name, format, location and,

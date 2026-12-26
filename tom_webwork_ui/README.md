@@ -1801,7 +1801,11 @@ gives each document an editor of its own — Forge — renders each over the one
 session's tabs.
 
 **The arrangement persists with the area layout** (D4 §2.7). The layout keeps
-each pane's tabs as their editors' URIs with their view modes, and the
+each pane's tabs as their editors' URIs with their view modes and where the
+user is in each — the scroll offset (`WebworkTabScrollKeeper`, recorded when a
+scroll ends, brought back once the content reaches it) and the block the
+selection was in (the body opens on it), each written once per gesture
+through `WebworkTabs.setPlace` — and the
 Documents area's own state — the open documents in Explorer order
 (`webworkOpenDocumentsState`) — through the kit's state store the root binds;
 a device's older editing-area entries are read once into that form
@@ -1812,12 +1816,28 @@ holds open it; one that would need a key or token typed, or that cannot be
 opened at all, is skipped with a notice (`workspace.restore.skipped`), and its
 tabs come back as placeholders (`WebworkPlaceholderEditor`) that say why and
 offer Locate and Close — once the document is open, they are its tabs again.
+A document that waits only for its key comes back **locked**
+(`WebworkPlaceholderEditor.locked`): *Enter key…* asks for the key as an open
+does and the tab becomes the document's.
+
+**Continue where you left off** (D4 §4.3, `continue_flow.dart`). When the last
+session left unsaved changes on the device, `restoreWebworkWorkspace` first
+asks *Continue where you left off* (the default) or *Start fresh*
+(`webworkAskToContinue`, `showWebworkContinueDialog`); Start fresh lists the
+documents and asks to confirm (`showWebworkStartFreshConfirmDialog`).
+Continuing restores the layout and reopens, besides the remembered documents,
+every document with a local copy, its changes applied; starting fresh
+discards them and shows the default layout with nothing open
+(`webworkCloseEverything`). Without unsaved changes, or with no shell bound to
+ask in, it continues without asking. Start fresh is also the frame action
+`webwork.startFresh` (`runWebworkStartFresh`), which asks only when unsaved
+changes would be discarded.
 `WebworkLayoutPersistence` (`WebworkAppState.layoutPersistence`) writes the
 phone overlay cluster's corner and arrangement through a `write` callback the
 composition root binds; it is inert until armed and debounced (750 ms), and
 *Reset pane layout* (`reset`) lays the tabs out in one pane and clears the
 layout keys. The AI trail panel keeps its own key, `aiTrailPanel`, written by
-its controller.
+its controller, with the session whose trail it showed.
 
 ## The phone shell (D4 §3, W6–W9)
 

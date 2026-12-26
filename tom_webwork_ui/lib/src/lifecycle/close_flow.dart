@@ -246,17 +246,20 @@ String? webworkWorkAtRiskReason(WebworkAppState app) {
   return lines.isEmpty ? null : lines.join(' ');
 }
 
-/// Writes the local copy of every document that is still unsaved, now (D4
-/// §4.3): what a quit does before the app goes, so quitting never loses
-/// unsaved work. Nothing where the app keeps no local copies.
+/// Writes what the device keeps of this session now (D4 §4.3): the local
+/// copy of every document that is still unsaved, and where the user is in
+/// each tab. What a quit does before the app goes, so quitting never loses
+/// unsaved work nor the place it was left at.
 Future<void> webworkKeepUnsavedOnDevice(WebworkAppState app) async {
   final autosave = app.autosave;
-  if (autosave == null) return;
-  await Future.wait([
-    for (final locator in app.workspace.dirtyDocuments)
-      autosave.writeNow(locator),
-  ]);
-  await autosave.flush();
+  if (autosave != null) {
+    await Future.wait([
+      for (final locator in app.workspace.dirtyDocuments)
+        autosave.writeNow(locator),
+    ]);
+    await autosave.flush();
+  }
+  await app.areaLayout.flushed();
 }
 
 /// Whether the app may exit (D4 §4.5, §4.3).
@@ -292,13 +295,13 @@ Future<bool> runWebworkExitGuard(BuildContext context) async {
         }
       }
     }
-    await webworkKeepUnsavedOnDevice(app);
   } else {
     for (final locator in dirty) {
       if (!context.mounted) return false;
       if (!await _settle(context, locator)) return false;
     }
   }
+  await webworkKeepUnsavedOnDevice(app);
   // D36 §6.2: quitting lists dirty file tabs with the dirty documents.
   final host = app.workspaceHost;
   for (final file in host?.dirtyFiles.toList() ?? const <WebworkFileTab>[]) {

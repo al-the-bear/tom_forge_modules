@@ -16,12 +16,20 @@ import '../controller/workspace_controller.dart';
 import '../shell/app_state.dart';
 import '../tabs/tab_editor.dart';
 import '../texts/resolve_text.dart';
+import 'continue_flow.dart';
 
 /// Restores the area layout from [store] — the areas' panels, the open
-/// documents, the tabs — with the phone overlay cluster's [overlayCorner] and
-/// [overlayArrangement], and then starts writing the overlay's changes (see
-/// `WebworkLayoutPersistence`). Without a store the layout is kept for the
-/// run only.
+/// documents, the tabs with where the user was in each — with the phone
+/// overlay cluster's [overlayCorner] and [overlayArrangement], and then
+/// starts writing the overlay's changes (see `WebworkLayoutPersistence`).
+/// Without a store the layout is kept for the run only.
+///
+/// **Continue where you left off** (D4 §4.3): when the last session left
+/// unsaved changes on the device, the user is asked first
+/// (`webworkAskToContinue`). Continuing reopens, besides the remembered
+/// documents, every document with unsaved changes kept on the device — each
+/// with its changes applied, through the lifecycle's open. Starting fresh
+/// discards them and shows the default layout with nothing open.
 Future<void> restoreWebworkWorkspace(
   WebworkAppState app, {
   ForgeStateStore? store,
@@ -32,7 +40,21 @@ Future<void> restoreWebworkWorkspace(
   if (overlayArrangement != null) {
     app.workspace.setOverlayArrangement(overlayArrangement);
   }
-  await app.areaLayout.restore(store: store);
+  final continuing = await webworkAskToContinue(app);
+  app.tabs.restoresDocuments = continuing;
+  try {
+    await app.areaLayout.restore(store: store);
+  } finally {
+    app.tabs.restoresDocuments = true;
+  }
+  if (continuing) {
+    final copies = [...?await app.lifecycle.localCopies?.locators()]..sort();
+    for (final locator in copies) {
+      await _reopen(app, locator);
+    }
+  } else {
+    await webworkCloseEverything(app);
+  }
   app.layoutPersistence.arm();
 }
 
@@ -52,6 +74,8 @@ TomAreaMiddleState webworkOpenDocumentsState(WebworkAppState app) =>
     TomAreaMiddleState(
       save: () => {'documents': app.workspace.documents.keys.toList()},
       restore: (state) async {
+        // Start fresh: nothing of the last session is reopened.
+        if (!app.tabs.restoresDocuments) return;
         final documents = state is Map ? state['documents'] : null;
         if (documents is! List) return;
         for (final locator in {...documents.whereType<String>()}) {
@@ -74,6 +98,7 @@ Future<void> _reopen(WebworkAppState app, String locator) async {
     return;
   } on TomKeyRequiredException {
     why = textScope.text('tabs.needsKeyMessage.text');
+    app.tabs.lockedDocuments.add(locator);
   } on TomTokenRequiredException {
     why = textScope.text('tabs.needsTokenMessage.text');
   } on Exception catch (error) {
@@ -117,6 +142,8 @@ Future<ForgeEditor?> webworkTabEditorFor(WebworkAppState app, Uri uri) async {
         uri: uri,
         reason: why,
         headline: tab.documentLocator.split('/').last,
+        documentLocator: tab.documentLocator,
+        locked: app.tabs.lockedDocuments.contains(tab.documentLocator),
       );
     case WebworkFileTab(:final root, :final path) ||
         WebworkViewTab(:final root, :final path):

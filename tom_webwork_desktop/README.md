@@ -157,7 +157,7 @@ implementation.
 - **What a device keeps, bound to a shell state** — `WebworkDesktopDeviceBinding`
   binds a `WebworkAppState` to a device settings file the way both desktop
   roots do: this device's theme override (D4 §5), the autosave interval (D4
-  §4.3), the AI trail panel, trail
+  §4.3), the AI trail panel with the session it showed, trail
   files and sessions (D13 §12.5–§12.8, the trail directory resolved by the
   root's own rules), the D36 Workspace browser's roots, filters, presets and
   boards, and the pane layout (D4 §2.2), written as they change and restored
@@ -191,7 +191,8 @@ implementation.
   argument: resolving the platform app-support path is a platform channel, and
   where a host keeps device state is that host's decision.
 - **Nothing in `portable.dart` that needs `dart:io`.** The browser root
-  imports only that entry point; the clipboard binding, the storage tiers,
+  imports only that entry point (the settings, the collaboration sync units,
+  `WebworkDeviceLayoutStore` over its device file in IndexedDB); the clipboard binding, the storage tiers,
   the device cache, the secret store and the store factory stay behind the
   default one. The shell does not depend on this package.
 

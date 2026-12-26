@@ -97,6 +97,9 @@ class WebworkDocumentEditor extends StatelessWidget {
           id != null && webworkSectionHasBlock(section, id) ? id : null,
         ),
         onCommandSink: data.onRichTextBody,
+        // The block the rendering opens on: an item focused from a card, or
+        // the place a restored tab was left at (D4 §4.3).
+        initialBlockId: data.focusBlockId,
       ),
     );
   }

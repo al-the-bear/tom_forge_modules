@@ -27,6 +27,7 @@ bool migrated(String file) =>
     file == 'lib/src/shell/icon_bar.dart' ||
     file == 'lib/src/shell/status_line.dart' ||
     file == 'lib/src/lifecycle/unsaved_dialogs.dart' ||
+    file == 'lib/src/lifecycle/continue_flow.dart' ||
     file == 'lib/src/lifecycle/autosave.dart' ||
     file == 'lib/src/actions/kit_actions.dart' ||
     file == 'lib/src/actions/action_titles.dart' ||

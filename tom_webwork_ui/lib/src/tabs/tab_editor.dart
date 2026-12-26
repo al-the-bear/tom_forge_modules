@@ -15,6 +15,7 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import '../content/attachment.dart' show webworkUiScope;
 import '../controller/workspace_controller.dart';
+import '../lifecycle/open_flow.dart' show runWebworkOpen;
 import '../shell/app_state.dart';
 import '../shell/panels/settings_panel.dart';
 import '../shell/section_editor_grade.dart';
@@ -190,17 +191,30 @@ class WebworkTabEditor extends ForgeEditor {
   @override
   Widget buildCopy(BuildContext context) => _TabBody(tab: tab);
 
-  /// The view mode, when it is not the rendered default.
+  /// The view mode when it is not the rendered default, and where the user
+  /// is (D4 §4.3): the scroll offset and the selected block — positions,
+  /// never content.
   @override
-  Map<String, dynamic>? saveState() => tab.viewMode == WebworkViewMode.rendered
-      ? null
-      : {'view': tab.viewMode.name};
+  Map<String, dynamic>? saveState() {
+    final state = <String, dynamic>{
+      if (tab.viewMode != WebworkViewMode.rendered) 'view': tab.viewMode.name,
+      if (tab.scroll >= 1) 'scroll': tab.scroll.round(),
+      'block': ?tab.selection,
+    };
+    return state.isEmpty ? null : state;
+  }
 
   @override
   void restoreState(Map<String, dynamic> state) {
     final view = state['view'];
     for (final mode in WebworkViewMode.values) {
       if (mode.name == view) tab.viewMode = mode;
+    }
+    if (state['scroll'] case final num scroll when scroll > 0) {
+      tab.scroll = scroll.toDouble();
+    }
+    if (state['block'] case final String block when block.isNotEmpty) {
+      tab.selection = block;
     }
   }
 
@@ -214,8 +228,88 @@ class _TabBody extends StatelessWidget {
   final WebworkPaneTab tab;
 
   @override
+  Widget build(BuildContext context) => WebworkTabScrollKeeper(
+    tab: tab,
+    child: webworkPaneTabBody(context, WebworkAppState.of(context), tab),
+  );
+}
+
+/// Keeps how far [tab]'s body is scrolled (D4 §4.3): the body's own vertical
+/// scrolling — the first scrollable [child] holds — is recorded when a
+/// scroll ends, and a tab that comes back with an offset is scrolled there
+/// once its content is long enough, unless the user scrolled first.
+class WebworkTabScrollKeeper extends StatefulWidget {
+  const WebworkTabScrollKeeper({
+    super.key,
+    required this.tab,
+    required this.child,
+  });
+
+  final WebworkPaneTab tab;
+  final Widget child;
+
+  @override
+  State<WebworkTabScrollKeeper> createState() => _WebworkTabScrollKeeperState();
+}
+
+class _WebworkTabScrollKeeperState extends State<WebworkTabScrollKeeper> {
+  /// Whether the remembered offset was reached, or given up on.
+  bool _settled = false;
+  bool _restoring = false;
+
+  static bool _isBody(ScrollMetrics metrics, int depth) =>
+      depth == 0 && metrics.axis == Axis.vertical;
+
+  bool _onMetrics(ScrollMetricsNotification notification) {
+    if (_settled || !_isBody(notification.metrics, notification.depth)) {
+      return false;
+    }
+    final target = widget.tab.scroll;
+    if (target < 1) {
+      _settled = true;
+      return false;
+    }
+    final metrics = notification.metrics;
+    // The content may still be laying out: go as far as it reaches now, and
+    // on until the offset is reached.
+    final reach = target.clamp(
+      metrics.minScrollExtent,
+      metrics.maxScrollExtent,
+    );
+    if (metrics.maxScrollExtent >= target) _settled = true;
+    if ((metrics.pixels - reach).abs() < 1) return false;
+    final position = Scrollable.maybeOf(notification.context)?.position;
+    if (position == null) return false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !position.hasPixels) return;
+      _restoring = true;
+      position.jumpTo(reach);
+      _restoring = false;
+    });
+    return false;
+  }
+
+  bool _onScroll(ScrollNotification notification) {
+    if (!_isBody(notification.metrics, notification.depth)) return false;
+    // The user scrolled before the offset came back: theirs wins.
+    if (notification is UserScrollNotification) _settled = true;
+    if (notification is ScrollEndNotification && !_restoring) {
+      if (!_settled && widget.tab.scroll >= 1) return false;
+      WebworkAppState.of(context).tabs
+          .setPlace(widget.tab, scroll: notification.metrics.pixels);
+    }
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) =>
-      webworkPaneTabBody(context, WebworkAppState.of(context), tab);
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: _onMetrics,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: widget.child,
+        ),
+      );
 }
 
 /// The body of a tab: a section's editor, a file's editor (D36 §5.3, through
@@ -248,13 +342,24 @@ Widget webworkPaneTabBody(
 
 /// A remembered tab a start could not reopen without asking (D4 §2.7: a
 /// restore never prompts): it says why, and offers to locate the document
-/// (the open flow, which asks as every open does) or to close the tab.
+/// (the open flow, which asks as every open does) or to close the tab. A tab
+/// of an encrypted document whose key this device does not hold is [locked]
+/// (D4 §4.3): it offers to enter the key, and opens once it is entered.
 class WebworkPlaceholderEditor extends ForgeEditor {
   WebworkPlaceholderEditor({
     required this.uri,
     required this.reason,
     required this.headline,
+    this.documentLocator,
+    this.locked = false,
   });
+
+  /// The document the tab is of, which *Enter key* opens; null for a tab
+  /// that is not a document's.
+  final String? documentLocator;
+
+  /// Whether the document waits for its key: the tab shows it locked.
+  final bool locked;
 
   /// The tab it stands for: reopening that URI later finds the editor.
   @override
@@ -281,7 +386,7 @@ class WebworkPlaceholderEditor extends ForgeEditor {
   void markClean() {}
 
   @override
-  IconData get icon => Icons.link_off_outlined;
+  IconData get icon => locked ? Icons.lock_outline : Icons.link_off_outlined;
 
   @override
   ForgeComponentSizeHints get sizeHints => const ForgeComponentSizeHints();
@@ -310,6 +415,8 @@ class _PlaceholderBody extends StatelessWidget {
     final textScope = ForgeTextScope(webworkUiScope());
     final locate = textScope.auth('tabs.locateButton');
     final close = textScope.auth('tabs.closeButton');
+    final unlock = textScope.auth('tabs.unlockButton');
+    final locator = editor.documentLocator;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
@@ -318,11 +425,21 @@ class _PlaceholderBody extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (editor.locked) ...[
+                const Icon(Icons.lock_outline, size: 32),
+                const SizedBox(height: 8),
+              ],
               Text(
-                textScope.text(
-                  'tabs.notReopenedMessage.text',
-                  params: {'name': editor.headline},
-                ),
+                editor.locked
+                    ? textScope.text(
+                        'tabs.lockedMessage.text',
+                        params: {'name': editor.headline},
+                      )
+                    : textScope.text(
+                        'tabs.notReopenedMessage.text',
+                        params: {'name': editor.headline},
+                      ),
+                key: const Key('webwork-placeholder-title'),
                 style: Theme.of(context).textTheme.titleMedium,
                 textAlign: TextAlign.center,
               ),
@@ -332,7 +449,19 @@ class _PlaceholderBody extends StatelessWidget {
               Wrap(
                 spacing: 12,
                 children: [
-                  if (locate.isVisible && app.actions != null)
+                  if (editor.locked && locator != null && unlock.isVisible)
+                    FilledButton(
+                      key: const Key('webwork-placeholder-unlock'),
+                      onPressed: unlock.isInteractive
+                          ? () => runWebworkOpen(
+                              context,
+                              pickLocator: (_) async => locator,
+                              reveal: false,
+                            )
+                          : null,
+                      child: Text(textScope.text('tabs.unlockButton.label')),
+                    )
+                  else if (locate.isVisible && app.actions != null)
                     FilledButton(
                       key: const Key('webwork-placeholder-locate'),
                       onPressed: locate.isInteractive

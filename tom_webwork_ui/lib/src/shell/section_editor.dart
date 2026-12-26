@@ -1,4 +1,5 @@
 import '../collaboration/block_selection.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_ui_support/tom_ui_support.dart';
@@ -39,11 +40,21 @@ class WebworkSectionEditor extends StatefulWidget {
   /// Switches the view; null hides the toggle.
   final ValueChanged<WebworkViewMode>? onViewMode;
 
+  /// The block the rendered body opens on (D4 §4.3: where a restored tab
+  /// was left), or null.
+  final String? focusBlockId;
+
+  /// Told the block the rendered body's selection is in, as the body
+  /// reports it; null when it has none.
+  final ValueChanged<String?>? onBlockSelected;
+
   const WebworkSectionEditor({
     super.key,
     required this.target,
     required this.viewMode,
     this.onViewMode,
+    this.focusBlockId,
+    this.onBlockSelected,
   });
 
   @override
@@ -206,16 +217,21 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
           // a tab is the one rendering a user edits, so it is the one
           // whose selection an annotation may anchor against. Every other
           // context keeps the discarding default.
-          onBlockSelected: (blockId) => _reportBlockSelection(
-            host,
-            blockId == null
-                ? null
-                : WebworkBlockSelection(
-                    documentLocator: target.documentLocator,
-                    sectionId: section.id,
-                    blockId: blockId,
-                  ),
-          ),
+          onBlockSelected: (blockId) {
+            _reportBlockSelection(
+              host,
+              blockId == null
+                  ? null
+                  : WebworkBlockSelection(
+                      documentLocator: target.documentLocator,
+                      sectionId: section.id,
+                      blockId: blockId,
+                    ),
+            );
+            final report = widget.onBlockSelected;
+            if (report != null) tomRunAfterBuild(() => report(blockId));
+          },
+          focusBlockId: widget.focusBlockId,
           // D6 §4, wired where block selection is and for its reason: a
           // tab is the one rendering a user edits, so its body is the one
           // the formatting group may command.
@@ -791,9 +807,8 @@ class _AddCategoryButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
               '+add',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-              ),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.primary),
             ),
           ),
         );

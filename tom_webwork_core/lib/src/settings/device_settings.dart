@@ -323,9 +323,35 @@ extension WebworkDeviceKeys on TomDeviceSettings {
     return height is num && height > 0 ? height.toDouble() : null;
   }
 
-  /// Records the trail panel's state as one mapping.
+  /// Records the trail panel's state as one mapping; the session shown
+  /// ([aiTrailSession]) is kept.
   void setAiTrailPanel({required bool open, required double height}) =>
-      this[aiTrailPanelKey] = {'open': open, 'height': height};
+      this[aiTrailPanelKey] = {
+        'open': open,
+        'height': height,
+        'session': ?aiTrailSession,
+      };
+
+  /// D4 §4.3: the AI session whose trail the panel showed — the run the user
+  /// left — or null for the **All** tab or when this device states none.
+  String? get aiTrailSession {
+    final value = this[aiTrailPanelKey];
+    final session = value is Map ? value['session'] : null;
+    return session is String && session.isNotEmpty ? session : null;
+  }
+
+  set aiTrailSession(String? session) {
+    final value = this[aiTrailPanelKey];
+    final panel = value is Map
+        ? {for (final e in value.entries) '${e.key}': e.value}
+        : <String, Object?>{};
+    if (session == null || session.isEmpty) {
+      panel.remove('session');
+    } else {
+      panel['session'] = session;
+    }
+    this[aiTrailPanelKey] = panel.isEmpty ? null : panel;
+  }
 
   /// D13 §12.6: the trail directory this device states, or null.
   String? get aiTrailDirectory {
