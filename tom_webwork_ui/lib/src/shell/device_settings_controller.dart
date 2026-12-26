@@ -46,6 +46,21 @@ class WebworkDeviceSettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// D4 §2.11: how much each Output channel keeps — the device key
+  /// `outputBounds`, which the root reads from the device file
+  /// ([adoptOutputBounds]); a channel it states nothing for keeps
+  /// [WebworkOutputBound.standard].
+  WebworkOutputBound outputBoundFor(String channel) =>
+      _outputBounds[channel] ?? WebworkOutputBound.standard;
+  Map<String, WebworkOutputBound> _outputBounds = const {};
+
+  /// Takes the Output channels' bounds the device file states.
+  void adoptOutputBounds(Map<String, WebworkOutputBound> bounds) {
+    if (mapEquals(_outputBounds, bounds)) return;
+    _outputBounds = Map.unmodifiable(bounds);
+    notifyListeners();
+  }
+
   /// This device's theme, or null when the roaming theme applies.
   WebworkThemeMode? get themeOverride => _themeOverride;
   WebworkThemeMode? _themeOverride;

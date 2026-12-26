@@ -11,6 +11,8 @@ import '../notifications/activity_panel.dart'
 import '../notifications/notification_sources.dart';
 import '../notifications/system_notifications.dart';
 import '../problems/problem_sources.dart';
+import '../scripting/scripts_panel.dart' show webworkScriptsTabId;
+import '../output/session_log.dart';
 import '../problems/problems_panel.dart' show WebworkProblemFilter;
 import '../notifications/notifications_panel.dart' show WebworkReminderActions;
 
@@ -1331,6 +1333,21 @@ class WebworkAppState extends ChangeNotifier
       locator: target.documentLocator,
       section: section,
     );
+  }
+
+  /// The session's diagnostics as the Output view reads them, when the root
+  /// bound a [WebworkSessionLog] as [diagnostics]; null otherwise.
+  WebworkSessionLog? get sessionLog {
+    final log = diagnostics;
+    return log is WebworkSessionLog ? log : null;
+  }
+
+  @override
+  void showScriptResult(WebworkSectionTarget target) {
+    scripts.selectLatestOf(target.documentLocator, target.sectionId);
+    if (areaLayout.bottomTabs.any((t) => t.id == webworkScriptsTabId)) {
+      areaLayout.selectBottomTab(webworkScriptsTabId);
+    }
   }
 
   @override

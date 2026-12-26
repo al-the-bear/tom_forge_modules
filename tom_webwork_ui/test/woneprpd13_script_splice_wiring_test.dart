@@ -17,6 +17,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 import 'woneprpc108_script_controller_test.dart' show FakeScriptHost;
+
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
 
 const idRoot = '00000000-0000-4000-8000-0000000d1301';
@@ -169,7 +170,8 @@ void main() {
         scripts: WebworkScriptController(host: host),
       );
       addTearDown(state.dispose);
-      state.registry.register(WebworkBodyKind.script.bodyType,
+      state.registry.register(
+        WebworkBodyKind.script.bodyType,
         (context, data) => WebworkScriptSectionBody(
           key: ValueKey(data.section.id),
           data: data,
@@ -217,6 +219,12 @@ void main() {
           .frames
           .single;
       expect(frame.sectionId, idHelper);
+
+      await tester.ensureVisible(
+        find.byKey(const Key('webwork-script-frame-0')),
+      );
+
+      await tester.pump();
 
       await tester.tap(find.byKey(const Key('webwork-script-frame-0')));
       await tester.pumpAndSettle();

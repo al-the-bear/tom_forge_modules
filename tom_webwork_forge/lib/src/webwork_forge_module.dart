@@ -740,7 +740,9 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     _shell = shell;
     final collection = shell.diagnostics.createCollection('webwork');
     _collection = collection;
-    _diagnostics = WebworkForgeDiagnostics(collection);
+    // D4 §2.11: Forge's Problems view and the session ring the Output tab
+    // reads.
+    _diagnostics = WebworkSessionLog(sink: WebworkForgeDiagnostics(collection));
     _shellActions = WebworkForgeShellActions(
       textScope: textScope,
       dialogs: shell.dialogs,

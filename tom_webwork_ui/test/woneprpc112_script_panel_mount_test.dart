@@ -88,6 +88,13 @@ WebworkAppState buildState(FakeScriptHost host) {
   return state;
 }
 
+/// [finder] inside the Scripts tab's result area, where the §5.4 panel is
+/// (D4 §2.11 moved it there from under the editor).
+Finder inResult(Finder finder) => find.descendant(
+      of: find.byKey(WebworkScriptsPanel.resultKey),
+      matching: finder,
+    );
+
 Widget shell(WebworkAppState state) => MaterialApp(
       home: WebworkAppScope(
         state: state,
@@ -198,8 +205,8 @@ void main() {
 
       await startRun(tester);
       // The panel is still there — the layout does not jump…
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.textContaining('Running'), findsOneWidget);
+      expect(inResult(find.byType(CircularProgressIndicator)), findsOneWidget);
+      expect(inResult(find.textContaining('Running')), findsOneWidget);
       // …and the previous verdict is not attributed to the run now going.
       expect(find.textContaining('Succeeded in 42 ms'), findsNothing);
     });
@@ -211,7 +218,7 @@ void main() {
         '[0923]', (tester) async {
       await pumpShell(tester);
       await startRun(tester);
-      expect(find.widgetWithText(TextButton, 'Cancel'), findsOneWidget);
+      expect(inResult(find.widgetWithText(TextButton, 'Cancel')), findsOneWidget);
 
       await finish(tester, resultOf(host, value: 1), host);
       expect(find.widgetWithText(TextButton, 'Cancel'), findsNothing);
@@ -221,7 +228,7 @@ void main() {
         (tester) async {
       await pumpShell(tester);
       await startRun(tester);
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.tap(inResult(find.widgetWithText(TextButton, 'Cancel')));
       await tester.pump();
       await tester.pump();
 
@@ -294,22 +301,15 @@ void main() {
 
       expect(state.scripts.expandedFor('a.webwork', idScript), isFalse);
 
-      final section = document.sections[idScript]!;
+      // The panel is the Scripts tab's: a fresh tab, built from scratch over
+      // the same controller, still shows it collapsed.
       await tester.pumpWidget(MaterialApp(
         home: WebworkAppScope(
           state: state,
-          child: Scaffold(
+          child: const Scaffold(
             body: SizedBox(
               height: 600,
-              child: WebworkScriptSectionBody(
-                // A different key, so Flutter builds a new State rather than
-                // re-using the one the shell had.
-                key: const ValueKey('moved'),
-                data: WebworkContentViewContext(
-                  scope: state.renderScopeFor(document),
-                  section: section,
-                ),
-              ),
+              child: WebworkScriptsPanel(key: ValueKey('moved')),
             ),
           ),
         ),

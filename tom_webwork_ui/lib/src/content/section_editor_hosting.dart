@@ -156,6 +156,10 @@ abstract interface class WebworkSectionEditorHost implements Listenable {
   /// Shows [target] (as a tab, in Webwork's shell).
   void openSection(WebworkSectionTarget target);
 
+  /// Opens the bottom panel's Scripts tab on the newest run of the script
+  /// section [target] (D4 §2.11: the section's *Show result*).
+  void showScriptResult(WebworkSectionTarget target);
+
   /// The block a jump asked [target]'s body to show — a cell for a sheet
   /// (D4 §2.11's jump to a formula's cell) — taken once; null when none.
   String? takeBlockReveal(WebworkSectionTarget target);

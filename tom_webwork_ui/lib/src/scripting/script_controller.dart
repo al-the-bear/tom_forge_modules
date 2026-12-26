@@ -7,7 +7,9 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import 'script_result_presentation.dart';
+
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
+
 import '../texts/resolve_text.dart';
 
 /// The shell's half of D32/D33 §5: the one object every run affordance reads
@@ -81,11 +83,79 @@ class WebworkScriptController extends ChangeNotifier {
   /// Nested rather than keyed by a joined string, because [forgetDocument]
   /// would otherwise prefix-match — and a locator is a path, so there is no
   /// separator a locator provably cannot contain.
-  final Map<String, Map<String, _Run>> _runs = {};
+  final Map<String, Map<String, WebworkScriptRunEntry>> _runs = {};
 
-  _Run? _runFor(String locator, String sectionId) => _runs[locator]?[sectionId];
+  WebworkScriptRunEntry? _runFor(String locator, String sectionId) =>
+      _runs[locator]?[sectionId];
 
   WebworkScriptHost get host => _host;
+
+  /// The host an agent's `webwork_run_script` runs on (D35 §3.5): [host],
+  /// with each run listed in [history] as an agent's.
+  late final WebworkScriptHost agentHost = _AgentRecordingHost(this);
+
+  final List<WebworkScriptRunEntry> _history = [];
+  int _nextRunId = 1;
+
+  /// The session's runs, the user's and the agents', oldest first; at most
+  /// [webworkScriptHistoryLimit], and only of documents still open (D4
+  /// §2.11's run list).
+  List<WebworkScriptRunEntry> get history => List.unmodifiable(_history);
+
+  /// The run with [id], or null when it is no longer listed.
+  WebworkScriptRunEntry? runById(int id) =>
+      _history.where((r) => r.id == id).firstOrNull;
+
+  /// The run the Scripts tab shows in full; null shows the newest.
+  int? get selectedRunId => _selectedRunId;
+  int? _selectedRunId;
+
+  /// The run the Scripts tab shows: the selected one while it is listed,
+  /// else the newest.
+  WebworkScriptRunEntry? get selectedRun =>
+      (_selectedRunId == null ? null : runById(_selectedRunId!)) ??
+      _history.lastOrNull;
+
+  /// Shows run [id] in the Scripts tab.
+  void selectRun(int id) {
+    if (_selectedRunId == id) return;
+    _selectedRunId = id;
+    notifyListeners();
+  }
+
+  /// Shows [sectionId]'s newest run in the Scripts tab (the section's *Show
+  /// result*); false when it has none.
+  bool selectLatestOf(String locator, String sectionId) {
+    final latest = _history
+        .where((r) => r.locator == locator && r.sectionId == sectionId)
+        .lastOrNull;
+    if (latest == null) return false;
+    selectRun(latest.id);
+    return true;
+  }
+
+  WebworkScriptRunEntry _begin(
+    String locator,
+    String sectionId,
+    WebworkScriptRunOrigin origin,
+  ) {
+    final entry = WebworkScriptRunEntry._(
+      id: _nextRunId++,
+      locator: locator,
+      sectionId: sectionId,
+      origin: origin,
+    );
+    _history.add(entry);
+    if (_history.length > webworkScriptHistoryLimit) {
+      _history.removeRange(0, _history.length - webworkScriptHistoryLimit);
+    }
+    // A new run is what the Scripts tab shows, until the user picks another.
+    _selectedRunId = null;
+    notifyListeners();
+    return entry;
+  }
+
+  void _changed() => notifyListeners();
 
   set host(WebworkScriptHost value) {
     if (identical(_host, value)) return;
@@ -262,11 +332,16 @@ class WebworkScriptController extends ChangeNotifier {
     try {
       spliced = webworkSpliceScript(section, resolver: _resolver);
     } on WebworkScriptSpliceRefused catch (refused) {
-      _refuse(locator, section.id, 'Not run: ${webworkResolveText(refused.reason)}', 'splice');
+      _refuse(
+        locator,
+        section.id,
+        'Not run: ${webworkResolveText(refused.reason)}',
+        'splice',
+      );
       return null;
     }
     final source = spliced.source;
-    final run = _Run();
+    final run = _begin(locator, section.id, WebworkScriptRunOrigin.user);
     (_runs[locator] ??= {})[section.id] = run;
     notifyListeners();
 
@@ -364,6 +439,19 @@ class WebworkScriptController extends ChangeNotifier {
     run.cancellation.cancel('Cancelled.');
   }
 
+  /// Asks the run [id] to stop (the Scripts tab's Cancel). Only a user's run:
+  /// an agent's is bounded by its invocation, whose cancellation is the
+  /// agent run's.
+  void cancelRun(int id) {
+    final run = runById(id);
+    if (run == null ||
+        run.origin != WebworkScriptRunOrigin.user ||
+        run.state != WebworkScriptRunState.running) {
+      return;
+    }
+    run.cancellation.cancel('Cancelled.');
+  }
+
   /// Whether the §5.4 panel for this section is expanded. Expanded by default.
   ///
   /// **Device state, held here rather than in the body's `State`** (§5.4). The
@@ -438,7 +526,9 @@ class WebworkScriptController extends ChangeNotifier {
   /// leaving the open set is the event that does. A per-section form existed
   /// and had no caller, which made its own bookkeeping unverifiable.
   void forgetDocument(String locator) {
-    final had = _runs.remove(locator) != null;
+    final listed = _history.length;
+    _history.removeWhere((r) => r.locator == locator);
+    final had = _runs.remove(locator) != null || listed != _history.length;
     final collapsed = _collapsed.remove(locator) != null;
     _reveals.remove(locator);
     if (had || collapsed) notifyListeners();
@@ -491,12 +581,36 @@ class WebworkScriptController extends ChangeNotifier {
   }
 }
 
-/// One section's run state.
+/// Who started a run (D4 §2.11's run list shows both).
+enum WebworkScriptRunOrigin {
+  /// The user, from the section's Run or the Scripts tab.
+  user,
+
+  /// An agent, through `webwork_run_script` (D35 §3.5).
+  agent,
+}
+
+/// One run of a script section: the section's current run and an entry of
+/// the session's run list (D4 §2.11's Scripts tab).
 ///
-/// Mutable and private: it is device state with a single owner, and a value
-/// type would mean rebuilding the map on every stopwatch read.
-class _Run {
-  _Run() : watch = Stopwatch()..start();
+/// Its state is written by [WebworkScriptController] only: device state with
+/// a single owner, and a value type would mean rebuilding the list on every
+/// stopwatch read.
+class WebworkScriptRunEntry {
+  WebworkScriptRunEntry._({
+    required this.id,
+    required this.locator,
+    required this.sectionId,
+    required this.origin,
+  }) : startedAt = DateTime.now(),
+       watch = Stopwatch()..start();
+
+  /// Unique in the session, increasing: a newer run has a higher id.
+  final int id;
+  final String locator;
+  final String sectionId;
+  final WebworkScriptRunOrigin origin;
+  final DateTime startedAt;
 
   /// The write side stays here and the token goes to the host, so the authority
   /// to stop a run belongs to whatever offered the Cancel control.
@@ -508,4 +622,55 @@ class _Run {
   final List<TomOutputLine> output = [];
   WebworkScriptRunState state = WebworkScriptRunState.running;
   WebworkScriptResult? result;
+
+  /// How long it ran, or has run so far.
+  Duration get elapsed => result?.record.elapsed ?? watch.elapsed;
+
+  /// What it printed: the lines as they arrived, or — for a run whose lines
+  /// were not streamed here, an agent's — the finished result's.
+  TomOutputTranscript get transcript {
+    final finished = result?.output;
+    if (output.isEmpty && finished != null) return finished;
+    return TomOutputTranscript(
+      lines: List.unmodifiable(output),
+      droppedLines: finished?.droppedLines ?? 0,
+    );
+  }
+}
+
+/// How many runs the Scripts tab keeps in its list; older ones are dropped.
+const webworkScriptHistoryLimit = 50;
+
+/// The host agents run scripts through: the controller's, with every run
+/// listed among the session's runs.
+class _AgentRecordingHost implements WebworkScriptHost {
+  _AgentRecordingHost(this.controller);
+
+  final WebworkScriptController controller;
+
+  @override
+  bool get isAvailable => controller._host.isAvailable;
+
+  @override
+  Future<WebworkScriptAnalysis> analyze(WebworkScriptSource source) =>
+      controller._host.analyze(source);
+
+  @override
+  Future<WebworkScriptResult> run(WebworkScriptRun run) async {
+    final entry = controller._begin(
+      run.documentLocator ?? '',
+      run.source.sectionId ?? '',
+      WebworkScriptRunOrigin.agent,
+    );
+    try {
+      final result = await controller._host.run(run);
+      entry.result = result;
+      return result;
+    } finally {
+      entry
+        ..watch.stop()
+        ..state = WebworkScriptRunState.finished;
+      controller._changed();
+    }
+  }
 }

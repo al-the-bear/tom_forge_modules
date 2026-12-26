@@ -171,6 +171,8 @@ void main() {
         'webwork.toggleRightPanel',
         'webwork.toggleBottomPanel',
         'webwork.toggleProblems',
+        // Scripts' command joins only where a script host is bound.
+        'webwork.toggleOutput',
         'webwork.maximizeMiddle',
         'webwork.maximizeAll',
         'webwork.focusNextRegion',

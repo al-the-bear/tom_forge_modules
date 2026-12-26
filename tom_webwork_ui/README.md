@@ -1386,6 +1386,52 @@ per area, and jumps to a section, a cell, a script line or a todo — so D4
 tom_forge quest; in Webforge the findings also reach Forge's Problems view
 (`tom_webwork_forge`'s `WebworkForgeProblems`).
 
+## Output and the Scripts tab (D4 §2.11, D33 §5.4)
+
+**Output** (`WebworkOutputPanel`, the bottom tab `webworkOutputTab`, command
+`webwork.toggleOutput` on Primary+Alt+U) picks one of four channels:
+**Scripts** — the session's runs, one entry each, headed by the section, its
+time and its outcome, then its lines tagged `out` or `err`, and the lines the
+worker's caps dropped; **Webwork** — the session's diagnostics, one line per
+event from its fields (time, level, operation, field map; never a sentence
+built from contents), filtered by level and by operation, with *Open log
+file* where the root keeps one (`WebworkAppState.diagnosticsLog`); **Sync**
+and **AI transport** — the same events narrowed to `sync.*` and `ai.*`. Each
+channel is read-only, copyable, appends as text arrives, follows its end
+until the reader scrolls up, and keeps only its newest text within its bound
+— the device key `outputBounds`, per channel `{lines, bytes}`, 5 000 lines or
+1 MiB by default (`WebworkDeviceSettingsController.outputBoundFor`) — saying
+from when it holds text. It is memory only. The events come from
+`WebworkSessionLog`, which each root binds as the app state's `diagnostics`:
+it forwards every event to the root's own sink (the rolling file on the
+desktop, Forge's Problems view in Webforge) and keeps `tom_basics`'
+`TomInMemoryDiagnostics` ring (`WebworkAppState.sessionLog`).
+
+**Why Webwork's own view and not `tom_forge_output_view`.** Forge's view shows
+the kit's output channels as `[time] [type] text` lines with a Clear button
+and keeps all they received: it cannot hold a channel to a bound and say from
+when, filter the session's events by level and operation, offer the log file,
+or stay read-only — so D4 §2.11's fallback applies; what the view would need
+is suggested to the tom_forge quest. Wave 1b2 replaces this view with the Tom
+AI Runtime's appending Markdown component either way.
+
+**Scripts** (`WebworkScriptsPanel`, the bottom tab `webworkScriptsTab`,
+command `webwork.toggleScripts` on Primary+Alt+T, both only where scripting
+exists) shows two sections side by side: on the left the script sections of
+the open documents, each with Run, and the session's runs, newest first, with
+their outcome, elapsed time and whether an agent ran them (Cancel on the
+user's run in flight); on the right the selected run — the newest unless the
+user picks another — in `WebworkScriptResultPanel`, its frames jumping into
+the script (`webworkJumpToScriptFrame`; a spliced section's frame opens that
+section, a splice that is gone lands on its marker). The runs are
+`WebworkScriptController.history` (`WebworkScriptRunEntry`, at most
+`webworkScriptHistoryLimit`, a closed document's dropped); an agent's
+`webwork_run_script` runs through `agentHost`, which lists it. A run the user
+starts opens the tab. The script section keeps one line of state under its
+editor — running with its time and Cancel, or the outcome and time — with
+*Show result*, which opens the tab on that section's newest run (the
+section-editor host's `showScriptResult`).
+
 ## Unsaved work on the device (D4 §4.3)
 
 Webwork never saves to a document's storage by itself: **Save** and **Save

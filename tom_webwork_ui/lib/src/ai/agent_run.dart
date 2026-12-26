@@ -60,7 +60,7 @@ AgentToolBinding<WebworkAgentToolContext> webworkAgentBindingFor(
           invocation: invocation,
           audit: staging,
           withholding: withholding,
-          host: app.scripts.host,
+          host: app.scripts.agentHost,
           settings: app.scripts.settings,
           maxResultTokens: app.ai.provider.capabilities.maxContextTokens,
         )

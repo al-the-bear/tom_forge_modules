@@ -2124,6 +2124,11 @@ its bytes (§1.3), so material read back from settings routinely names a file it
 has not opened; that is what lets a start-up skip such an entry rather than
 throw on it.
 
+**`outputBounds`** (D4 §2.11) is a device key: per Output channel how much it
+keeps, `{lines, bytes}` — `outputBoundFor(channel)` answers the device's, else
+`WebworkOutputBound.standard` (5 000 lines or 1 MiB), and a value that is no
+positive number states nothing.
+
 ## The formula engine and its binding to sections (D7, D34)
 
 The formula engine is the shared `tom_formula` package: the grammar and its

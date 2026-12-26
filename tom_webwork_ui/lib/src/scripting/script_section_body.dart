@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_file_editors/tom_file_editors.dart' show tomCaretAtChange;
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../content/attachment.dart' show webworkUiScope;
 import '../content/content_view_registry.dart';
 import '../content/section_renderer.dart';
 import '../content/section_editor_hosting.dart';
 import 'script_controller.dart';
-import 'script_result_panel.dart';
+import 'script_result_presentation.dart' show WebworkScriptRunState;
+import 'scripts_panel.dart' show webworkElapsedText;
 import 'script_source_editor.dart';
 import '../texts/resolve_text.dart';
 
@@ -197,62 +203,6 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
       _diagnostics = const [];
       _text.value = TextEditingValue(text: _lastStored);
     });
-  }
-
-  /// D33 §5.4's jump: activating a frame puts the caret on its line.
-  ///
-  /// A **direct call** from the panel this widget builds, rather than a request
-  /// routed through the controller. The two are halves of one content view —
-  /// §5.4 puts the panel "inside the section frame, below the editor" — and an
-  /// indirection between them is where a silent "nothing happened" hides: a
-  /// routed request has to be addressed, and addressing it needs the locator,
-  /// which is null in every context that has no shell around it.
-  ///
-  /// Clamped rather than refused when the line is past the end — the source can
-  /// have been edited since the run, and landing at the last line is a better
-  /// answer than doing nothing while the reader watches.
-  ///
-  /// The exception is a frame inside a **spliced** section (§6.3), whose line is
-  /// that section's own: the section opens as its own tab and its body puts the
-  /// caret there, through a reveal left on the controller — the one jump that
-  /// has to be routed, because its editor may not exist yet.
-  void _jumpTo(WebworkScriptFrame frame) {
-    final embedded = frame.sectionId;
-    // A frame inside a section spliced into this one (D33 §6.3) is that
-    // section's line, not this one's: open it as its own tab and let its body
-    // put the caret there. Only where a shell can open a tab — without one the
-    // marker that stands for it in this source is the honest landing place.
-    if (embedded != null && _openSpliced(embedded, frame)) return;
-    final lines = _source.split('\n');
-    final marker = embedded == null
-        ? -1
-        : lines.indexWhere(
-            (line) =>
-                webworkScriptEmbedMarker.firstMatch(line)?.group(2) ==
-                WebworkRef.section(embedded).encode(),
-          );
-    _revealAt(marker >= 0 ? marker + 1 : frame.line, frame.column);
-  }
-
-  /// Opens the spliced section [sectionId] as a tab and leaves it the reveal.
-  /// Answers whether it could.
-  bool _openSpliced(String sectionId, WebworkScriptFrame frame) {
-    final host = widget.data.scope.host;
-    if (host == null) return false;
-    final locator = host.locatorOf(widget.data.document);
-    if (locator == null) return false;
-    final target = widget.data.document.sections[sectionId];
-    if (target == null || target.type != WebworkBodyKind.script) {
-      return false;
-    }
-    host.scripts.requestReveal(
-      locator,
-      sectionId,
-      line: frame.line,
-      column: frame.column,
-    );
-    host.openSection(WebworkSectionTarget(locator, sectionId));
-    return true;
   }
 
   /// Takes a reveal another section's jump left for this one, if there is
@@ -687,32 +637,105 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
     ],
   );
 
-  /// The D33 §5.4 panel, which §5.4 places "inside the section frame, below the
-  /// editor" — so it is built here, by the body, and not by the frame: the
-  /// frame dispatches over every section type and a `script` case in it would
-  /// be the parallel `switch` the content-view registry exists to retire.
+  /// D33 §5.4 as amended (D4 §2.11): the section keeps one line of state
+  /// under its editor — running with its time and Cancel, or the outcome —
+  /// with *Show result*, which opens the bottom panel's Scripts tab on this
+  /// section's run. The result in full is there, the transcript in Output.
   Widget _panel(WebworkSectionEditorHost host) {
     final scripts = host.scripts;
     final locator = host.locatorOf(widget.data.document);
     if (locator == null) return const SizedBox.shrink();
     final id = widget.data.section.id;
-    return WebworkScriptResultPanel(
-      state: scripts.stateFor(locator, id),
-      result: scripts.resultFor(locator, id),
-      // A clock, read by the panel on each tick while the run is in flight.
-      elapsed: () => scripts.runningFor(locator, id) ?? Duration.zero,
-      output: scripts.transcriptFor(locator, id),
-      onCancel: scripts.isRunning(locator, id)
-          ? () => scripts.cancel(locator, id)
-          : null,
-      // Unconditional: this panel is only built where [_isOwnEditor], so there
-      // is always an editor above it to move. The parameter stays nullable for
-      // callers that have none — the panel is a widget anyone may render.
-      onFrameSelected: _jumpTo,
-      expanded: scripts.expandedFor(locator, id),
-      onExpandedChanged: (value) => scripts.setExpanded(locator, id, value),
+    final state = scripts.stateFor(locator, id);
+    final result = scripts.resultFor(locator, id);
+    if (state == WebworkScriptRunState.idle && result == null) {
+      return const SizedBox.shrink();
+    }
+    final texts = ForgeTextScope(webworkUiScope());
+    final show = texts.auth('actions.showScriptResultAction');
+    final cancel = texts.auth('actions.cancelScriptRunAction');
+    final running = state == WebworkScriptRunState.running;
+    final theme = Theme.of(context);
+    return Padding(
+      key: const Key('webwork-script-state-line'),
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
+      child: Row(
+        children: [
+          Icon(
+            running
+                ? Icons.autorenew
+                : result?.record.status == ScriptRunStatus.ok
+                ? Icons.check_circle_outline
+                : Icons.error_outline,
+            size: 16,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: running
+                ? _RunningLine(elapsed: () => scripts.runningFor(locator, id))
+                : Text(
+                    texts.text(
+                      'scripts.finishedLineText.label',
+                      params: {
+                        'outcome': _outcome(texts, result),
+                        'time': webworkElapsedText(
+                          result?.record.elapsed ?? Duration.zero,
+                        ),
+                      },
+                    ),
+                    key: const Key('webwork-script-state-text'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
+          ),
+          if (running)
+            ForgeGraded(
+              grade: cancel,
+              child: TextButton(
+                key: const Key('webwork-script-line-cancel'),
+                onPressed: !cancel.isInteractive
+                    ? null
+                    : () {
+                        if (!ForgeTextScope(webworkUiScope())
+                            .auth('actions.cancelScriptRunAction')
+                            .isInteractive) {
+                          return;
+                        }
+                        scripts.cancel(locator, id);
+                      },
+                child: Text(texts.text('actions.cancelScriptRunAction.label')),
+              ),
+            ),
+          ForgeGraded(
+            grade: show,
+            child: TextButton(
+              key: const Key('webwork-script-show-result'),
+              onPressed: !show.isInteractive
+                  ? null
+                  : () {
+                      if (!ForgeTextScope(webworkUiScope())
+                          .auth('actions.showScriptResultAction')
+                          .isInteractive) {
+                        return;
+                      }
+                      host.showScriptResult(WebworkSectionTarget(locator, id));
+                    },
+              child: Text(texts.text('actions.showScriptResultAction.label')),
+            ),
+          ),
+        ],
+      ),
     );
   }
+
+  static String _outcome(ForgeTextScope texts, WebworkScriptResult? result) =>
+      switch (result?.record.status) {
+        ScriptRunStatus.ok => texts.text('output.succeededText.label'),
+        ScriptRunStatus.cancelled => texts.text('output.cancelledText.label'),
+        ScriptRunStatus.timedOut => texts.text('output.timedOutText.label'),
+        _ => texts.text('output.failedText.label'),
+      };
 
   void _run(WebworkSectionEditorHost host) {
     final locator = host.locatorOf(widget.data.document);
@@ -785,6 +808,49 @@ class _ScriptEmbedPlaceholder extends StatelessWidget {
           Flexible(child: Text(label, style: theme.textTheme.bodySmall)),
         ],
       ),
+    );
+  }
+}
+
+/// The running line: its time, read on every second while the run goes.
+class _RunningLine extends StatefulWidget {
+  const _RunningLine({required this.elapsed});
+
+  final Duration? Function() elapsed;
+
+  @override
+  State<_RunningLine> createState() => _RunningLineState();
+}
+
+class _RunningLineState extends State<_RunningLine> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = ForgeTextScope(webworkUiScope());
+    return Text(
+      texts.text(
+        'scripts.runningLineText.label',
+        params: {'time': webworkElapsedText(widget.elapsed() ?? Duration.zero)},
+      ),
+      key: const Key('webwork-script-state-text'),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.bodySmall,
     );
   }
 }

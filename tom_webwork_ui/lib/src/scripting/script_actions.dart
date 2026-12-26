@@ -5,6 +5,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../actions/sheet_shift_flow.dart';
 import '../shell/app_state.dart';
+import 'scripts_panel.dart' show webworkScriptsTabId;
 import '../content/section_editor_hosting.dart';
 import '../texts/read_only.dart';
 
@@ -127,6 +128,10 @@ void runWebworkScriptSection(
 }) {
   final document = app.workspace.documents[locator];
   if (document == null) return;
+  // D4 §2.11: a script the user starts opens the Scripts tab on its run.
+  if (app.areaLayout.bottomTabs.any((t) => t.id == webworkScriptsTabId)) {
+    app.areaLayout.selectBottomTab(webworkScriptsTabId);
+  }
   final history = app.undoFor(locator);
   // Not awaited: a run is bounded by the host's own deadline and reports
   // itself through the controller, which every surface is listening to. An

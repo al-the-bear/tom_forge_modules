@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The device binding adopts the device key `outputBounds` (webwork 06_woneb8, D4 §2.11).
 - `WebworkLocalSystemNotifier`: system notifications over `flutter_local_notifications` (BSD-3-Clause) on macOS, Windows, Linux, iOS, Android and the web, exported from both entry points (webwork 06_woneb6, D4 §2.10).
 - `WebworkDesktopSettings.notifications`: the user settings' `notifications` group, written with `persistNotifications` (webwork 06_woneb5, D3 §1.2).
 - The device binding brings back and writes the AI session the trail panel showed (`aiTrailPanel.session`); `portable.dart` exports `WebworkDeviceLayoutStore` for the browser root's device file (webwork 06_woneb4, D4 §4.3).

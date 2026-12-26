@@ -86,6 +86,8 @@ class _Host extends ChangeNotifier implements WebworkSectionEditorHost {
   @override
   String? takeBlockReveal(WebworkSectionTarget target) => null;
   @override
+  void showScriptResult(WebworkSectionTarget target) {}
+  @override
   void reportScriptProblems(
     WebworkSectionTarget target,
     List<WebworkScriptProblem> diagnostics,

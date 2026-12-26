@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The hosted Webwork's diagnostics go through `WebworkSessionLog` into Forge's view and the Output tab's ring (webwork 06_woneb8, D4 §2.11).
 - `WebworkForgeProblems`: the hosted Webwork's Problems in Forge's Problems view, as analysis diagnostics under each document's URI (webwork 06_woneb7, D4 §2.11).
 - `WebworkForgeModule.systemNotifier`: the platform's notifications the hosted Webwork rings its reminders and appointments through (webwork 06_woneb6, D4 §2.10).
 - The Webwork application adopts the `notifications` settings group and keeps the notification history beside its settings (webwork 06_woneb5, D4 §2.10).

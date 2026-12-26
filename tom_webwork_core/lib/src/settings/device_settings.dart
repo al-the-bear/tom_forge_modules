@@ -197,6 +197,35 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   set autosaveInterval(Duration? interval) => this[autosaveIntervalKey] =
       interval == null ? null : interval.inMilliseconds / 1000;
 
+  /// D4 §2.11, D3 §1.1: per Output channel, how much it keeps — a map from
+  /// channel id to `{lines, bytes}`, either left out for its default.
+  static const outputBoundsKey = 'outputBounds';
+
+  /// The bound of Output channel [channel]: what this device states, the
+  /// default for what it does not ([WebworkOutputBound.standard]). A value
+  /// that is no positive number states nothing.
+  WebworkOutputBound outputBoundFor(String channel) {
+    final all = this[outputBoundsKey];
+    final mine = all is Map ? all[channel] : null;
+    if (mine is! Map) return WebworkOutputBound.standard;
+    int? positive(Object? value) =>
+        value is num && value > 0 ? value.toInt() : null;
+    return WebworkOutputBound(
+      lines: positive(mine['lines']) ?? WebworkOutputBound.standard.lines,
+      bytes: positive(mine['bytes']) ?? WebworkOutputBound.standard.bytes,
+    );
+  }
+
+  /// Every channel this device states a bound for.
+  Map<String, WebworkOutputBound> get outputBounds {
+    final all = this[outputBoundsKey];
+    if (all is! Map) return const {};
+    return {
+      for (final channel in all.keys.whereType<String>())
+        channel: outputBoundFor(channel),
+    };
+  }
+
   /// D34 §4.5: the formula backend id this device states, or null for the
   /// default (native). A value that is not a string states nothing.
   String? get formulaBackend {
@@ -400,4 +429,24 @@ extension WebworkDeviceKeys on TomDeviceSettings {
       this[key] = null;
     }
   }
+}
+
+/// How much an Output channel keeps (D4 §2.11): its last [lines] lines or
+/// [bytes] bytes, whichever is reached first.
+@immutable
+class WebworkOutputBound {
+  const WebworkOutputBound({required this.lines, required this.bytes});
+
+  /// 5 000 lines or 1 MiB (D3 §1.1's `outputBounds` default).
+  static const standard = WebworkOutputBound(lines: 5000, bytes: 1 << 20);
+
+  final int lines;
+  final int bytes;
+
+  @override
+  bool operator ==(Object other) =>
+      other is WebworkOutputBound && other.lines == lines && other.bytes == bytes;
+
+  @override
+  int get hashCode => Object.hash(lines, bytes);
 }

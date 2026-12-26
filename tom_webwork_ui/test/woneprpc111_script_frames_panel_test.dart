@@ -254,6 +254,12 @@ void main() {
         WebworkScriptFrame(line: 3, column: 7),
       ]);
 
+      await tester.ensureVisible(find.byKey(const Key('webwork-script-frame-0')));
+
+
+      await tester.pump();
+
+
       await tester.tap(find.byKey(const Key('webwork-script-frame-0')));
       await tester.pump();
 
@@ -276,6 +282,10 @@ void main() {
 
       final field = find.byKey(const Key('webwork-script-source'));
       expect(tester.widget<TextField>(field).focusNode!.hasFocus, isFalse);
+      await tester.ensureVisible(find.byKey(const Key('webwork-script-frame-0')));
+
+      await tester.pump();
+
       await tester.tap(find.byKey(const Key('webwork-script-frame-0')));
       await tester.pump();
       expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
@@ -290,6 +300,12 @@ void main() {
       await failWith(tester, host, frames: const [
         WebworkScriptFrame(line: 99, column: 4),
       ]);
+
+      await tester.ensureVisible(find.byKey(const Key('webwork-script-frame-0')));
+
+
+      await tester.pump();
+
 
       await tester.tap(find.byKey(const Key('webwork-script-frame-0')));
       await tester.pump();
@@ -321,6 +337,10 @@ void main() {
       final lines = threeDeep.split('\n');
       for (var i = 0; i < threeDeepFrames.length; i++) {
         final frame = threeDeepFrames[i];
+        await tester.ensureVisible(find.byKey(Key('webwork-script-frame-$i')));
+
+        await tester.pump();
+
         await tester.tap(find.byKey(Key('webwork-script-frame-$i')));
         await tester.pump();
         final expected = lines

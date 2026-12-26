@@ -33,6 +33,10 @@ export 'package:tom_area_layout/tom_area_layout.dart'
 import 'app_state.dart';
 import '../lifecycle/continue_flow.dart' show runWebworkStartFresh;
 import '../notifications/activity_panel.dart' show webworkRightTabs;
+import '../output/output_panel.dart'
+    show WebworkOutputPanel, webworkOutputTabId;
+import '../scripting/scripts_panel.dart'
+    show WebworkScriptsPanel, webworkScriptsTabId;
 import '../problems/problems_panel.dart'
     show WebworkProblemsPanel, webworkProblemsTabId;
 import '../lifecycle/restore_flow.dart';
@@ -148,9 +152,12 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
           ),
         ),
         state: webworkOpenDocumentsState(app),
-        // D4 §2.11: the bottom panel's tabs; Output, Scripts and AI join
-        // Problems with 06_woneb8 and 06_woneb9.
-        bottomTabs: [webworkProblemsTab(app, WebworkAreaIds.documents)],
+        // D4 §2.11: the bottom panel's tabs; AI joins them with 06_woneb9.
+        bottomTabs: [
+          webworkProblemsTab(app, WebworkAreaIds.documents),
+          webworkOutputTab(),
+          webworkScriptsTab(app),
+        ],
       ),
     ],
     // D4 §2.10: the global right panel, its one tab Activity (Annotations
@@ -352,6 +359,22 @@ List<WebworkFrameAction> webworkFrameActions(WebworkAppState app) {
       (_, _) => layout.toggleBottomTab(webworkProblemsTabId),
       shortcut: _primary(LogicalKeyboardKey.keyM, alt: true),
     ),
+    own(
+      'webwork.toggleOutput',
+      const ForgeText.id('actions.toggleOutputAction.label'),
+      Icons.terminal,
+      (_, _) => layout.toggleBottomTab(webworkOutputTabId),
+      shortcut: _primary(LogicalKeyboardKey.keyU, alt: true),
+    ),
+    // Only where scripting exists (D32 §1.2): the tab is absent otherwise.
+    if (app.scripts.isAvailable)
+      own(
+        'webwork.toggleScripts',
+        const ForgeText.id('actions.toggleScriptsAction.label'),
+        Icons.play_circle_outline,
+        (_, _) => layout.toggleBottomTab(webworkScriptsTabId),
+        shortcut: _primary(LogicalKeyboardKey.keyT, alt: true),
+      ),
     // D4 §2.6: the two maximize modes of the part holding the focus.
     toggle(
       'webwork.maximizeMiddle',
@@ -553,5 +576,39 @@ TomAreaTab webworkProblemsTab(WebworkAppState app, String areaId) {
       container: true,
       child: WebworkProblemsPanel(areaId: areaId),
     ),
+  );
+}
+
+/// The bottom panel's Output tab (D4 §2.11).
+TomAreaTab webworkOutputTab() {
+  final textScope = _uiTextScope();
+  return TomAreaTab(
+    id: webworkOutputTabId,
+    title: () => textScope.text('bottomPanel.outputTab.text'),
+    icon: Icons.terminal,
+    grade: () {
+      final panel = textScope.auth('bottomPanel');
+      final tab = textScope.auth('bottomPanel.outputTab');
+      return panel.index < tab.index ? panel : tab;
+    },
+    builder: (_) => const WebworkOutputPanel(),
+  );
+}
+
+/// The bottom panel's Scripts tab (D4 §2.11), there only where scripting is
+/// (D32 §1.2).
+TomAreaTab webworkScriptsTab(WebworkAppState app) {
+  final textScope = _uiTextScope();
+  return TomAreaTab(
+    id: webworkScriptsTabId,
+    title: () => textScope.text('bottomPanel.scriptsTab.text'),
+    icon: Icons.play_circle_outline,
+    available: () => app.scripts.isAvailable,
+    grade: () {
+      final panel = textScope.auth('bottomPanel');
+      final tab = textScope.auth('bottomPanel.scriptsTab');
+      return panel.index < tab.index ? panel : tab;
+    },
+    builder: (_) => const WebworkScriptsPanel(),
   );
 }
