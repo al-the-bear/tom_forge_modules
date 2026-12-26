@@ -129,6 +129,15 @@ extension WebworkDeviceKeys on TomDeviceSettings {
     aiTrailPanelKey,
   };
 
+  /// D4 §2.1: the documents opened most recently on this device, newest
+  /// first, as locators — the Documents area's empty state lists them.
+  /// Device-scoped like the layout: a locator is a place on this machine.
+  @visibleForTesting
+  static const recentDocumentsKey = 'recentDocuments';
+
+  /// How many [recentDocuments] are kept.
+  static const recentDocumentsLimit = 10;
+
   /// D36 §2.1: the folders registered as Workspace roots on this device, a
   /// list of `{name, path}` mappings.
   ///
@@ -304,6 +313,22 @@ extension WebworkDeviceKeys on TomDeviceSettings {
       this[workspaceBoardsKey] = (boards == null || boards.isEmpty)
       ? null
       : boards;
+
+  /// D4 §2.1: the documents opened most recently, newest first; a value
+  /// that is no list of locators states none.
+  List<String> get recentDocuments {
+    final value = this[recentDocumentsKey];
+    if (value is! List) return const [];
+    return [
+      for (final locator in value)
+        if (locator is String && locator.isNotEmpty) locator,
+    ].take(recentDocumentsLimit).toList();
+  }
+
+  set recentDocuments(List<String> locators) =>
+      this[recentDocumentsKey] = locators.isEmpty
+      ? null
+      : locators.take(recentDocumentsLimit).toList();
 
   /// D4 §3.2: the overlay cluster's corner, or null when this device states
   /// none and the default (lower right) applies. A value that names no corner

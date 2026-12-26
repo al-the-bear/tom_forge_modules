@@ -82,7 +82,7 @@ class _PhoneDrawer extends StatelessWidget {
       id: 'explorer',
       icon: Icons.folder_outlined,
       label: 'Explorer',
-      body: WebworkExplorerPanel(tocSubPanel: false),
+      body: WebworkExplorerPanel(),
     ),
     (
       id: 'search',

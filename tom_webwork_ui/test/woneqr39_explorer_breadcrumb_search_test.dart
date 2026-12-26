@@ -329,23 +329,14 @@ void main() {
       // A leaf has nothing to fold.
       expect(find.byKey(const Key('webwork-tree-fold-$a5')), findsNothing);
 
-      // The TOC of the active document, inside the Explorer.
+      // The TOC is the Documents area's Outline tab (07_woneb2), not a part
+      // of the Explorer.
       final panelFinder = find.byKey(const Key('webwork-explorer-panel'));
       expect(
         find.descendant(
             of: panelFinder, matching: find.byKey(const Key('webwork-toc'))),
-        findsOneWidget,
+        findsNothing,
       );
-      await tester.tap(find.byKey(const Key('webwork-explorer-toc-toggle')));
-      await tester.pump();
-      expect(find.byKey(const Key('webwork-toc')), findsNothing);
-      expect(find.byKey(const Key('webwork-explorer-toc-toggle')),
-          findsOneWidget);
-
-      // The phone drawer has a TOC tab of its own.
-      await tester.pumpWidget(
-          panel(d.app, const WebworkExplorerPanel(tocSubPanel: false)));
-      expect(row(a0), findsOneWidget);
       expect(find.byKey(const Key('webwork-explorer-toc-toggle')),
           findsNothing);
     });

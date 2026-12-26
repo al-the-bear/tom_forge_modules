@@ -87,6 +87,7 @@ import '../tabs/kit_api.dart';
 import '../tabs/tab_editor.dart' show WebworkTabHistory;
 import '../tabs/tabs.dart';
 import '../items/item_views.dart' show WebworkAreaItemViews;
+import '../lifecycle/recent_documents.dart';
 
 import 'package:tom_forge_kit/tom_forge_kit.dart'
     show DefaultKitApi, ForgeKitApi;
@@ -586,6 +587,13 @@ class WebworkAppState extends ChangeNotifier
   /// [webworkAreaLayout]); **Show in its area** and the layout's move-to-area
   /// button ask it where an item is at home.
   final WebworkAreaItemViews itemViews = WebworkAreaItemViews();
+
+  /// D4 §2.1: the documents opened most recently on this device, newest
+  /// first — every document the workspace opens is recorded; the Documents
+  /// area's empty state lists them. A root with a device file adopts and
+  /// persists them.
+  final WebworkRecentDocuments recentDocuments = WebworkRecentDocuments();
+  Set<String> _seenOpen = const {};
 
   /// D4 §2.2: the Documents area's tabs — kit editors in [areaLayout]'s
   /// panes, following [workspace]'s open documents.
@@ -1429,6 +1437,11 @@ class WebworkAppState extends ChangeNotifier
   );
 
   void _onWorkspaceChanged() {
+    final open = workspace.openDocuments.keys.toSet();
+    for (final locator in open.difference(_seenOpen)) {
+      recentDocuments.record(locator);
+    }
+    _seenOpen = open;
     _syncIndex();
     _syncTabHolds();
     notifyListeners();
@@ -1810,6 +1823,7 @@ class WebworkAppState extends ChangeNotifier
     if (kit is DefaultKitApi) kit.dispose();
     areaLayout.dispose();
     itemViews.dispose();
+    recentDocuments.dispose();
     // A protected value must not outlive the window that copied it.
     unawaited(protectedClipboard.clearNow());
     referenced.removeListener(notifyListeners);

@@ -52,6 +52,7 @@ class WebworkDesktopDeviceBinding {
   /// remembers opens it.
   Future<void> bind(TomDeviceSettings? device) async {
     _bindTheme(device);
+    _bindRecentDocuments(device);
     _bindAiTrail(device);
     await _bindWorkspace(device);
     await _restoreLayout(device);
@@ -70,6 +71,18 @@ class WebworkDesktopDeviceBinding {
       ..persistThemeOverride = (mode) async {
         device.appearanceThemeMode = mode;
         return _save(device, 'Set the Webwork theme for this device');
+      };
+  }
+
+  /// D4 §2.1: the documents opened most recently on this device, which the
+  /// Documents area's empty state lists.
+  void _bindRecentDocuments(TomDeviceSettings? device) {
+    if (device == null) return;
+    app.recentDocuments
+      ..adopt(device.recentDocuments)
+      ..persist = (locators) {
+        device.recentDocuments = locators;
+        return _save(device, 'Record the recent Webwork documents');
       };
   }
 

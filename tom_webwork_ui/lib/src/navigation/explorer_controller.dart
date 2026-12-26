@@ -22,7 +22,6 @@ class WebworkExplorerController extends ChangeNotifier {
   String? _selectionLocator;
   String? _anchor;
   (String, String)? _revealed;
-  bool _tocExpanded = true;
   bool _locationsExpanded = true;
 
   /// The fold key of [node] in the tree of [locator]: its path of section ids.
@@ -139,14 +138,6 @@ class WebworkExplorerController extends ChangeNotifier {
     if (_selectionLocator != locator) return;
     _selected.removeWhere((id) => !holds(id));
     if (_selected.isEmpty) _selectionLocator = null;
-  }
-
-  /// Whether the TOC sub-panel is open (W2).
-  bool get tocExpanded => _tocExpanded;
-
-  void toggleToc() {
-    _tocExpanded = !_tocExpanded;
-    notifyListeners();
   }
 
   /// Whether the LOCATIONS section lists its rows (W2).

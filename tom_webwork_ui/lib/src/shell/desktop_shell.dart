@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
 
-import '../content/attachment.dart' show webworkUiScope;
 import 'app_state.dart';
 import 'areas.dart';
 import 'icon_bar.dart';
 import 'status_line.dart';
+
+export 'welcome_pane.dart' show WebworkWelcomePane;
 
 /// The desktop/tablet shell (D4 §2): Webwork's frame on the area layout
 /// (`tom_area_layout`) — the action bar with Webwork's areas
@@ -40,24 +40,6 @@ class WebworkDesktopShell extends StatelessWidget {
         // fields and indicators as its items.
         statusItems: drawsStatusLine ? (_) => webworkStatusItems(app) : null,
         statusRebuild: app,
-      ),
-    );
-  }
-}
-
-/// What the Documents area shows with nothing open — still a drop target
-/// for an Explorer row (the layout's).
-class WebworkWelcomePane extends StatelessWidget {
-  const WebworkWelcomePane({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final textScope = ForgeTextScope(webworkUiScope());
-    return Center(
-      child: Text(
-        textScope.text('areas.documents.welcomeText.label'),
-        style: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(fontStyle: FontStyle.italic),
       ),
     );
   }

@@ -47,8 +47,9 @@ Future<void> runWebworkOpen(
   app.workspace.openDocument(open, reveal: reveal);
 }
 
-/// Creates a document: the W10 dialog (D4 §4.1) — name, format, location and,
-/// for KDBX, the key — then writes it and opens it.
+/// Creates a document: the W10 dialog (D4 §4.1) — name, what it starts with,
+/// format, location and, for KDBX, the key — then writes it and opens it; a
+/// quick-start document (D4 §2.1) opens in its one section's view.
 ///
 /// [pickLocator] is the host's location picker, opened from the dialog's
 /// Location field with the name and format chosen so far, because where a
@@ -87,9 +88,13 @@ Future<void> runWebworkCreate(
   }
   if (!context.mounted) return;
 
+  final quickStart = choice.start.section;
+  final sectionId = quickStart == null ? null : newId();
   final document = app.lifecycle.newDocument(
     title: choice.title,
     rootId: newId(),
+    section: quickStart,
+    sectionId: sectionId,
     // D1 §5.1 — the roaming `preferences` group's default categories. The
     // canonical form, because that group treats them as a set.
     categories: app.preferences.preferences.canonicalCategories,
@@ -111,7 +116,11 @@ Future<void> runWebworkCreate(
   // Only once the document has landed. A locator that was picked and then
   // refused is not a place anybody keeps documents.
   await onCreated?.call(locator);
-  app.workspace.openDocument(open);
+  // A quick-start document opens straight in its one section's view.
+  app.workspace.openDocument(open, reveal: sectionId == null);
+  if (sectionId != null) {
+    app.tabs.openSection(locator: locator, sectionId: sectionId);
+  }
 }
 
 /// Drops a key registered for [locator] for this session only, from both

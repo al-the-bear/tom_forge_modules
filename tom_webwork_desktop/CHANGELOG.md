@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The device binding adopts and writes the device key `recentDocuments`, the documents the Documents area's empty state lists (webwork 07_woneb2, D4 §2.1).
 - The device binding adopts the device key `outputBounds` (webwork 06_woneb8, D4 §2.11).
 - `WebworkLocalSystemNotifier`: system notifications over `flutter_local_notifications` (BSD-3-Clause) on macOS, Windows, Linux, iOS, Android and the web, exported from both entry points (webwork 06_woneb6, D4 §2.10).
 - `WebworkDesktopSettings.notifications`: the user settings' `notifications` group, written with `persistNotifications` (webwork 06_woneb5, D3 §1.2).

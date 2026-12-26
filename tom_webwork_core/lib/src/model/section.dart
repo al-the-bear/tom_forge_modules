@@ -156,6 +156,14 @@ class WebworkChild {
   const WebworkChild({required this.ref, this.embedded = false, this.alias})
     : _item = null;
 
+  /// A plain reference slot naming the section [sectionId] of the same
+  /// document — the factory a consumer builds a slot with (seam S2).
+  WebworkChild.slot(String sectionId)
+    : ref = WebworkRef.section(sectionId),
+      embedded = false,
+      alias = null,
+      _item = null;
+
   /// An inline light item: a copy of [item] is held, and [item] hands out a
   /// copy again, so the record can only change through the holder's
   /// children (seam S8).

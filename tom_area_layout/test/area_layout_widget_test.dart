@@ -327,6 +327,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('AREAUI-18: eight left tabs on a padded tap target fit or '
+      'scroll; the strip never overflows (webwork 07_woneb2)', (tester) async {
+    final controller = TomAreaLayoutController(
+      areas: [
+        TomAreaRegistration(
+          id: 'notes',
+          title: () => 'Notes',
+          icon: Icons.note,
+          leftTabs: [
+            for (var i = 0; i < 8; i++)
+              TomAreaTab(
+                id: 't$i',
+                title: () => 'Tab $i',
+                icon: Icons.star,
+                builder: (_) => Text('Body $i'),
+              ),
+          ],
+        ),
+      ],
+      editorFor: (uri) async => StubEditor(uri),
+    );
+    addTearDown(controller.dispose);
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await controller.restore();
+    for (final width in [300.0, 380.0, 460.0]) {
+      controller.leftWidth = width;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(materialTapTargetSize: MaterialTapTargetSize.padded),
+          home: Scaffold(body: TomAreaLayout(controller: controller)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'at $width');
+      expect(find.byKey(TomAreaLayout.leftTabKey('t0')), findsOneWidget);
+    }
+  });
+
   testWidgets('AREAUI-16: a pane\'s tab row grows with the reader\'s text '
       'scale, so a tab\'s title is never cut', (tester) async {
     final controller = TomAreaLayoutController(

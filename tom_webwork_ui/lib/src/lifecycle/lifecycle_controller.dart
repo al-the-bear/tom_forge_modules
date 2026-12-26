@@ -97,11 +97,20 @@ class WebworkLifecycleController {
   /// is the state the group was in before anything read it, dressed up as a
   /// working feature. There are two roots; a compile error in each is cheaper
   /// than one of them being wrong.
+  ///
+  /// With [section] the document is a **quick-start document** (D4 §2.1): its
+  /// root holds one section of that type, [sectionId], headed [title] like
+  /// the root — part of the initial state as the root is.
   WebworkDocument newDocument({
     required String title,
     required String rootId,
     required List<String> categories,
+    WebworkBodyKind? section,
+    String? sectionId,
   }) {
+    if (section != null && sectionId == null) {
+      throw ArgumentError('A quick-start section needs its id');
+    }
     // Constructed, not created: the root of a brand-new document is the
     // document's initial *state*, not a mutation of it. Creating it as a user
     // edit would leave the document dirty and push an inverse whose undo would
@@ -115,7 +124,10 @@ class WebworkLifecycleController {
           headline: title,
           type: WebworkBodyKind.container,
           categories: categories,
+          children: [if (section != null) WebworkChild.slot(sectionId!)],
         ),
+        if (section != null)
+          WebworkSection(id: sectionId!, headline: title, type: section),
       ],
     );
   }

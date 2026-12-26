@@ -1286,22 +1286,32 @@ class _IconTabStrip extends StatelessWidget {
     final theme = Theme.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final icons = tabs.length * ForgeDimensions.tabBarHeight;
+        // An icon button takes the platform's tap target where that is
+        // padded (48 on a touch platform), more than the bar's height.
+        final extent =
+            theme.materialTapTargetSize == MaterialTapTargetSize.padded
+            ? math.max(ForgeDimensions.tabBarHeight, kMinInteractiveDimension)
+            : ForgeDimensions.tabBarHeight;
+        final shown = [
+          for (final tab in tabs)
+            if (ForgeAuthGrade.narrow(
+              context,
+              tab.grade?.call() ?? TomAuthState.full,
+            ).isVisible)
+              tab,
+        ];
+        final icons = shown.length * extent;
         final showTitle = constraints.maxWidth - icons - 6 >= minTitleWidth;
         final strip = Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final tab in tabs)
-              if (ForgeAuthGrade.narrow(
-                context,
-                tab.grade?.call() ?? TomAuthState.full,
-              ).isVisible)
-                _IconTab(
-                  key: TomAreaLayout.leftTabKey(tab.id),
-                  tab: tab,
-                  selected: tab.id == front.id,
-                  onTap: () => onSelect(tab.id),
-                ),
+            for (final tab in shown)
+              _IconTab(
+                key: TomAreaLayout.leftTabKey(tab.id),
+                tab: tab,
+                selected: tab.id == front.id,
+                onTap: () => onSelect(tab.id),
+              ),
           ],
         );
         return Row(

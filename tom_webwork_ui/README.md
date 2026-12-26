@@ -1728,9 +1728,16 @@ tab to rendered. Disabled on a password section, with the reason as tooltip.
 ## Creating a document and the key prompt (W10, W11, D4 §4.1–§4.2)
 
 `runWebworkCreate` (`open_flow.dart`) shows the W10 dialog
-(`showWebworkCreateDialog`), which collects in the §4.1 order:
+(`showWebworkCreateDialog`, `create_dialog.dart`, its words `create.*`),
+which collects in the §4.1 order:
 
 - **Name**, from which the host derives the file name.
+- **Start with** — an empty document or a **quick-start document** (D4 §2.1,
+  `WebworkQuickStart`): one text, mindmap or spreadsheet section under the
+  root, headed like the document, built into its initial state
+  (`WebworkLifecycleController.newDocument`'s `section`) and opened straight
+  in that section's view rather than at the root. Graded as
+  `create.startSelect`.
 - **Format** — the formats a codec is registered for (`webworkWritableFormats`;
   no KDBX on the browser root), each stating its consequence
   (`webworkFormatConsequence`: readable files and no password sections, or
@@ -1866,9 +1873,10 @@ reads it, in any open document, and the reading grids repaint.
 ## Navigation: the Explorer, the breadcrumb and search (D4 §6)
 
 **The Explorer** (`WebworkExplorerPanel`, §6.1 / W2) draws every open document
-as a root of its own, then the active document's TOC as a foldable sub-panel
-(left out of the phone drawer, which has a TOC tab), then **LOCATIONS**. Its
-view state — folds, selection, which sub-panels are open — is a
+as a root of its own, then **LOCATIONS**. The active document's table of
+contents is the Documents area's **Outline** tab (`WebworkTocPanel`, §6.3;
+the phone drawer's Contents tab). Its
+view state — folds, selection, whether LOCATIONS is open — is a
 `WebworkExplorerController` on the app state, so it outlives the panel.
 
 - **Across documents.** The tree follows a cross-document reference into the
@@ -1945,8 +1953,9 @@ carries it.
 
 **The frame** is the area layout (`tom_area_layout`, D4 §2): Webwork's areas
 are registered by `webworkAreaLayout` (Documents, whose left panel holds the
-Explorer, Categories, Search, the Workspace browser where a root registered
-one, the Links tab, and the interim Boards and Collaboration tabs; Configuration and Account
+Explorer, the Outline, Categories, Search, the Workspace browser where a root
+registered one (the desktop root; not the browser), the Links tab, and the
+interim Boards and Collaboration tabs; Configuration and Account
 pinned), and the frame's actions of D12 §3.3 are `webworkFrameActions`, kit
 actions bound to their keys through the kit's shortcut manager: the panel
 toggles, the two maximize modes (Primary+Shift+M, Primary+Alt+Shift+M) and
@@ -1987,7 +1996,14 @@ builds (`webworkKitApi`, `WebworkAppState.kitApi`). What Webwork adds:
 - an **Explorer row** dropped on a pane's row or body opens its section there
   (in the open document that holds it, for a reference); on a pane's left or
   right edge, in a new pane on that side (`TomAreaDropHandler`);
-- with nothing open, the welcome text (`WebworkWelcomePane`); the D13 §12.5
+- with nothing open, the empty state (`WebworkWelcomePane`): **New document**
+  and **Open document** (the frame's actions, under their grades and the
+  buttons' own), **Register a location** where the host picks and keeps
+  places (`WebworkLocationPicker`, `WebworkLocationBrowser`), and the
+  documents opened recently on this device (`WebworkAppState.recentDocuments`,
+  `WebworkRecentDocuments`: every document the workspace opens is recorded,
+  newest first, at most ten; the desktop and browser roots keep them in the
+  device key `recentDocuments`), each opening again; the D13 §12.5
   trail is the bottom panel's AI tab (`webworkAiTab`);
 - a tab closed from its row asks the §4.5 question through the shell
   (`WebworkTabs.closeGuard`, `webworkMayCloseTab`): the last tab of a dirty
@@ -2054,7 +2070,7 @@ as a trailing widget it took the whole tile at double text scale.
 
 **The drawer** carries every activity area — Explorer, Search, Categories,
 Boards, Collaboration, Settings — each the same widget as on the desktop, plus
-a TOC tab (the phone's Explorer leaves out its TOC sub-panel). It is full
+a Contents tab (the Outline). It is full
 screen, so it closes from its own button; its tab row scrolls, because seven
 tabs at the minimum touch size do not fit a 320-lp screen.
 

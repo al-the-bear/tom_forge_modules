@@ -20,24 +20,19 @@ import '../../navigation/tree.dart';
 import '../app_state.dart';
 import '../document_properties.dart';
 import '../shell_actions.dart';
-import 'toc_panel.dart';
 
-/// The Explorer activity area (D4 §6.1, W2): the section tree of every open
-/// document as one root each, the TOC of the active document as a sub-panel,
-/// and the LOCATIONS section the next document is opened from.
+/// The Documents area's Explorer tab (D4 §6.1, W2): the section tree of every
+/// open document as one root each, and the LOCATIONS section the next
+/// document is opened from. The table of contents is the area's Outline tab
+/// (D4 §6.3, `WebworkTocPanel`).
 ///
 /// The tree folds, follows the active tab (reveal-on-activate), marks every
 /// section with unsaved work, moves a section by drag-and-drop through
 /// `moveChild`, and selects several sections for the bulk category and delete
 /// operations. `$ref` and broken-reference badges mark cross-document and
 /// unresolved slots.
-///
-/// [tocSubPanel] is off on a phone, where the TOC has a hamburger tab of its
-/// own (D4 §6.3) and a second copy would only take height from the tree.
 class WebworkExplorerPanel extends StatefulWidget {
-  final bool tocSubPanel;
-
-  const WebworkExplorerPanel({super.key, this.tocSubPanel = true});
+  const WebworkExplorerPanel({super.key});
 
   @override
   State<WebworkExplorerPanel> createState() => _WebworkExplorerPanelState();
@@ -156,17 +151,6 @@ class _WebworkExplorerPanelState extends State<WebworkExplorerPanel> {
                   ],
                 ),
         ),
-        if (widget.tocSubPanel) ...[
-          const Divider(height: 1),
-          _SubPanelHeader(
-            toggleKey: const Key('webwork-explorer-toc-toggle'),
-            label: 'TOC',
-            expanded: explorer.tocExpanded,
-            onToggle: explorer.toggleToc,
-          ),
-          if (explorer.tocExpanded)
-            const Expanded(flex: 2, child: WebworkTocPanel()),
-        ],
         _LocationsSection(expanded: explorer.locationsExpanded),
       ],
     );

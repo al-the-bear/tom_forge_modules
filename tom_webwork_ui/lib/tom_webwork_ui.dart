@@ -132,6 +132,7 @@ export 'src/lifecycle/autosave.dart';
 export 'src/lifecycle/unsaved_dialogs.dart';
 export 'src/lifecycle/lifecycle_controller.dart';
 export 'src/lifecycle/open_flow.dart';
+export 'src/lifecycle/recent_documents.dart';
 export 'src/lifecycle/restore_flow.dart';
 export 'src/lifecycle/integrate_dialog.dart';
 export 'src/lifecycle/referenced_documents.dart';

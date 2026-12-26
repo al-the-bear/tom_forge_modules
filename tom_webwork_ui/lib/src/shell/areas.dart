@@ -2,7 +2,7 @@
 /// builds its frame from, so the roots cannot drift apart.
 ///
 /// Wave 1b1 so far registers **Documents** — its left panel the Explorer,
-/// Categories, Search, the Workspace browser (only where a root registered
+/// the Outline (the active document's table of contents), Categories, Search, the Workspace browser (only where a root registered
 /// one, D36 §3.1), the Links tab of the selected item and, until their own
 /// areas exist, Boards and Collaboration as interim tabs; its middle panel
 /// Webwork's editing area; its item view in the area view contract — and the two
@@ -54,18 +54,20 @@ import '../lifecycle/restore_flow.dart';
 import '../tabs/tab_editor.dart' show WebworkTabEditor;
 import '../controller/workspace_controller.dart' show WebworkTab;
 import '../navigation/explorer_edits.dart' show WebworkExplorerSlot;
-import 'desktop_shell.dart' show WebworkWelcomePane;
+import 'welcome_pane.dart' show WebworkWelcomePane;
 import 'panels/boards_panel.dart';
 import 'panels/categories_panel.dart';
 import 'panels/collaboration_panel.dart';
 import 'panels/explorer_panel.dart';
 import 'panels/search_panel.dart';
+import 'panels/toc_panel.dart';
 
 /// The ids of Webwork's areas and tabs in the layout (its keys and its
 /// stored layout name them).
 abstract final class WebworkAreaIds {
   static const documents = 'documents';
   static const explorerTab = 'explorer';
+  static const outlineTab = 'outline';
   static const categoriesTab = 'categories';
   static const searchTab = 'search';
   static const workspaceTab = 'workspace';
@@ -98,6 +100,13 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
             icon: Icons.folder_outlined,
             grade: () => textScope.auth('areas.documents.explorerTab'),
             builder: (_) => const WebworkExplorerPanel(),
+          ),
+          TomAreaTab(
+            id: WebworkAreaIds.outlineTab,
+            title: () => textScope.text('areas.documents.outlineTab.text'),
+            icon: Icons.toc,
+            grade: () => textScope.auth('areas.documents.outlineTab'),
+            builder: (_) => const WebworkTocPanel(),
           ),
           TomAreaTab(
             id: WebworkAreaIds.categoriesTab,
