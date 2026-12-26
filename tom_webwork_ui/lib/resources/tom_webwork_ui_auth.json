@@ -97,7 +97,8 @@
         "searchTab": {},
         "workspaceTab": {},
         "boardsTab": {},
-        "collaborationTab": {}
+        "collaborationTab": {},
+        "linksTab": {}
       },
       "configurationPanel": {},
       "configuration": {
@@ -606,6 +607,14 @@
       "levelSelect": {},
       "operationField": {},
       "copyButton": {}
+    },
+    "items": {
+      "allFieldsButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "showInAreaButton": {}
     }
   }
 }

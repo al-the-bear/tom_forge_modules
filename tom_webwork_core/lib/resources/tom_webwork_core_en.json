@@ -542,6 +542,9 @@
       "missingDependencyText": {
         "label": "${item} depends on ${missing}, which is not in this document"
       },
+      "ringingWhenDoneText": {
+        "label": "${item} is finished but still rings: a reminder or a reminding rule is left on it"
+      },
       "dependencyCycleText": {
         "label": "Dependency cycle: ${items}"
       }

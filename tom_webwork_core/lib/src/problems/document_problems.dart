@@ -196,6 +196,20 @@ List<WebworkProblem> _items(String locator, WebworkDocument document) {
         ),
         headline: _headline(document, sectionOf(itemId)),
       ),
+    for (final itemId in document.ringingWhenDone())
+      WebworkProblem(
+        source: WebworkProblemSource.items,
+        severity: WebworkProblemSeverity.warning,
+        message: WebworkCoreText(
+          'problems.ringingWhenDoneText.label',
+          params: {'item': _itemName(document, itemId)},
+        ),
+        anchor: WebworkProblemAnchor(
+          documentLocator: locator,
+          sectionId: sectionOf(itemId),
+        ),
+        headline: _headline(document, sectionOf(itemId)),
+      ),
     for (final cycle in document.dependencyCycles())
       WebworkProblem(
         source: WebworkProblemSource.items,

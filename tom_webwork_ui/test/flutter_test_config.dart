@@ -54,6 +54,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       'tom_tool_installer_ui',
       // The calendar model under them, which says its own sentences.
       'tom_calendar_model',
+      // The generic item view All fields opens.
+      'tom_todo_ui',
       // The area layout the frame runs on, and the Forge libraries it draws
       // with (read at the root under their names).
       'tom_area_layout',

@@ -1399,7 +1399,8 @@ panel.
 current by `WebworkProblemSources`: each open document's own findings
 (`webworkDocumentProblems`: unreadable parts, references that do not resolve
 and reference cycles, cells evaluating to an error, dependencies on items
-that are not there and dependency cycles), recomputed once per burst of its
+that are not there, dependency cycles and finished items that still ring),
+recomputed once per burst of its
 §8.2 changes and its sheets' recalculations; sync conflicts and documents that
 cannot sync (a key needed, the storage refusing); annotations not delivered
 or on a block that is gone; a script section's analyzer diagnostics (as its
@@ -1945,18 +1946,38 @@ carries it.
 **The frame** is the area layout (`tom_area_layout`, D4 §2): Webwork's areas
 are registered by `webworkAreaLayout` (Documents, whose left panel holds the
 Explorer, Categories, Search, the Workspace browser where a root registered
-one, and the interim Boards and Collaboration tabs; Configuration and Account
+one, the Links tab, and the interim Boards and Collaboration tabs; Configuration and Account
 pinned), and the frame's actions of D12 §3.3 are `webworkFrameActions`, kit
 actions bound to their keys through the kit's shortcut manager: the panel
 toggles, the two maximize modes (Primary+Shift+M, Primary+Alt+Shift+M) and
 the focus moving region to region (F6, Shift+F6) are the layout's own
 (`TomAreaFrameActions`). The layout maximizes the panes, the bottom and the
 right panel, collapses the side panels in a narrow window (below 1000 and
-800 lp) and moves an editor of another area's item home; Webwork names no
-home area yet (`homeAreaOf`), since Documents is the only area that holds
-editors. The left panel's width is the layout's,
+800 lp) and moves an editor of another area's item home: `homeAreaOf` asks
+Webwork's area view contract where a section tab's item is at home. The left panel's width is the layout's,
 clamped to 180–640 and drawn at most half the window, kept with the rest of the
 layout in the device's `workspaceLayout`.
+
+**The two views of an item** (D2 §2.6, D4 §2.1, `lib/src/items/`): each
+area that shows items registers its view in the area view contract,
+`WebworkAppState.itemViews` (`WebworkAreaItemViews`, `WebworkAreaItemView`:
+the row it draws for an item, the editor it opens it in, which items are at
+home in it; Documents registers `webworkDocumentsItemView`, opening an item's
+section tab with a light item selected). **All fields**
+(`webworkShowAllFields`) opens `tom_todo_ui`'s generic item view over an
+item of an open document (`webworkItemForView`: the document's store holding
+every field, read-only while the document is, an item of a password section
+without values, the computed types read from its containers' kinds) and
+writes what it answers as one undoable `writeItem`; **Show in its area**
+(`webworkShowInItsArea`) opens it where it is at home. **The Links tab**
+(`webworkLinksTab`, `WebworkLinksPanel`) lists the selected item's places
+(`webworkSelectedItem`, `webworkItemPlaces`): its home, the lists, journals
+and mindmaps it is a member of, the boards that show it, its calendar days,
+the places that embed it, its dependencies and `blocked_by` (a missing one
+marked), and the contacts it names; an entry opens the item in the current
+area (`webworkOpenInCurrentArea`), its menu offers All fields and Show in its
+area. Its texts are `items.*`, its elements `items.allFieldsButton`,
+`items.showInAreaButton` and the tab `areas.documents.linksTab`.
 
 **The Documents area's middle panel** is the layout's own panes
 (`TomAreaPanes`): its tab rows, drags and separators are the layout's

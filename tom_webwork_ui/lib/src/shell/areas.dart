@@ -3,8 +3,9 @@
 ///
 /// Wave 1b1 so far registers **Documents** — its left panel the Explorer,
 /// Categories, Search, the Workspace browser (only where a root registered
-/// one, D36 §3.1) and, until their own areas exist, Boards and Collaboration
-/// as interim tabs; its middle panel Webwork's editing area — and the two
+/// one, D36 §3.1), the Links tab of the selected item and, until their own
+/// areas exist, Boards and Collaboration as interim tabs; its middle panel
+/// Webwork's editing area; its item view in the area view contract — and the two
 /// pinned entries: **Configuration** (the settings' contents; choosing it
 /// opens the settings page beside what is open) and **Account** (sign-in and
 /// tokens). The areas' texts and grades are this package's
@@ -47,7 +48,11 @@ import '../configuration/configuration_panel.dart'
     show WebworkAccountPanel, WebworkConfigurationPanel;
 import '../problems/problems_panel.dart'
     show WebworkProblemsPanel, webworkProblemsTabId;
+import '../items/item_views.dart' show WebworkItemRef, webworkDocumentsItemView;
+import '../items/links_panel.dart' show WebworkLinksPanel;
 import '../lifecycle/restore_flow.dart';
+import '../tabs/tab_editor.dart' show WebworkTabEditor;
+import '../controller/workspace_controller.dart' show WebworkTab;
 import '../navigation/explorer_edits.dart' show WebworkExplorerSlot;
 import 'desktop_shell.dart' show WebworkWelcomePane;
 import 'panels/boards_panel.dart';
@@ -68,6 +73,7 @@ abstract final class WebworkAreaIds {
   static const collaborationTab = 'collaboration';
   static const settingsTab = 'settings';
   static const accountTab = 'account';
+  static const linksTab = 'links';
 }
 
 /// Where this package reads the areas' texts and grades.
@@ -117,6 +123,7 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
             builder: (context) =>
                 Builder(builder: app.workspaceHost!.buildArea),
           ),
+          webworkLinksTab(app),
           TomAreaTab(
             id: WebworkAreaIds.boardsTab,
             title: () => textScope.text('areas.documents.boardsTab.text'),
@@ -169,6 +176,14 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
     // and Notifications) in a wave-1b1 build.
     rightTabs: webworkRightTabs(app),
     editorFor: (uri) => webworkTabEditorFor(app, uri),
+    // D4 §2.2: an item's editor open in another area carries the button
+    // that moves it to the area it is at home in.
+    homeAreaOf: (editor) => switch (editor) {
+      WebworkTabEditor(tab: final WebworkTab tab) => app.itemViews.homeAreaOf(
+        WebworkItemRef(locator: tab.documentLocator, itemId: tab.sectionId),
+      ),
+      _ => null,
+    },
     confirmClose: (editor) => app.tabs.confirmClose(editor),
     configuration: TomPinnedArea(
       grade: () => textScope.auth('areas.configurationPanel'),
@@ -202,6 +217,10 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
         ),
       ],
     ),
+  );
+  // D2 §2.6: Documents' view of an item in the area view contract.
+  app.itemViews.register(
+    webworkDocumentsItemView(app, areaId: WebworkAreaIds.documents),
   );
   // D4 §2.1: Configuration and Account show in the left panel only; the
   // middle panel keeps what it showed.
@@ -588,6 +607,19 @@ TomAreaTab webworkProblemsTab(WebworkAppState app, String areaId) {
       container: true,
       child: WebworkProblemsPanel(areaId: areaId),
     ),
+  );
+}
+
+/// The Links tab of the selected item (D4 §2.1), in the left panel of every
+/// area that shows items.
+TomAreaTab webworkLinksTab(WebworkAppState app) {
+  final textScope = _uiTextScope();
+  return TomAreaTab(
+    id: WebworkAreaIds.linksTab,
+    title: () => textScope.text('areas.documents.linksTab.text'),
+    icon: Icons.link,
+    grade: () => textScope.auth('areas.documents.linksTab'),
+    builder: (_) => WebworkLinksPanel(app: app),
   );
 }
 

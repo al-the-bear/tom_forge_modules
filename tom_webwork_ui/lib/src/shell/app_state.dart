@@ -86,6 +86,7 @@ import '../texts/resolve_text.dart';
 import '../tabs/kit_api.dart';
 import '../tabs/tab_editor.dart' show WebworkTabHistory;
 import '../tabs/tabs.dart';
+import '../items/item_views.dart' show WebworkAreaItemViews;
 
 import 'package:tom_forge_kit/tom_forge_kit.dart'
     show DefaultKitApi, ForgeKitApi;
@@ -579,6 +580,12 @@ class WebworkAppState extends ChangeNotifier
   /// (`TomAreaLayoutController.restore`), with the device's state store
   /// where it keeps one; the phone layout reads it too.
   late final TomAreaLayoutController areaLayout = webworkAreaLayout(this);
+
+  /// D2 §2.6, D4 §2.1: the area view contract — each area that shows items
+  /// registers its row and editor for an item here (Documents in
+  /// [webworkAreaLayout]); **Show in its area** and the layout's move-to-area
+  /// button ask it where an item is at home.
+  final WebworkAreaItemViews itemViews = WebworkAreaItemViews();
 
   /// D4 §2.2: the Documents area's tabs — kit editors in [areaLayout]'s
   /// panes, following [workspace]'s open documents.
@@ -1802,6 +1809,7 @@ class WebworkAppState extends ChangeNotifier
     final kit = _kitApi;
     if (kit is DefaultKitApi) kit.dispose();
     areaLayout.dispose();
+    itemViews.dispose();
     // A protected value must not outlive the window that copied it.
     unawaited(protectedClipboard.clearNow());
     referenced.removeListener(notifyListeners);

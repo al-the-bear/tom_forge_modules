@@ -181,6 +181,9 @@
         },
         "welcomeText": {
           "label": "Open or create a document to begin."
+        },
+        "linksTab": {
+          "text": "Links"
         }
       },
       "configuration": {
@@ -1719,6 +1722,52 @@
       },
       "teamsComingText": {
         "label": "Teams come with team messaging: the Webwork teams you belong to, and their tokens, will be listed here."
+      }
+    },
+    "items": {
+      "allFieldsButton": {
+        "label": "All fields"
+      },
+      "showInAreaButton": {
+        "label": "Show in its area"
+      },
+      "links": {
+        "emptyText": {
+          "label": "Select an item to see where it appears and what it names."
+        },
+        "missingText": {
+          "label": "Not found in the open documents"
+        },
+        "homeText": {
+          "label": "Home"
+        },
+        "listsText": {
+          "label": "Lists"
+        },
+        "journalsText": {
+          "label": "Journals"
+        },
+        "mindmapsText": {
+          "label": "Mindmaps"
+        },
+        "boardsText": {
+          "label": "Boards"
+        },
+        "calendarDaysText": {
+          "label": "Calendar days"
+        },
+        "documentsText": {
+          "label": "Documents"
+        },
+        "dependenciesText": {
+          "label": "Dependencies"
+        },
+        "blockedByText": {
+          "label": "Blocked by"
+        },
+        "contactsText": {
+          "label": "Contacts"
+        }
       }
     }
   }

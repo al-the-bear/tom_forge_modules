@@ -30,6 +30,7 @@ bool migrated(String file) =>
     file == 'lib/src/lifecycle/continue_flow.dart' ||
     file.startsWith('lib/src/notifications/') ||
     file.startsWith('lib/src/problems/') ||
+    file.startsWith('lib/src/items/') ||
     file.startsWith('lib/src/output/') ||
     file.startsWith('lib/src/configuration/') ||
     file == 'lib/src/scripting/scripts_panel.dart' ||

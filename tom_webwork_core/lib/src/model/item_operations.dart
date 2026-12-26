@@ -812,6 +812,19 @@ extension WebworkItemOperations on WebworkDocument {
     ];
   }
 
+  /// The finished items (completed or cancelled) that still ring: a
+  /// reminder not acknowledged, or a `remind` rule with a next reminder —
+  /// fields that contradict each other, for the problems view (D4 §2.11's
+  /// Items source).
+  List<String> ringingWhenDone() => [
+    for (final id in _allItemIds())
+      if (item(id)! case final it
+          when it.isDone &&
+              (it.nextRemind != null ||
+                  it.reminders.any((r) => r.acknowledged == null)))
+        id,
+  ];
+
   // ── private ─────────────────────────────────────────────────────────────
 
   _ItemPlace _requirePlace(String id) =>
