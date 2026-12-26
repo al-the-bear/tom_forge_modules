@@ -153,8 +153,6 @@ Future<ForgeEditor?> webworkTabEditorFor(WebworkAppState app, Uri uri) async {
         return null;
       }
       return app.tabs.adopt(tab);
-    case WebworkSettingsTab():
-      return app.tabs.adopt(tab);
   }
 }
 

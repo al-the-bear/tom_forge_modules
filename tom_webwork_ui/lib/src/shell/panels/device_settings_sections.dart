@@ -1,17 +1,13 @@
-/// D4 §5 / W15 — the "This device" tab's own sections: where the device file
-/// is, the device theme, and the layout reset.
-///
-/// The tab's other sections — the cache, the per-location forget, the log and
-/// the formula backend — have their own files; these are the three that exist
-/// only because the tab does.
+/// D4 §5 — this device's own panels in the Configuration area: where the
+/// device file is, the layout reset and the AI trail. The device theme and
+/// the formula backend are typed settings of the device tile; the cache, the
+/// per-location forget and the log have their own files.
 library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../app_state.dart';
-import '../device_settings_controller.dart';
 import 'settings_scope.dart';
 
 /// The tab's first line: which file the tab edits, or that the build keeps
@@ -47,125 +43,6 @@ class WebworkDeviceScopeHeader extends StatelessWidget {
                 SelectableText(location, style: theme.textTheme.bodySmall),
               ],
             ),
-    );
-  }
-}
-
-/// D4 §5 "Appearance": this device's theme, overriding the synced one.
-///
-/// A device theme is a separate device key (`appearanceThemeMode`), never the
-/// synced `themeMode` repeated — the two D3 §1.1 scopes hold disjoint keys. So
-/// the choice is between "use my synced theme" and a theme for this machine,
-/// and while the second is chosen the field carries the override badge.
-///
-/// Absent on a build that keeps no device file: an override nothing can keep
-/// would only restate, for one session, the synced theme's own control.
-class WebworkAppearanceSettingsSection extends StatefulWidget {
-  const WebworkAppearanceSettingsSection({super.key});
-
-  @override
-  State<WebworkAppearanceSettingsSection> createState() =>
-      _AppearanceSectionState();
-}
-
-/// The words for a theme, shared with the synced Preferences section.
-String webworkThemeModeLabel(WebworkThemeMode mode) => switch (mode) {
-      WebworkThemeMode.system => 'Follow the system',
-      WebworkThemeMode.light => 'Light',
-      WebworkThemeMode.dark => 'Dark',
-    };
-
-class _AppearanceSectionState extends State<WebworkAppearanceSettingsSection> {
-  bool? _persisted;
-
-  Future<void> _select(
-    WebworkDeviceSettingsController device,
-    WebworkThemeMode? mode,
-  ) async {
-    final landed = await device.applyThemeOverride(mode);
-    if (mounted) setState(() => _persisted = landed);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final app = WebworkAppState.of(context);
-    final device = app.device;
-    if (device.persistThemeOverride == null) return const SizedBox.shrink();
-    final theme = Theme.of(context);
-    return ListenableBuilder(
-      listenable: Listenable.merge([device, app.preferences]),
-      builder: (context, _) {
-        final synced = app.preferences.preferences.themeMode;
-        final override = device.themeOverride;
-        return Column(
-          key: const Key('webwork-settings-appearance'),
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            WebworkSettingsHeading(
-              'Appearance',
-              trailing: override == null
-                  ? null
-                  : WebworkSettingsOverrideBadge(
-                      key: const Key('webwork-settings-appearance-override'),
-                      explanation: 'This device uses '
-                          '${webworkThemeModeLabel(override)}; your synced '
-                          'theme is ${webworkThemeModeLabel(synced)}.',
-                    ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-              child: DropdownButtonFormField<WebworkThemeMode?>(
-                key: const Key('webwork-settings-device-theme'),
-                initialValue: override,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  isDense: true,
-                  labelText: 'Theme on this device',
-                ),
-                items: [
-                  DropdownMenuItem<WebworkThemeMode?>(
-                    value: null,
-                    child: Text(
-                      'My synced theme (${webworkThemeModeLabel(synced)})',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  for (final mode in WebworkThemeMode.values)
-                    DropdownMenuItem<WebworkThemeMode?>(
-                      value: mode,
-                      child: Text(webworkThemeModeLabel(mode)),
-                    ),
-                ],
-                onChanged: (mode) => _select(device, mode),
-              ),
-            ),
-            if (override != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-                child: Text(
-                  'Overrides your synced theme on this device only.',
-                  key: const Key('webwork-settings-appearance-overrides'),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            if (_persisted == false)
-              ListTile(
-                key: const Key('webwork-settings-appearance-unsaved'),
-                dense: true,
-                leading: Icon(
-                  Icons.warning_amber_outlined,
-                  color: theme.colorScheme.tertiary,
-                ),
-                title: const Text('Applied, but not saved'),
-                subtitle: const Text(
-                  'The device settings file could not be written. This theme '
-                  'is in effect now and will reset when the app restarts.',
-                ),
-              ),
-            const Divider(height: 16),
-          ],
-        );
-      },
     );
   }
 }

@@ -318,21 +318,26 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      expect(find.byType(WebworkSettingsPanel), findsOneWidget);
-      for (final (section, heading) in [
-        (find.byType(WebworkIdentitySettingsSection), 'Identity'),
-        (find.byType(WebworkCollaborationSettingsSection), 'Collaboration'),
-      ]) {
-        expect(section, findsOneWidget);
-        expect(
-          find.descendant(
-            of: section,
-            matching: find.widgetWithText(WebworkSettingsHeading, heading),
-          ),
-          findsOneWidget,
-          reason: 'the $heading section has a body, not a SizedBox.shrink',
-        );
-      }
+      expect(find.byType(WebworkConfigurationPanel), findsOneWidget);
+      // Identity is a tile of typed settings (the Account groups are in the
+      // hosted panel too); Collaboration is its section in a tile, with a
+      // body, not a SizedBox.shrink.
+      expect(
+        find.byKey(
+          const ValueKey('forge.configuration.tile.webwork.identity/identity'),
+        ),
+        findsOneWidget,
+      );
+      final collaborationSection =
+          find.byType(WebworkCollaborationSettingsSection);
+      expect(collaborationSection, findsOneWidget);
+      expect(
+        find.descendant(
+          of: collaborationSection,
+          matching: find.byKey(const Key('webwork-settings-collaboration')),
+        ),
+        findsOneWidget,
+      );
     });
   });
 

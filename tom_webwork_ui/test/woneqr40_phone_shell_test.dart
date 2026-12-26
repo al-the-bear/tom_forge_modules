@@ -1,8 +1,8 @@
 /// woneqr40 — the D4 §3 phone shell (W6–W9).
 ///
 /// * 1 — §3.1: the drawer carries all six activity areas (plus the TOC tab),
-///   so Settings and Categories are reachable on a phone; the compact strip
-///   shows a dirty dot.
+///   so Configuration, Account and Categories are reachable on a phone; the
+///   compact strip shows a dirty dot.
 /// * 2 — §3.2 / W8: the cluster is hamburger / switch / create; hold-then-move
 ///   snaps it to a corner, a 2 s hold toggles row ↔ column, 3 s idle dims it
 ///   to 40 %, and corner and arrangement persist as device settings.
@@ -178,7 +178,7 @@ double _opacity(WidgetTester tester) =>
 void main() {
   group('WONEQR40-1 §3.1 the drawer and the compact strip', () {
     testWidgets('WONEQR40-1-A: the drawer carries every activity area — '
-        'Categories and Settings included', (tester) async {
+        'Categories, Configuration and Account included', (tester) async {
       await _phoneShell(tester);
 
       await tester.tap(_key('webwork-overlay-menu'));
@@ -192,7 +192,8 @@ void main() {
         'categories',
         'boards',
         'collaboration',
-        'settings',
+        'configuration',
+        'account',
       ]) {
         expect(_key('webwork-drawer-tab-$id'), findsOneWidget, reason: id);
       }
@@ -201,17 +202,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(WebworkCategoriesPanel), findsOneWidget);
 
-      await tester.ensureVisible(_key('webwork-drawer-tab-settings'));
+      // D4 §3.2: Configuration and Account are entries of their own, their
+      // tiles in the drawer.
+      await tester.ensureVisible(_key('webwork-drawer-tab-configuration'));
       await tester.pumpAndSettle();
-      await tester.tap(_key('webwork-drawer-tab-settings'));
+      await tester.tap(_key('webwork-drawer-tab-configuration'));
       await tester.pumpAndSettle();
-      // D4 §5: the drawer holds the Settings page's contents; choosing one
-      // opens the page full screen and closes the drawer.
-      expect(find.byType(WebworkSettingsContents), findsOneWidget);
-      await tester.tap(_key('webwork-settings-contents-identity'));
+      expect(find.byType(WebworkConfigurationPanel), findsOneWidget);
+      await tester.ensureVisible(_key('webwork-drawer-tab-account'));
+      await tester.pumpAndSettle();
+      await tester.tap(_key('webwork-drawer-tab-account'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WebworkAccountPanel), findsOneWidget);
+      await tester.tap(_key('webwork-drawer-close'));
       await tester.pumpAndSettle();
       expect(find.byType(Drawer), findsNothing);
-      expect(find.byType(WebworkSettingsPanel), findsOneWidget);
 
       // Full screen leaves no scrim, so the drawer closes from its own button.
       await tester.tap(_key('webwork-overlay-menu'));

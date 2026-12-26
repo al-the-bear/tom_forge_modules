@@ -137,6 +137,19 @@ Future<WebworkAppState> _shell(
   return state;
 }
 
+/// Drags the Configuration panel until [target] is built.
+Future<void> _revealInPanel(
+  WidgetTester tester,
+  Finder target, {
+  double by = -300,
+}) async {
+  final panel = find.byKey(const Key('webwork-settings-panel'));
+  for (var i = 0; i < 40 && target.hitTestable().evaluate().isEmpty; i++) {
+    await tester.drag(panel, Offset(0, by));
+    await tester.pumpAndSettle();
+  }
+}
+
 void main() {
   testWidgets('WONETESTA18-P1: a root without trails has no panel and no chip '
       '[1012]',
@@ -241,26 +254,17 @@ void main() {
       };
     final state = await _shell(tester, trail: c);
     state.areaLayout.showPinned(TomPinnedAreaKind.configuration);
-    await tester.pump();
-    // The contents in the left panel and the page's own tab: either opens it.
-    await tester.tap(find.text('This device').first);
     await tester.pumpAndSettle();
 
     final toggle = find.byKey(const Key('webwork-settings-ai-trail-auto-open'));
-    await tester.scrollUntilVisible(toggle, 100,
-        scrollable: find.descendant(
-            of: find.byKey(const Key('webwork-settings-panel')),
-            matching: find.byType(Scrollable)).first);
+    await _revealInPanel(tester, toggle);
     await tester.tap(toggle);
     await tester.pump();
     expect(autoOpen, [false]);
     expect(c.autoOpen, isFalse);
 
     final reset = find.byKey(const Key('webwork-settings-layout-reset'));
-    await tester.scrollUntilVisible(reset, -100,
-        scrollable: find.descendant(
-            of: find.byKey(const Key('webwork-settings-panel')),
-            matching: find.byType(Scrollable)).first);
+    await _revealInPanel(tester, reset, by: 200);
     await tester.tap(reset);
     await tester.pumpAndSettle();
     expect(c.isOpen, isFalse);

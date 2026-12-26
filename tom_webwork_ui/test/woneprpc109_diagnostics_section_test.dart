@@ -67,14 +67,13 @@ Widget _host(WebworkAppState state) => MaterialApp(
   home: WebworkAppScope(
     state: state,
     child: const Scaffold(
-      body: SizedBox(width: 400, height: 900, child: WebworkSettingsPanel()),
+      body: SizedBox(width: 400, height: 900, child: SingleChildScrollView(child: WebworkDiagnosticsSettingsSection())),
     ),
   ),
 );
 
 /// The section is on the Settings panel's "This device" tab (D4 §5).
 Future<void> _toDevice(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('webwork-settings-tab-device')));
   await tester.pumpAndSettle();
 }
 
@@ -88,8 +87,8 @@ void main() {
     await _toDevice(tester);
 
     expect(find.byKey(const Key('webwork-settings-diagnostics')), findsNothing);
-    // ...and the panel itself is there, so the absence above is evidence.
-    expect(find.byKey(const Key('webwork-settings-panel')), findsOneWidget);
+    // ...and the section itself is built, so the absence above is evidence.
+    expect(find.byType(WebworkDiagnosticsSettingsSection), findsOneWidget);
   });
 
   testWidgets('WONEPRPC109-S2: a log bound shows where it is and reveals it '

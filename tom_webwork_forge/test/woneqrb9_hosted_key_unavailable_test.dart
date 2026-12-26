@@ -229,7 +229,7 @@ void main() {
           body: SizedBox(
             width: 420,
             height: 900,
-            child: WebworkSettingsPanel(),
+            child: WebworkConfigurationPanel(withAccount: true),
           ),
         ),
       ),

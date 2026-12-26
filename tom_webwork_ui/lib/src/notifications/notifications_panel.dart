@@ -707,7 +707,7 @@ List<WebworkNotificationAction> webworkNotificationActions(
         id: 'settings',
         element: 'actions.openSettingsAction',
         label: textScope.text('actions.openSettingsAction.label'),
-        run: (_) => app.tabs.openSettings(),
+        run: (_) => app.showConfiguration(),
       ),
     ],
     WebworkNotificationKind.syncRefused => [

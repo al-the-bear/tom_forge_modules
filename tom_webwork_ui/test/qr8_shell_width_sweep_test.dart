@@ -990,7 +990,7 @@ void main() {
       },
     );
 
-    sweep('QR8-10', 'the settings panel lays out, both tabs', (
+    sweep('QR8-10', 'the Configuration panel lays out, to its last group', (
       tester,
       size,
     ) async {
@@ -1002,32 +1002,16 @@ void main() {
       );
       addTearDown(state.dispose);
       addTearDown(annotations.dispose);
-      await tester.pumpWidget(host(state, const WebworkSettingsPanel()));
+      await tester.pumpWidget(host(state, const WebworkConfigurationPanel()));
       populate(state);
       await tester.pumpAndSettle();
-      // My settings opens first; its last group on this build.
-      await driveToEnd(
-        tester,
-        find.byKey(const Key('webwork-settings-panel')),
-        reaches: find.byKey(const Key('webwork-settings-collaboration')),
-        at: '$size, my settings',
-      );
-      // Where both labels do not fit the tab bar scrolls (wonetestb12), so
-      // the device tab is brought into view first, as a reader would.
-      final deviceTab = find.byKey(const Key('webwork-settings-tab-device'));
-      await tester.ensureVisible(deviceTab);
-      await tester.pumpAndSettle();
-      await tester.tap(deviceTab);
-      await tester.pumpAndSettle();
-      expectNothingReported(tester, '$size, switching to this device');
-      // The device tab is short enough to fit in two columns on a wide page
-      // (D4 §5, wonetestb12), so it need not have a fold there.
+      // One column (D4 §2.1): the synced groups, then this device's, walked
+      // to the last one.
       await driveToEnd(
         tester,
         find.byKey(const Key('webwork-settings-panel')),
         reaches: find.byKey(const Key('webwork-settings-diagnostics')),
-        at: '$size, this device',
-        mayFit: true,
+        at: '$size, configuration',
       );
     });
   });

@@ -155,40 +155,9 @@ void main() {
 
   group('WONEPRPD129 §5 settings', () {
     testWidgets(
-      'WONEPRPD129-3: the config panel shows exactly the standalone settings '
-      'sections [0930]',
+      'WONEPRPD129-3: the config panel is the standalone Configuration '
+      'panel, showing every group the hosted state has [0930]',
       (tester) async {
-        Set<Type> sections(WidgetTester tester) => {
-          for (final element
-              in find
-                  .descendant(
-                    of: find.byKey(const Key('webwork-settings-panel')),
-                    matching: find.byWidgetPredicate(
-                      (w) =>
-                          w.runtimeType.toString().endsWith('SettingsSection'),
-                    ),
-                  )
-                  .evaluate())
-            element.widget.runtimeType,
-        };
-
-        // The standalone rendering: the panel over a plain state.
-        final standalone = webworkForgeDefaultApp(WebworkForgeHosting.fresh());
-        addTearDown(standalone.dispose);
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: WebworkAppScope(
-                state: standalone,
-                child: const WebworkSettingsPanel(),
-              ),
-            ),
-          ),
-        );
-        final expected = sections(tester);
-        expect(expected, isNotEmpty);
-
-        // The Forge rendering: the module's config panel over an open document.
         final navigatorKey = GlobalKey<NavigatorState>();
         final h = _hosted(navigatorKey);
         addTearDown(h.module.deactivate);
@@ -211,11 +180,35 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        expect(find.byType(WebworkConfigurationPanel), findsOneWidget);
+        final app = h.module.activeEditor.value!.app;
+        // A tile's key is `forge.configuration.tile.<description>/<section>`.
+        const prefix = 'forge.configuration.tile.';
+        final shown = {
+          for (final element in find
+              .byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey<String> &&
+                    (w.key! as ValueKey<String>).value.startsWith(prefix),
+              )
+              .evaluate())
+            (element.widget.key! as ValueKey<String>).value
+                .substring(prefix.length)
+                .split('/')
+                .first,
+        };
         expect(
-          sections(tester),
-          expected,
+          shown,
+          {
+            for (final id in [
+              ...webworkSyncedConfigurationIds,
+              ...webworkDeviceConfigurationIds,
+              ...webworkAccountConfigurationIds,
+            ])
+              if (app.configuration.isAvailable(id)) id,
+          },
           reason:
-              'a group added to the settings panel appears in both hosts '
+              'a group added to the descriptions appears in both hosts '
               'with no edit to the adapter',
         );
       },

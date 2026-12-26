@@ -9,6 +9,8 @@ import 'package:tom_forge_kit/tom_forge_kit.dart'
     show DefaultKitApi, ForgeStateStore;
 
 import '../actions/kit_actions.dart';
+import '../configuration/webwork_configuration.dart'
+    show WebworkConfigurationModule;
 import '../shell/app_state.dart';
 
 /// A kit API for [app]'s editors: its area layout as the editor host,
@@ -28,6 +30,9 @@ DefaultKitApi webworkKitApi(
     stateStore: stateStore,
   );
   registerWebworkKitActions(api, app);
+  // The settings as configuration descriptions, for whatever reads the
+  // kit's configuration (D4 §2.1, C17).
+  api.registerModule(WebworkConfigurationModule(app.configuration));
   // The editor in front of the area on show is the kit's active editor: what
   // its standard actions (undo, redo) and the icon bar act on, also while
   // the focus is in a panel.

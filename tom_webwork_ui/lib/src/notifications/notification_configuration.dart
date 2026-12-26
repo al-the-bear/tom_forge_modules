@@ -50,97 +50,99 @@ abstract final class WebworkNotificationConfiguration {
   /// quiet hours and the history.
   static final description = ForgeConfigurationDescription(
     id: descriptionId,
-    title: const ForgeText.id('configuration.notificationsPanel.title'),
+    title: const ForgeText.id('configuration.webworkNotificationsPanel.title'),
     sections: [
       ForgeSettingsSection(
         id: WebworkNotificationSettings.groupName,
         title: const ForgeText.id(
-          'configuration.notificationsPanel.notificationsSection.title',
+          'configuration.webworkNotificationsPanel.notificationsSection.title',
         ),
         icon: ForgeIconRef(Icons.notifications_outlined.codePoint),
         settings: [
           ForgeSettingsGroup(
             id: 'sources',
+            collapsed: true,
             title: const ForgeText.id(
-              'configuration.notificationsPanel.sourcesSection.title',
+              'configuration.webworkNotificationsPanel.notificationsSection.sourcesSection.title',
             ),
             settings: [
               ..._source(
                 WebworkNotificationSource.reminders,
                 const ForgeText.id(
-                  'configuration.notificationsPanel.remindersPanelSwitch.label',
+                  'configuration.webworkNotificationsPanel.remindersPanelSwitch.label',
                 ),
                 const ForgeText.id(
-                  'configuration.notificationsPanel.remindersSystemSwitch.label',
+                  'configuration.webworkNotificationsPanel.remindersSystemSwitch.label',
                 ),
               ),
               ..._source(
                 WebworkNotificationSource.calendar,
                 const ForgeText.id(
-                  'configuration.notificationsPanel.calendarPanelSwitch.label',
+                  'configuration.webworkNotificationsPanel.calendarPanelSwitch.label',
                 ),
                 const ForgeText.id(
-                  'configuration.notificationsPanel.calendarSystemSwitch.label',
+                  'configuration.webworkNotificationsPanel.calendarSystemSwitch.label',
                 ),
               ),
               ..._source(
                 WebworkNotificationSource.team,
                 const ForgeText.id(
-                  'configuration.notificationsPanel.teamPanelSwitch.label',
+                  'configuration.webworkNotificationsPanel.teamPanelSwitch.label',
                 ),
                 const ForgeText.id(
-                  'configuration.notificationsPanel.teamSystemSwitch.label',
+                  'configuration.webworkNotificationsPanel.teamSystemSwitch.label',
                 ),
               ),
               ..._source(
                 WebworkNotificationSource.ai,
                 const ForgeText.id(
-                  'configuration.notificationsPanel.aiPanelSwitch.label',
+                  'configuration.webworkNotificationsPanel.aiPanelSwitch.label',
                 ),
                 const ForgeText.id(
-                  'configuration.notificationsPanel.aiSystemSwitch.label',
+                  'configuration.webworkNotificationsPanel.aiSystemSwitch.label',
                 ),
               ),
               ..._source(
                 WebworkNotificationSource.sync,
                 const ForgeText.id(
-                  'configuration.notificationsPanel.syncPanelSwitch.label',
+                  'configuration.webworkNotificationsPanel.syncPanelSwitch.label',
                 ),
                 const ForgeText.id(
-                  'configuration.notificationsPanel.syncSystemSwitch.label',
+                  'configuration.webworkNotificationsPanel.syncSystemSwitch.label',
                 ),
               ),
               ..._source(
                 WebworkNotificationSource.messages,
                 const ForgeText.id(
-                  'configuration.notificationsPanel.messagesPanelSwitch.label',
+                  'configuration.webworkNotificationsPanel.messagesPanelSwitch.label',
                 ),
                 const ForgeText.id(
-                  'configuration.notificationsPanel.messagesSystemSwitch.label',
+                  'configuration.webworkNotificationsPanel.messagesSystemSwitch.label',
                 ),
               ),
               ..._source(
                 WebworkNotificationSource.app,
                 const ForgeText.id(
-                  'configuration.notificationsPanel.appPanelSwitch.label',
+                  'configuration.webworkNotificationsPanel.appPanelSwitch.label',
                 ),
                 const ForgeText.id(
-                  'configuration.notificationsPanel.appSystemSwitch.label',
+                  'configuration.webworkNotificationsPanel.appSystemSwitch.label',
                 ),
               ),
             ],
           ),
           ForgeSettingsGroup(
             id: 'reminders',
+            collapsed: true,
             title: const ForgeText.id(
-              'configuration.notificationsPanel.remindersSection.title',
+              'configuration.webworkNotificationsPanel.notificationsSection.remindersSection.title',
             ),
             settings: [
               ForgeStringListSetting(
                 id: 'snoozeSteps',
                 storage: _at(['snoozeSteps']),
                 label: const ForgeText.id(
-                  'configuration.notificationsPanel.snoozeStepsField.label',
+                  'configuration.webworkNotificationsPanel.snoozeStepsField.label',
                 ),
                 defaultValue: WebworkNotificationSettings.defaultSnoozeSteps,
                 itemPattern: r'^(\d+[mhd]|tomorrow)$',
@@ -149,7 +151,7 @@ abstract final class WebworkNotificationConfiguration {
                 id: 'dateOnlyTime',
                 storage: _at(['dateOnlyTime']),
                 label: const ForgeText.id(
-                  'configuration.notificationsPanel.dateOnlyTimeField.label',
+                  'configuration.webworkNotificationsPanel.dateOnlyTimeField.label',
                 ),
                 defaultValue: _time(
                   WebworkNotificationSettings.defaultDateOnlyTime,
@@ -159,7 +161,7 @@ abstract final class WebworkNotificationConfiguration {
                 id: 'quietHours.from',
                 storage: _at(['quietHours', 'from']),
                 label: const ForgeText.id(
-                  'configuration.notificationsPanel.quietFromField.label',
+                  'configuration.webworkNotificationsPanel.quietHoursFromField.label',
                 ),
                 defaultValue: _time(22 * 60),
               ),
@@ -167,7 +169,7 @@ abstract final class WebworkNotificationConfiguration {
                 id: 'quietHours.to',
                 storage: _at(['quietHours', 'to']),
                 label: const ForgeText.id(
-                  'configuration.notificationsPanel.quietToField.label',
+                  'configuration.webworkNotificationsPanel.quietHoursToField.label',
                 ),
                 defaultValue: _time(7 * 60),
               ),
@@ -175,15 +177,16 @@ abstract final class WebworkNotificationConfiguration {
           ),
           ForgeSettingsGroup(
             id: 'history',
+            collapsed: true,
             title: const ForgeText.id(
-              'configuration.notificationsPanel.historySection.title',
+              'configuration.webworkNotificationsPanel.notificationsSection.historySection.title',
             ),
             settings: [
               ForgeIntSetting(
                 id: 'history.days',
                 storage: _at(['history', 'days']),
                 label: const ForgeText.id(
-                  'configuration.notificationsPanel.historyDaysField.label',
+                  'configuration.webworkNotificationsPanel.historyDaysField.label',
                 ),
                 defaultValue: WebworkNotificationSettings.defaultHistoryDays,
                 min: 1,
@@ -192,7 +195,7 @@ abstract final class WebworkNotificationConfiguration {
                 id: 'history.entries',
                 storage: _at(['history', 'entries']),
                 label: const ForgeText.id(
-                  'configuration.notificationsPanel.historyEntriesField.label',
+                  'configuration.webworkNotificationsPanel.historyEntriesField.label',
                 ),
                 defaultValue: WebworkNotificationSettings.defaultHistoryEntries,
                 min: 1,

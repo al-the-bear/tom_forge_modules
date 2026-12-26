@@ -1,4 +1,5 @@
-/// woneprpc114 — the roaming `preferences` group, editable at last.
+/// woneprpc114 — the roaming `preferences` group, a tile of the
+/// Configuration area (D4 §2.1).
 ///
 /// Both of its fields were *read and honoured* before they could be set: the
 /// theme reached the `MaterialApp` and the default categories reached a new
@@ -15,10 +16,11 @@
 /// behaviour of its own.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
+import 'package:tom_forge_core/tom_forge_core.dart' show ForgeSetting;
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeConfigurationValues;
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
@@ -39,33 +41,37 @@ WebworkAppState buildState({WebworkPreferencesController? preferences}) {
   );
 }
 
-Widget host(WebworkAppState state) => MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: const Scaffold(
-          body: SafeArea(child: WebworkPreferencesSettingsSection()),
-        ),
-      ),
-    );
+/// The preferences tile's settings (D4 §2.1: a configuration description).
+ForgeSetting<Object> setting(String id) => webworkPreferencesDescription
+    .settings
+    .singleWhere((s) => s.id == id);
 
-Future<void> chooseTheme(WidgetTester tester, String label) async {
-  await tester.tap(find.byKey(const Key('webwork-settings-theme')));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(label).last);
-  await tester.pumpAndSettle();
+/// Loads the values the tile edits.
+Future<ForgeConfigurationValues> loadValues(
+  WidgetTester tester,
+  WebworkAppState state,
+) async {
+  await tester.runAsync(() => state.configuration.load());
+  return state.configuration.values;
 }
 
-Future<void> typeCategories(WidgetTester tester, String text) async {
-  await tester.enterText(
-      find.byKey(const Key('webwork-settings-default-categories')), text);
-  await tester.tap(find.byKey(const Key('webwork-settings-preferences-apply')));
-  await tester.pumpAndSettle();
+/// Writes [value] through the tile's values, as an edit in the tile does.
+Future<void> edit(
+  WidgetTester tester,
+  ForgeConfigurationValues values,
+  String id,
+  Object value,
+) async {
+  await tester.runAsync(() async {
+    await values.set(setting(id), value);
+    await values.flushed();
+  });
 }
 
 void main() {
   // ───────────────────────────────────────────────────────────────────────
   group('P1 the section shows what is in force, and changes it', () {
-    testWidgets('WONEPRPC114-P1: it renders the group it was given [0923]',
+    testWidgets('WONEPRPC114-P1: it shows the group it was given [0923]',
         (tester) async {
       final preferences = WebworkPreferencesController(
         preferences: const WebworkRoamingPreferences(
@@ -75,20 +81,13 @@ void main() {
       );
       final state = buildState(preferences: preferences);
       addTearDown(state.dispose);
-      await tester.pumpWidget(host(state));
+      final values = await loadValues(tester, state);
 
-      expect(find.text('Dark'), findsOneWidget);
+      expect(values.valueOf(setting('themeMode')), 'dark');
       // Canonical order, not the order the group happened to hold them in:
-      // D1 §5.1 treats these as a set, and showing the stored order would
-      // teach the user that the order is information.
-      expect(
-        tester
-            .widget<TextField>(
-                find.byKey(const Key('webwork-settings-default-categories')))
-            .controller!
-            .text,
-        'docs, project-alpha',
-      );
+      // D1 §5.1 treats these as a set.
+      expect(values.valueOf(setting('defaultCategories')),
+          ['docs', 'project-alpha']);
     });
 
     testWidgets('WONEPRPC114-P2: choosing a theme applies it and writes it '
@@ -102,17 +101,13 @@ void main() {
       );
       final state = buildState(preferences: preferences);
       addTearDown(state.dispose);
-      await tester.pumpWidget(host(state));
+      final values = await loadValues(tester, state);
 
-      await chooseTheme(tester, 'Dark');
+      await edit(tester, values, 'themeMode', 'dark');
 
-      // Applied — a theme's effect *is* its feedback, so there is no Apply
-      // press between the choice and the change.
+      // Applied — a theme's effect *is* its feedback.
       expect(preferences.preferences.themeMode, WebworkThemeMode.dark);
       expect(written.single.themeMode, WebworkThemeMode.dark);
-      // …and nothing claims it was not saved, because it was.
-      expect(find.byKey(const Key('webwork-settings-preferences-unsaved')),
-          findsNothing);
     });
 
     testWidgets('WONEPRPC114-P3: categories are stored as the set they mean '
@@ -126,48 +121,33 @@ void main() {
       );
       final state = buildState(preferences: preferences);
       addTearDown(state.dispose);
-      await tester.pumpWidget(host(state));
+      final values = await loadValues(tester, state);
 
-      await typeCategories(tester, ' zeta , alpha,  , alpha ');
+      await edit(tester, values, 'defaultCategories', ['zeta', 'alpha']);
 
       expect(written.single.canonicalCategories, ['alpha', 'zeta']);
-      // Echoed back canonicalized, so what the user sees is what was stored.
-      // Two devices that typed the same two categories in opposite orders must
+      // Two devices that typed the same two categories in opposite orders
       // produce the same fragment and never conflict over nothing.
-      expect(
-        tester
-            .widget<TextField>(
-                find.byKey(const Key('webwork-settings-default-categories')))
-            .controller!
-            .text,
-        'alpha, zeta',
-      );
+      await tester.runAsync(() => values.reload());
+      expect(values.valueOf(setting('defaultCategories')), ['alpha', 'zeta']);
     });
   });
 
   // ───────────────────────────────────────────────────────────────────────
-  group('P2 a write that could not land says so', () {
+  group('P2 a write that could not land', () {
     testWidgets('WONEPRPC114-P4: refused — applied now, gone at restart '
         '[0923]', (tester) async {
       // D3 §1.3 permits no plaintext settings copy, so until a §1.4 key exists
-      // there is nowhere to keep this. "Your change is live and will not
-      // survive a restart" is a materially different promise from "saved", and
-      // the section makes the smaller one.
+      // there is nowhere to keep this; the Configuration area's storage
+      // banner says so above the tile.
       final preferences =
           WebworkPreferencesController(persist: (_) async => false);
       final state = buildState(preferences: preferences);
       addTearDown(state.dispose);
-      await tester.pumpWidget(host(state));
+      final values = await loadValues(tester, state);
 
-      expect(find.byKey(const Key('webwork-settings-preferences-unsaved')),
-          findsNothing,
-          reason: 'not shown before a write is attempted — "not saved yet" '
-              'and "refused" are not one message');
+      await edit(tester, values, 'themeMode', 'light');
 
-      await chooseTheme(tester, 'Light');
-
-      expect(find.byKey(const Key('webwork-settings-preferences-unsaved')),
-          findsOneWidget);
       // The value still took effect. Refusing to honour a preference the user
       // just chose would be a worse answer than an unsaved one.
       expect(preferences.preferences.themeMode, WebworkThemeMode.light);
@@ -175,18 +155,13 @@ void main() {
 
     testWidgets('WONEPRPC114-P5: a build that persists nothing reads the same '
         '[0923]', (tester) async {
-      // The browser root: D3 §5 leaves it no container to write to. "No write
-      // path bound" and "the write was refused" are the same answer to the
-      // user, so they are the same answer to the section.
       final preferences = WebworkPreferencesController();
       final state = buildState(preferences: preferences);
       addTearDown(state.dispose);
-      await tester.pumpWidget(host(state));
+      final values = await loadValues(tester, state);
 
-      await chooseTheme(tester, 'Dark');
+      await edit(tester, values, 'themeMode', 'dark');
 
-      expect(find.byKey(const Key('webwork-settings-preferences-unsaved')),
-          findsOneWidget);
       expect(preferences.preferences.themeMode, WebworkThemeMode.dark);
     });
   });
@@ -268,21 +243,22 @@ void main() {
       expect(writes, 1);
     });
 
-    testWidgets('WONEPRPC114-P7: the section follows an adopt it did not make '
+    testWidgets('WONEPRPC114-P7: the tile follows an adopt it did not make '
         '[0923]', (tester) async {
-      // Hydration lands after the first frame, so the panel can be on screen
+      // Hydration lands after the first frame, so the tile can be on screen
       // showing the defaults when the container is finally read.
       final preferences = WebworkPreferencesController();
       final state = buildState(preferences: preferences);
       addTearDown(state.dispose);
-      await tester.pumpWidget(host(state));
-      expect(find.text('Follow the system'), findsOneWidget);
+      final values = await loadValues(tester, state);
+      expect(values.valueOf(setting('themeMode')), 'system');
 
       preferences.adopt(const WebworkRoamingPreferences(
           themeMode: WebworkThemeMode.dark));
-      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.runAsync(() => values.flushed());
 
-      expect(find.text('Dark'), findsOneWidget);
+      expect(values.valueOf(setting('themeMode')), 'dark');
     });
   });
 }

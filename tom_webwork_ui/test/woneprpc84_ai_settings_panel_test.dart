@@ -52,7 +52,9 @@ Widget _host(WebworkAppState state) => MaterialApp(
       home: WebworkAppScope(
         state: state,
         child: const Scaffold(
-          body: SafeArea(child: WebworkSettingsPanel()),
+          body: SafeArea(
+            child: SingleChildScrollView(child: WebworkAiSettingsSection()),
+          ),
         ),
       ),
     );

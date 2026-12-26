@@ -1,4 +1,4 @@
-/// wonetesta19 — D13 §12.6: Settings → This device names where the trail
+/// wonetesta19 — D13 §12.6: Configuration → This device names where the trail
 /// files go and why, and moves them: a directory typed and applied, or the
 /// default restored.
 library;
@@ -12,6 +12,19 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_core_storage/testing.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_llm/tom_llm.dart';
+
+/// Drags the Configuration panel until [target] is built.
+Future<void> _revealInPanel(
+  WidgetTester tester,
+  Finder target, {
+  double by = -300,
+}) async {
+  final panel = find.byKey(const Key('webwork-settings-panel'));
+  for (var i = 0; i < 40 && target.hitTestable().evaluate().isEmpty; i++) {
+    await tester.drag(panel, Offset(0, by));
+    await tester.pumpAndSettle();
+  }
+}
 
 void main() {
   testWidgets('WONETESTA19-S1: the row shows the directory with its rule, '
@@ -56,13 +69,10 @@ void main() {
       ),
     ));
     state.areaLayout.showPinned(TomPinnedAreaKind.configuration);
-    await tester.pump();
-    // The contents in the left panel and the page's own tab: either opens it.
-    await tester.tap(find.text('This device').first);
     await tester.pumpAndSettle();
 
     final row = find.byKey(const Key('webwork-settings-ai-trail-directory'));
-    await tester.ensureVisible(row);
+    await _revealInPanel(tester, row);
     expect(tester.widget<SelectableText>(row).data,
         '/home/u/notes (the directory the app was opened from)');
     expect(find.byKey(const Key('webwork-settings-ai-trail-directory-default')),
@@ -71,6 +81,9 @@ void main() {
     await tester.enterText(
         find.byKey(const Key('webwork-settings-ai-trail-directory-field')),
         '/q/demo');
+    await tester.ensureVisible(
+        find.byKey(const Key('webwork-settings-ai-trail-directory-apply')));
+    await tester.pumpAndSettle();
     await tester.tap(
         find.byKey(const Key('webwork-settings-ai-trail-directory-apply')));
     await tester.pumpAndSettle();
@@ -78,6 +91,9 @@ void main() {
     expect(tester.widget<SelectableText>(row).data,
         '/q/demo (set in settings)');
 
+    await tester.ensureVisible(
+        find.byKey(const Key('webwork-settings-ai-trail-directory-default')));
+    await tester.pumpAndSettle();
     await tester.tap(
         find.byKey(const Key('webwork-settings-ai-trail-directory-default')));
     await tester.pumpAndSettle();

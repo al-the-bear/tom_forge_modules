@@ -82,7 +82,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(state.areaLayout.pinnedShown, TomPinnedAreaKind.configuration);
-    expect(state.tabs.activeItem, isA<WebworkSettingsTab>());
+    // The left panel only: no settings page opens in the middle (D4 §2.1).
+    expect(find.byKey(WebworkConfigurationPanel.panelKey), findsOneWidget);
+    expect(state.tabs.activeItem, isNull);
   });
 
   testWidgets('WONEB1-F2: an area tab graded none is not built; the '

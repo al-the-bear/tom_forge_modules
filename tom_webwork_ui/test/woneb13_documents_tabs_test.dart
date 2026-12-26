@@ -82,7 +82,6 @@ void main() {
         WebworkTab(documentLocator: locA, sectionId: r1),
         WebworkFileTab(root: '/r', path: 'a/b.md'),
         WebworkViewTab(viewId: 'quest', root: '/r', path: 'q'),
-        WebworkSettingsTab(),
       ];
       for (final tab in tabs) {
         final back = webworkTabOf(webworkTabUri(tab));
@@ -132,7 +131,6 @@ void main() {
         WebworkOpenDocument(locator: locA, document: document),
       );
       final intro = app.tabs.openSection(locator: locA, sectionId: r1);
-      app.tabs.openSettings();
 
       // Save as: same model, new locator — the tabs follow.
       app.relocateDocument(
@@ -145,7 +143,7 @@ void main() {
 
       app.workspace.closeDocument(locB);
       expect(app.tabs.sectionTabs, isEmpty);
-      expect(app.tabs.panes.single.tabs.single, isA<WebworkSettingsTab>());
+      expect(app.tabs.panes.single.tabs, isEmpty);
 
       // Registered without a reveal (a restore): no tab.
       app.workspace.openDocument(
@@ -255,7 +253,8 @@ void main() {
               .toString(),
           'state': {'view': 'split'},
         },
-        'webwork:/settings',
+        // The settings page of an earlier build is the Configuration area
+        // now (D4 §5): its tab is not brought back.
       ]);
       // A mapping already in the new form is left alone.
       expect(webworkMigrateEditingArea(migrated), same(migrated));

@@ -858,7 +858,7 @@ void main() {
         'offering dead controls', (tester) async {
       final state = buildState(syncing: false);
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkSettingsPanel()));
+      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
 
       expect(
         find.byKey(const Key('webwork-settings-sync-unavailable')),
@@ -878,7 +878,7 @@ void main() {
         },
       );
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkSettingsPanel()));
+      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
 
       await tester.tap(find.byKey(const Key('webwork-settings-sync-enabled')));
       await tester.pumpAndSettle();
@@ -899,7 +899,7 @@ void main() {
       // is a different promise from a saved one and the user gets to know.
       final state = buildState(persistSettings: (_) async => false);
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkSettingsPanel()));
+      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
 
       await tester.tap(find.byKey(const Key('webwork-settings-sync-enabled')));
       await tester.pumpAndSettle();
@@ -919,7 +919,7 @@ void main() {
         'clamp is visible', (tester) async {
       final state = buildState();
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkSettingsPanel()));
+      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
 
       await tester.enterText(
         find.byKey(const Key('webwork-settings-sync-poll')),
@@ -944,7 +944,7 @@ void main() {
     ) async {
       final state = buildState();
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkSettingsPanel()));
+      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
 
       await tester.enterText(
         find.byKey(const Key('webwork-settings-sync-targets')),
@@ -961,7 +961,7 @@ void main() {
     ) async {
       final state = buildState();
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkSettingsPanel()));
+      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
       state.workspace.openDocument(opened(locA));
       await tester.pump();
 

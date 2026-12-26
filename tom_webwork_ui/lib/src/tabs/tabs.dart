@@ -6,11 +6,9 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:tom_area_layout/tom_area_layout.dart';
-import 'package:tom_forge_kit/tom_forge_kit.dart'
-    show ForgeEditor, ForgeTextScope;
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeEditor;
 import 'package:tom_webwork_core/tom_webwork_core.dart' show WebworkDocument;
 
-import '../content/attachment.dart' show webworkUiScope;
 import '../controller/workspace_controller.dart';
 import 'tab_editor.dart';
 
@@ -242,19 +240,6 @@ class WebworkTabs extends ChangeNotifier {
     if (existing != null) return _reveal(existing).tab as WebworkViewTab;
     _place(WebworkTabEditor(wanted), target);
     return wanted;
-  }
-
-  /// Opens the Settings page (D4 §5) in [paneIndex] (default the active
-  /// pane), or reveals it where it is open — one per window.
-  WebworkSettingsTab openSettings({int? paneIndex}) {
-    for (final editor in tabEditors) {
-      if (editor.tab is WebworkSettingsTab) {
-        return _reveal(editor).tab as WebworkSettingsTab;
-      }
-    }
-    final tab = WebworkSettingsTab();
-    _place(WebworkTabEditor(tab), _targetPane(paneIndex));
-    return tab;
   }
 
   /// The editor for [tab], described and followed like one this opened, for
@@ -537,9 +522,6 @@ class WebworkTabs extends ChangeNotifier {
         editor.describe(title: tab.name);
       case WebworkViewTab():
         editor.describe(title: describeView?.call(tab) ?? tab.path);
-      case WebworkSettingsTab():
-        final textScope = ForgeTextScope(webworkUiScope());
-        editor.describe(title: textScope.text('tabs.settingsEditor.title'));
     }
   }
 

@@ -5,7 +5,6 @@ library;
 
 import 'package:tom_annotations_ui/tom_annotations_ui.dart';
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
-import 'package:tom_credentials_ui/tom_credentials_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
@@ -42,8 +41,8 @@ import '../texts/package_scope.dart';
 /// the menu that changes it. After them the background indicators —
 /// undelivered annotations (D11 §7.3), AI (D13 §8), the AI trail chip
 /// (D13 §12.5), the clipboard countdown (D10 §5) — each rendering nothing
-/// while there is nothing to report, and, on a root that bound a
-/// [TomSignIn], the sign-in item (D3 §5).
+/// while there is nothing to report. The sign-in (D3 §5) is the Account
+/// area's.
 ///
 /// The storage-state and merge-state fields of §2.3 are **one** indicator:
 /// they report the same fact from the same status, and it becomes choosable
@@ -104,15 +103,7 @@ List<ForgeStatusItem> webworkStatusItems(WebworkAppState app) {
     ),
     // D10 §5 / D3 §6: the pending auto-clear of a copied protected value.
     (1, WebworkClipboardClearChip(clipboard: app.protectedClipboard)),
-    // D3 §5: the session's sign-in, on a root that bound one.
-    if (app.signIn case final signIn?)
-      (
-        1,
-        webworkInPackageScope(
-          'tom_credentials_ui',
-          () => TomSignInIndicator(controller: signIn),
-        ),
-      ),
+    // The session's sign-in is the Account area's (D4 §2.1).
   ];
   return [
     for (final (index, (flex, widget)) in widgets.indexed)

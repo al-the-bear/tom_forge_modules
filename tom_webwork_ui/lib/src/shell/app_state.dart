@@ -12,6 +12,7 @@ import '../notifications/notification_sources.dart';
 import '../notifications/system_notifications.dart';
 import '../problems/problem_sources.dart';
 import '../ai/ai_tab.dart' show WebworkAiTabLink;
+import '../configuration/webwork_configuration.dart' show WebworkConfiguration;
 import '../scripting/scripts_panel.dart' show webworkScriptsTabId;
 import '../output/session_log.dart';
 import '../problems/problems_panel.dart' show WebworkProblemFilter;
@@ -78,7 +79,6 @@ import 'panels/settings_storage_banner.dart';
 import 'shell_actions.dart';
 import '../actions/sheet_shift_flow.dart';
 import '../structure/section_picker.dart';
-import 'panels/settings_navigator.dart';
 
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
@@ -544,10 +544,6 @@ class WebworkAppState extends ChangeNotifier
   /// D36 §11: the views a pane can show over a folder — the quest view first.
   final WebworkPaneViewRegistry paneViews = WebworkPaneViewRegistry();
 
-  /// The Settings page's tab and the section its table of contents asked
-  /// for (D4 §5).
-  final WebworkSettingsNavigator settingsNavigator = WebworkSettingsNavigator();
-
   /// The host that draws this state's context menus (D12 §3.3), or null when
   /// the Explorer and the bodies draw their own — the standalone app. Forge's
   /// adapter sets it, so the tree-node, cell and card menus of a hosted
@@ -776,6 +772,22 @@ class WebworkAppState extends ChangeNotifier
   /// The `notifications` settings group (D3 §1.2) as the root read it.
   final ValueNotifier<WebworkNotificationSettings> notificationSettings =
       ValueNotifier(WebworkNotificationSettings.defaults);
+
+  /// Keeps the `notifications` group where the root keeps the user settings,
+  /// answering whether it landed; null on a root that keeps none.
+  Future<bool> Function(WebworkNotificationSettings settings)?
+  persistNotificationSettings;
+
+  /// The settings as configuration descriptions with their values (D4 §2.1,
+  /// C17): what the Configuration and Account areas show as tiles.
+  /// Shows the Configuration area's left panel (D4 §2.1), the middle panel
+  /// keeping what it showed.
+  void showConfiguration() =>
+      areaLayout.showPinned(TomPinnedAreaKind.configuration);
+
+  WebworkConfiguration get configuration =>
+      _configuration ??= WebworkConfiguration(this);
+  WebworkConfiguration? _configuration;
 
   /// The session's notification entries; the root binds its history store
   /// (`historyStore`) and reads the history back.
@@ -1770,6 +1782,7 @@ class WebworkAppState extends ChangeNotifier
   void dispose() {
     _disposed = true;
     _aiTabLink?.dispose();
+    _configuration?.dispose();
     problemSources.dispose();
     unawaited(_problemFeed?.cancel());
     problems.dispose();
@@ -1789,7 +1802,6 @@ class WebworkAppState extends ChangeNotifier
     final kit = _kitApi;
     if (kit is DefaultKitApi) kit.dispose();
     areaLayout.dispose();
-    settingsNavigator.dispose();
     // A protected value must not outlive the window that copied it.
     unawaited(protectedClipboard.clearNow());
     referenced.removeListener(notifyListeners);

@@ -203,11 +203,10 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: WebworkAppScope(
         state: state,
-        child: const Scaffold(body: WebworkSettingsPanel()),
+        child: const Scaffold(body: WebworkConfigurationPanel()),
       ),
     ));
     // A device setting: on the "This device" tab (D4 §5).
-    await tester.tap(find.byKey(const Key('webwork-settings-tab-device')));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(section),

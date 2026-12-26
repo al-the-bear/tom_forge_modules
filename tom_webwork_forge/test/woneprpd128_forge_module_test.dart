@@ -270,7 +270,7 @@ void main() {
         await _settle();
       });
       await tester.pumpAndSettle();
-      expect(find.byType(WebworkSettingsPanel), findsOneWidget);
+      expect(find.byType(WebworkConfigurationPanel), findsOneWidget);
       expect(find.byType(WebworkSearchPanel), findsOneWidget);
     });
 

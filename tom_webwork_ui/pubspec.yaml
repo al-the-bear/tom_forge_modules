@@ -91,6 +91,10 @@ dependencies:
   # The kit editors' file-handling answer (`FileHandlingResult`).
   tom_forge_core:
     path: ../tom_forge_core
+  # The settings as configuration tiles in the Configuration and Account
+  # areas (D4 §2.1, C17).
+  tom_configuration_ui:
+    path: ../tom_configuration_ui
   # Readable colours, the editing-surface marker, the notice queue.
   tom_ui_support:
     path: ../../modules/tom_ui_support

@@ -1,10 +1,10 @@
 /// woneqr50 item 7 — seam S25: a capability is **present in the standalone
 /// root and absent when hosted in Forge, from the same code, with no fork.**
 ///
-/// The capability is D34 §4.5's formula-backend choice in the Settings area.
-/// Its section (`WebworkFormulaBackendSettingsSection`) is one widget in the
-/// one settings registry (`WebworkSettingsPanel.deviceSections`) both hosts
-/// render, and it shows itself only when the composition root handed the
+/// The capability is D34 §4.5's formula-backend choice in the Configuration
+/// area. Its tile (the `webwork.formula` description) is one entry of the one
+/// Configuration panel both hosts render (`WebworkConfigurationPanel`), and
+/// it shows only when the composition root handed the
 /// state a `WebworkFormulaBackendChoice`. The standalone desktop root does
 /// (`tom_webwork_app/lib/main.dart` chooses the process's backend before the
 /// first frame). The Forge module forwards the choice its host gives it
@@ -31,7 +31,7 @@ import 'package:tom_test_support/roots.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 const _idRoot = 'e0500000-0000-4000-8000-000000000071';
-const _section = Key('webwork-settings-formula-backend');
+const _section = ValueKey('forge.configuration.tile.webwork.formula/formula');
 
 /// The standalone root's choice, as far as the Settings area can see it.
 class _Choice implements WebworkFormulaBackendChoice {
@@ -58,8 +58,8 @@ WebworkAppState _standaloneState() {
   );
 }
 
+/// One column now (D4 §2.1): the device groups need no tab.
 Future<void> _showDeviceTab(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('webwork-settings-tab-device')));
   await tester.pumpAndSettle();
 }
 
@@ -99,7 +99,7 @@ void main() {
       home: Scaffold(
         body: WebworkAppScope(
           state: standalone,
-          child: const WebworkSettingsPanel(),
+          child: const WebworkConfigurationPanel(withAccount: true),
         ),
       ),
     ));
@@ -129,11 +129,12 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    expect(find.byType(WebworkSettingsPanel), findsOneWidget,
+    expect(find.byType(WebworkConfigurationPanel), findsOneWidget,
         reason: 'Forge renders the standalone panel itself — no fork');
     await _showDeviceTab(tester);
-    expect(find.byType(WebworkFormulaBackendSettingsSection), findsOneWidget,
-        reason: 'the section is in the shared registry in Forge too');
+    expect(find.byKey(const Key('webwork-settings-device-file')),
+        findsOneWidget,
+        reason: 'the device groups are in the shared panel in Forge too');
     expect(find.byKey(_section), findsNothing,
         reason: 'a Forge-hosted state carries no formula-backend choice, so '
             'the same section is absent');

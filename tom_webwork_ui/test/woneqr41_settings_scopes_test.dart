@@ -1,11 +1,10 @@
-/// woneqr41 items 4 and 6 — D4 §5 / W15: Settings in two D3 §1.1 scopes.
+/// woneqr41 items 4 and 6 — D4 §5 / W15: the settings in two D3 §1.1 scopes,
+/// in the Configuration area's one column (D4 §2.1).
 ///
 /// "This device" edits `device.webwork.yaml` (appearance, cache, what this
 /// device kept per location, the layout reset, the log); "My settings
-/// (synced)" edits the settings container (identity, preferences, Locations,
-/// Tokens, Keys and the rest). Every heading says which scope it is in, a
-/// device value shadowing a user value carries the override badge on both
-/// sides, and no token or key value is ever on screen. D11 §2.3: the Keys
+/// (synced)" edits the settings container (preferences, Locations, Keys and
+/// the rest). No token or key value is ever on screen. D11 §2.3: the Keys
 /// section sets the collaboration default key apart from the document one.
 library;
 
@@ -160,15 +159,16 @@ Future<_Rig> _pump(WidgetTester tester, _Rig rig) async {
   await tester.pumpWidget(MaterialApp(
     home: WebworkAppScope(
       state: rig.state,
-      child: const Scaffold(body: WebworkSettingsPanel()),
+      // The Configuration area's groups with the Account area's (Tokens).
+      child: const Scaffold(body: WebworkConfigurationPanel(withAccount: true)),
     ),
   ));
   await tester.pumpAndSettle();
   return rig;
 }
 
+/// The scopes are headings of one column now (D4 §5): nothing to switch.
 Future<void> _tab(WidgetTester tester, String which) async {
-  await tester.tap(find.byKey(Key('webwork-settings-tab-$which')));
   await tester.pumpAndSettle();
 }
 
@@ -179,54 +179,46 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-Finder _scopeTagIn(Key section, WebworkSettingsScope scope) => find.descendant(
-      of: find.byKey(section),
-      matching: find.byKey(Key('webwork-settings-scope-${scope.name}')),
-    );
-
 void main() {
   testWidgets(
-      'WONEQR41-B6: two tabs, My settings first; every heading states its '
-      'scope, and This device names the file it edits [1003]', (tester) async {
+      'WONEQR41-B6: one column, My settings first, This device after it; '
+      'This device names the file it edits [1003]', (tester) async {
     await _pump(tester, _Rig());
 
-    expect(find.byKey(const Key('webwork-settings-tab-device')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-settings-tab-user')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-settings-user')), findsOneWidget);
-    for (final section in const [
-      Key('webwork-settings-preferences'),
-      Key('webwork-settings-locations'),
-      Key('webwork-settings-tokens'),
-      Key('webwork-settings-keys'),
-    ]) {
-      expect(_scopeTagIn(section, WebworkSettingsScope.synced), findsOneWidget,
-          reason: '$section');
-      expect(_scopeTagIn(section, WebworkSettingsScope.device), findsNothing);
+    final synced = tester.getTopLeft(find.text('My settings · synced'));
+    final device = tester.getTopLeft(find.text('This device'));
+    expect(device.dy, greaterThan(synced.dy));
+    for (final group in const ['preferences', 'locations', 'keys']) {
+      final tile = find.byKey(
+        ValueKey('forge.configuration.tile.webwork.$group/$group'),
+      );
+      expect(tile, findsOneWidget, reason: group);
+      expect(tester.getTopLeft(tile).dy, lessThan(device.dy), reason: group);
     }
-
-    await _tab(tester, 'device');
-    expect(find.byKey(const Key('webwork-settings-device')), findsOneWidget);
+    final appearance = find.byKey(
+      const ValueKey('forge.configuration.tile.webwork.appearance/appearance'),
+    );
+    expect(tester.getTopLeft(appearance).dy, greaterThan(device.dy));
     expect(find.text('/data/device.webwork.yaml'), findsOneWidget);
     expect(find.byKey(const Key('webwork-settings-device-none')), findsNothing);
-    for (final section in const [
-      Key('webwork-settings-appearance'),
-      Key('webwork-settings-device-locations'),
-      Key('webwork-settings-layout'),
-    ]) {
-      expect(_scopeTagIn(section, WebworkSettingsScope.device), findsOneWidget,
-          reason: '$section');
-      expect(_scopeTagIn(section, WebworkSettingsScope.synced), findsNothing);
-    }
   });
 
   testWidgets(
       'WONEQR41-B7: a build with no device file says nothing on This device '
       'is kept, and offers no device theme to keep [1003]', (tester) async {
-    await _pump(tester, _Rig(deviceFile: false));
-    await _tab(tester, 'device');
+    final rig = await _pump(tester, _Rig(deviceFile: false));
 
     expect(find.byKey(const Key('webwork-settings-device-none')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-settings-appearance')), findsNothing);
+    expect(
+      rig.state.configuration.isAvailable(WebworkConfigurationIds.appearance),
+      isFalse,
+    );
+    expect(
+      find.byKey(
+        const ValueKey('forge.configuration.tile.webwork.appearance/appearance'),
+      ),
+      findsNothing,
+    );
     // The live layout can still be reset; the section says nothing is kept.
     await _tapVisible(
         tester, find.byKey(const Key('webwork-settings-layout-reset')));
@@ -238,40 +230,30 @@ void main() {
   });
 
   testWidgets(
-      'WONEQR41-B8: a device theme overrides the synced one — badged on both '
-      'fields, written to the device scope, and cleared back [1003]',
-      (tester) async {
+      'WONEQR41-B8: a device theme overrides the synced one — written to the '
+      'device scope, and cleared back [1003]', (tester) async {
     final rig = await _pump(tester, _Rig());
-    expect(find.byKey(const Key('webwork-settings-theme-overridden')),
-        findsNothing);
+    await tester.runAsync(() => rig.state.configuration.load());
+    final values = rig.state.configuration.values;
+    final setting = webworkAppearanceDescription.settings.single;
 
-    await _tab(tester, 'device');
-    await _tapVisible(
-        tester, find.byKey(const Key('webwork-settings-device-theme')));
-    await tester.tap(find.text('Dark').last);
-    await tester.pumpAndSettle();
-
+    await tester.runAsync(() async {
+      await values.set(setting, 'dark');
+      await values.flushed();
+    });
     expect(rig.themeWrites, [WebworkThemeMode.dark]);
     expect(rig.state.device.themeOverride, WebworkThemeMode.dark);
     expect(rig.state.device.effectiveTheme(WebworkThemeMode.light),
         WebworkThemeMode.dark);
-    expect(find.byKey(const Key('webwork-settings-appearance-override')),
-        findsOneWidget);
     // The synced preference is untouched: a separate key, not a shared one.
     expect(rig.state.preferences.preferences.themeMode, WebworkThemeMode.system);
 
-    await _tab(tester, 'user');
-    expect(find.byKey(const Key('webwork-settings-theme-overridden')),
-        findsOneWidget);
-
-    await _tab(tester, 'device');
-    await _tapVisible(
-        tester, find.byKey(const Key('webwork-settings-device-theme')));
-    await tester.tap(find.textContaining('My synced theme').last);
-    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await values.set(setting, '');
+      await values.flushed();
+    });
     expect(rig.themeWrites, [WebworkThemeMode.dark, null]);
-    expect(find.byKey(const Key('webwork-settings-appearance-override')),
-        findsNothing);
+    expect(rig.state.device.themeOverride, isNull);
   });
 
   testWidgets(
@@ -552,8 +534,19 @@ void main() {
     expect(find.byKey(const Key('webwork-settings-keys')), findsNothing);
     expect(find.byKey(const Key('webwork-settings-tokens')), findsNothing);
     expect(find.byKey(const Key('webwork-settings-locations')), findsNothing);
-    expect(find.byKey(const Key('webwork-settings-preferences')),
-        findsOneWidget);
+    expect(
+      find.byKey(
+        const ValueKey('forge.configuration.tile.webwork.preferences/preferences'),
+      ),
+      findsOneWidget,
+    );
+    for (final group in const ['keys', 'tokens', 'locations']) {
+      expect(
+        find.byKey(ValueKey('forge.configuration.tile.webwork.$group/$group')),
+        findsNothing,
+        reason: 'absent, not an empty tile: $group',
+      );
+    }
   });
 
   testWidgets(

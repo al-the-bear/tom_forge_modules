@@ -43,18 +43,18 @@ import '../output/output_panel.dart'
 import '../scripting/scripts_panel.dart'
     show WebworkScriptsPanel, webworkScriptsTabId;
 import '../ai/ai_tab.dart' show WebworkAiTabBody, webworkAiTabId;
+import '../configuration/configuration_panel.dart'
+    show WebworkAccountPanel, WebworkConfigurationPanel;
 import '../problems/problems_panel.dart'
     show WebworkProblemsPanel, webworkProblemsTabId;
 import '../lifecycle/restore_flow.dart';
 import '../navigation/explorer_edits.dart' show WebworkExplorerSlot;
 import 'desktop_shell.dart' show WebworkWelcomePane;
-import 'panels/account_settings_sections.dart';
 import 'panels/boards_panel.dart';
 import 'panels/categories_panel.dart';
 import 'panels/collaboration_panel.dart';
 import 'panels/explorer_panel.dart';
 import 'panels/search_panel.dart';
-import 'panels/settings_panel.dart';
 
 /// The ids of Webwork's areas and tabs in the layout (its keys and its
 /// stored layout name them).
@@ -67,7 +67,7 @@ abstract final class WebworkAreaIds {
   static const boardsTab = 'boards';
   static const collaborationTab = 'collaboration';
   static const settingsTab = 'settings';
-  static const tokensTab = 'tokens';
+  static const accountTab = 'account';
 }
 
 /// Where this package reads the areas' texts and grades.
@@ -178,7 +178,11 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
           title: () => textScope.text('areas.configuration.settingsTab.text'),
           icon: Icons.tune,
           grade: () => textScope.auth('areas.configuration.settingsTab'),
-          builder: (_) => const WebworkSettingsContents(),
+          builder: (_) => _BuiltOnceShown(
+            layout: app.areaLayout,
+            kind: TomPinnedAreaKind.configuration,
+            child: const WebworkConfigurationPanel(),
+          ),
         ),
       ],
     ),
@@ -186,28 +190,21 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
       grade: () => textScope.auth('areas.accountPanel'),
       tabs: [
         TomAreaTab(
-          id: WebworkAreaIds.tokensTab,
-          title: () => textScope.text('areas.account.tokensTab.text'),
-          icon: Icons.key_outlined,
-          grade: () => textScope.auth('areas.account.tokensTab'),
-          builder: (_) => const SingleChildScrollView(
-            padding: EdgeInsets.all(8),
-            child: WebworkTokensSettingsSection(),
+          id: WebworkAreaIds.accountTab,
+          title: () => textScope.text('areas.account.accountTab.text'),
+          icon: Icons.person_outline,
+          grade: () => textScope.auth('areas.account.accountTab'),
+          builder: (_) => _BuiltOnceShown(
+            layout: app.areaLayout,
+            kind: TomPinnedAreaKind.account,
+            child: const WebworkAccountPanel(),
           ),
         ),
       ],
     ),
   );
-  // D4 §2.1: Configuration's left panel lists the settings, and choosing it
-  // shows the settings page in the middle panel beside what was open (until
-  // 06_woneb10 makes the settings tiles of the left panel itself).
-  TomPinnedAreaKind? shown;
-  controller.addListener(() {
-    final now = controller.pinnedShown;
-    if (now == shown) return;
-    shown = now;
-    if (now == TomPinnedAreaKind.configuration) app.tabs.openSettings();
-  });
+  // D4 §2.1: Configuration and Account show in the left panel only; the
+  // middle panel keeps what it showed.
   return controller;
 }
 
@@ -644,4 +641,50 @@ TomAreaTab webworkAiTab(WebworkAppState app) {
     },
     builder: (_) => WebworkAiTabBody(trail: app.aiTrail),
   );
+}
+
+/// Builds [child] once the pinned area [kind] is first shown, and keeps it
+/// from then on. The layout keeps every left panel built; the settings
+/// panels would otherwise start their work — a search for AI windows, the
+/// values' load — before anyone opened them.
+class _BuiltOnceShown extends StatefulWidget {
+  const _BuiltOnceShown({
+    required this.layout,
+    required this.kind,
+    required this.child,
+  });
+
+  final TomAreaLayoutController layout;
+  final TomPinnedAreaKind kind;
+  final Widget child;
+
+  @override
+  State<_BuiltOnceShown> createState() => _BuiltOnceShownState();
+}
+
+class _BuiltOnceShownState extends State<_BuiltOnceShown> {
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = widget.layout.pinnedShown == widget.kind;
+    if (!_shown) widget.layout.addListener(_follow);
+  }
+
+  void _follow() {
+    if (widget.layout.pinnedShown != widget.kind) return;
+    widget.layout.removeListener(_follow);
+    setState(() => _shown = true);
+  }
+
+  @override
+  void dispose() {
+    widget.layout.removeListener(_follow);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _shown ? widget.child : const SizedBox.shrink();
 }

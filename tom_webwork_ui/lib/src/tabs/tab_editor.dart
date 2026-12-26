@@ -17,7 +17,6 @@ import '../content/attachment.dart' show webworkUiScope;
 import '../controller/workspace_controller.dart';
 import '../lifecycle/open_flow.dart' show runWebworkOpen;
 import '../shell/app_state.dart';
-import '../shell/panels/settings_panel.dart';
 import '../shell/section_editor_grade.dart';
 
 /// The URI a tab is kept and reopened by: `webwork:/section?document=…&
@@ -42,7 +41,6 @@ Uri webworkTabUri(WebworkPaneTab tab) => switch (tab) {
     path: '/view',
     queryParameters: {'id': tab.viewId, 'root': tab.root, 'path': tab.path},
   ),
-  WebworkSettingsTab() => Uri(scheme: 'webwork', path: '/settings'),
 };
 
 /// The tab [uri] names, or null for a URI that is no tab's.
@@ -60,7 +58,6 @@ WebworkPaneTab? webworkTabOf(Uri uri) {
     ),
     '/view' when q['id'] != null && q['root'] != null && q['path'] != null =>
       WebworkViewTab(viewId: q['id']!, root: q['root']!, path: q['path']!),
-    '/settings' => WebworkSettingsTab(),
     _ => null,
   };
 }
@@ -174,7 +171,6 @@ class WebworkTabEditor extends ForgeEditor {
     WebworkTab() => Icons.article_outlined,
     WebworkFileTab() => Icons.insert_drive_file_outlined,
     WebworkViewTab() => Icons.dashboard_outlined,
-    WebworkSettingsTab() => Icons.settings_outlined,
   };
 
   @override
@@ -336,7 +332,6 @@ Widget webworkPaneTabBody(
     WebworkViewTab() =>
       app.paneViews[item.viewId]?.build(context, item) ??
           Center(child: Text(textScope.text('tabs.noViewText.label'))),
-    WebworkSettingsTab() => const WebworkSettingsPanel(),
   };
 }
 

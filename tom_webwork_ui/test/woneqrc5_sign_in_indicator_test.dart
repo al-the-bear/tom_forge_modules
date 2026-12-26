@@ -1,7 +1,7 @@
-/// woneqrc5 — the status line's sign-in item (D4 §2.3, D3 §5).
+/// woneqrc5 — the Account area's sign-in item (D4 §2.1, D3 §5).
 ///
 /// A root whose credential lives for the session binds a [TomSignIn]; the
-/// status line then carries "Sign in", which raises the one token dialog
+/// Account area then carries "Sign in", which raises the one token dialog
 /// outside any open, and afterwards the host the session is signed into with
 /// the root's note on how long that lasts. The sign-in is the root's token
 /// keeper, so the prompt a storage command raises writes to the same place
@@ -133,6 +133,12 @@ Future<_Rig> _rig(
     ),
   );
   await tester.pump();
+  // D4 §2.1: the sign-in is the Account area's (on the phone, its drawer
+  // entry).
+  if (size.width >= 800) {
+    state.areaLayout.showPinned(TomPinnedAreaKind.account);
+    await tester.pump();
+  }
   return (state: state, tokens: tokens, signIn: signIn);
 }
 
@@ -245,17 +251,22 @@ void main() {
   });
 
   testWidgets(
-      'WONEQRC5-U6: the phone strip carries the item as an icon [1006]',
+      'WONEQRC5-U6: on the phone the Account entry carries the item [1006]',
       (tester) async {
     final r = await _rig(tester, size: const Size(400, 800));
     expect(find.byType(WebworkPhoneShell), findsOneWidget);
+    // The phone's Account entry of the drawer.
+    await tester.tap(find.byKey(const Key('webwork-overlay-menu')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('webwork-drawer-tab-account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('webwork-drawer-tab-account')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('tom-sign-in')), findsOneWidget);
-    expect(find.byKey(const Key('tom-sign-in-label')), findsNothing);
     await tester.tap(find.byKey(const Key('tom-sign-in')));
     await tester.pumpAndSettle();
     await _answer(tester, 'ghp_phone');
     expect(r.signIn!.signedIn, isNotNull);
     expect(find.byKey(const Key('tom-signed-in')), findsOneWidget);
-    expect(find.byKey(const Key('tom-signed-in-label')), findsNothing);
   });
 }

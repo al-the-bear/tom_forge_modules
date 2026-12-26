@@ -355,6 +355,7 @@ void webworkForgeAdoptSettings(
   // D3 §1.2 `notifications` (D4 §2.10): which sources show, the history
   // bound.
   app.notificationSettings.value = settings.notifications;
+  app.persistNotificationSettings = settings.persistNotifications;
   app.ai.adoptSettings(settings.ai);
   app.ai.adoptAgentToolSettings(settings.agentTools);
   app.scripts.adoptSettings(settings.scripting);
@@ -2341,7 +2342,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
             module: this,
             // The panel is a list of its own; wrapping it in a scroll view
             // would hand it an unbounded height.
-            child: () => const WebworkSettingsPanel(),
+            child: () => const WebworkConfigurationPanel(withAccount: true),
             empty: textScope.text('configuration.webworkPanel.empty'),
           ),
         ),

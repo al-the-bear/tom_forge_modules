@@ -10,6 +10,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../configuration/panel_setting.dart' show WebworkSettingsInTile;
+
 /// The two D3 §1.1 scopes a setting can live in.
 /// How many lines a settings field's help text may take: enough that it is
 /// never cut, at any page width or text scale the shell allows.
@@ -74,6 +76,16 @@ class WebworkSettingsHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // In a configuration tile the tile's title names the group already;
+    // only the heading's own control stays.
+    if (WebworkSettingsInTile.of(context)) {
+      return trailing == null
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: padding,
+              child: Align(alignment: Alignment.centerRight, child: trailing),
+            );
+    }
     final theme = Theme.of(context);
     final scope = WebworkSettingsScopeTag.of(context);
     return Padding(

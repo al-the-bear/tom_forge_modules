@@ -124,7 +124,9 @@ Map<String, Object?> webworkMigrateEditingArea(
 
 /// The tab an old pane entry names, or null for a malformed one.
 WebworkPaneTab? _tabOf(Map tab) {
-  if (tab['settings'] == true) return WebworkSettingsTab();
+  // The settings page of an earlier build is the Configuration area now
+  // (D4 §5): its tab is not brought back.
+  if (tab['settings'] == true) return null;
   final root = tab['root'];
   return switch ((
     tab['document'],

@@ -1,5 +1,4 @@
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
-import 'package:tom_credentials_ui/tom_credentials_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
     show ForgeEditorSurface;
@@ -17,7 +16,8 @@ import 'panels/categories_panel.dart';
 import 'panels/collaboration_panel.dart';
 import 'panels/explorer_panel.dart';
 import 'panels/search_panel.dart';
-import 'panels/settings_panel.dart';
+import '../configuration/configuration_panel.dart'
+    show WebworkAccountPanel, WebworkConfigurationPanel;
 import 'panels/toc_panel.dart';
 import 'section_editor.dart';
 import 'status_line.dart';
@@ -116,12 +116,18 @@ class _PhoneDrawer extends StatelessWidget {
       label: 'Collaboration',
       body: WebworkCollaborationArea(),
     ),
+    // D4 §3.2: Configuration and Account are entries of their own.
     (
-      id: 'settings',
-      icon: Icons.settings_outlined,
-      label: 'Settings',
-      // D4 §5: the page opens full screen; the drawer holds its contents.
-      body: WebworkSettingsContents(closesDrawer: true),
+      id: 'configuration',
+      icon: Icons.tune,
+      label: 'Configuration',
+      body: WebworkConfigurationPanel(),
+    ),
+    (
+      id: 'account',
+      icon: Icons.person_outline,
+      label: 'Account',
+      body: WebworkAccountPanel(),
     ),
   ];
 
@@ -252,12 +258,7 @@ class _CompactStatus extends StatelessWidget {
               'tom_ai_trail_ui',
               () => TomAiTrailChip(controller: app.aiTrail, phone: true),
             ),
-            if (app.signIn case final signIn?)
-              // tom_credentials_ui's, made in its package's scope.
-              webworkInPackageScope(
-                'tom_credentials_ui',
-                () => TomSignInIndicator(controller: signIn, iconOnly: true),
-              ),
+            // The sign-in is the Account entry's (D4 §2.1).
             IconButton(
               key: const Key('webwork-compact-details'),
               tooltip: 'Details',

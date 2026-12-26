@@ -131,7 +131,7 @@ Future<bool> webworkMayCloseTab(
       // D36 §6.2: a file tab's unsaved work is its host's to guard.
       final host = app.workspaceHost;
       return host == null || await host.mayClose(context, item);
-    case WebworkViewTab() || WebworkSettingsTab():
+    case WebworkViewTab():
       return true;
   }
   final locator = tab.documentLocator;

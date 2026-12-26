@@ -24,7 +24,7 @@ more than one document at once:
 - **`WebworkTabs`** (`WebworkAppState.tabs`) — the Documents area's tabs, kit
   editors in the area layout's panes (D4 §2.2). Up to **four** side-by-side
   panes (a fifth split is refused), each a tab row; every tab kind — section
-  or document root, file, view, the Settings page — is a `WebworkTabEditor`
+  or document root, file or view — is a `WebworkTabEditor`
   whose URI names it (`webworkTabUri`) and whose saved state is its view mode.
   The tabs follow the workspace: a closed document's tabs go, a Save as moves
   them with the model.
@@ -971,44 +971,57 @@ tidiness — the failure would otherwise arrive later as `unreachable`, which
 reads as "the editor is not running". Two windows on one workspace contribute
 **one** row, since a pin selects a workspace and cannot tell them apart.
 
-## A page in the editing area (D4 §5 / W15)
+## The Configuration and Account areas (D4 §2.1, §5, W15)
 
-Settings is a page, not a side panel. Showing the Configuration entry calls
-`WebworkTabs.openSettings`, which reveals the window's one **Settings tab**
-(`WebworkSettingsTab`, a pane tab like a section, file or view tab) or adds it
-to the active pane; the layout remembers it by its URI (`webwork:/settings`). The page lays its sections out in two columns
-from `WebworkSettingsPanel.twoColumnsFrom` (900 lp) and in one below, and a
-field's help text wraps rather than being cut. Its tab labels scroll sideways
-when they do not both fit.
+The settings are the left panels of the two pinned areas at the bottom of the
+action bar; the middle panel keeps what it showed, so a setting is changed
+beside the document it concerns, and nothing opens in the editing area.
 
-The side panel — and on the phone the drawer's Settings tab — shows the page's
-table of contents, `WebworkSettingsContents`: each tab and its sections.
-Choosing an entry opens the page and asks `WebworkAppState.settingsNavigator`
-(a `WebworkSettingsNavigator`) to switch to that tab and scroll to the
-section; on the phone it also closes the drawer, and the page fills the
-screen, since the phone body draws any pane tab through `webworkPaneTabBody`.
+- **Configuration** (`WebworkConfigurationPanel`): the settings container's
+  state (`WebworkSettingsStorageBanner`, the one fact that qualifies every
+  synced line), **My settings · synced** (Preferences, Notifications,
+  Locations, Sync, Collaboration, AI, Scripting, Agents, Keys), **This
+  device** (which device file, `WebworkDeviceScopeHeader`; Appearance,
+  Formula evaluation, Cache, Locations on this device, Layout, AI trail,
+  Log), the **area documents** group (07_woneb3 fills it) and **Document
+  properties** of the document in front of the middle panel.
+- **Account** (`WebworkAccountPanel`): Identity, Tokens, the browser root's
+  sign-in (`TomSignInIndicator`, moved from the status line: signed in, replaced,
+  signed out) and Teams, which come with team messaging.
 
-`WebworkSettingsPanel` is two tabs, one per D3 §1.1 scope, each an open
-registry of sections:
+On the phone both are entries of the drawer; Forge's configuration page in
+Webforge draws `WebworkConfigurationPanel(withAccount: true)`.
 
-- **This device** — the file it edits (`WebworkAppState.device`, a
-  `WebworkDeviceSettingsController`; a build with no device file says that
-  nothing on the tab is kept), **Appearance** (a device theme that overrides
-  the synced one), **Cache**, **Kept for each location** (D3 §6's forget),
-  **Layout** (the reset), **Logs** and **Formula evaluation**.
-- **My settings** — the storage banner, Identity, Preferences, **Locations**,
-  **Tokens**, **Keys**, Sync, Collaboration, AI, Scripting, Agent tools. It
-  opens first.
+**Every group is a configuration description** (`tom_forge_core`'s
+`ForgeConfigurationDescription`, one section each, so one tile each), drawn by
+`tom_configuration_ui`'s `ForgeConfigurationTile` in one column
+(`lib/src/configuration/`). `WebworkConfiguration` (`WebworkAppState.configuration`)
+holds the values service (`ForgeConfigurationValues` over the kit's state store)
+and the two bindings the descriptions name: `webwork.userSettings` (the
+settings container's groups) and `webwork.deviceSettings` (this device's).
+A binding's document is a settings group, read from and written through the
+controller that holds it (`WebworkSettingsGroupAdapter`): the preferences
+controller, the annotation controller's identity, the notification settings
+(written through `WebworkAppState.persistNotificationSettings`, which each
+root binds), the device theme, the formula backend. So a value is stored
+where it was before and takes effect the same way. `WebworkConfigurationModule`
+registers the descriptions and the bindings with the kit
+(`ForgeConfigurationDescriptionsExtra`, `ForgeConfigurationBindingsExtra`).
 
-Every heading is a `WebworkSettingsHeading`, which reads the scope from the
-tab's `WebworkSettingsScopeTag` and labels the section "this device" or
-"synced"; a section does not know which tab it is on. A device value
-shadowing a user value carries `WebworkSettingsOverrideBadge` on both fields —
-today the device theme (`appearanceThemeMode`) over the synced
-`preferences.themeMode`. The root applies
-`device.effectiveTheme(preferences.themeMode)`.
+Preferences, Notifications, Identity, Appearance and Formula evaluation are
+**typed settings** edited by `tom_configuration_ui`'s editors. The groups whose
+controls it has no editor for — a list with add, rename and forget, a key typed
+twice, a measured cache, a discovered AI window — are one
+`WebworkPanelSetting` (kind `webwork.panel`) whose editor is the group's own
+section widget (`webworkConfigurationPanels`); inside a tile a section's own
+heading steps aside (`WebworkSettingsInTile`), the tile naming the group. A
+group with nothing to configure on this build has no tile
+(`WebworkConfiguration.isAvailable`). The labels and help texts are entries of
+`tom_webwork_ui_en.json` under `configuration.<element>Panel`; every
+description, section and setting is a declared element
+(`forgeConfigurationAuthIds`), the Keys and Tokens groups tagged `secret`.
 
-**Locations** are listed on both tabs and forgotten through the host's one
+**Locations** are listed in both scopes and forgotten through the host's one
 `WebworkLocationBrowser.forgetLocation`, which runs `runWebworkForgetLocation`
 — the same scrub the `locations` picker uses. The group is **edited** on "My
 settings" (W15's ⊕ ✎ ×): *Add…* runs the host's `WebworkLocationPicker` — the
@@ -1668,13 +1681,13 @@ sync indicators (storage and merge state are one widget), the document's name
 and format mode (`dir` / `zip` / `kdbx`), the key lock (closed for KDBX, open
 for plaintext), the section's headline, type and short id (`…--3f9a12bc`),
 the modified dot with the last-save time, and the view mode — then the
-undelivered-annotation and AI indicators, and, on a root that bound a
-`TomSignIn`, the sign-in item (`TomSignInIndicator`, D3 §5): **Sign
+undelivered-annotation and AI indicators. The sign-in item of a root that
+bound a `TomSignIn` (`TomSignInIndicator`, D3 §5) is the Account area's: **Sign
 in**, which raises the token dialog for the root's host outside any command,
 or the host and account the session is signed into, whose popover carries the
 root's note ("kept for this tab only; a reload signs you out"), *Replace the
-token…* and *Sign out*. The phone strip carries it as an icon. The desktop
-roots bind none. Every field opens a detail popover;
+token…* and *Sign out*. The desktop roots bind none. Every field opens a
+detail popover;
 the view-mode field's is the menu that switches the mode. The last-save time is
 `WebworkOpenDocument.savedAt`, which the store stamps at the commit, so the
 save flow, Save all, a sync push and Save as all set it. The line is **as

@@ -128,13 +128,6 @@ class WebworkViewTab extends WebworkPaneTab {
       other.viewId == viewId && other.root == root && other.path == path;
 }
 
-/// The Settings page (D4 §5, W15) — the D3 §1.1 settings laid out as a page
-/// in the editing area rather than squeezed into the side panel. One per
-/// window: opening it again reveals the one already open.
-class WebworkSettingsTab extends WebworkPaneTab {
-  WebworkSettingsTab();
-}
-
 /// An open section tab: a section of an open document, with its own view
 /// mode. The same section MAY be open in two panes — each is a distinct tab
 /// instance (identity by reference) that views the one shared model (§2.2).

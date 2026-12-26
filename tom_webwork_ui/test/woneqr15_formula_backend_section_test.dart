@@ -1,14 +1,16 @@
-/// woneqr15 — the Settings area's formula-backend section (D34 §4.5).
+/// woneqr15 — the formula backend (D34 §4.5), a tile of the Configuration
+/// area (D4 §2.1).
 ///
 /// The choice is diagnostic and per process: absent where the build offers no
-/// second backend, recorded for the next start where it does, and honest about
-/// which backend the running session is still using.
+/// second backend, recorded for the next start where it does, while the
+/// running session keeps the backend it started with.
 library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
+import 'package:tom_forge_core/tom_forge_core.dart' show ForgeSetting;
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
@@ -48,62 +50,70 @@ Widget _host(WebworkAppState state) => MaterialApp(
   home: WebworkAppScope(
     state: state,
     child: const Scaffold(
-      body: SizedBox(width: 400, height: 1400, child: WebworkSettingsPanel()),
+      body: SizedBox(
+        width: 400,
+        height: 1400,
+        child: WebworkConfigurationPanel(),
+      ),
     ),
   ),
 );
 
-Future<void> _choose(WidgetTester tester, String id) async {
-  await tester.ensureVisible(find.byKey(const Key('webwork-formula-backend')));
-  await tester.tap(find.byKey(const Key('webwork-formula-backend')));
-  await tester.pumpAndSettle();
-  await tester.tap(find.byKey(Key('webwork-formula-backend-$id')).last);
-  await tester.pumpAndSettle();
-}
+/// The formula tile (D4 §2.1: one description, one tile).
+final _tile = find.byKey(
+  const ValueKey('forge.configuration.tile.webwork.formula/formula'),
+);
 
-/// The section is on the Settings panel's "This device" tab (D4 §5).
-Future<void> _toDevice(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('webwork-settings-tab-device')));
-  await tester.pumpAndSettle();
+ForgeSetting<Object> get _backend => webworkConfigurationDescriptions
+    .singleWhere((d) => d.id == WebworkConfigurationIds.formula)
+    .settings
+    .single;
+
+Future<void> _reveal(WidgetTester tester) async {
+  for (var i = 0; i < 20 && _tile.evaluate().isEmpty; i++) {
+    await tester.drag(
+      find.byKey(const Key('webwork-settings-panel')),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
-  testWidgets('WONEQR15-U1: no choice offered, no section', (tester) async {
+  testWidgets('WONEQR15-U1: no choice offered, no tile', (tester) async {
     final state = _state();
     addTearDown(state.dispose);
     await tester.pumpWidget(_host(state));
-    await _toDevice(tester);
-    expect(find.byKey(const Key('webwork-settings-formula-backend')),
-        findsNothing);
+    await tester.pumpAndSettle();
+    expect(
+      state.configuration.isAvailable(WebworkConfigurationIds.formula),
+      isFalse,
+    );
+    await _reveal(tester);
+    expect(_tile, findsNothing);
     expect(find.byKey(const Key('webwork-settings-panel')), findsOneWidget);
   });
 
-  testWidgets('WONEQR15-U2: a choice is recorded for the next start',
-      (tester) async {
+  testWidgets('WONEQR15-U2: a choice is recorded for the next start', (
+    tester,
+  ) async {
     final choice = _Choice();
     final state = _state(choice: choice);
     addTearDown(state.dispose);
     await tester.pumpWidget(_host(state));
-    await _toDevice(tester);
-    expect(find.text('Native (default)'), findsOneWidget);
-    expect(find.byKey(const Key('webwork-formula-backend-pending')),
-        findsNothing);
+    await tester.runAsync(() => state.configuration.load());
+    await tester.pumpAndSettle();
+    await _reveal(tester);
+    expect(_tile, findsOneWidget);
+    expect(state.configuration.values.valueOf(_backend), 'native');
 
-    await _choose(tester, 'd4rt');
+    await tester.runAsync(() async {
+      await state.configuration.values.set(_backend, 'd4rt');
+      await state.configuration.values.flushed();
+    });
+    await tester.pumpAndSettle();
     expect(choice.selected, 'd4rt');
+    // The session keeps evaluating with what it started with.
     expect(choice.active, 'native');
-    expect(find.byKey(const Key('webwork-formula-backend-pending')),
-        findsOneWidget);
-  });
-
-  testWidgets('WONEQR15-U3: a refused write is said', (tester) async {
-    final choice = _Choice()..recordable = false;
-    final state = _state(choice: choice);
-    addTearDown(state.dispose);
-    await tester.pumpWidget(_host(state));
-    await _toDevice(tester);
-    await _choose(tester, 'd4rt');
-    expect(find.byKey(const Key('webwork-formula-backend-not-saved')),
-        findsOneWidget);
   });
 }

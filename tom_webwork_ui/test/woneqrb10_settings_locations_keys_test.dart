@@ -141,13 +141,30 @@ Future<_Rig> _pump(WidgetTester tester, _Rig rig) async {
     MaterialApp(
       home: WebworkAppScope(
         state: rig.state,
-        child: const Scaffold(body: WebworkSettingsPanel()),
+        child: const Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                WebworkLocationsSettingsSection(),
+                WebworkKeysSettingsSection(),
+                WebworkDeviceLocationsSettingsSection(),
+              ],
+            ),
+          ),
+        ),
       ),
     ),
   );
   await tester.pumpAndSettle();
   return rig;
 }
+
+/// [finder] within the synced Locations section (the device's lists the
+/// same places, D4 §5).
+Finder _inSynced(Finder finder) => find.descendant(
+  of: find.byKey(const Key('webwork-settings-locations')),
+  matching: finder,
+);
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -226,7 +243,7 @@ void main() {
       find.byKey(const Key('webwork-settings-location-github:acme/notes')),
       findsOneWidget,
     );
-    expect(find.text('Notes'), findsOneWidget);
+    expect(_inSynced(find.text('Notes')), findsOneWidget);
     expect(
       rig.notifications,
       greaterThan(before),
@@ -274,11 +291,10 @@ void main() {
             'THE POINT: the name is written through the registry, keyed '
             'by locator',
       );
-      expect(find.text('Team notes'), findsOneWidget);
+      expect(_inSynced(find.text('Team notes')), findsOneWidget);
       expect(find.text('Team'), findsNothing);
       expect(rig.notifications, greaterThan(before));
 
-      await tester.tap(find.byKey(const Key('webwork-settings-tab-device')));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const Key('webwork-settings-device-location-$_team')),
