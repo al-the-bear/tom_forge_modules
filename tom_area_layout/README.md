@@ -55,6 +55,29 @@ its layout too; it never takes Forge's panel shell.
   panes (none below 96 lp); the middle panel never goes below
   `ForgeDimensions.middlePanelMinWidth`. The panel toggles at the end of the
   icon bar hide and show the left, bottom and right panels.
+- **Maximizing** (D4 §2.6): the middle panel (its editors), the bottom
+  panel and the right panel each carry two buttons — over the middle
+  section (`TomAreaMaximizeMode.coverMiddle`: between the side panels,
+  covering the middle and bottom panels) and over everything but the action
+  bar and the status line (`coverAll`). The same button, or Escape in the
+  maximized part, restores. The part moves into the cover with its state
+  (`maximize`, `maximizeFocused`, `restoreMaximized`); an area keeps its
+  maximized part across switches and restarts, the right panel's is global.
+- **Narrow windows** (D4 §2.8): below `TomAreaLayout.collapseRightBelow`
+  (1000 lp) the right panel is its tab strip with count badges, below
+  `collapseLeftBelow` (800 lp) the left panel too; choosing a strip's tab (or,
+  for the left panel, an action-bar entry) opens the panel over the middle
+  panel, and a tap outside or Escape closes it (`overlayPanel`). Widening the
+  window puts them back.
+- **Items from another area** (D4 §2.2): with `homeAreaOf` the application
+  says which area an editor's item belongs to; open elsewhere, its tab
+  carries that area's icon as a button that moves it home
+  (`moveToHomeArea`), with its state, or brings that area's own tab of the
+  item to front and closes this one. An editor keeps its widgets' state
+  whenever it moves between panes and areas.
+- **Focus regions** (D4 §2.8): action bar, left, middle, bottom and right
+  panel (`TomAreaRegion`, `focusRegion`, `focusNextRegion`), skipping the
+  ones hidden or covered.
 - **The icon bar** (`iconBar`, or `iconBarGroups` drawn by `ForgeActionBar`)
   and **the status line** (`statusBar`, or `statusItems` drawn by
   `ForgeStatusBar`): slots the application fills.
@@ -118,9 +141,12 @@ elements are declared in `lib/resources/tom_area_layout_auth.json`: the
 action bar (`areas.areaListView`), its pinned entries
 (`areas.configurationTab`, `areas.accountTab`), the panels
 (`panels.leftPanel`, `panels.bottomPanel`, `panels.rightPanel`), a tab's close
-button (`panes.closeTabIconButton`) and the layout's actions
+and home-area buttons (`panes.closeTabIconButton`,
+`panes.openInAreaIconButton`) and the layout's actions
 (`actions.toggleLeftPanelAction`, `actions.toggleBottomPanelAction`,
 `actions.toggleRightPanelAction`, `actions.splitRightAction`,
+`actions.maximizeMiddleAction`, `actions.maximizeAllAction`,
+`actions.focusNextRegionAction`, `actions.focusPreviousRegionAction`,
 `actions.pinSectionAction`, `actions.hideAreaAction`,
 `actions.showAreaAction`). They are read at the root under the package's name
 (`TomAreaLayoutTexts.textScope`), so every application that shows the layout
@@ -131,7 +157,8 @@ with the not-permitted tooltip, `full` as it is.
 ## Tests
 
 `flutter test` runs the controller's rules, the widget behaviours on a stub
-application of two areas, the harmonium, the grades and both coverage
+application of two areas (maximizing, narrow windows, items from another
+area and the focus regions in `area_layout_frame_test.dart`), the harmonium, the grades and both coverage
 checks; the goldens (`--tags golden`) run on macOS.
 
 ## License

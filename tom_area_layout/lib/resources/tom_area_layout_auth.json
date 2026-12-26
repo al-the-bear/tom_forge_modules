@@ -11,7 +11,8 @@
       "rightPanel": {}
     },
     "panes": {
-      "closeTabIconButton": {}
+      "closeTabIconButton": {},
+      "openInAreaIconButton": {}
     },
     "actions": {
       "toggleLeftPanelAction": {},
@@ -20,7 +21,11 @@
       "splitRightAction": {},
       "pinSectionAction": {},
       "hideAreaAction": {},
-      "showAreaAction": {}
+      "showAreaAction": {},
+      "maximizeMiddleAction": {},
+      "maximizeAllAction": {},
+      "focusNextRegionAction": {},
+      "focusPreviousRegionAction": {}
     }
   }
 }

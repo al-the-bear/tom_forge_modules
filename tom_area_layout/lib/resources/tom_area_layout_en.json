@@ -20,6 +20,9 @@
       },
       "rightPanel": {
         "title": "Right panel"
+      },
+      "restoreMessage": {
+        "text": "Restore the layout"
       }
     },
     "panes": {
@@ -31,6 +34,9 @@
       },
       "modifiedIcon": {
         "semanticLabel": "Modified"
+      },
+      "openInAreaIconButton": {
+        "tooltip": "Open in ${area}"
       }
     },
     "actions": {
@@ -54,6 +60,18 @@
       },
       "showAreaAction": {
         "label": "Show ${area}"
+      },
+      "maximizeMiddleAction": {
+        "label": "Maximize over the middle"
+      },
+      "maximizeAllAction": {
+        "label": "Maximize over everything"
+      },
+      "focusNextRegionAction": {
+        "label": "Focus the next region"
+      },
+      "focusPreviousRegionAction": {
+        "label": "Focus the previous region"
       }
     }
   }

@@ -282,11 +282,12 @@ const _digitKeys = [
 ];
 
 /// The frame's actions of D12 §3.3 the standalone frame offers now: the
-/// panel toggles (elements of `tom_area_layout`), one action per area and
-/// per pinned entry (the first nine areas on Primary+Alt+1 … 9 in action-bar
-/// order), switching areas, and command search. The maximize modes are
-/// `06_woneb2`'s, Start fresh `06_woneb4`'s and quick capture `08_woneb5`'s,
-/// each landing in the table with what it does.
+/// panel toggles, the two maximize modes and the focus moving region to
+/// region (elements of `tom_area_layout`), one action per area and per
+/// pinned entry (the first nine areas on Primary+Alt+1 … 9 in action-bar
+/// order), switching areas, and command search. Start fresh is
+/// `06_woneb4`'s and quick capture `08_woneb5`'s, each landing in the table
+/// with what it does.
 List<WebworkFrameAction> webworkFrameActions(WebworkAppState app) {
   final textScope = _uiTextScope();
   final layout = app.areaLayout;
@@ -333,6 +334,28 @@ List<WebworkFrameAction> webworkFrameActions(WebworkAppState app) {
       'webwork.toggleBottomPanel',
       TomAreaFrameActions.toggleBottomPanel,
       _primary(LogicalKeyboardKey.keyJ),
+    ),
+    // D4 §2.6: the two maximize modes of the part holding the focus.
+    toggle(
+      'webwork.maximizeMiddle',
+      TomAreaFrameActions.maximizeMiddle,
+      _primary(LogicalKeyboardKey.keyM, shift: true),
+    ),
+    toggle(
+      'webwork.maximizeAll',
+      TomAreaFrameActions.maximizeAll,
+      _primary(LogicalKeyboardKey.keyM, alt: true, shift: true),
+    ),
+    // D4 §2.8: the focus region to region, as F6 does in VS Code.
+    toggle(
+      'webwork.focusNextRegion',
+      TomAreaFrameActions.focusNextRegion,
+      const ForgeShortcutKey(key: LogicalKeyboardKey.f6),
+    ),
+    toggle(
+      'webwork.focusPreviousRegion',
+      TomAreaFrameActions.focusPreviousRegion,
+      const ForgeShortcutKey(key: LogicalKeyboardKey.f6, shift: true),
     ),
     for (final area in layout.areas)
       if (area.id == WebworkAreaIds.documents)

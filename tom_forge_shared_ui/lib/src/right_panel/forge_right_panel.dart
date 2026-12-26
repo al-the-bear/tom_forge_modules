@@ -11,9 +11,13 @@ import '../forge_dimensions.dart';
 /// Every change goes to the model, which keeps it per area; the widget holds
 /// no layout of its own. It imposes no width: the host places it.
 class ForgeRightPanel extends StatelessWidget {
-  const ForgeRightPanel({super.key, required this.model});
+  const ForgeRightPanel({super.key, required this.model, this.trailing});
 
   final ForgeRightPanelModel model;
+
+  /// Widgets at the end of the tab strip, after the tabs (a host's panel
+  /// buttons); none by default.
+  final List<Widget>? trailing;
 
   /// The keys of the panel's parts, for hosts and tests.
   static Key tabKey(String tabId) => ValueKey('forge.rightPanel.tab.$tabId');
@@ -34,7 +38,12 @@ class ForgeRightPanel extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _TabStrip(model: model, tabs: tabs, frontId: frontId),
+          _TabStrip(
+            model: model,
+            tabs: tabs,
+            frontId: frontId,
+            trailing: trailing,
+          ),
           const Divider(height: 1),
           Expanded(
             child: front == null
@@ -52,29 +61,40 @@ class _TabStrip extends StatelessWidget {
     required this.model,
     required this.tabs,
     required this.frontId,
+    this.trailing,
   });
 
   final ForgeRightPanelModel model;
   final List<ForgeRightPanelTab> tabs;
   final String? frontId;
+  final List<Widget>? trailing;
 
   @override
   Widget build(BuildContext context) {
     final globalIds = {for (final t in model.globalTabs) t.id};
+    final strip = ListView(
+      scrollDirection: Axis.horizontal,
+      children: [
+        for (final tab in tabs)
+          _TabButton(
+            model: model,
+            tab: tab,
+            selected: tab.id == frontId,
+            global: globalIds.contains(tab.id),
+          ),
+      ],
+    );
+    final trailing = this.trailing;
     return SizedBox(
       height: ForgeDimensions.tabBarHeight,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        children: [
-          for (final tab in tabs)
-            _TabButton(
-              model: model,
-              tab: tab,
-              selected: tab.id == frontId,
-              global: globalIds.contains(tab.id),
+      child: trailing == null || trailing.isEmpty
+          ? strip
+          : Row(
+              children: [
+                Expanded(child: strip),
+                ...trailing,
+              ],
             ),
-        ],
-      ),
     );
   }
 }

@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- Maximizing, narrow windows, items from another area and focus regions (webwork 06_woneb2, D4 §2.2, §2.6, §2.8): `maximize` / `maximizeFocused` / `restoreMaximized` with `TomAreaMaximizable` and `TomAreaMaximizeMode` (buttons on the panes, the bottom and the right panel; Escape restores; per area and stored, the right panel's global); the right panel below 1000 lp and the left panel below 800 lp collapse to strips that open over the middle panel (`overlayPanel`); `homeAreaOf` and `moveToHomeArea` (an editor's tab carries its home area's button); `TomAreaRegion`, `focusRegion`, `focusNextRegion`; frame actions `maximizeMiddle`, `maximizeAll`, `focusNextRegion`, `focusPreviousRegion`. An editor keeps its widgets' state when it moves between panes and areas (a global key).
+
 - The icon bar's groups (`iconBarGroups`) are drawn by `ForgeActionBar` with `scrolls: true`: a row too narrow scrolls sideways and no group leaves it (webwork 06_woneb14, D4 §2.4).
 
 - For an application's tabs as kit editors (webwork 06_woneb13): an editor's own state (`ForgeEditor.saveState`) is kept with its URI in the layout and handed back after the restart (`editorStateChanged` writes it again); an area's own state (`TomAreaRegistration.state`) is kept with the area and restored before its panes; `TomAreaPanes.drops` (`TomAreaDropHandler`, `TomAreaPaneDrop`, `TomAreaPaneEdge`) takes the application's own drags on the panes, their tab rows and edges; `TomAreaPanes.below` draws a panel of the application's under the panes; `removeEditor` takes an editor out without the close question; pane keys `paneBodyKey`, `paneEdgeKey`, `emptyPanesKey`.

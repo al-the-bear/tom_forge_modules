@@ -1742,7 +1742,14 @@ are registered by `webworkAreaLayout` (Documents, whose left panel holds the
 Explorer, Categories, Search, the Workspace browser where a root registered
 one, and the interim Boards and Collaboration tabs; Configuration and Account
 pinned), and the frame's actions of D12 §3.3 are `webworkFrameActions`, kit
-actions bound to their keys through the kit's shortcut manager. The left panel's width is the layout's,
+actions bound to their keys through the kit's shortcut manager: the panel
+toggles, the two maximize modes (Primary+Shift+M, Primary+Alt+Shift+M) and
+the focus moving region to region (F6, Shift+F6) are the layout's own
+(`TomAreaFrameActions`). The layout maximizes the panes, the bottom and the
+right panel, collapses the side panels in a narrow window (below 1000 and
+800 lp) and moves an editor of another area's item home; Webwork names no
+home area yet (`homeAreaOf`), since Documents is the only area that holds
+editors. The left panel's width is the layout's,
 clamped to 180–640 and drawn at most half the window, kept with the rest of the
 layout in the device's `workspaceLayout`.
 

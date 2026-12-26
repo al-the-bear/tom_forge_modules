@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
@@ -10,9 +12,11 @@ import 'area_registration.dart';
 import 'harmonium.dart';
 import 'separator.dart';
 
-/// One of the layout's own actions: the panel toggles and split right. An
-/// application lists them in its command search and binds their keys; the
-/// layout shows the panel toggles at the end of the icon bar.
+/// One of the layout's own actions: the panel toggles, split right, the two
+/// maximize modes and the focus moving region to region. An application
+/// lists them in its command search and binds their keys; the layout shows
+/// the panel toggles at the end of the icon bar and the maximize buttons on
+/// the parts that can be maximized.
 @immutable
 class TomAreaFrameAction {
   const TomAreaFrameAction({
@@ -68,12 +72,57 @@ abstract final class TomAreaFrameActions {
         c.splitRight(editor: c.activePaneOf(c.activeArea.id)?.activeEditor),
   );
 
+  /// Maximizes the part holding the focus over the middle section; pressed
+  /// again, restores (D4 §2.6).
+  static final maximizeMiddle = TomAreaFrameAction(
+    id: 'actions.maximizeMiddleAction',
+    title: const TomAreaLayoutText('actions.maximizeMiddleAction.label'),
+    icon: Icons.open_in_full,
+    run: (c) => c.maximizeFocused(TomAreaMaximizeMode.coverMiddle),
+  );
+
+  /// Maximizes the part holding the focus over everything but the action
+  /// bar and the status line; pressed again, restores (D4 §2.6).
+  static final maximizeAll = TomAreaFrameAction(
+    id: 'actions.maximizeAllAction',
+    title: const TomAreaLayoutText('actions.maximizeAllAction.label'),
+    icon: Icons.fullscreen,
+    run: (c) => c.maximizeFocused(TomAreaMaximizeMode.coverAll),
+  );
+
+  /// Moves the focus to the next region (D4 §2.8).
+  static final focusNextRegion = TomAreaFrameAction(
+    id: 'actions.focusNextRegionAction',
+    title: const TomAreaLayoutText('actions.focusNextRegionAction.label'),
+    icon: Icons.keyboard_tab,
+    run: (c) => c.focusNextRegion(),
+  );
+
+  /// Moves the focus to the previous region (D4 §2.8).
+  static final focusPreviousRegion = TomAreaFrameAction(
+    id: 'actions.focusPreviousRegionAction',
+    title: const TomAreaLayoutText('actions.focusPreviousRegionAction.label'),
+    icon: Icons.keyboard_return,
+    run: (c) => c.focusNextRegion(forward: false),
+  );
+
+  /// The maximize action of [mode].
+  static TomAreaFrameAction maximizeOf(TomAreaMaximizeMode mode) =>
+      switch (mode) {
+        TomAreaMaximizeMode.coverMiddle => maximizeMiddle,
+        TomAreaMaximizeMode.coverAll => maximizeAll,
+      };
+
   /// Every one of them.
   static List<TomAreaFrameAction> get all => [
     toggleLeftPanel,
     toggleBottomPanel,
     toggleRightPanel,
     splitRight,
+    maximizeMiddle,
+    maximizeAll,
+    focusNextRegion,
+    focusPreviousRegion,
   ];
 }
 
@@ -164,6 +213,25 @@ class TomAreaLayout extends StatelessWidget {
       ValueKey('tom.area.closeTab.${editor.uri}');
   static Key frameActionKey(String actionId) =>
       ValueKey('tom.area.frameAction.$actionId');
+  static Key maximizeKey(TomAreaMaximizable part, TomAreaMaximizeMode mode) =>
+      ValueKey('tom.area.maximize.${part.name}.${mode.name}');
+  static const Key maximizedKey = ValueKey('tom.area.maximized');
+  static Key collapsedStripKey(TomAreaPanel panel) =>
+      ValueKey('tom.area.collapsed.${panel.name}');
+  static Key collapsedTabKey(TomAreaPanel panel, String tabId) =>
+      ValueKey('tom.area.collapsed.${panel.name}.$tabId');
+  static Key overlayKey(TomAreaPanel panel) =>
+      ValueKey('tom.area.overlay.${panel.name}');
+  static const Key overlayBarrierKey = ValueKey('tom.area.overlay.barrier');
+  static Key homeAreaKey(ForgeEditor editor) =>
+      ValueKey('tom.area.homeArea.${editor.uri}');
+
+  /// Below this window width the right panel collapses to its tab strip and
+  /// opens over the middle panel (D4 §2.8).
+  static const double collapseRightBelow = 1000;
+
+  /// Below this window width the left panel does the same.
+  static const double collapseLeftBelow = 800;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -172,38 +240,53 @@ class TomAreaLayout extends StatelessWidget {
       final texts = TomAreaLayoutTexts.textScope;
       final groups = iconBarGroups?.call(context);
       final items = statusItems?.call(context);
+      // D4 §2.6: maximized over everything, only the action bar and the
+      // status line stay.
+      final coverAll = controller.maximizeMode == TomAreaMaximizeMode.coverAll;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: ForgeDimensions.tabBarHeight + 4,
-            child: Row(
-              children: [
-                Expanded(
-                  child:
-                      iconBar ??
-                      (groups == null
-                          ? const SizedBox.shrink()
-                          : Align(
-                              alignment: Alignment.centerLeft,
-                              child: ForgeActionBar(
-                                groups: groups,
-                                scrolls: true,
-                              ),
-                            )),
-                ),
-                _PanelToggles(controller: controller),
-              ],
+          if (!coverAll) ...[
+            SizedBox(
+              height: ForgeDimensions.tabBarHeight + 4,
+              child: Row(
+                children: [
+                  Expanded(
+                    child:
+                        iconBar ??
+                        (groups == null
+                            ? const SizedBox.shrink()
+                            : Align(
+                                alignment: Alignment.centerLeft,
+                                child: ForgeActionBar(
+                                  groups: groups,
+                                  scrolls: true,
+                                ),
+                              )),
+                  ),
+                  _PanelToggles(controller: controller),
+                ],
+              ),
             ),
-          ),
-          const Divider(height: 1),
+            const Divider(height: 1),
+          ],
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) => Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (texts.auth('areas.areaListView').isVisible) ...[
-                    _AreaBar(controller: controller),
+                    _Region(
+                      controller: controller,
+                      region: TomAreaRegion.actionBar,
+                      child: _AreaBar(
+                        controller: controller,
+                        leftCollapsed: _leftCollapsed(
+                          controller,
+                          constraints.maxWidth,
+                        ),
+                      ),
+                    ),
                     const VerticalDivider(width: 1),
                   ],
                   Expanded(
@@ -225,6 +308,212 @@ class TomAreaLayout extends StatelessWidget {
       );
     },
   );
+}
+
+/// Whether the left panel shows now.
+bool _leftShown(TomAreaLayoutController controller) =>
+    controller.isLeftShown &&
+    controller.leftTabs.isNotEmpty &&
+    TomAreaLayoutTexts.textScope.auth('panels.leftPanel').isVisible;
+
+/// Whether the right panel shows now.
+bool _rightShown(TomAreaLayoutController controller) =>
+    controller.isRightShown &&
+    controller.rightPanel.tabs.isNotEmpty &&
+    TomAreaLayoutTexts.textScope.auth('panels.rightPanel').isVisible;
+
+/// Whether a window [width] wide collapses the left panel to its strip.
+bool _leftCollapsed(TomAreaLayoutController controller, double width) =>
+    _leftShown(controller) &&
+    width < TomAreaLayout.collapseLeftBelow &&
+    controller.maximizeMode != TomAreaMaximizeMode.coverAll;
+
+/// Whether a window [width] wide collapses the right panel to its strip.
+bool _rightCollapsed(TomAreaLayoutController controller, double width) =>
+    _rightShown(controller) &&
+    width < TomAreaLayout.collapseRightBelow &&
+    controller.maximized != TomAreaMaximizable.rightPanel;
+
+/// One focus region of the layout (D4 §2.8): the focus moves between them
+/// ([TomAreaLayoutController.focusNextRegion]); Escape in it restores its
+/// maximized part, or closes it where it is open over the middle panel.
+class _Region extends StatelessWidget {
+  const _Region({
+    required this.controller,
+    required this.region,
+    required this.child,
+  });
+
+  final TomAreaLayoutController controller;
+  final TomAreaRegion region;
+  final Widget child;
+
+  TomAreaMaximizable? get _part => switch (region) {
+    TomAreaRegion.middle => TomAreaMaximizable.middlePanel,
+    TomAreaRegion.bottom => TomAreaMaximizable.bottomPanel,
+    TomAreaRegion.right => TomAreaMaximizable.rightPanel,
+    _ => null,
+  };
+
+  TomAreaPanel? get _panel => switch (region) {
+    TomAreaRegion.left => TomAreaPanel.left,
+    TomAreaRegion.right => TomAreaPanel.right,
+    _ => null,
+  };
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+    final part = _part;
+    if (part != null && controller.maximized == part) {
+      controller.restoreMaximized();
+      return KeyEventResult.handled;
+    }
+    final panel = _panel;
+    if (panel != null && controller.overlayPanel == panel) {
+      controller.closeOverlay();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    focusNode: controller.regionNodes[region],
+    onKeyEvent: _onKey,
+    child: child,
+  );
+}
+
+/// The two maximize buttons of [part] (D4 §2.6): each its action's title
+/// as the tooltip, drawn pressed while its mode is on, pressed again to
+/// restore.
+class _MaximizeButtons extends StatelessWidget {
+  const _MaximizeButtons({required this.controller, required this.part});
+
+  final TomAreaLayoutController controller;
+  final TomAreaMaximizable part;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = TomAreaLayoutTexts.textScope;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final mode in TomAreaMaximizeMode.values)
+          if (TomAreaFrameActions.maximizeOf(mode) case final action
+              when action.grade.isVisible)
+            ForgeNotPermitted.grade(
+              grade: action.grade,
+              child: Builder(
+                builder: (context) {
+                  final on = controller.isMaximized(part, mode);
+                  return IconButton(
+                    key: TomAreaLayout.maximizeKey(part, mode),
+                    tooltip: on
+                        ? texts.text('panels.restoreMessage.text')
+                        : texts.resolve(action.title),
+                    isSelected: on,
+                    iconSize: ForgeDimensions.iconToolbar,
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(switch ((mode, on)) {
+                      (TomAreaMaximizeMode.coverMiddle, false) =>
+                        Icons.open_in_full,
+                      (TomAreaMaximizeMode.coverMiddle, true) =>
+                        Icons.close_fullscreen,
+                      (TomAreaMaximizeMode.coverAll, false) => Icons.fullscreen,
+                      (TomAreaMaximizeMode.coverAll, true) =>
+                        Icons.fullscreen_exit,
+                    }),
+                    onPressed: action.grade.isInteractive
+                        ? () => controller.maximize(part, mode)
+                        : null,
+                  );
+                },
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+/// A side panel collapsed in a narrow window (D4 §2.8): its tabs as a
+/// column of icons, the right panel's with their count badges; choosing
+/// one opens the panel over the middle panel with that tab in front.
+class _CollapsedStrip extends StatelessWidget {
+  const _CollapsedStrip({required this.controller, required this.panel});
+
+  final TomAreaLayoutController controller;
+  final TomAreaPanel panel;
+
+  static const double width = ForgeDimensions.tabBarHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final right = panel == TomAreaPanel.right;
+    final model = controller.rightPanel;
+    final entries = <(String, String, IconData, ValueListenable<int>?)>[
+      if (right)
+        for (final tab in model.tabs)
+          (tab.id, tab.title, tab.icon, model.badge(tab.id))
+      else
+        for (final tab in controller.leftTabs)
+          if (ForgeAuthGrade.narrow(
+            context,
+            tab.grade?.call() ?? TomAuthState.full,
+          ).isVisible)
+            (tab.id, tab.title(), tab.icon, null),
+    ];
+    final front = right ? model.frontTabId : controller.leftTabId;
+    final open = controller.overlayPanel == panel;
+    return Container(
+      key: TomAreaLayout.collapsedStripKey(panel),
+      width: width,
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          for (final (id, title, icon, badge) in entries)
+            IconButton(
+              key: TomAreaLayout.collapsedTabKey(panel, id),
+              tooltip: title,
+              isSelected: open && id == front,
+              iconSize: ForgeDimensions.iconToolbar,
+              constraints: const BoxConstraints.tightFor(
+                width: width,
+                height: width,
+              ),
+              padding: EdgeInsets.zero,
+              icon: badge == null
+                  ? Icon(icon)
+                  : ValueListenableBuilder<int>(
+                      valueListenable: badge,
+                      builder: (context, count, child) => Badge(
+                        isLabelVisible: count > 0,
+                        label: Text('$count'),
+                        child: child,
+                      ),
+                      child: Icon(icon),
+                    ),
+              onPressed: () {
+                if (open && id == front) {
+                  controller.closeOverlay();
+                  return;
+                }
+                if (right) {
+                  model.bringToFront(id);
+                } else {
+                  controller.selectLeftTab(id);
+                }
+                controller.openOverlay(panel);
+              },
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The panel toggles at the end of the icon bar.
@@ -272,9 +561,13 @@ class _PanelToggles extends StatelessWidget {
 /// pinned at its bottom; a context menu hides an entry and shows hidden ones,
 /// dragging an entry reorders the bar.
 class _AreaBar extends StatelessWidget {
-  const _AreaBar({required this.controller});
+  const _AreaBar({required this.controller, required this.leftCollapsed});
 
   final TomAreaLayoutController controller;
+
+  /// Whether the left panel is collapsed (a narrow window): choosing an
+  /// entry opens it over the middle panel (D4 §2.8).
+  final bool leftCollapsed;
 
   static const double extent = 48;
 
@@ -300,6 +593,7 @@ class _AreaBar extends StatelessWidget {
                   for (var i = 0; i < areas.length; i++)
                     _AreaEntry(
                       controller: controller,
+                      leftCollapsed: leftCollapsed,
                       area: areas[i],
                       index: i,
                       selected:
@@ -310,7 +604,12 @@ class _AreaBar extends StatelessWidget {
             ),
             for (final kind in TomPinnedAreaKind.values)
               if (controller.pinned(kind) case final pinned?)
-                _PinnedEntry(controller: controller, kind: kind, area: pinned),
+                _PinnedEntry(
+                  controller: controller,
+                  leftCollapsed: leftCollapsed,
+                  kind: kind,
+                  area: pinned,
+                ),
           ],
         ),
       ),
@@ -321,12 +620,30 @@ class _AreaBar extends StatelessWidget {
 class _AreaEntry extends StatelessWidget {
   const _AreaEntry({
     required this.controller,
+    required this.leftCollapsed,
     required this.area,
     required this.index,
     required this.selected,
   });
 
   final TomAreaLayoutController controller;
+  final bool leftCollapsed;
+
+  /// Shows the area; in a narrow window its left panel opens over the
+  /// middle panel, and choosing the area on show again closes it.
+  void _choose() {
+    if (!leftCollapsed) {
+      controller.selectArea(area.id);
+      return;
+    }
+    if (controller.activeArea.id == area.id && controller.pinnedShown == null) {
+      controller.toggleOverlay(TomAreaPanel.left);
+      return;
+    }
+    controller.selectArea(area.id);
+    controller.openOverlay(TomAreaPanel.left);
+  }
+
   final TomAreaRegistration area;
   final int index;
   final bool selected;
@@ -343,9 +660,7 @@ class _AreaEntry extends StatelessWidget {
       tooltip: title,
       isSelected: selected,
       icon: Icon(area.icon),
-      onPressed: grade.isInteractive
-          ? () => controller.selectArea(area.id)
-          : null,
+      onPressed: grade.isInteractive ? _choose : null,
     );
     if (area.badge case final badge?) {
       button = ValueListenableBuilder<int>(
@@ -463,11 +778,28 @@ class _AreaDrag {
 class _PinnedEntry extends StatelessWidget {
   const _PinnedEntry({
     required this.controller,
+    required this.leftCollapsed,
     required this.kind,
     required this.area,
   });
 
   final TomAreaLayoutController controller;
+  final bool leftCollapsed;
+
+  /// Shows the entry; in a narrow window over the middle panel.
+  void _choose() {
+    if (!leftCollapsed) {
+      controller.showPinned(kind);
+      return;
+    }
+    if (controller.pinnedShown == kind) {
+      controller.toggleOverlay(TomAreaPanel.left);
+      return;
+    }
+    controller.showPinned(kind);
+    controller.openOverlay(TomAreaPanel.left);
+  }
+
   final TomPinnedAreaKind kind;
   final TomPinnedArea area;
 
@@ -499,9 +831,7 @@ class _PinnedEntry extends StatelessWidget {
             tooltip: title,
             isSelected: controller.pinnedShown == kind,
             icon: Icon(icon),
-            onPressed: narrowed.isInteractive
-                ? () => controller.showPinned(kind)
-                : null,
+            onPressed: narrowed.isInteractive ? _choose : null,
           ),
         ),
       ),
@@ -520,77 +850,208 @@ class _Panels extends StatelessWidget {
   final TomAreaLayoutController controller;
   final ForgeKitApi? api;
 
-  /// The width the panels share.
+  /// The window's width, the action bar's included.
   final double width;
 
   @override
   Widget build(BuildContext context) {
     final texts = TomAreaLayoutTexts.textScope;
-    final half = width / 2;
-    final leftOwnerHasTabs = controller.leftTabs.isNotEmpty;
-    final showLeft =
-        controller.isLeftShown &&
-        leftOwnerHasTabs &&
-        texts.auth('panels.leftPanel').isVisible;
-    final showRight =
-        controller.isRightShown &&
-        controller.rightPanel.tabs.isNotEmpty &&
-        texts.auth('panels.rightPanel').isVisible;
-    // Each side panel at most half the window, and together never leaving
-    // the middle panel less than its minimum.
-    var leftWidth = showLeft ? math.min(controller.leftWidth, half) : 0.0;
-    var rightWidth = showRight ? math.min(controller.rightWidth, half) : 0.0;
-    final separators =
-        (showLeft ? ForgeDimensions.dividerHitTarget : 0) +
-        (showRight ? ForgeDimensions.dividerHitTarget : 0);
-    final room = width - separators - ForgeDimensions.middlePanelMinWidth;
-    if (leftWidth + rightWidth > room && leftWidth + rightWidth > 0) {
-      final scale = math.max(room, 0) / (leftWidth + rightWidth);
-      leftWidth *= scale;
-      rightWidth *= scale;
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Offstage rather than absent, so every area's left panel keeps its
-        // state while hidden.
-        Offstage(
-          offstage: !showLeft,
-          child: SizedBox(
-            key: TomAreaLayout.leftPanelKey,
-            width: showLeft ? leftWidth : 0,
+    final showLeft = _leftShown(controller);
+    final showRight = _rightShown(controller);
+    // D4 §2.8: a narrow window collapses the right panel, then the left one,
+    // to their tab strips; they open over the middle panel.
+    final leftCollapsed = _leftCollapsed(controller, width);
+    final rightCollapsed = _rightCollapsed(controller, width);
+    final maximized = controller.maximized;
+    final mode = controller.maximizeMode;
+    final coverAll = mode == TomAreaMaximizeMode.coverAll;
+    final overlay = controller.overlayPanel;
+    final leftOpen = leftCollapsed && overlay == TomAreaPanel.left;
+    final rightOpen = rightCollapsed && overlay == TomAreaPanel.right;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final available = constraints.maxWidth;
+        final half = available / 2;
+        // Each side panel at most half the window, and together never
+        // leaving the middle panel less than its minimum.
+        var leftWidth = showLeft && !leftCollapsed
+            ? math.min(controller.leftWidth, half)
+            : 0.0;
+        var rightWidth = showRight && !rightCollapsed
+            ? math.min(controller.rightWidth, half)
+            : 0.0;
+        final strips =
+            (leftCollapsed ? _CollapsedStrip.width : 0) +
+            (rightCollapsed ? _CollapsedStrip.width : 0);
+        final separators =
+            (leftWidth > 0 ? ForgeDimensions.dividerHitTarget : 0) +
+            (rightWidth > 0 ? ForgeDimensions.dividerHitTarget : 0);
+        final room =
+            available -
+            strips -
+            separators -
+            ForgeDimensions.middlePanelMinWidth;
+        if (leftWidth + rightWidth > room && leftWidth + rightWidth > 0) {
+          final scale = math.max(room, 0) / (leftWidth + rightWidth);
+          leftWidth *= scale;
+          rightWidth *= scale;
+        }
+        final leftEdge = leftCollapsed
+            ? _CollapsedStrip.width
+            : leftWidth > 0
+            ? leftWidth + ForgeDimensions.dividerHitTarget
+            : 0.0;
+        final rightEdge = rightCollapsed
+            ? _CollapsedStrip.width
+            : rightWidth > 0
+            ? rightWidth + ForgeDimensions.dividerHitTarget
+            : 0.0;
+        // Each side panel's content lives in one place at a time: its slot,
+        // the narrow window's overlay, or the maximized cover.
+        final leftContent = _Region(
+          controller: controller,
+          region: TomAreaRegion.left,
+          child: KeyedSubtree(
+            key: controller.leftContentKey,
             child: _LeftPanels(controller: controller),
           ),
-        ),
-        if (showLeft)
-          TomAreaSeparator(
-            key: TomAreaLayout.leftSeparatorKey,
-            direction: Axis.vertical,
-            onDrag: (dx) => controller.leftWidth = leftWidth + dx,
-          ),
-        Expanded(
-          child: _MiddleAndBottom(controller: controller, api: api),
-        ),
-        if (showRight) ...[
-          TomAreaSeparator(
-            key: TomAreaLayout.rightSeparatorKey,
-            direction: Axis.vertical,
-            onDrag: (dx) => controller.rightWidth = rightWidth - dx,
-          ),
-          SizedBox(
-            key: TomAreaLayout.rightPanelKey,
-            width: rightWidth,
+        );
+        final rightContent = _Region(
+          controller: controller,
+          region: TomAreaRegion.right,
+          child: KeyedSubtree(
+            key: controller.rightContentKey,
             child: Semantics(
               label: texts.text('panels.rightPanel.title'),
               container: true,
               child: ForgeGraded(
                 grade: texts.auth('panels.rightPanel'),
-                child: ForgeRightPanel(model: controller.rightPanel),
+                child: ForgeRightPanel(
+                  model: controller.rightPanel,
+                  trailing: [
+                    _MaximizeButtons(
+                      controller: controller,
+                      part: TomAreaMaximizable.rightPanel,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ],
-      ],
+        );
+        final leftInSlot = !leftOpen;
+        final rightInSlot =
+            !rightOpen && maximized != TomAreaMaximizable.rightPanel;
+        // What a cover hides takes no focus.
+        final leftCovered = coverAll || leftCollapsed && !leftOpen;
+        final rightCovered = coverAll || rightCollapsed && !rightOpen;
+        final row = Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (leftCollapsed)
+              _CollapsedStrip(controller: controller, panel: TomAreaPanel.left),
+            // Offstage rather than absent, so every area's left panel keeps
+            // its state while hidden.
+            Offstage(
+              offstage: !showLeft || leftCollapsed,
+              child: SizedBox(
+                key: TomAreaLayout.leftPanelKey,
+                width: leftWidth,
+                child: ExcludeFocus(
+                  excluding: !showLeft || leftCovered,
+                  child: leftInSlot ? leftContent : const SizedBox.shrink(),
+                ),
+              ),
+            ),
+            if (leftWidth > 0)
+              TomAreaSeparator(
+                key: TomAreaLayout.leftSeparatorKey,
+                direction: Axis.vertical,
+                onDrag: (dx) => controller.leftWidth = leftWidth + dx,
+              ),
+            Expanded(
+              child: _MiddleAndBottom(controller: controller, api: api),
+            ),
+            if (rightWidth > 0)
+              TomAreaSeparator(
+                key: TomAreaLayout.rightSeparatorKey,
+                direction: Axis.vertical,
+                onDrag: (dx) => controller.rightWidth = rightWidth - dx,
+              ),
+            // The right panel keeps its state in its model: collapsed and
+            // closed, it is not drawn at all.
+            if (showRight && !rightCollapsed)
+              SizedBox(
+                key: TomAreaLayout.rightPanelKey,
+                width: rightWidth,
+                child: ExcludeFocus(
+                  excluding: rightCovered,
+                  child: rightInSlot ? rightContent : const SizedBox.shrink(),
+                ),
+              ),
+            if (rightCollapsed)
+              _CollapsedStrip(
+                controller: controller,
+                panel: TomAreaPanel.right,
+              ),
+          ],
+        );
+        final overlayWidth = math.min(available * 0.8, available - 48);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            row,
+            if (leftOpen || rightOpen)
+              Positioned.fill(
+                child: GestureDetector(
+                  key: TomAreaLayout.overlayBarrierKey,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: controller.closeOverlay,
+                ),
+              ),
+            if (leftOpen)
+              Positioned(
+                key: TomAreaLayout.overlayKey(TomAreaPanel.left),
+                left: _CollapsedStrip.width,
+                top: 0,
+                bottom: 0,
+                width: math.min(controller.leftWidth, overlayWidth),
+                child: Material(elevation: 8, child: leftContent),
+              ),
+            if (rightOpen)
+              Positioned(
+                key: TomAreaLayout.overlayKey(TomAreaPanel.right),
+                right: _CollapsedStrip.width,
+                top: 0,
+                bottom: 0,
+                width: math.min(controller.rightWidth, overlayWidth),
+                child: Material(elevation: 8, child: rightContent),
+              ),
+            if (maximized != null)
+              Positioned(
+                key: TomAreaLayout.maximizedKey,
+                left: coverAll ? 0 : leftEdge,
+                right: coverAll || maximized == TomAreaMaximizable.rightPanel
+                    ? 0
+                    : rightEdge,
+                top: 0,
+                bottom: 0,
+                child: Material(
+                  child: switch (maximized) {
+                    TomAreaMaximizable.rightPanel => rightContent,
+                    TomAreaMaximizable.middlePanel => _MiddleContent(
+                      controller: controller,
+                      api: api,
+                    ),
+                    TomAreaMaximizable.bottomPanel => _BottomContent(
+                      controller: controller,
+                    ),
+                  },
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -690,10 +1151,14 @@ class _TabbedPanel extends StatelessWidget {
     required this.onSelect,
     this.areaId,
     this.pinnedKind,
+    this.trailing,
   });
 
   final TomAreaLayoutController controller;
   final TomAreaPanel panel;
+
+  /// Drawn at the end of the bottom panel's tab row (its maximize buttons).
+  final Widget? trailing;
   final List<TomAreaTab> tabs;
   final String? frontTabId;
   final ValueChanged<String> onSelect;
@@ -711,23 +1176,30 @@ class _TabbedPanel extends StatelessWidget {
           SizedBox(
             height: ForgeDimensions.tabBarHeight,
             child: panel == TomAreaPanel.bottom
-                ? SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final tab in tabs)
-                          if (ForgeAuthGrade.narrow(
-                            context,
-                            tab.grade?.call() ?? TomAuthState.full,
-                          ).isVisible)
-                            _PanelTabButton(
-                              key: TomAreaLayout.bottomTabKey(tab.id),
-                              tab: tab,
-                              selected: tab.id == tabs[front].id,
-                              onTap: () => onSelect(tab.id),
-                            ),
-                      ],
-                    ),
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (final tab in tabs)
+                                if (ForgeAuthGrade.narrow(
+                                  context,
+                                  tab.grade?.call() ?? TomAuthState.full,
+                                ).isVisible)
+                                  _PanelTabButton(
+                                    key: TomAreaLayout.bottomTabKey(tab.id),
+                                    tab: tab,
+                                    selected: tab.id == tabs[front].id,
+                                    onTap: () => onSelect(tab.id),
+                                  ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      ?trailing,
+                    ],
                   )
                 : _IconTabStrip(
                     tabs: tabs,
@@ -949,7 +1421,8 @@ class _PanelTabButton extends StatelessWidget {
 }
 
 /// The middle panel with the bottom panel below it, for every area (the one
-/// on show in front).
+/// on show in front). A maximized middle or bottom panel is drawn in the
+/// cover ([_Panels]); its place here stays empty.
 class _MiddleAndBottom extends StatelessWidget {
   const _MiddleAndBottom({required this.controller, required this.api});
 
@@ -959,64 +1432,34 @@ class _MiddleAndBottom extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = TomAreaLayoutTexts.textScope;
-    final areas = [
-      for (final area in controller.areas)
-        if (controller.isOffered(area)) area,
-    ];
-    final shown = areas.indexWhere((a) => a.id == controller.activeArea.id);
     final bottomGrade = texts.auth('panels.bottomPanel');
+    final maximized = controller.maximized;
+    final mode = controller.maximizeMode;
     return LayoutBuilder(
       builder: (context, constraints) {
         final showBottom =
             controller.isBottomShown &&
             controller.bottomTabs.isNotEmpty &&
             bottomGrade.isVisible;
+        // At most half the window unless maximized (D4 §2.7, §2.8).
         final bottomHeight = showBottom
             ? math.min(controller.bottomHeight, constraints.maxHeight / 2)
             : 0.0;
+        // A part maximized over the middle section covers both; over
+        // everything it covers both too unless it is one of them.
+        final covered =
+            maximized != null &&
+            (mode == TomAreaMaximizeMode.coverAll ||
+                maximized != TomAreaMaximizable.rightPanel);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: IndexedStack(
-                key: TomAreaLayout.middlePanelKey,
-                index: math.max(shown, 0),
-                sizing: StackFit.expand,
-                children: [
-                  for (final area in areas)
-                    KeyedSubtree(
-                      key: ValueKey('tom.area.middle.${area.id}'),
-                      child: ForgeAuthGrade(
-                        grade: area.grade?.call() ?? TomAuthState.full,
-                        child: switch (area.middle) {
-                          TomAreaCustomMiddle(:final builder) => Builder(
-                            builder: builder,
-                          ),
-                          TomAreaPanes(
-                            :final emptyState,
-                            :final drops,
-                            :final below,
-                          ) =>
-                            LayoutBuilder(
-                              builder: (context, constraints) => Column(
-                                children: [
-                                  Expanded(
-                                    child: _PanesView(
-                                      controller: controller,
-                                      api: api,
-                                      drops: drops,
-                                      areaId: area.id,
-                                      emptyState: emptyState,
-                                    ),
-                                  ),
-                                  ?below?.call(context, constraints.maxHeight),
-                                ],
-                              ),
-                            ),
-                        },
-                      ),
-                    ),
-                ],
+              child: ExcludeFocus(
+                excluding: covered,
+                child: maximized == TomAreaMaximizable.middlePanel
+                    ? const SizedBox.shrink()
+                    : _MiddleContent(controller: controller, api: api),
               ),
             ),
             if (showBottom)
@@ -1030,48 +1473,148 @@ class _MiddleAndBottom extends StatelessWidget {
               child: SizedBox(
                 key: TomAreaLayout.bottomPanelKey,
                 height: bottomHeight,
-                child: Semantics(
-                  label: texts.text('panels.bottomPanel.title'),
-                  container: true,
-                  child: ForgeGraded(
-                    grade: bottomGrade,
-                    child: IndexedStack(
-                      index: math.max(shown, 0),
-                      sizing: StackFit.expand,
-                      children: [
-                        for (final area in areas)
-                          KeyedSubtree(
-                            key: ValueKey('tom.area.bottom.${area.id}'),
-                            child: ForgeAuthGrade(
-                              grade: area.grade?.call() ?? TomAuthState.full,
-                              child: _TabbedPanel(
-                                controller: controller,
-                                panel: TomAreaPanel.bottom,
-                                tabs: [
-                                  for (final tab in area.bottomTabs)
-                                    if (tab.isAvailable) tab,
-                                ],
-                                frontTabId: controller.bottomTabIdOfArea(
-                                  area.id,
-                                ),
-                                areaId: area.id,
-                                onSelect: (tabId) {
-                                  if (controller.activeArea.id == area.id) {
-                                    controller.selectBottomTab(tabId);
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
+                child: ExcludeFocus(
+                  excluding: !showBottom || covered,
+                  child: maximized == TomAreaMaximizable.bottomPanel
+                      ? const SizedBox.shrink()
+                      : _BottomContent(controller: controller),
                 ),
               ),
             ),
           ],
         );
       },
+    );
+  }
+}
+
+/// Every area's middle panel, the one on show in front: the focus region
+/// `middle`, under the controller's key so it keeps its state where it is
+/// drawn (its place, or the maximized cover).
+class _MiddleContent extends StatelessWidget {
+  const _MiddleContent({required this.controller, required this.api});
+
+  final TomAreaLayoutController controller;
+  final ForgeKitApi? api;
+
+  @override
+  Widget build(BuildContext context) {
+    final areas = [
+      for (final area in controller.areas)
+        if (controller.isOffered(area)) area,
+    ];
+    final shown = areas.indexWhere((a) => a.id == controller.activeArea.id);
+    return _Region(
+      controller: controller,
+      region: TomAreaRegion.middle,
+      child: KeyedSubtree(
+        key: controller.middleContentKey,
+        child: IndexedStack(
+          key: TomAreaLayout.middlePanelKey,
+          index: math.max(shown, 0),
+          sizing: StackFit.expand,
+          children: [
+            for (final area in areas)
+              KeyedSubtree(
+                key: ValueKey('tom.area.middle.${area.id}'),
+                child: ForgeAuthGrade(
+                  grade: area.grade?.call() ?? TomAuthState.full,
+                  child: switch (area.middle) {
+                    TomAreaCustomMiddle(:final builder) => Builder(
+                      builder: builder,
+                    ),
+                    TomAreaPanes(
+                      :final emptyState,
+                      :final drops,
+                      :final below,
+                    ) =>
+                      LayoutBuilder(
+                        builder: (context, constraints) => Column(
+                          children: [
+                            Expanded(
+                              child: _PanesView(
+                                controller: controller,
+                                api: api,
+                                drops: drops,
+                                areaId: area.id,
+                                emptyState: emptyState,
+                              ),
+                            ),
+                            ?below?.call(context, constraints.maxHeight),
+                          ],
+                        ),
+                      ),
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Every area's bottom panel, the one on show in front, with the maximize
+/// buttons at the end of its tab row: the focus region `bottom`, under the
+/// controller's key.
+class _BottomContent extends StatelessWidget {
+  const _BottomContent({required this.controller});
+
+  final TomAreaLayoutController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = TomAreaLayoutTexts.textScope;
+    final areas = [
+      for (final area in controller.areas)
+        if (controller.isOffered(area)) area,
+    ];
+    final shown = areas.indexWhere((a) => a.id == controller.activeArea.id);
+    return _Region(
+      controller: controller,
+      region: TomAreaRegion.bottom,
+      child: KeyedSubtree(
+        key: controller.bottomContentKey,
+        child: Semantics(
+          label: texts.text('panels.bottomPanel.title'),
+          container: true,
+          child: ForgeGraded(
+            grade: texts.auth('panels.bottomPanel'),
+            child: IndexedStack(
+              index: math.max(shown, 0),
+              sizing: StackFit.expand,
+              children: [
+                for (final area in areas)
+                  KeyedSubtree(
+                    key: ValueKey('tom.area.bottom.${area.id}'),
+                    child: ForgeAuthGrade(
+                      grade: area.grade?.call() ?? TomAuthState.full,
+                      child: _TabbedPanel(
+                        controller: controller,
+                        panel: TomAreaPanel.bottom,
+                        tabs: [
+                          for (final tab in area.bottomTabs)
+                            if (tab.isAvailable) tab,
+                        ],
+                        frontTabId: controller.bottomTabIdOfArea(area.id),
+                        areaId: area.id,
+                        trailing: _MaximizeButtons(
+                          controller: controller,
+                          part: TomAreaMaximizable.bottomPanel,
+                        ),
+                        onSelect: (tabId) {
+                          if (controller.activeArea.id == area.id) {
+                            controller.selectBottomTab(tabId);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1237,6 +1780,9 @@ class _Pane extends StatelessWidget {
   final bool active;
   final bool canSplit;
 
+  /// Below this width a pane's tab row lets its buttons scroll.
+  static const double narrowTabRowWidth = 260;
+
   /// A pane edge's drop band: at most 48 lp, never more than a fifth of the
   /// pane (D4 §2.2).
   static double edgeBand(double width) => math.min(48, width / 5);
@@ -1262,46 +1808,75 @@ class _Pane extends StatelessWidget {
                 details.data,
                 TomAreaPaneDrop(areaId: areaId, paneIndex: index),
               ),
-              builder: (context, _, _) => Row(
-                children: [
-                  Expanded(
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        for (var i = 0; i < pane.editors.length; i++)
-                          _EditorTab(
-                            controller: controller,
-                            areaId: areaId,
-                            paneIndex: index,
-                            editor: pane.editors[i],
-                            index: i,
-                            front: i == pane.active,
-                            activePane: active,
+              builder: (context, _, _) => LayoutBuilder(
+                builder: (context, constraints) {
+                  final narrow = constraints.maxWidth < _Pane.narrowTabRowWidth;
+                  final buttons = Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (split.grade.isVisible)
+                        ForgeNotPermitted.grade(
+                          grade: split.grade,
+                          child: IconButton(
+                            key: TomAreaLayout.frameActionKey(
+                              '${split.id}.$index',
+                            ),
+                            tooltip: texts.resolve(split.title),
+                            iconSize: ForgeDimensions.iconToolbar,
+                            icon: Icon(split.icon),
+                            onPressed:
+                                canSplit &&
+                                    split.grade.isInteractive &&
+                                    front != null
+                                ? () => controller.split(
+                                    index,
+                                    areaId: areaId,
+                                    editor: front,
+                                  )
+                                : null,
                           ),
-                      ],
-                    ),
-                  ),
-                  if (split.grade.isVisible)
-                    ForgeNotPermitted.grade(
-                      grade: split.grade,
-                      child: IconButton(
-                        key: TomAreaLayout.frameActionKey('${split.id}.$index'),
-                        tooltip: texts.resolve(split.title),
-                        iconSize: ForgeDimensions.iconToolbar,
-                        icon: Icon(split.icon),
-                        onPressed:
-                            canSplit &&
-                                split.grade.isInteractive &&
-                                front != null
-                            ? () => controller.split(
-                                index,
-                                areaId: areaId,
-                                editor: front,
-                              )
-                            : null,
+                        ),
+                      _MaximizeButtons(
+                        controller: controller,
+                        part: TomAreaMaximizable.middlePanel,
                       ),
-                    ),
-                ],
+                    ],
+                  );
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            for (var i = 0; i < pane.editors.length; i++)
+                              _EditorTab(
+                                controller: controller,
+                                areaId: areaId,
+                                paneIndex: index,
+                                editor: pane.editors[i],
+                                index: i,
+                                front: i == pane.active,
+                                activePane: active,
+                              ),
+                          ],
+                        ),
+                      ),
+                      // The pane's buttons give way in a narrow pane (D4 §2.2:
+                      // a pane may be as narrow as 96 lp): there they scroll
+                      // rather than push the tab row over its edge.
+                      if (narrow)
+                        Flexible(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            reverse: true,
+                            child: buttons,
+                          ),
+                        )
+                      else
+                        buttons,
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -1343,8 +1918,11 @@ class _Pane extends StatelessWidget {
                               const _EmptyPanes()
                             else
                               for (final editor in pane.editors)
+                                // A global key: an editor moved to another
+                                // pane or area keeps its widgets' state —
+                                // its scroll position, its selection.
                                 KeyedSubtree(
-                                  key: ObjectKey(editor),
+                                  key: GlobalObjectKey(editor),
                                   child: api == null
                                       ? Builder(builder: editor.buildMain)
                                       : ForgeEditorSurface(
@@ -1424,6 +2002,7 @@ class _EditorTab extends StatelessWidget {
     final theme = Theme.of(context);
     final texts = TomAreaLayoutTexts.textScope;
     final closeGrade = texts.auth('panes.closeTabIconButton');
+    final homeGrade = texts.auth('panes.openInAreaIconButton');
     final tab = DragTarget<_EditorDrag>(
       onWillAcceptWithDetails: (details) => details.data.editor != editor,
       onAcceptWithDetails: (details) => controller.moveEditor(
@@ -1483,6 +2062,24 @@ class _EditorTab extends StatelessWidget {
                       )
                     : const SizedBox.shrink(),
               ),
+              if (controller.homeAreaOfEditor(editor) case final home?
+                  when homeGrade.isVisible)
+                ForgeNotPermitted.grade(
+                  grade: homeGrade,
+                  child: IconButton(
+                    key: TomAreaLayout.homeAreaKey(editor),
+                    tooltip: texts.text(
+                      'panes.openInAreaIconButton.tooltip',
+                      params: {'area': home.title()},
+                    ),
+                    iconSize: 14,
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(home.icon),
+                    onPressed: homeGrade.isInteractive
+                        ? () => controller.moveToHomeArea(editor)
+                        : null,
+                  ),
+                ),
               if (closeGrade.isVisible)
                 ForgeNotPermitted.grade(
                   grade: closeGrade,

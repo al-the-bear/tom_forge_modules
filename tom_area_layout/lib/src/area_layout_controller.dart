@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
     show ForgeDimensions;
@@ -29,6 +30,23 @@ class TomAreaPlacement {
 
 /// The left, right or bottom panel of the layout.
 enum TomAreaPanel { left, bottom, right }
+
+/// A part of the layout that can be maximized (D4 §2.6): the area's middle
+/// panel (its editors), its bottom panel, or the global right panel.
+enum TomAreaMaximizable { middlePanel, bottomPanel, rightPanel }
+
+/// How a maximized part covers the window (D4 §2.6).
+enum TomAreaMaximizeMode {
+  /// Between the left and the right panel, from the icon bar down to the
+  /// status line: the middle and the bottom panel covered.
+  coverMiddle,
+
+  /// Everything but the action bar and the status line.
+  coverAll,
+}
+
+/// The regions the focus moves between (D4 §2.8), in their order.
+enum TomAreaRegion { actionBar, left, middle, bottom, right }
 
 /// One pane of an area's middle panel: its editors as a tab row, the one in
 /// front and its share of the panel's width.
@@ -60,6 +78,10 @@ class _AreaState {
   final Map<String, TomHarmoniumLayout> harmoniums = {};
   final List<TomAreaPane> panes = [TomAreaPane()];
   int activePane = 0;
+
+  /// The area's maximized part (its middle or bottom panel) and how.
+  TomAreaMaximizable? maximized;
+  TomAreaMaximizeMode? maximizeMode;
 }
 
 /// The state of a `TomAreaLayout`: the areas an application registered, the
@@ -92,6 +114,7 @@ class TomAreaLayoutController extends ChangeNotifier
     List<ForgeRightPanelTab> rightTabs = const [],
     this.editorFor,
     this.confirmClose,
+    this.homeAreaOf,
     this.layoutKey = defaultLayoutKey,
     this.areaBarKey = defaultAreaBarKey,
   }) : areas = List.unmodifiable(areas) {
@@ -158,8 +181,32 @@ class TomAreaLayoutController extends ChangeNotifier
   /// user kept its unsaved changes). Null: editors close.
   final Future<bool> Function(ForgeEditor editor)? confirmClose;
 
+  /// The area an editor's item belongs to (a calendar entry's, a todo's),
+  /// or null when it belongs wherever it is open (D4 §2.2). An editor open
+  /// in another area's panes carries a button that moves it home
+  /// ([moveToHomeArea]).
+  final String? Function(ForgeEditor editor)? homeAreaOf;
+
   final String layoutKey;
   final String areaBarKey;
+
+  /// The layout's own widgets: the side panels and the parts that can be
+  /// maximized keep their state while they move between their place, the
+  /// maximized cover and the narrow window's overlay (one key each, never
+  /// shown twice).
+  final GlobalKey leftContentKey = GlobalKey(debugLabel: 'tom.area.left');
+  final GlobalKey middleContentKey = GlobalKey(debugLabel: 'tom.area.middle');
+  final GlobalKey bottomContentKey = GlobalKey(debugLabel: 'tom.area.bottom');
+  final GlobalKey rightContentKey = GlobalKey(debugLabel: 'tom.area.right');
+
+  /// The focus of each region (D4 §2.8), held by the layout's widgets.
+  late final Map<TomAreaRegion, FocusNode> regionNodes = {
+    for (final region in TomAreaRegion.values)
+      region: FocusNode(
+        debugLabel: 'tom.area.region.${region.name}',
+        skipTraversal: true,
+      ),
+  };
 
   /// The global right panel: its global tabs and the active area's.
   late final ForgeRightPanelModel rightPanel;
@@ -179,6 +226,8 @@ class TomAreaLayoutController extends ChangeNotifier
   TomPinnedAreaKind? _pinnedShown;
   double _rightWidth = ForgeDimensions.rightPanelDefaultWidth;
   bool _rightShown = true;
+  TomAreaMaximizeMode? _rightMaximized;
+  TomAreaPanel? _overlay;
   bool _restored = false;
   final List<Listenable> _middleListeners = [];
 
@@ -769,6 +818,199 @@ class TomAreaLayoutController extends ChangeNotifier
     }
   }
 
+  // ── Maximizing ─────────────────────────────────────────────────────────
+
+  /// The part maximized now, or null: the right panel's maximized state is
+  /// global, the middle and bottom panel's the active area's; a part that
+  /// is not shown is not maximized.
+  TomAreaMaximizable? get maximized {
+    if (_rightMaximized != null && _rightShown && rightPanel.tabs.isNotEmpty) {
+      return TomAreaMaximizable.rightPanel;
+    }
+    final state = _stateOf(activeArea.id);
+    return switch (state.maximized) {
+      TomAreaMaximizable.bottomPanel
+          when !state.bottomShown || bottomTabs.isEmpty =>
+        null,
+      final part => part,
+    };
+  }
+
+  /// How the [maximized] part covers the window; null when none is.
+  TomAreaMaximizeMode? get maximizeMode => switch (maximized) {
+    null => null,
+    TomAreaMaximizable.rightPanel => _rightMaximized,
+    _ => _stateOf(activeArea.id).maximizeMode,
+  };
+
+  /// Whether [part] is maximized now in [mode].
+  bool isMaximized(TomAreaMaximizable part, TomAreaMaximizeMode mode) =>
+      maximized == part && maximizeMode == mode;
+
+  /// Maximizes [part] in [mode] (D4 §2.6); the same part and mode again
+  /// restores the layout. The right panel's state is global; the middle and
+  /// bottom panel's belong to the active area and come back with it. One
+  /// part is maximized at a time.
+  void maximize(TomAreaMaximizable part, TomAreaMaximizeMode mode) {
+    if (isMaximized(part, mode)) {
+      restoreMaximized();
+      return;
+    }
+    final state = _stateOf(activeArea.id);
+    if (part == TomAreaMaximizable.rightPanel) {
+      _rightMaximized = mode;
+      _rightShown = true;
+    } else {
+      _rightMaximized = null;
+      state
+        ..maximized = part
+        ..maximizeMode = mode;
+      if (part == TomAreaMaximizable.bottomPanel) state.bottomShown = true;
+    }
+    _overlay = null;
+    _changed();
+  }
+
+  /// Maximizes the part that holds the focus in [mode] (the bottom or the
+  /// right panel, else the middle panel); pressed again, restores.
+  void maximizeFocused(TomAreaMaximizeMode mode) {
+    final shown = maximized;
+    final part = switch (focusedRegion) {
+      TomAreaRegion.bottom => TomAreaMaximizable.bottomPanel,
+      TomAreaRegion.right => TomAreaMaximizable.rightPanel,
+      // A maximized part keeps the key even where the focus left it.
+      _ => shown ?? TomAreaMaximizable.middlePanel,
+    };
+    maximize(part, mode);
+  }
+
+  /// Puts the maximized part back in its place.
+  void restoreMaximized() {
+    switch (maximized) {
+      case null:
+        return;
+      case TomAreaMaximizable.rightPanel:
+        _rightMaximized = null;
+      case _:
+        _stateOf(activeArea.id)
+          ..maximized = null
+          ..maximizeMode = null;
+    }
+    _changed();
+  }
+
+  // ── Narrow windows ─────────────────────────────────────────────────────
+
+  /// The collapsed side panel open over the middle panel (D4 §2.8), or
+  /// null. Not stored: a restart starts with none open.
+  TomAreaPanel? get overlayPanel => _overlay;
+
+  /// Opens the collapsed [panel] over the middle panel, or closes it when it
+  /// is already open.
+  void toggleOverlay(TomAreaPanel panel) {
+    _overlay = _overlay == panel ? null : panel;
+    notifyListeners();
+  }
+
+  /// Opens the collapsed [panel] over the middle panel.
+  void openOverlay(TomAreaPanel panel) {
+    if (_overlay == panel) return;
+    _overlay = panel;
+    notifyListeners();
+  }
+
+  /// Closes the side panel open over the middle panel.
+  void closeOverlay() {
+    if (_overlay == null) return;
+    _overlay = null;
+    notifyListeners();
+  }
+
+  // ── Focus regions ──────────────────────────────────────────────────────
+
+  /// The region holding the focus now, or null.
+  TomAreaRegion? get focusedRegion {
+    for (final entry in regionNodes.entries) {
+      if (entry.value.hasFocus) return entry.key;
+    }
+    return null;
+  }
+
+  /// Whether [region] is on screen and takes the focus now: built by the
+  /// layout, and not hidden or covered (the layout excludes those from the
+  /// focus).
+  bool isRegionShown(TomAreaRegion region) {
+    final node = regionNodes[region]!;
+    return (node.context?.mounted ?? false) && node.canRequestFocus;
+  }
+
+  /// Moves the focus into [region]: its first control that takes the focus,
+  /// else the region itself. False when the region is not shown.
+  bool focusRegion(TomAreaRegion region) {
+    final node = regionNodes[region]!;
+    if (!isRegionShown(region)) return false;
+    for (final child in node.descendants) {
+      if (child.canRequestFocus && !child.skipTraversal) {
+        child.requestFocus();
+        return true;
+      }
+    }
+    node.requestFocus();
+    return true;
+  }
+
+  /// Moves the focus to the next region shown ([forward]) or the previous
+  /// one, in the order action bar, left, middle, bottom, right, wrapping.
+  bool focusNextRegion({bool forward = true}) {
+    const order = TomAreaRegion.values;
+    final current = focusedRegion;
+    final start = current == null
+        ? (forward ? -1 : order.length)
+        : order.indexOf(current);
+    for (var step = 1; step <= order.length; step++) {
+      final index = (start + (forward ? step : -step)) % order.length;
+      if (focusRegion(order[index])) return true;
+    }
+    return false;
+  }
+
+  // ── Items from another area ────────────────────────────────────────────
+
+  /// The area [editor]'s item belongs to when that is not the area it is
+  /// open in and that area shows editors ([homeAreaOf]); else null.
+  TomAreaRegistration? homeAreaOfEditor(ForgeEditor editor) {
+    final id = homeAreaOf?.call(editor);
+    final at = placementOf(editor);
+    if (id == null || at == null || id == at.areaId) return null;
+    final area = areaById(id);
+    if (area == null || !isOffered(area) || area.middle is! TomAreaPanes) {
+      return null;
+    }
+    return area;
+  }
+
+  /// Moves [editor] to the area its item belongs to (D4 §2.2): there in the
+  /// active pane, that area shown, the editor's own state (scroll position,
+  /// selection) kept. When that area already has the item open, its tab
+  /// comes to front and [editor] closes, so one area never holds two tabs
+  /// of one item.
+  Future<void> moveToHomeArea(ForgeEditor editor) async {
+    final home = homeAreaOfEditor(editor);
+    if (home == null) return;
+    final state = _stateOf(home.id);
+    for (final pane in state.panes) {
+      for (final other in pane.editors) {
+        if (!identical(other, editor) && other.uri == editor.uri) {
+          removeEditor(editor);
+          bringToFront(other);
+          return;
+        }
+      }
+    }
+    await showEditor(editor, placement: TomAreaPlacement(home.id));
+    bringToFront(editor);
+  }
+
   // ── Persistence ────────────────────────────────────────────────────────
 
   /// Reads the stored layout back from [store] — the action bar, every
@@ -836,6 +1078,8 @@ class TomAreaLayoutController extends ChangeNotifier
         ..bottomTab = null
         ..bottomHeight = ForgeDimensions.bottomPanelDefaultHeight
         ..bottomShown = false
+        ..maximized = null
+        ..maximizeMode = null
         ..harmoniums.clear()
         ..panes.clear()
         ..panes.add(
@@ -847,6 +1091,8 @@ class TomAreaLayoutController extends ChangeNotifier
     }
     _rightWidth = ForgeDimensions.rightPanelDefaultWidth;
     _rightShown = true;
+    _rightMaximized = null;
+    _overlay = null;
     _pinnedTabs.clear();
     _pinnedHarmoniums.clear();
     _unknownAreas.clear();
@@ -872,7 +1118,11 @@ class TomAreaLayoutController extends ChangeNotifier
       for (final entry in _pinnedHarmoniums.entries)
         entry.key: entry.value.toJson(),
     },
-    'right': {'width': _round(_rightWidth), 'shown': _rightShown},
+    'right': {
+      'width': _round(_rightWidth),
+      'shown': _rightShown,
+      if (_rightMaximized case final mode?) 'maximized': mode.name,
+    },
   };
 
   Map<String, Object?> _areaJson(TomAreaRegistration area) {
@@ -893,6 +1143,8 @@ class TomAreaLayoutController extends ChangeNotifier
         for (final entry in state.harmoniums.entries)
           entry.key: entry.value.toJson(),
       },
+      if ((state.maximized, state.maximizeMode) case (final part?, final mode?))
+        'maximized': {'part': part.name, 'mode': mode.name},
       if (middle is TomAreaPanes) ...{
         'panes': [
           for (final pane in state.panes)
@@ -991,6 +1243,9 @@ class TomAreaLayoutController extends ChangeNotifier
         _rightWidth = width.toDouble().clamp(minSideWidth, maxSideWidth);
       }
       if (right['shown'] is bool) _rightShown = right['shown'] as bool;
+      _rightMaximized = TomAreaMaximizeMode.values
+          .where((m) => m.name == right['maximized'])
+          .firstOrNull;
     }
   }
 
@@ -1021,6 +1276,22 @@ class TomAreaLayoutController extends ChangeNotifier
         if (entry.key is String && layout != null) {
           state.harmoniums[entry.key as String] = layout;
         }
+      }
+    }
+    final maximized = json['maximized'];
+    if (maximized is Map) {
+      final part = TomAreaMaximizable.values
+          .where((p) => p.name == maximized['part'])
+          .firstOrNull;
+      final mode = TomAreaMaximizeMode.values
+          .where((m) => m.name == maximized['mode'])
+          .firstOrNull;
+      if (part != null &&
+          part != TomAreaMaximizable.rightPanel &&
+          mode != null) {
+        state
+          ..maximized = part
+          ..maximizeMode = mode;
       }
     }
     // The area's own state first: the panes' editors may need it (the
@@ -1132,6 +1403,9 @@ class TomAreaLayoutController extends ChangeNotifier
     rightPanel
       ..removeListener(notifyListeners)
       ..dispose();
+    for (final node in regionNodes.values) {
+      node.dispose();
+    }
     _activeEditor.dispose();
     super.dispose();
   }

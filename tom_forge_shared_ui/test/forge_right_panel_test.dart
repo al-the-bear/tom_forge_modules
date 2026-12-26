@@ -190,4 +190,31 @@ void main() {
     expect(find.byKey(const ValueKey('body.outline')), findsOneWidget);
     expect(find.byKey(const ValueKey('body.items')), findsNothing);
   });
+
+  testWidgets('FRPW-6: a host\'s trailing widgets sit at the end of the tab '
+      'strip, after the tabs', (tester) async {
+    final model = _model();
+    addTearDown(model.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topRight,
+            child: SizedBox(
+              width: 300,
+              height: 600,
+              child: ForgeRightPanel(
+                model: model,
+                trailing: const [SizedBox(key: ValueKey('end'), width: 20)],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final end = tester.getRect(find.byKey(const ValueKey('end')));
+    final tab = tester.getRect(find.byKey(ForgeRightPanel.tabKey('messages')));
+    expect(end.right, tester.getRect(find.byType(ForgeRightPanel)).right);
+    expect(end.left, greaterThanOrEqualTo(tab.right));
+  });
 }
