@@ -46,7 +46,10 @@ menu, for an application's icon bar that must not drop a group; each
 button is a `ForgeActionBarButton` keyed `forge.actionBar.<id>`),
 `ForgeStatusBar` over
 `ForgeStatusItem`s (visibility listenable, colour, emphasis, a widget of its
-own), `ForgeFocusIndicator` for keyboard focus, `ForgeNotificationOverlay` /
+own, and a `flex` that makes an item share the bar's width and ellipsize;
+the bar is at least `ForgeDimensions.statusBarHeight` high and grows with
+the text scale, its colours are `ForgeShellTheme.statusBarBackground` and
+`statusBarForeground`), `ForgeFocusIndicator` for keyboard focus, `ForgeNotificationOverlay` /
 `ForgeNotificationPopup` over a manager, `showForgeContextMenuEntries`, and
 the overlays answering through a `Completer`; `ForgeErrorRecoveryDialog`
 (retry, cancel and optionally overwrite) and `ForgeFixedListenable`.
@@ -132,6 +135,7 @@ ForgeActionBar(
 ForgeStatusBar(
   items: [
     ForgeStatusItem(text: lineAndColumn), // a ValueListenable<String>
+    ForgeStatusItem(text: path, flex: 3), // shares the width, ellipsizes
     ForgeStatusItem(
       text: const ForgeFixedListenable('Syncing'),
       visible: syncing, // a ValueListenable<bool>

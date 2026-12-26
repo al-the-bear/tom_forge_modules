@@ -30,6 +30,10 @@ class ForgeShellTheme extends ThemeExtension<ForgeShellTheme> {
   /// Status bar background.
   final Color statusBarBackground;
 
+  /// The status bar's text and icons; null: the colour scheme's `onPrimary`,
+  /// which reads on Forge's own status bar backgrounds.
+  final Color? statusBarForeground;
+
   /// Chord popup overlay background.
   final Color chordPopupBackground;
 
@@ -51,6 +55,7 @@ class ForgeShellTheme extends ThemeExtension<ForgeShellTheme> {
     required this.dropZoneInvalid,
     required this.sectionHeader,
     required this.statusBarBackground,
+    this.statusBarForeground,
     required this.chordPopupBackground,
     required this.chordPopupForeground,
     required this.shortcutKeyBackground,
@@ -148,6 +153,7 @@ class ForgeShellTheme extends ThemeExtension<ForgeShellTheme> {
     Color? dropZoneInvalid,
     Color? sectionHeader,
     Color? statusBarBackground,
+    Color? statusBarForeground,
     Color? chordPopupBackground,
     Color? chordPopupForeground,
     Color? shortcutKeyBackground,
@@ -162,6 +168,7 @@ class ForgeShellTheme extends ThemeExtension<ForgeShellTheme> {
       dropZoneInvalid: dropZoneInvalid ?? this.dropZoneInvalid,
       sectionHeader: sectionHeader ?? this.sectionHeader,
       statusBarBackground: statusBarBackground ?? this.statusBarBackground,
+      statusBarForeground: statusBarForeground ?? this.statusBarForeground,
       chordPopupBackground: chordPopupBackground ?? this.chordPopupBackground,
       chordPopupForeground: chordPopupForeground ?? this.chordPopupForeground,
       shortcutKeyBackground:
@@ -190,6 +197,11 @@ class ForgeShellTheme extends ThemeExtension<ForgeShellTheme> {
         other.statusBarBackground,
         t,
       )!,
+      statusBarForeground: Color.lerp(
+        statusBarForeground,
+        other.statusBarForeground,
+        t,
+      ),
       chordPopupBackground: Color.lerp(
         chordPopupBackground,
         other.chordPopupBackground,

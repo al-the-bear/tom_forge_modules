@@ -156,7 +156,6 @@ void main() {
         WebworkPhoneShell,
         ForgeActionBar,
         WebworkPhoneActionRow,
-        WebworkStatusLine,
         WebworkOverlayCluster,
       ]) {
         expect(find.byType(chrome), findsNothing,

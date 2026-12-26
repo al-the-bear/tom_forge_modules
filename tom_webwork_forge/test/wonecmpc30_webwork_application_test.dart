@@ -62,7 +62,7 @@ void main() {
       expect(
         find.descendant(
           of: wonecmpc30Application,
-          matching: find.byType(WebworkStatusLine),
+          matching: find.byType(ForgeStatusBar),
         ),
         findsOneWidget,
       );

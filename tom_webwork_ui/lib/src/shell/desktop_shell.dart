@@ -17,21 +17,29 @@ import '../texts/package_scope.dart';
 /// routed by [WebworkShell].
 ///
 /// The icon bar is the action table's groups on the shared action bar
-/// ([webworkIconBarGroups]); the status line is Webwork's own widget in the
-/// layout's slot until it moves onto the shared status bar.
+/// ([webworkIconBarGroups]); the status line is the shared status bar with
+/// Webwork's fields and indicators as its items ([webworkStatusItems]), in
+/// Webwork's colours ([webworkFrameTheme]).
 class WebworkDesktopShell extends StatelessWidget {
   const WebworkDesktopShell({super.key});
 
   @override
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
-    return TomAreaLayout(
-      controller: app.areaLayout,
-      api: app.kitApi,
-      // D4 §2.4: the icon bar is the action table's groups, drawn by the
-      // shared action bar from the kit's actions.
-      iconBarGroups: (_) => webworkIconBarGroups(app),
-      statusBar: const WebworkStatusLine(),
+    return Theme(
+      // The status line in Webwork's colours (webworkStatusBarTheme).
+      data: webworkFrameTheme(Theme.of(context)),
+      child: TomAreaLayout(
+        controller: app.areaLayout,
+        api: app.kitApi,
+        // D4 §2.4: the icon bar is the action table's groups, drawn by the
+        // shared action bar from the kit's actions.
+        iconBarGroups: (_) => webworkIconBarGroups(app),
+        // D4 §2.3: the status line is the shared status bar with Webwork's
+        // fields and indicators as its items.
+        statusItems: (_) => webworkStatusItems(app),
+        statusRebuild: app,
+      ),
     );
   }
 }

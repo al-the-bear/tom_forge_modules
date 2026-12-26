@@ -3,8 +3,8 @@
 // lib/resources/tom_webwork_ui_en.json: the attachment view, the drop target
 // (D2 §2.5), the section editors' grade, the AI's "not configured" and the
 // AI install notice's and settings section's words, the frame's areas, and
-// the Documents area's tabs and their restore (placeholders), the icon bar
-// and the action titles. Every id that code names
+// the Documents area's tabs and their restore (placeholders), the icon bar,
+// the action titles and the status line. Every id that code names
 // is in the file, no entry is
 // unused, every element has its type suffix and keys, parameters match, and no
 // user-visible literal is left in it.
@@ -25,6 +25,7 @@ bool migrated(String file) =>
     file == 'lib/src/shell/desktop_shell.dart' ||
     file.startsWith('lib/src/tabs/') ||
     file == 'lib/src/shell/icon_bar.dart' ||
+    file == 'lib/src/shell/status_line.dart' ||
     file == 'lib/src/actions/kit_actions.dart' ||
     file == 'lib/src/actions/action_titles.dart' ||
     file == 'lib/src/lifecycle/restore_flow.dart' ||

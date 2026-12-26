@@ -118,7 +118,7 @@ String? _reasonFor(WebworkAppState app, String actionId) {
     final section = tab == null ? null : app.workspace.sectionFor(tab);
     if (section?.type == WebworkBodyKind.password) {
       final textScope = ForgeTextScope(webworkUiScope());
-      return textScope.text('icons.noSourceViewMessage.text');
+      return textScope.text('common.noSourceViewMessage.text');
     }
     return null;
   }

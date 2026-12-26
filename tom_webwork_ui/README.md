@@ -1486,7 +1486,15 @@ has no source view anywhere. The tab's `WebworkViewMode` is `rendered`,
 rendered and, on the phone, a split tab rendered — the phone's toggle offers
 rendered and source only.
 
-**The status line** (`WebworkStatusLine`, §2.3 / W4) shows, left to right, the
+**The status line** (§2.3 / W4) is `tom_forge_shared_ui`'s status bar, the
+area layout's `statusItems`: `webworkStatusItems` gives Webwork's fields and
+indicators as `ForgeStatusItem`s (each a widget of its own, the text fields
+flexible so they share the width and ellipsize), and `webworkFrameTheme`
+draws the bar on the surface colours Webwork's coloured indicators are made
+for (`ForgeShellTheme.statusBarBackground` / `statusBarForeground`). The
+fields' texts are `status.*` in the package's resource file, and the
+choosable fields are declared and drawn by their grade. It shows, left to
+right, the
 sync indicators (storage and merge state are one widget), the document's name
 and format mode (`dir` / `zip` / `kdbx`), the key lock (closed for KDBX, open
 for plaintext), the section's headline, type and short id (`…--3f9a12bc`),
@@ -1501,9 +1509,9 @@ roots bind none. Every field opens a detail popover;
 the view-mode field's is the menu that switches the mode. The last-save time is
 `WebworkOpenDocument.savedAt`, which the store stamps at the commit, so the
 save flow, Save all, a sync push and Save as all set it. The line is **as
-tall as its one line of text** — 24 px at least, more under a larger
-text-scale setting — and every field stays single-line and ellipsizes; a
-fixed height painted scaled glyphs over the editor (D4 §2.3). The
+tall as its one line of text** — the shared bar's floor of 24 px, more under a
+larger text-scale setting — and every field stays single-line and
+ellipsizes; a fixed height painted scaled glyphs over the editor (D4 §2.3). The
 same floor-not-height rule sizes the phone strip (32 px) and the tab row
 (36 px).
 

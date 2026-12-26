@@ -24,6 +24,7 @@ import 'package:tom_core_storage/testing.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
     show ForgeActionBar, ForgeActionBarButton;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'support/status_line_host.dart';
 
 const _root = '00000000-0000-4000-8000-0000000000a1';
 const _notes = '00000000-0000-4000-8000-0000000000a2';
@@ -116,7 +117,7 @@ class _Surfaces extends StatelessWidget {
                   ).tabs.setViewMode(tab, mode),
                 ),
         ),
-        const WebworkStatusLine(),
+        const StatusLineHost(),
       ],
     );
   }

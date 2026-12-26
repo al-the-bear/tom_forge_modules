@@ -1,12 +1,21 @@
+/// The status line (D4 §2.3, W4): `tom_forge_shared_ui`'s status bar filled
+/// with Webwork's fields and background indicators as status items
+/// ([webworkStatusItems]), in the colours [webworkStatusBarTheme] gives it.
+library;
+
 import 'package:tom_annotations_ui/tom_annotations_ui.dart';
 import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
 import 'package:tom_credentials_ui/tom_credentials_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_basics/utilities.dart';
+import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomAuthState;
+import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
+import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../collaboration/section_annotation_panel.dart';
 import '../ai/ai_indicator.dart';
+import '../content/attachment.dart' show webworkUiScope;
 import '../controller/workspace_controller.dart';
 import '../sync/sync_controller.dart';
 import '../sync/sync_status_binding.dart';
@@ -15,7 +24,7 @@ import 'clipboard_clear_chip.dart';
 import 'section_editor.dart';
 import '../texts/package_scope.dart';
 
-/// The bottom status line (spec_app_shell §2.3, W4), left to right:
+/// The status line's items for [app], left to right (D4 §2.3):
 ///
 /// 1. **Storage state** — the D28 §8 sync indicators: the active document,
 ///    its storage location when that adds something, the workspace.
@@ -28,169 +37,134 @@ import '../texts/package_scope.dart';
 /// 6. **Dirty state** — the modified indicator and the last-save time.
 /// 7. **View mode** — the active tab's mode, a menu that switches it.
 ///
-/// Every field opens a detail popover when clicked; the view-mode field's is
-/// the menu that changes it. Beside them sit the background
-/// indicators — undelivered annotations (D11 §7.3) and AI (D13 §8) — each of
-/// which renders nothing while there is nothing to report, and, on a root that
-/// bound a [TomSignIn], the sign-in item (D3 §5): "Sign in", or the host
-/// the session is signed into.
+/// Every field opens a detail popover when chosen; the view-mode field's is
+/// the menu that changes it. After them the background indicators —
+/// undelivered annotations (D11 §7.3), AI (D13 §8), the AI trail chip
+/// (D13 §12.5), the clipboard countdown (D10 §5) — each rendering nothing
+/// while there is nothing to report, and, on a root that bound a
+/// [TomSignIn], the sign-in item (D3 §5).
 ///
-/// The storage-state and merge-state fields of §2.3 are **one** widget here,
-/// not two. They report the same fact from the same status — a conflicted
-/// document is neither converged nor converging — and rendering it twice would
-/// make the user check two places to learn one thing, then wonder which to
-/// believe when they disagree. The single indicator becomes clickable when the
-/// state is `conflicted`, which is what the §2.3 merge field was for.
+/// The storage-state and merge-state fields of §2.3 are **one** indicator:
+/// they report the same fact from the same status, and it becomes choosable
+/// when the state is `conflicted`, which is what the merge field was for.
 ///
-/// **No text field is load-bearing on its natural width.** The bar is a
-/// single fixed-height line whose fields are all variable-width — a locator,
-/// a headline, a sync label that can read "Offline — 128 pending changes" —
-/// and the combination is what overflows, never the widest single field. So
-/// every field is `Flexible` and ellipsizes, and the fixed parts (icons and
-/// gaps) are a few dozen pixels in total. The text metrics that decide
-/// "natural" are not ours to predict either: font, locale and the user's
-/// text-scale setting all move them.
-class WebworkStatusLine extends StatelessWidget {
-  const WebworkStatusLine({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final app = WebworkAppState.of(context);
-    final ws = app.workspace;
-    final tab = app.tabs.activeTab;
-    final open = tab == null ? null : ws.handleFor(tab.documentLocator);
-    final section = tab == null ? null : ws.sectionFor(tab);
-    final style = Theme.of(context).textTheme.labelSmall;
-
-    // A floor, not a height. The line is one line of `labelSmall` text, and
-    // how tall that is belongs to the user's text-scale setting: at 2.0 a
-    // 24 px bar held 22 px glyphs on a 32 px line and painted over the editor
-    // above it. The fields stay single-line and ellipsize (§2.3:
-    // one line, two on overflow — the second is the bar growing, never a
-    // field wrapping).
-    // No `alignment:` — that is an `Align`, which fills whatever height it
-    // is offered, and the shell offers this bar the whole column before the
-    // editor takes its share. The row centres its own children.
-    return Container(
-      constraints: const BoxConstraints(minHeight: 24),
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Row(
-        children: [
-          // 1 + 5. The active document's own state, then its location, then
-          // the workspace rollup — a conflicted document that is not the
-          // active one still has to be visible from here, which is the whole
-          // point of the aggregate.
-          if (tab != null)
-            Flexible(
-              flex: 3,
-              child: WebworkSyncIndicator(locator: tab.documentLocator),
-            ),
-          // D3 §4: the active document's storage location, when it says
-          // something the other two do not — more than one document is
-          // stored there, and the workspace spans more than it.
-          if (tab != null)
-            if (_locationWorthShowing(app, tab.documentLocator)
-                case final location?)
-              Flexible(
-                flex: 3,
-                child: WebworkSyncIndicator(location: location),
-              ),
-          // The rollup only when it can say more than the document's own
-          // indicator: with one document open the two are the same words
-          // twice.
-          if (tab == null || ws.documents.length > 1)
-            const Flexible(flex: 3, child: WebworkSyncIndicator()),
-          if (tab == null || open == null)
-            Flexible(flex: 4, child: _Text('No active section', style: style))
-          else ...[
-            _gap,
-            Flexible(
-              flex: 3,
-              child: _DocumentField(open: open, style: style),
-            ),
-            _gap,
-            _KeyField(open: open),
-            _gap,
-            Flexible(
-              flex: 4,
-              child: _SectionField(
-                section: section,
-                sectionId: tab.sectionId,
-                style: style,
-              ),
-            ),
-            _gap,
-            Flexible(
-              flex: 2,
-              child: _DirtyField(open: open, style: style),
-            ),
-            _gap,
-            Flexible(
-              flex: 2,
-              child: _ViewModeField(tab: tab, section: section, style: style),
-            ),
-          ],
-          // D11 §7.3: annotation writes that reached the offline journal
-          // instead of the backend. Beside the sync indicator's fields rather
-          // than inside them — a folder whose annotations are undelivered may
-          // hold a document that is perfectly in sync, and one indicator
-          // cannot state both without picking a winner.
-          if (app.annotations case final annotations?)
-            Flexible(
-              child: webworkAnnotationUiScope().runInScope(
-                () => TomAnnotationIndicator(controller: annotations),
-              ),
-            ),
-          // D13 §8: why AI is unavailable, on screen rather than behind a
-          // hover over a greyed-out button; absent while it is available.
-          // Room to read: its label is the reason itself.
-          Flexible(flex: 3, child: WebworkAiIndicator(controller: app.ai)),
-          // D13 §12.5: the AI trail — open or close the panel, and how many
-          // sessions are running. Absent on a root with no AI transport.
-          // tom_ai_trail_ui's, made in its package's scope.
-          webworkInPackageScope(
-            'tom_ai_trail_ui',
-            () => TomAiTrailChip(controller: app.aiTrail),
-          ),
-          // D10 §5 / D3 §6: the pending auto-clear of a copied protected
-          // value, counting down; absent while nothing is on the clipboard.
-          Flexible(
-            child: WebworkClipboardClearChip(clipboard: app.protectedClipboard),
-          ),
-          // D3 §5: the session's sign-in, on a root whose credential lives for
-          // the session. An affordance, not a report — it is there whether or
-          // not anything is wrong — and absent on a root that bound none.
-          if (app.signIn case final signIn?)
-            Flexible(
-              // tom_credentials_ui's, made in its package's scope.
-              child: webworkInPackageScope(
-                'tom_credentials_ui',
-                () => TomSignInIndicator(controller: signIn),
-              ),
-            ),
-        ],
+/// **No text field is load-bearing on its natural width.** A locator, a
+/// headline, a sync label ("Offline — 128 pending changes") are all
+/// variable, and the combination is what overflows, never the widest single
+/// field; so every text field is a flexible item ([ForgeStatusItem.flex])
+/// that ellipsizes, and only the icons keep their width.
+List<ForgeStatusItem> webworkStatusItems(WebworkAppState app) {
+  final ws = app.workspace;
+  final tab = app.tabs.activeTab;
+  final open = tab == null ? null : ws.handleFor(tab.documentLocator);
+  final location = tab == null
+      ? null
+      : _locationWorthShowing(app, tab.documentLocator);
+  final widgets = <(int?, Widget)>[
+    // 1 + 5. The active document's own state, then its location, then the
+    // workspace rollup — a conflicted document that is not the active one
+    // still has to be visible from here.
+    if (tab != null) (3, WebworkSyncIndicator(locator: tab.documentLocator)),
+    // D3 §4: the active document's storage location, when it says something
+    // the other two do not.
+    if (location != null) (3, WebworkSyncIndicator(location: location)),
+    // The rollup only when it can say more than the document's own
+    // indicator: with one document open the two are the same words twice.
+    if (tab == null || ws.documents.length > 1)
+      (3, const WebworkSyncIndicator()),
+    if (tab == null || open == null)
+      (4, const _NoSectionField())
+    else ...[
+      (3, _DocumentField(open: open)),
+      (null, _KeyField(open: open)),
+      (4, _SectionField(sectionId: tab.sectionId)),
+      (2, _DirtyField(open: open)),
+      (2, _ViewModeField(tab: tab)),
+    ],
+    // D11 §7.3: annotation writes held in the offline journal. Beside the
+    // sync indicator rather than inside it: a folder whose annotations are
+    // undelivered may hold a document that is perfectly in sync.
+    if (app.annotations case final annotations?)
+      (
+        1,
+        webworkAnnotationUiScope().runInScope(
+          () => TomAnnotationIndicator(controller: annotations),
+        ),
       ),
-    );
-  }
+    // D13 §8: why AI is unavailable, the reason itself as the label.
+    (3, WebworkAiIndicator(controller: app.ai)),
+    // D13 §12.5: the AI trail; absent on a root with no AI transport.
+    (
+      null,
+      webworkInPackageScope(
+        'tom_ai_trail_ui',
+        () => TomAiTrailChip(controller: app.aiTrail),
+      ),
+    ),
+    // D10 §5 / D3 §6: the pending auto-clear of a copied protected value.
+    (1, WebworkClipboardClearChip(clipboard: app.protectedClipboard)),
+    // D3 §5: the session's sign-in, on a root that bound one.
+    if (app.signIn case final signIn?)
+      (
+        1,
+        webworkInPackageScope(
+          'tom_credentials_ui',
+          () => TomSignInIndicator(controller: signIn),
+        ),
+      ),
+  ];
+  return [
+    for (final (index, (flex, widget)) in widgets.indexed)
+      ForgeStatusItem(
+        text: const ForgeFixedListenable<String>(''),
+        // The bar orders by priority; the list's order is the line's.
+        priority: widgets.length - index,
+        flex: flex,
+        builder: (context, _) => widget,
+      ),
+  ];
+}
 
-  static const Widget _gap = SizedBox(width: 8);
+/// The shell theme Webwork's frame draws the status line in: the theme's own
+/// (or Forge's for its brightness, with the colour scheme's focus ring) with
+/// the bar on the surface colours Webwork's coloured indicators (sync,
+/// annotations, AI, the clipboard countdown) are drawn for.
+ForgeShellTheme webworkStatusBarTheme(ThemeData theme) {
+  final base =
+      theme.extension<ForgeShellTheme>() ??
+      (theme.brightness == Brightness.dark
+              ? ForgeShellTheme.dark()
+              : ForgeShellTheme.light())
+          .copyWith(focusRing: theme.colorScheme.primary);
+  return base.copyWith(
+    statusBarBackground: theme.colorScheme.surfaceContainerHighest,
+    statusBarForeground: theme.colorScheme.onSurface,
+  );
+}
 
-  /// The storage location of [locator] when its indicator adds information:
-  /// it holds more than one tracked document (else it says what the document
-  /// indicator says) and the workspace spans another location too (else it
-  /// says what the workspace indicator says).
-  static String? _locationWorthShowing(WebworkAppState app, String locator) {
-    final locations = app.sync.locations;
-    if (locations.length < 2) return null;
-    final location = webworkSyncLocationOf(locator);
-    for (final candidate in locations) {
-      if (candidate.location == location) {
-        return candidate.locators.length > 1 ? location : null;
-      }
+/// [theme] with [webworkStatusBarTheme] as its shell theme.
+ThemeData webworkFrameTheme(ThemeData theme) => theme.copyWith(
+  extensions: [
+    for (final extension in theme.extensions.values)
+      if (extension is! ForgeShellTheme) extension,
+    webworkStatusBarTheme(theme),
+  ],
+);
+
+/// The storage location of [locator] when its indicator adds information:
+/// it holds more than one tracked document (else it says what the document
+/// indicator says) and the workspace spans another location too (else it
+/// says what the workspace indicator says).
+String? _locationWorthShowing(WebworkAppState app, String locator) {
+  final locations = app.sync.locations;
+  if (locations.length < 2) return null;
+  final location = webworkSyncLocationOf(locator);
+  for (final candidate in locations) {
+    if (candidate.location == location) {
+      return candidate.locators.length > 1 ? location : null;
     }
-    return null;
   }
+  return null;
 }
 
 /// The §2.3 format-mode label of [format]: the words W4 and D1 use for the
@@ -226,30 +200,60 @@ String webworkStatusClock(DateTime time) {
   return '${two(local.hour)}:${two(local.minute)}';
 }
 
-class _DocumentField extends StatelessWidget {
-  final WebworkOpenDocument open;
-  final TextStyle? style;
+/// The scope the status line's texts and grades are read under.
+ForgeTextScope _texts() => ForgeTextScope(webworkUiScope());
 
-  const _DocumentField({required this.open, required this.style});
+/// What the line says with no active section.
+class _NoSectionField extends StatelessWidget {
+  const _NoSectionField();
 
   @override
   Widget build(BuildContext context) {
+    final textScope = _texts();
+    return _Text(textScope.text('status.noActiveSectionText.label'));
+  }
+}
+
+class _DocumentField extends StatelessWidget {
+  final WebworkOpenDocument open;
+
+  const _DocumentField({required this.open});
+
+  @override
+  Widget build(BuildContext context) {
+    final textScope = _texts();
     final mode = webworkFormatModeLabel(open.format);
+    final name = webworkDocumentDisplayName(open.locator);
     return _PopoverField(
       id: 'webwork-status-document',
-      tooltip: 'Document',
+      grade: textScope.auth('status.documentButton'),
+      tooltip: textScope.text('status.documentButton.label'),
       details: [
-        _DetailRow('Document', webworkDocumentDisplayName(open.locator)),
-        _DetailRow('Locator', open.locator),
-        _DetailRow('Format', switch (open.format) {
-          WebworkDocumentFormat.folderBundle => 'dir — a folder bundle',
-          WebworkDocumentFormat.zipBundle => 'zip — a ZIP bundle',
-          WebworkDocumentFormat.kdbx => 'kdbx — an encrypted KDBX container',
-        }),
+        _DetailRow(textScope.text('status.documentButton.label'), name),
+        _DetailRow(
+          textScope.text('status.document.locatorText.label'),
+          open.locator,
+        ),
+        _DetailRow(
+          textScope.text('status.document.formatText.label'),
+          switch (open.format) {
+            WebworkDocumentFormat.folderBundle => textScope.text(
+              'status.document.folderBundleMessage.text',
+            ),
+            WebworkDocumentFormat.zipBundle => textScope.text(
+              'status.document.zipBundleMessage.text',
+            ),
+            WebworkDocumentFormat.kdbx => textScope.text(
+              'status.document.kdbxMessage.text',
+            ),
+          },
+        ),
       ],
       child: _Text(
-        '${webworkDocumentDisplayName(open.locator)} ($mode)',
-        style: style,
+        textScope.text(
+          'status.document.nameText.label',
+          params: {'name': name, 'mode': mode},
+        ),
       ),
     );
   }
@@ -263,29 +267,38 @@ class _KeyField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
+    final textScope = _texts();
     final encrypted = open.format.isEncrypted;
     final override = app.keys.provider.hasOverrideFor(open.locator);
+    final state = textScope.text('status.key.stateText.label');
+    final source = textScope.text('status.key.sourceText.label');
     return _PopoverField(
       id: 'webwork-status-key',
-      tooltip: encrypted ? 'Locked — encrypted' : 'Unlocked — plaintext',
+      grade: textScope.auth('status.keyButton'),
+      tooltip: encrypted
+          ? textScope.text('status.key.lockedMessage.text')
+          : textScope.text('status.key.unlockedMessage.text'),
       details: encrypted
           ? [
-              const _DetailRow(
-                'Key state',
-                'Locked: encrypted at rest, opened with a loaded key',
+              _DetailRow(
+                state,
+                textScope.text('status.key.encryptedStateMessage.text'),
               ),
               _DetailRow(
-                'Key source',
+                source,
                 override
-                    ? 'A per-file key for this document'
-                    : 'The default document key',
+                    ? textScope.text('status.key.perFileKeyMessage.text')
+                    : textScope.text('status.key.defaultKeyMessage.text'),
               ),
             ]
-          : const [
-              _DetailRow('Key state', 'Unlocked: plaintext, not encrypted'),
+          : [
               _DetailRow(
-                'Key source',
-                'None — save as .webwork.kdbx to encrypt this document',
+                state,
+                textScope.text('status.key.plaintextStateMessage.text'),
+              ),
+              _DetailRow(
+                source,
+                textScope.text('status.key.noKeyMessage.text'),
               ),
             ],
       child: Icon(
@@ -294,40 +307,48 @@ class _KeyField extends StatelessWidget {
           encrypted ? 'webwork-status-locked' : 'webwork-status-unlocked',
         ),
         size: 14,
+        semanticLabel: textScope.text('status.keyButton.label'),
       ),
     );
   }
 }
 
 class _SectionField extends StatelessWidget {
-  final WebworkSection? section;
   final String sectionId;
-  final TextStyle? style;
 
-  const _SectionField({
-    required this.section,
-    required this.sectionId,
-    required this.style,
-  });
+  const _SectionField({required this.sectionId});
 
   @override
   Widget build(BuildContext context) {
-    final section = this.section;
+    final app = WebworkAppState.of(context);
+    final tab = app.tabs.activeTab;
+    final section = tab == null ? null : app.workspace.sectionFor(tab);
+    final textScope = _texts();
     if (section == null) {
-      return _Text('section unavailable', style: style);
+      return _Text(textScope.text('status.sectionUnavailableText.label'));
     }
-    final short = webworkStatusShortId(section.id);
+    final label = textScope.text('status.sectionButton.label');
     return _PopoverField(
       id: 'webwork-status-section',
-      tooltip: 'Section',
+      grade: textScope.auth('status.sectionButton'),
+      tooltip: label,
       details: [
-        _DetailRow('Section', section.headline),
-        _DetailRow('Type', section.type.name),
-        _DetailRow('Id', section.id),
+        _DetailRow(label, section.headline),
+        _DetailRow(
+          textScope.text('status.section.typeText.label'),
+          section.type.name,
+        ),
+        _DetailRow(textScope.text('status.section.idText.label'), section.id),
       ],
       child: _Text(
-        '${section.headline} · ${section.type.name} · $short',
-        style: style,
+        textScope.text(
+          'status.section.summaryText.label',
+          params: {
+            'headline': section.headline,
+            'type': section.type.name,
+            'id': webworkStatusShortId(section.id),
+          },
+        ),
       ),
     );
   }
@@ -335,37 +356,52 @@ class _SectionField extends StatelessWidget {
 
 class _DirtyField extends StatelessWidget {
   final WebworkOpenDocument open;
-  final TextStyle? style;
 
-  const _DirtyField({required this.open, required this.style});
+  const _DirtyField({required this.open});
 
   @override
   Widget build(BuildContext context) {
+    final textScope = _texts();
     final document = open.document;
     final dirty = document.dirty;
     final savedAt = open.savedAt;
-    final label = savedAt == null
-        ? (dirty ? 'updated' : 'not saved yet')
-        : (dirty
-              ? 'modified · saved ${webworkStatusClock(savedAt)}'
-              : 'saved ${webworkStatusClock(savedAt)}');
+    final clock = savedAt == null ? null : webworkStatusClock(savedAt);
+    final label = switch ((clock, dirty)) {
+      (null, true) => textScope.text('status.dirty.updatedText.label'),
+      (null, false) => textScope.text('status.dirty.notSavedYetText.label'),
+      (final time?, true) => textScope.text(
+        'status.dirty.modifiedSavedText.label',
+        params: {'time': time},
+      ),
+      (final time?, false) => textScope.text(
+        'status.dirty.savedText.label',
+        params: {'time': time},
+      ),
+    };
     final unsaved = document.unsavedSectionIds.length;
     return _PopoverField(
       id: 'webwork-status-dirty',
-      tooltip: dirty ? 'Unsaved changes' : 'No unsaved changes',
+      grade: textScope.auth('status.dirtyButton'),
+      tooltip: dirty
+          ? textScope.text('status.dirty.unsavedMessage.text')
+          : textScope.text('status.dirty.noUnsavedMessage.text'),
       details: [
         _DetailRow(
-          'Changes',
+          textScope.text('status.dirtyButton.label'),
           !dirty
-              ? 'None unsaved'
+              ? textScope.text('status.dirty.noneUnsavedMessage.text')
               : unsaved == 0
-              ? 'Unsaved document settings'
-              : '$unsaved section${unsaved == 1 ? '' : 's'} unsaved',
+              ? textScope.text('status.dirty.settingsUnsavedMessage.text')
+              : textScope.texts.count(
+                  'status.dirty.sectionsUnsavedMessage',
+                  unsaved,
+                  params: {'count': unsaved},
+                ),
         ),
         _DetailRow(
-          'Last save',
+          textScope.text('status.dirty.lastSaveText.label'),
           savedAt == null
-              ? 'Not saved since it was opened'
+              ? textScope.text('status.dirty.neverSavedMessage.text')
               : savedAt.toLocal().toString().substring(0, 19),
         ),
       ],
@@ -380,7 +416,7 @@ class _DirtyField extends StatelessWidget {
             size: 8,
           ),
           const SizedBox(width: 4),
-          Flexible(child: _Text(label, style: style)),
+          Flexible(child: _Text(label)),
         ],
       ),
     );
@@ -391,99 +427,106 @@ class _DirtyField extends StatelessWidget {
 /// it — the click W4 asks for ("toggle rendered / source").
 class _ViewModeField extends StatelessWidget {
   final WebworkTab tab;
-  final WebworkSection? section;
-  final TextStyle? style;
 
-  const _ViewModeField({
-    required this.tab,
-    required this.section,
-    required this.style,
-  });
+  const _ViewModeField({required this.tab});
 
   @override
   Widget build(BuildContext context) {
     final app = WebworkAppState.of(context);
-    final section = this.section;
+    final textScope = _texts();
+    final section = app.workspace.sectionFor(tab);
     final layout = webworkLayoutModeFor(MediaQuery.sizeOf(context));
     final current = section == null
         ? tab.viewMode
         : webworkEffectiveViewMode(tab.viewMode, section.type, layout);
-    final label = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(child: _Text(current.label, style: style)),
-        const Icon(Icons.arrow_drop_down, size: 14),
-      ],
-    );
     // A password section has no source view (§1.3): the field still says
     // what the tab shows, and has nothing to switch to.
     if (section == null || section.type == WebworkBodyKind.password) {
       return Tooltip(
-        message: 'A password section has no source view',
+        message: textScope.text('common.noSourceViewMessage.text'),
         child: KeyedSubtree(
           key: const Key('webwork-status-view-mode'),
-          child: _Text(current.label, style: style),
+          child: _Text(current.label),
         ),
       );
     }
-    return MenuAnchor(
-      menuChildren: [
-        for (final mode in webworkViewModesFor(layout))
-          MenuItemButton(
-            key: Key('webwork-status-view-mode-${mode.name}'),
-            leadingIcon: Icon(webworkViewModeIcon(mode), size: 16),
-            trailingIcon: mode == current
-                ? const Icon(Icons.check, size: 16)
-                : null,
-            onPressed: () => app.tabs.setViewMode(tab, mode),
-            child: Text(mode.label),
+    return ForgeGraded(
+      grade: textScope.auth('status.viewModeSelect'),
+      child: MenuAnchor(
+        menuChildren: [
+          for (final mode in webworkViewModesFor(layout))
+            MenuItemButton(
+              key: Key('webwork-status-view-mode-${mode.name}'),
+              leadingIcon: Icon(webworkViewModeIcon(mode), size: 16),
+              trailingIcon: mode == current
+                  ? const Icon(Icons.check, size: 16)
+                  : null,
+              onPressed: () => app.tabs.setViewMode(tab, mode),
+              child: Text(mode.label),
+            ),
+        ],
+        builder: (context, controller, _) => InkWell(
+          key: const Key('webwork-status-view-mode'),
+          onTap: () =>
+              controller.isOpen ? controller.close() : controller.open(),
+          child: Tooltip(
+            message: textScope.text('status.viewModeSelect.label'),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: _Text(current.label)),
+                const Icon(Icons.arrow_drop_down, size: 14),
+              ],
+            ),
           ),
-      ],
-      builder: (context, controller, _) => InkWell(
-        key: const Key('webwork-status-view-mode'),
-        onTap: () => controller.isOpen ? controller.close() : controller.open(),
-        child: Tooltip(message: 'View mode', child: label),
+        ),
       ),
     );
   }
 }
 
-/// One clickable status-line field whose click opens a detail popover (§2.3:
-/// "Clicking a field opens its detail popover").
+/// One choosable status-line field whose choice opens a detail popover
+/// (§2.3: "Choosing a field opens its detail popover"), drawn as its
+/// [grade] says.
 class _PopoverField extends StatelessWidget {
   /// The field's key; its popover is keyed `<id>-popover`.
   final String id;
+  final TomAuthState grade;
   final String tooltip;
   final List<_DetailRow> details;
   final Widget child;
 
   const _PopoverField({
     required this.id,
+    required this.grade,
     required this.tooltip,
     required this.details,
     required this.child,
   });
 
   @override
-  Widget build(BuildContext context) => MenuAnchor(
-    menuChildren: [
-      ConstrainedBox(
-        key: Key('$id-popover'),
-        constraints: const BoxConstraints(maxWidth: 360),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: details,
+  Widget build(BuildContext context) => ForgeGraded(
+    grade: grade,
+    child: MenuAnchor(
+      menuChildren: [
+        ConstrainedBox(
+          key: Key('$id-popover'),
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: details,
+            ),
           ),
         ),
+      ],
+      builder: (context, controller, _) => InkWell(
+        key: Key(id),
+        onTap: () => controller.isOpen ? controller.close() : controller.open(),
+        child: Tooltip(message: tooltip, child: child),
       ),
-    ],
-    builder: (context, controller, _) => InkWell(
-      key: Key(id),
-      onTap: () => controller.isOpen ? controller.close() : controller.open(),
-      child: Tooltip(message: tooltip, child: child),
     ),
   );
 }
@@ -496,13 +539,20 @@ class _DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textScope = _texts();
     final theme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Text.rich(
         TextSpan(
           children: [
-            TextSpan(text: '$label: ', style: theme.labelMedium),
+            TextSpan(
+              text: textScope.text(
+                'status.detailRowText.label',
+                params: {'label': label},
+              ),
+              style: theme.labelMedium,
+            ),
             TextSpan(text: value, style: theme.bodySmall),
           ],
         ),
@@ -511,23 +561,22 @@ class _DetailRow extends StatelessWidget {
   }
 }
 
-/// One status-line text: single line, ellipsized, never wrapping.
+/// One status-line text: single line, ellipsized, never wrapping, in the
+/// line's text style.
 ///
-/// The bar is one line high — the line's own height, 24 px at least — so a
-/// field that wraps to a second line makes the bar two lines tall just as
-/// surely as a wide one overflows horizontally — and `overflow: ellipsis`
-/// alone does not prevent wrapping. Both are pinned here so no call site can
-/// forget one of them.
+/// The line is one line high — its own height, 24 px at least — so a field
+/// that wraps makes it two lines tall just as surely as a wide one overflows,
+/// and `overflow: ellipsis` alone does not prevent wrapping. Both are pinned
+/// here so no call site can forget one of them.
 class _Text extends StatelessWidget {
   final String text;
-  final TextStyle? style;
 
-  const _Text(this.text, {this.style});
+  const _Text(this.text);
 
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: style,
+    style: Theme.of(context).textTheme.labelSmall,
     maxLines: 1,
     softWrap: false,
     overflow: TextOverflow.ellipsis,

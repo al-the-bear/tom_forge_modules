@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The status bar's height is a floor (`ForgeDimensions.statusBarHeight`) that grows with the text scale; `ForgeStatusItem.flex` makes an item share the bar's width and ellipsize; the text and icons take `ForgeShellTheme.statusBarForeground` (new, optional; null keeps `onPrimary`). A bar without flexible items, with Forge's theme, looks as before (webwork 06_woneb15).
+
 - `ForgeActionItem.selected` makes an item a toggle, drawn pressed (and announced toggled) while it is on; `ForgeActionBar.scrolls` makes a row too narrow for its buttons scroll sideways instead of moving them into the overflow menu. `ForgeActionBarButton` is the bar's button, public so a host's tests can read its state. Forge's own bars are unchanged (webwork 06_woneb14).
 
 - `ForgeStatusBar` cuts items wider than the window at its right edge

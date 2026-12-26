@@ -15,6 +15,7 @@ import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'support/status_line_host.dart';
 
 const idRoot = '00000000-0000-4000-8000-0000000b2300';
 const idIntro = '00000000-0000-4000-8000-0000000b2301';
@@ -186,7 +187,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: WebworkAppScope(
         state: state,
-        child: const Scaffold(body: SafeArea(child: WebworkStatusLine())),
+        child: const Scaffold(body: SafeArea(child: StatusLineHost())),
       ),
     ));
     final a = _opened(locA);

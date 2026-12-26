@@ -64,13 +64,14 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
-    show ForgeActionBar;
+    show ForgeActionBar, ForgeStatusBar;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_llm/tom_llm.dart';
 import 'package:tom_tool_installer/tom_tool_installer.dart'
     show AgentSdkMessage, AgentSdkMessageCode;
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 import 'package:tom_webwork_structure/tom_webwork_structure.dart';
+import 'support/status_line_host.dart';
 
 // ── The sizes ──────────────────────────────────────────────────────────────
 
@@ -763,11 +764,11 @@ void main() {
       (tester, size) async {
         final state = buildState();
         addTearDown(state.dispose);
-        await tester.pumpWidget(host(state, const WebworkStatusLine()));
+        await tester.pumpWidget(host(state, const StatusLineHost()));
         populate(state);
         await tester.pump();
 
-        expect(find.byType(WebworkStatusLine), findsOneWidget);
+        expect(find.byType(ForgeStatusBar), findsOneWidget);
       },
     );
 
@@ -895,7 +896,7 @@ void main() {
       await tester.pump();
 
       final bars = <String, Finder>{
-        'status line': find.byType(WebworkStatusLine),
+        'status line': find.byType(ForgeStatusBar),
         'compact status': find.byKey(const Key('webwork-compact-status')),
         'tab row': find.byKey(const Key('webwork-tab-row')),
       };

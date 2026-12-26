@@ -1,6 +1,7 @@
 /// The shared status bar: items by alignment and priority, shown while
 /// visible, rebuilt on demand, with a progress message and items of their
-/// own.
+/// own; its height a floor that grows with the text scale, flexible items
+/// that share the width and ellipsize, its colours from the shell theme.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -157,5 +158,119 @@ void main() {
     expect(tester.takeException(), isNull);
     // Padding 8 of the bar and 4 of the item.
     expect(tester.getTopRight(find.text('R')).dx, 300 - 8 - 4);
+  });
+
+  testWidgets('FSB-6: the height is ForgeDimensions.statusBarHeight at the '
+      'normal text scale and grows with a larger one', (tester) async {
+    Future<double> heightAt(double scale) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: MaterialApp(
+            theme: forgeThemeData(Brightness.dark),
+            home: Scaffold(
+              bottomNavigationBar: ForgeStatusBar(
+                items: [ForgeStatusItem(text: _text('Ready'))],
+              ),
+            ),
+          ),
+        ),
+      );
+      final bar = tester.getSize(find.byType(ForgeStatusBar)).height;
+      final text = tester.getSize(find.text('Ready')).height;
+      expect(bar, greaterThanOrEqualTo(text), reason: 'scale $scale');
+      return bar;
+    }
+
+    expect(await heightAt(1), ForgeDimensions.statusBarHeight);
+    expect(await heightAt(3), greaterThan(ForgeDimensions.statusBarHeight));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('FSB-7: flexible items share the width by their flex and '
+      'ellipsize; the fixed items keep their width', (tester) async {
+    tester.view.physicalSize = const Size(300, 200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final long = 'a long status text ' * 6;
+    await _pump(
+      tester,
+      ForgeStatusBar(
+        items: [
+          ForgeStatusItem(text: _text(long), flex: 2, priority: 3),
+          ForgeStatusItem(text: _text('FIXED'), priority: 2),
+          ForgeStatusItem(
+            text: _text(long),
+            flex: 1,
+            priority: 1,
+            builder: (context, foreground) => Text(
+              'built $long',
+              key: const ValueKey('built'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          ForgeStatusItem(
+            text: _text('R'),
+            alignment: StatusBarAlignment.right,
+          ),
+        ],
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final flexible = tester.widget<Text>(find.text(long));
+    expect(flexible.overflow, TextOverflow.ellipsis);
+    final first = tester.getSize(find.text(long)).width;
+    final built = tester.getSize(find.byKey(const ValueKey('built'))).width;
+    expect(first, lessThan(300));
+    expect(built, lessThan(first), reason: 'flex 1 against flex 2');
+    expect(find.text('FIXED'), findsOneWidget);
+    expect(tester.getTopRight(find.text('R')).dx, 300 - 8 - 4);
+  });
+
+  testWidgets('FSB-8: the colours are the shell theme\'s; without a '
+      'foreground there the text is onPrimary', (tester) async {
+    await _pump(
+      tester,
+      ForgeStatusBar(items: [ForgeStatusItem(text: _text('Ready'))]),
+    );
+    final context = tester.element(find.byType(ForgeStatusBar));
+    final theme = Theme.of(context);
+    expect(
+      tester.widget<Text>(find.text('Ready')).style?.color,
+      theme.colorScheme.onPrimary,
+    );
+
+    const background = Color(0xFFEEEEEE);
+    const foreground = Color(0xFF111111);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: forgeThemeData(Brightness.dark).copyWith(
+          extensions: [
+            ForgeShellTheme.dark().copyWith(
+              statusBarBackground: background,
+              statusBarForeground: foreground,
+            ),
+          ],
+        ),
+        home: Scaffold(
+          bottomNavigationBar: ForgeStatusBar(
+            items: [ForgeStatusItem(text: _text('Ready'))],
+          ),
+        ),
+      ),
+    );
+    // MaterialApp animates a theme change.
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.text('Ready')).style?.color, foreground);
+    final bar = tester.widget<Container>(
+      find
+          .descendant(
+            of: find.byType(ForgeStatusBar),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    expect(bar.color, background);
   });
 }
