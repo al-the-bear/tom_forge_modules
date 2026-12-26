@@ -28,7 +28,12 @@ import '../content/attachment.dart' show webworkUiScope;
 
 // The layout types a root and its tests name beside Webwork's registry.
 export 'package:tom_area_layout/tom_area_layout.dart'
-    show TomAreaLayout, TomAreaLayoutController, TomPinnedAreaKind;
+    show
+        TomAreaLayout,
+        TomAreaLayoutController,
+        TomAreaMaximizable,
+        TomAreaMaximizeMode,
+        TomPinnedAreaKind;
 
 import 'app_state.dart';
 import '../lifecycle/continue_flow.dart' show runWebworkStartFresh;
@@ -37,11 +42,12 @@ import '../output/output_panel.dart'
     show WebworkOutputPanel, webworkOutputTabId;
 import '../scripting/scripts_panel.dart'
     show WebworkScriptsPanel, webworkScriptsTabId;
+import '../ai/ai_tab.dart' show WebworkAiTabBody, webworkAiTabId;
 import '../problems/problems_panel.dart'
     show WebworkProblemsPanel, webworkProblemsTabId;
 import '../lifecycle/restore_flow.dart';
 import '../navigation/explorer_edits.dart' show WebworkExplorerSlot;
-import 'desktop_shell.dart' show WebworkTrailDock, WebworkWelcomePane;
+import 'desktop_shell.dart' show WebworkWelcomePane;
 import 'panels/account_settings_sections.dart';
 import 'panels/boards_panel.dart';
 import 'panels/categories_panel.dart';
@@ -128,11 +134,9 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
           ),
         ],
         // D4 §2.2: the tabs are kit editors in the layout's panes; an
-        // Explorer row dropped on them opens there, the D13 §12.5 trail is
-        // docked below them.
+        // Explorer row dropped on them opens there.
         middle: TomAreaPanes(
           emptyState: (_) => const WebworkWelcomePane(),
-          below: (_, available) => WebworkTrailDock(available: available),
           drops: TomAreaDropHandler(
             accepts: (data) => _holderOf(app, data) != null,
             drop: (data, at) {
@@ -152,11 +156,12 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
           ),
         ),
         state: webworkOpenDocumentsState(app),
-        // D4 §2.11: the bottom panel's tabs; AI joins them with 06_woneb9.
+        // D4 §2.11: the bottom panel's tabs.
         bottomTabs: [
           webworkProblemsTab(app, WebworkAreaIds.documents),
           webworkOutputTab(),
           webworkScriptsTab(app),
+          webworkAiTab(app),
         ],
       ),
     ],
@@ -374,6 +379,16 @@ List<WebworkFrameAction> webworkFrameActions(WebworkAppState app) {
         Icons.play_circle_outline,
         (_, _) => layout.toggleBottomTab(webworkScriptsTabId),
         shortcut: _primary(LogicalKeyboardKey.keyT, alt: true),
+      ),
+    // Only where the root has an AI transport (D13 §12.5): the tab is absent
+    // otherwise. The trail's own open state follows the tab (ai_tab.dart).
+    if (app.aiTrail.isAvailable)
+      own(
+        'webwork.toggleAi',
+        const ForgeText.id('actions.toggleAiAction.label'),
+        Icons.auto_awesome_outlined,
+        (_, _) => layout.toggleBottomTab(webworkAiTabId),
+        shortcut: _primary(LogicalKeyboardKey.keyL, alt: true),
       ),
     // D4 §2.6: the two maximize modes of the part holding the focus.
     toggle(
@@ -610,5 +625,23 @@ TomAreaTab webworkScriptsTab(WebworkAppState app) {
       return panel.index < tab.index ? panel : tab;
     },
     builder: (_) => const WebworkScriptsPanel(),
+  );
+}
+
+/// The bottom panel's AI tab (D4 §2.11): today's AI, the D13 §12.5 trail,
+/// there only where the root has an AI transport.
+TomAreaTab webworkAiTab(WebworkAppState app) {
+  final textScope = _uiTextScope();
+  return TomAreaTab(
+    id: webworkAiTabId,
+    title: () => textScope.text('bottomPanel.aiTab.text'),
+    icon: Icons.auto_awesome_outlined,
+    available: () => app.aiTrail.isAvailable,
+    grade: () {
+      final panel = textScope.auth('bottomPanel');
+      final tab = textScope.auth('bottomPanel.aiTab');
+      return panel.index < tab.index ? panel : tab;
+    },
+    builder: (_) => WebworkAiTabBody(trail: app.aiTrail),
   );
 }

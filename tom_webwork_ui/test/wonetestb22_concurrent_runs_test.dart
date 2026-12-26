@@ -283,10 +283,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(h.app.aiTrail.isAvailable, isFalse);
-    expect(find.byKey(const Key('tom-ai-trail-panel')), findsNothing);
+    expect(find.byKey(webworkAiTabBodyKey), findsNothing);
 
     await _menu(tester, 'webwork-ai-summarize');
-    expect(find.byKey(const Key('tom-ai-trail-panel')), findsOneWidget);
+    expect(find.byKey(webworkAiTabBodyKey), findsOneWidget);
     expect(find.byKey(const Key('tom-ai-trail-dock-default')),
         findsOneWidget);
   });

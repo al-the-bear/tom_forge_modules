@@ -1,11 +1,12 @@
-/// wonetesta18 — D13 §12.5 / D4 §2.2: the AI trail view in the shell. The
+/// wonetesta18 — D13 §12.5 / D4 §2.11: the AI trail view in the shell. The
 /// view itself — its entries, tabs, filter, Copy, the header and the sessions
 /// — is `tom_ai_trail_ui`'s and tested there (`test/trail_view_test.dart`).
 ///
-/// * P1–P5 — the panel in the shell: docked below the editing area, absent
+/// * P1–P5 — the panel in the shell: the bottom panel's AI tab, absent
 ///   without trails, opened by a starting run (and not when auto-open is off),
-///   the splitter writing once per drag, the layout reset, the settings
-///   switch, and the phone's bottom sheet from the chip.
+///   kept level with the bottom panel (its tab, its command, the chip, the
+///   close button), the layout reset, the settings switch, and the phone's
+///   bottom sheet from the chip.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -142,7 +143,7 @@ void main() {
       (tester) async {
     await _shell(tester);
     expect(find.byKey(const Key('tom-ai-trail-chip')), findsNothing);
-    expect(find.byKey(const Key('tom-ai-trail-panel')), findsNothing);
+    expect(find.byKey(webworkAiTabBodyKey), findsNothing);
   });
 
   testWidgets('WONETESTA18-P2: a starting run opens the panel and writes the '
@@ -156,14 +157,14 @@ void main() {
       };
     final state = await _shell(tester, trail: c);
     expect(find.byKey(const Key('tom-ai-trail-chip')), findsOneWidget);
-    expect(find.byKey(const Key('tom-ai-trail-panel')), findsNothing);
+    expect(find.byKey(webworkAiTabBodyKey), findsNothing);
 
     _run(trails, 'default', 'r', end: false);
     await tester.pump();
-    final panel = find.byKey(const Key('tom-ai-trail-panel'));
+    final panel = find.byKey(webworkAiTabBodyKey);
     expect(panel, findsOneWidget);
     expect(writes, [(true, TomAiTrailController.defaultHeight)]);
-    // Below the editing area, the full width of the panes.
+    // In the bottom panel, below the editing area.
     final editor = tester.getRect(find.byKey(TomAreaLayout.paneKey(0)));
     final rect = tester.getRect(panel);
     expect(rect.top, greaterThanOrEqualTo(editor.bottom));
@@ -182,25 +183,50 @@ void main() {
     expect(state.aiTrail.isOpen, isFalse);
   });
 
-  testWidgets('WONETESTA18-P3: dragging the splitter resizes the panel and '
-      'writes the height once, when the drag ends [1012]', (tester) async {
+  testWidgets('WONETESTA18-P3: the trail panel is the bottom panel\'s AI '
+      'tab: a trail found open shows it at the trail\'s height, and hiding '
+      'the panel or showing another tab closes the trail [1012]',
+      (tester) async {
     final writes = <(bool, double)>[];
     final c = TomAiTrailController(trails: LlmTrails())
-      ..adopt(open: true, height: 200)
+      ..adopt(open: true, height: 260)
       ..persistPanel = (open, height) async {
         writes.add((open, height));
         return true;
       };
-    await _shell(tester, trail: c);
-    expect(tester.getSize(find.byKey(const Key('tom-ai-trail-panel'))).height,
-        200);
-    await tester.drag(
-        find.byKey(const Key('tom-ai-trail-splitter')), const Offset(0, -80));
+    final state = await _shell(tester, trail: c);
+    final layout = state.areaLayout;
+    expect(layout.isBottomShown, isTrue);
+    expect(layout.bottomTabId, webworkAiTabId);
+    expect(layout.bottomHeight, 260);
+    expect(find.byKey(webworkAiTabBodyKey), findsOneWidget);
+
+    // Another tab to front: the trail is closed, written once.
+    layout.selectBottomTab(webworkOutputTabId);
     await tester.pump();
-    expect(tester.getSize(find.byKey(const Key('tom-ai-trail-panel'))).height,
-        closeTo(280, 0.5));
-    expect(writes, hasLength(1));
-    expect(writes.single.$2, closeTo(280, 0.5));
+    expect(c.isOpen, isFalse);
+    expect(find.byKey(webworkAiTabBodyKey), findsNothing);
+    expect(writes, [(false, 260.0)]);
+
+    // The AI command shows it again, and hides the panel the second time.
+    layout.toggleBottomTab(webworkAiTabId);
+    await tester.pump();
+    expect(c.isOpen, isTrue);
+    layout.toggleBottomTab(webworkAiTabId);
+    await tester.pump();
+    expect(c.isOpen, isFalse);
+    expect(layout.isBottomShown, isFalse);
+
+    // The status-line chip opens the tab, the view's close button hides it.
+    await tester.tap(find.byKey(const Key('tom-ai-trail-chip')));
+    await tester.pump();
+    expect(layout.isBottomShown && layout.bottomTabId == webworkAiTabId,
+        isTrue);
+    await tester.tap(find.byKey(const Key('tom-ai-trail-close')));
+    await tester.pump();
+    expect(layout.isBottomShown, isFalse);
+    // One write per change of the open state.
+    expect([for (final w in writes) w.$1], [false, true, false, true, false]);
   });
 
   testWidgets('WONETESTA18-P4: the layout reset closes the panel at its '
@@ -249,7 +275,7 @@ void main() {
     _run(trails, 'default', 'a', end: false);
     _run(trails, 'chat', 'b', end: false);
     await tester.pump();
-    expect(find.byKey(const Key('tom-ai-trail-panel')), findsNothing);
+    expect(find.byKey(webworkAiTabBodyKey), findsNothing);
     expect(tester.widget<Text>(
         find.byKey(const Key('tom-ai-trail-chip-count'))).data, '2');
 

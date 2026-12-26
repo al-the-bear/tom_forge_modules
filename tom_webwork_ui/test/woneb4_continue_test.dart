@@ -24,7 +24,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tom_area_layout/tom_area_layout.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState;
 import 'package:tom_core_storage/settings.dart';

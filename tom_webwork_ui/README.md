@@ -1096,18 +1096,24 @@ this package places them, binds them and docks its runs in them.
 state and reads the AI sessions' consolidated trails (`LlmTrails` of
 `tom_llm`), which the composition root hands in; the app state binds its
 `showNotice` to the shell's notice queue. A root with no AI transport hands in none,
-and then the panel, its splitter, its status-line chip and its row in Settings
-are all absent.
+and then the AI tab, its command, its status-line chip and its row in
+Settings are all absent.
 
-- **Where it is.** On the desktop, `TomAiTrailPanel` is docked below the
-  editing area across every pane, under a splitter. On the phone the trail is a
-  bottom sheet (`showTomAiTrailSheet`). `TomAiTrailChip` in the status
-  line counts the running sessions and opens either.
-- **What it keeps.** Its open state and height are the device key
-  `aiTrailPanel`, written once a splitter drag ends and cleared by *Reset pane
-  layout*. Whether a starting run opens it is `aiTrailAutoOpen`, set under This
-  device. The root binds both writers; `adopt` takes what was read without
-  writing it back.
+- **Where it is.** On the desktop the trail view (`TomAiTrailView`) is the
+  bottom panel's AI tab (`webworkAiTab`, `WebworkAiTabBody`, D4 §2.11),
+  beside Problems, Output and Scripts, with its command `webwork.toggleAi`
+  (Primary+Alt+L). `WebworkAiTabLink` keeps the controller's open state and
+  the tab level: the chip, a docked run and auto-open show the tab, the view's
+  close button hides the bottom panel, and hiding the panel or bringing
+  another tab to front closes the trail. On the phone the trail is a bottom
+  sheet (`showTomAiTrailSheet`). `TomAiTrailChip` in the status line counts
+  the running sessions and opens either.
+- **What it keeps.** Its open state is the device key `aiTrailPanel`,
+  written on every change and cleared by *Reset pane layout*; its `height` is
+  the least the bottom panel takes when the trail opens it, so a docked run
+  has room — the tab's height is the bottom panel's. Whether a starting run
+  opens it is `aiTrailAutoOpen`, set under This device. The root binds both
+  writers; `adopt` takes what was read without writing it back.
 - **What it shows.** An All tab and one tab per session, running ones marked
   and ones whose run waits for a decision marked differently. A run started
   from the shell (`TomDockedAiRun`) is drawn in its session's tab above
@@ -1925,7 +1931,7 @@ builds (`webworkKitApi`, `WebworkAppState.kitApi`). What Webwork adds:
   (in the open document that holds it, for a reference); on a pane's left or
   right edge, in a new pane on that side (`TomAreaDropHandler`);
 - with nothing open, the welcome text (`WebworkWelcomePane`); the D13 §12.5
-  trail panel docked below the panes, across all of them (`WebworkTrailDock`);
+  trail is the bottom panel's AI tab (`webworkAiTab`);
 - a tab closed from its row asks the §4.5 question through the shell
   (`WebworkTabs.closeGuard`, `webworkMayCloseTab`): the last tab of a dirty
   document asks to save or discard, a file's host guards its own.

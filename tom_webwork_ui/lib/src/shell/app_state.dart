@@ -11,6 +11,7 @@ import '../notifications/activity_panel.dart'
 import '../notifications/notification_sources.dart';
 import '../notifications/system_notifications.dart';
 import '../problems/problem_sources.dart';
+import '../ai/ai_tab.dart' show WebworkAiTabLink;
 import '../scripting/scripts_panel.dart' show webworkScriptsTabId;
 import '../output/session_log.dart';
 import '../problems/problems_panel.dart' show WebworkProblemFilter;
@@ -764,7 +765,11 @@ class WebworkAppState extends ChangeNotifier
       (_) => problemCount.value = problems.errorsAndWarnings,
     );
     problemSources.start();
+    // D4 §2.11: the trail's panel is the bottom panel's AI tab.
+    _aiTabLink = WebworkAiTabLink(trail: this.aiTrail, layout: areaLayout);
   }
+
+  WebworkAiTabLink? _aiTabLink;
 
   // ── Notifications (D4 §2.10) ────────────────────────────────────────────
 
@@ -1764,6 +1769,7 @@ class WebworkAppState extends ChangeNotifier
   @override
   void dispose() {
     _disposed = true;
+    _aiTabLink?.dispose();
     problemSources.dispose();
     unawaited(_problemFeed?.cancel());
     problems.dispose();

@@ -500,6 +500,9 @@
       "toggleScriptsAction": {
         "label": "Show or hide Scripts"
       },
+      "toggleAiAction": {
+        "label": "Show or hide AI"
+      },
       "openLogFileAction": {
         "label": "Open log file"
       },
@@ -954,6 +957,9 @@
       },
       "scriptsTab": {
         "text": "Scripts"
+      },
+      "aiTab": {
+        "text": "AI"
       }
     },
     "problems": {
