@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-26T10:12:07.621402Z",
+  "generatedAt": "2026-12-26T16:03:05.846966Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.27.1+68.11880d7e",
-  "classCount": 1297,
+  "modelVersionLabel": "1.28.0+69.44ae269d",
+  "classCount": 1298,
   "rootCount": 15,
-  "modelHash": "ef2bd6c66dc0eb8827385710ad22a320f19ff0c0c55a5c6a128470548aefd0f8",
+  "modelHash": "292f3e31e70afa9694a58700cc6dbcd8352b2fc791e7dcae15a1e52741090db9",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -6023,16 +6023,34 @@
             {
               "name": "primaryInteractions",
               "label": "Primary Interactions — main use cases",
-              "hint": "List the main use cases the actor initiates or drives",
+              "hint": "The use cases the actor initiates, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor as its INID.primaryActor",
               "type": "String",
-              "required": false
+              "required": false,
+              "refersTo": [
+                "INEN.@sectionId"
+              ],
+              "multiple": true,
+              "inverseOf": {
+                "fields": [
+                  "INID.primaryActor"
+                ]
+              }
             },
             {
               "name": "secondaryInteractions",
               "label": "Secondary Interactions — supporting use cases",
-              "hint": "List supporting use cases the actor takes part in",
+              "hint": "The use cases the actor takes part in, comma-separated — interactions (INEN-INTE-…) by section id or headline number; each names this actor among its INID.supportingActors",
               "type": "String",
-              "required": false
+              "required": false,
+              "refersTo": [
+                "INEN.@sectionId"
+              ],
+              "multiple": true,
+              "inverseOf": {
+                "fields": [
+                  "INID.supportingActors"
+                ]
+              }
             },
             {
               "name": "interactionFrequency",
@@ -28433,7 +28451,7 @@
             {
               "name": "keyStates",
               "label": "Key States",
-              "hint": "Primary lifecycle states (e.g., Draft → Submitted → Confirmed → Closed)",
+              "hint": "The primary lifecycle states, comma-separated — values of the entity's state enum (e.g., draft, submitted, confirmed, closed)",
               "type": "String",
               "required": false
             },
@@ -100753,9 +100771,29 @@
             {
               "name": "foreignKeyLocation",
               "label": "Foreign Key Location",
-              "hint": "Where FK resides: Source | Target | JunctionTable",
+              "hint": "Where the foreign key resides: source, target or junction table",
+              "type": "ForeignKeyLocation",
+              "required": false,
+              "enumValues": [
+                "source",
+                "target",
+                "junctionTable"
+              ],
+              "enumValueDocs": {
+                "source": "On the source entity: the source holds the key of the target.",
+                "target": "On the target entity: the target holds the key of the source.",
+                "junctionTable": "In a junction table between the two (a many-to-many relationship)."
+              }
+            },
+            {
+              "name": "foreignKeyAttribute",
+              "label": "Foreign Key Attribute",
+              "hint": "The attribute holding the foreign key — a data attribute (DAATT-ATTR-…) by its section id or headline; none for a junction table",
               "type": "String",
-              "required": false
+              "required": false,
+              "refersTo": [
+                "DAATT.@sectionId"
+              ]
             },
             {
               "name": "junctionTableName",
@@ -111057,9 +111095,12 @@
             {
               "name": "externalSystem",
               "label": "External System Name",
-              "hint": "Name of the external system being integrated",
+              "hint": "The external system being integrated — a system of the external system context (EXSYCO-SYST-…) by its section id or headline",
               "type": "String",
-              "required": true
+              "required": true,
+              "refersTo": [
+                "EXSYCO.@sectionId"
+              ]
             },
             {
               "name": "externalSystemVendor",
@@ -111081,6 +111122,25 @@
               "hint": "Primary integration pattern used",
               "type": "String",
               "required": false
+            },
+            {
+              "name": "apiStyle",
+              "label": "API Style",
+              "hint": "The style the interface is called in: Tom's POST contract, REST, a standard protocol or another style",
+              "type": "ApiStyle",
+              "required": false,
+              "enumValues": [
+                "tomPost",
+                "rest",
+                "standardProtocol",
+                "other"
+              ],
+              "enumValueDocs": {
+                "tomPost": "Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,\nthe operation name the identifier, every outcome in the Result envelope.\nThe style of the application's own operations unless they say otherwise.",
+                "rest": "REST: resources addressed by paths and HTTP methods, outcomes in status\ncodes. Allowed, though not tom_core's primary choice; for the\napplication's own REST interfaces and for other systems'.",
+                "standardProtocol": "A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),\nwhose wire shape the standard fixes.",
+                "other": "Another style (a file exchange, a message queue, a proprietary\nprotocol); the interface's description says which."
+              }
             },
             {
               "name": "priority",
@@ -135708,16 +135768,33 @@
             {
               "name": "primaryActor",
               "label": "Primary Actor — who initiates",
-              "hint": "The actor with the goal who starts the interaction",
+              "hint": "The actor with the goal who starts the interaction — an actor (ACEN-ACTO-…) by its section id or headline; the actor lists this use case in its ACINSU.primaryInteractions",
               "type": "String",
-              "required": false
+              "required": false,
+              "refersTo": [
+                "ACEN.@sectionId"
+              ],
+              "inverseOf": {
+                "fields": [
+                  "ACINSU.primaryInteractions"
+                ]
+              }
             },
             {
               "name": "supportingActors",
               "label": "Supporting Actors — who else participates",
-              "hint": "Other actors or systems that contribute",
+              "hint": "The other actors that contribute, comma-separated — actors (ACEN-ACTO-…) by section id or headline; each lists this use case in its ACINSU.secondaryInteractions",
               "type": "String",
-              "required": false
+              "required": false,
+              "refersTo": [
+                "ACEN.@sectionId"
+              ],
+              "multiple": true,
+              "inverseOf": {
+                "fields": [
+                  "ACINSU.secondaryInteractions"
+                ]
+              }
             },
             {
               "name": "goalLevel",
@@ -137125,9 +137202,13 @@
             {
               "name": "useCases",
               "label": "Primary Use Cases",
-              "hint": "Main business use cases supported",
+              "hint": "The use cases the interface supports, comma-separated — interactions (INEN-INTE-…) by section id or headline number",
               "type": "String",
-              "required": false
+              "required": false,
+              "refersTo": [
+                "INEN.@sectionId"
+              ],
+              "multiple": true
             },
             {
               "name": "businessCriticality",
@@ -179108,9 +179189,12 @@
             {
               "name": "sourceEntityName",
               "label": "Source Entity",
-              "hint": "Name of the source/parent entity",
+              "hint": "The source/parent entity — an entityName in the data entity list (DAENT)",
               "type": "String",
-              "required": false
+              "required": false,
+              "refersTo": [
+                "DAENT.entityName"
+              ]
             },
             {
               "name": "sourceRole",
@@ -179122,9 +179206,12 @@
             {
               "name": "targetEntityName",
               "label": "Target Entity",
-              "hint": "Name of the target/child entity",
+              "hint": "The target/child entity — an entityName in the data entity list (DAENT)",
               "type": "String",
-              "required": false
+              "required": false,
+              "refersTo": [
+                "DAENT.entityName"
+              ]
             },
             {
               "name": "targetRole",
@@ -202671,6 +202758,95 @@
               "refersTo": [
                 "BPREN.@sectionId"
               ]
+            }
+          ]
+        }
+      ]
+    },
+    "RateLimitClassEntry": {
+      "name": "RateLimitClassEntry",
+      "sectionId": "RLCLS",
+      "doc": "A rate-limit class: the name an operation's `rateLimitClass` names, and the\nlimit the server applies to every operation of the class.",
+      "standardReferences": {
+        "standards": [
+          "ISO/IEC/IEEE 42010 — architecture description (interface contracts)"
+        ],
+        "connotation": "A rate-limit class: its name, its limit, the window it is counted in and the scope the count is kept per."
+      },
+      "annotations": [
+        {
+          "name": "StandardReferences",
+          "arguments": {
+            "standards": [
+              "ISO/IEC/IEEE 42010 — architecture description (interface contracts)"
+            ],
+            "connotation": "A rate-limit class: its name, its limit, the window it is counted in and the scope the count is kept per."
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "RLCLS"
+          }
+        },
+        {
+          "name": "CodeSpecKind",
+          "arguments": {
+            "kinds": [
+              "CodeSpecPart.serverConfiguration"
+            ],
+            "note": "CE-CF — a rate-limit class becomes an entry of the server configuration the throttling reads; the operations name it."
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "className",
+              "label": "Class Name",
+              "hint": "The name operations name in their rateLimitClass, e.g., administration",
+              "type": "String",
+              "required": true
+            },
+            {
+              "name": "limit",
+              "label": "Limit",
+              "hint": "How many calls the class allows per window, e.g., 60",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "window",
+              "label": "Window",
+              "hint": "The window the calls are counted in, e.g., 1 minute",
+              "type": "String",
+              "required": false
+            },
+            {
+              "name": "scope",
+              "label": "Scope",
+              "hint": "What the count is kept per: a user, a client, an IP address, a tenant",
+              "type": "String",
+              "required": false
             }
           ]
         }
@@ -234333,16 +234509,23 @@
             {
               "name": "dataEntities",
               "label": "Data Entities",
-              "hint": "IFM entity references displayed/edited",
+              "hint": "The data entities the screen displays or edits, comma-separated — entityNames in the data entity list (DAENT)",
               "type": "String",
-              "required": false
+              "required": false,
+              "refersTo": [
+                "DAENT.entityName"
+              ],
+              "multiple": true
             },
             {
               "name": "primaryAction",
               "label": "Primary Action",
-              "hint": "Main user action on this screen",
+              "hint": "The main user action on this screen — the operationName of the server operation it calls (SVOPE)",
               "type": "String",
-              "required": false
+              "required": false,
+              "refersTo": [
+                "SVOPE.operationName"
+              ]
             },
             {
               "name": "serverOperations",
@@ -243827,9 +244010,31 @@
             {
               "name": "rateLimitClass",
               "label": "Rate-Limit Class",
-              "hint": "The rate-limit class that throttles it",
+              "hint": "The rate-limit class that throttles it — a className of the rate-limit classes (RLCLS)",
               "type": "String",
-              "required": false
+              "required": false,
+              "refersTo": [
+                "RLCLS.className"
+              ]
+            },
+            {
+              "name": "apiStyle",
+              "label": "API Style",
+              "hint": "The style the operation is called in; empty reads as Tom's POST contract (codespecs_mapping.md §7)",
+              "type": "ApiStyle",
+              "required": false,
+              "enumValues": [
+                "tomPost",
+                "rest",
+                "standardProtocol",
+                "other"
+              ],
+              "enumValueDocs": {
+                "tomPost": "Tom's POST contract (`codespecs_mapping.md` §7): one POST per operation,\nthe operation name the identifier, every outcome in the Result envelope.\nThe style of the application's own operations unless they say otherwise.",
+                "rest": "REST: resources addressed by paths and HTTP methods, outcomes in status\ncodes. Allowed, though not tom_core's primary choice; for the\napplication's own REST interfaces and for other systems'.",
+                "standardProtocol": "A named standard protocol (OpenID Connect, SAML 2.0, SCIM, LDAP, …),\nwhose wire shape the standard fixes.",
+                "other": "Another style (a file exchange, a message queue, a proprietary\nprotocol); the interface's description says which."
+              }
             },
             {
               "name": "callers",
@@ -244242,6 +244447,58 @@
             }
           ],
           "elementType": "ProtocolFeatureEntry",
+          "elementIsComplex": true
+        },
+        {
+          "name": "rateLimitClasses",
+          "kind": "list",
+          "doc": "7.9.3. Rate-Limit Classes — the classes an operation's `rateLimitClass`\nnames, each with its limit.",
+          "help": "Add one entry per rate-limit class an operation names in its rateLimitClass. Leave empty when no operation is throttled.",
+          "sectionId": "RLCLS-CLAS-LST",
+          "sectionIdPattern": "RLCLS-CLAS-xxx",
+          "standardReferences": {
+            "standards": [
+              "ISO/IEC/IEEE 42010 — architecture description (interface contracts)"
+            ],
+            "connotation": "The rate-limit classes the server throttles its operations by."
+          },
+          "serializationOrder": 3,
+          "annotations": [
+            {
+              "name": "StandardReferences",
+              "arguments": {
+                "standards": [
+                  "ISO/IEC/IEEE 42010 — architecture description (interface contracts)"
+                ],
+                "connotation": "The rate-limit classes the server throttles its operations by."
+              }
+            },
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "RLCLS-CLAS-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "RLCLS-CLAS-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per rate-limit class an operation names in its rateLimitClass. Leave empty when no operation is throttled."
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 3
+              }
+            }
+          ],
+          "elementType": "RateLimitClassEntry",
           "elementIsComplex": true
         }
       ]
