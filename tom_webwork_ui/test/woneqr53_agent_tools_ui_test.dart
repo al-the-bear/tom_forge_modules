@@ -21,6 +21,8 @@ import 'package:tom_llm/tom_llm.dart';
 import 'support/ai_run_host.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
+import 'woneb17_typed_settings_test.dart' as w17;
+
 const idRoot = '00000000-0000-4000-8000-0000000053d0';
 const idText = '00000000-0000-4000-8000-0000000053d1';
 const idScript = '00000000-0000-4000-8000-0000000053d2';
@@ -323,8 +325,9 @@ void main() {
       expect(find.byKey(const Key('webwork-ai-summarize')), findsOneWidget);
     });
 
-    testWidgets('WONEQR53-8-B: the settings section edits both, and a run is '
+    testWidgets('WONEQR53-8-B: the agents tile edits both, and a run is '
         'minted with the default scope', (tester) async {
+      const agents = WebworkConfigurationIds.agentTools;
       final written = <WebworkAgentToolSettings>[];
       final h = _harness(
         persist: (settings) async {
@@ -333,29 +336,13 @@ void main() {
         },
       );
       addTearDown(h.app.dispose);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: WebworkAppScope(
-            state: h.app,
-            child: const Scaffold(
-              body: SingleChildScrollView(
-                child: WebworkAgentToolsSettingsSection(),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await w17.pumpTile(tester, h.app, agents);
 
-      await tester.tap(
-        find.byKey(const Key('webwork-agent-tools-allow-write')),
-      );
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, h.app, agents, 'allowWrite', false);
       expect(h.app.ai.agentToolSettings.defaultScope.allowWrite, isFalse);
       expect(h.app.ai.mintInvocation().scope.allowWrite, isFalse);
 
-      await tester.tap(find.byKey(const Key('webwork-agent-tools-enabled')));
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, h.app, agents, 'enabled', false);
       expect(h.app.ai.agentToolSettings.enabled, isFalse);
       expect(h.app.ai.canUseAgentTools, isFalse);
       expect(written.last, h.app.ai.agentToolSettings);
@@ -363,10 +350,15 @@ void main() {
         'enabled': false,
         'defaultScope': {'allowWrite': false},
       });
+      expect(
+        w17.isEditable(h.app, agents, 'allowWrite'),
+        isFalse,
+        reason: 'with the surface off, its scope has nothing to narrow',
+      );
 
       // The switch that brings the surface back stays in reach.
-      await tester.tap(find.byKey(const Key('webwork-agent-tools-enabled')));
-      await tester.pumpAndSettle();
+      expect(w17.isEditable(h.app, agents, 'enabled'), isTrue);
+      await w17.setSetting(tester, h.app, agents, 'enabled', true);
       expect(h.app.ai.canUseAgentTools, isTrue);
     });
 

@@ -660,12 +660,20 @@ class _ForgeConfigurationTileState extends State<ForgeConfigurationTile> {
           : Builder(builder: (context) => editor.builder(context, request)),
     );
     final inline = editor?.inline ?? false;
-    final labelText = Text(
-      label,
-      style: enabled
-          ? theme.textTheme.bodyMedium
-          : theme.textTheme.bodyMedium?.copyWith(color: theme.disabledColor),
-    );
+    final Widget labelText = enabled
+        ? Text(label, style: theme.textTheme.bodyMedium)
+        // A disabled setting's label is part of an inactive control: said as
+        // such to assistive technology, and drawn greyed (WCAG 1.4.3 exempts
+        // it from the contrast minimum).
+        : Semantics(
+            enabled: false,
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.disabledColor,
+              ),
+            ),
+          );
     final Widget? inlineEditor = !inline
         ? null
         : editor?.width == null

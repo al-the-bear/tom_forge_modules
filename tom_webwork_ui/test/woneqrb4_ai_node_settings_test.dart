@@ -1,11 +1,11 @@
-/// woneqrb4 — the AI settings section carries the Node.js path and shows
+/// woneqrb4 — the AI tile carries the Node.js path as a tool path and shows
 /// what discovery finds (spec_ai_integration §9 `ai.nodePath`).
 ///
 /// Unlike the workspace pin, a path is something a user can know, so the
-/// field is typeable; beside it a Discover button shows what the search would
-/// do without it, so an override is an informed one, and a Choose button
-/// opens the host's file dialog — only where the host has one. The block is
-/// absent in a build with no standalone transport: nothing would run on it.
+/// field is typeable; its detector shows what the search finds without it,
+/// so an override is an informed one, and its browse button opens the host's
+/// executable dialog — only where the host has one. The setting is absent in
+/// a build with no standalone transport: nothing would run on it.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +15,10 @@ import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_llm/tom_llm.dart';
+
+import 'woneb17_typed_settings_test.dart' as w17;
 
 /// A host that offers no commands worth running but can put up the
 /// executable dialog — the capability the Choose button turns on.
@@ -110,54 +113,43 @@ WebworkAppState _state({
   );
 }
 
-Widget _host(WebworkAppState state) => MaterialApp(
-  home: WebworkAppScope(
-    state: state,
-    child: const Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(child: WebworkAiSettingsSection()),
-      ),
-    ),
-  ),
-);
+const _aiGroup = WebworkConfigurationIds.ai;
 
-const _field = Key('webwork-settings-ai-node');
-const _pick = Key('webwork-settings-ai-node-pick');
-const _discover = Key('webwork-settings-ai-node-discover');
-const _result = Key('webwork-settings-ai-node-found');
+ForgeToolPathSetting get _node =>
+    w17.settingOf(_aiGroup, 'nodePath') as ForgeToolPathSetting;
 
 void main() {
-  group('woneqrb4 the Node.js path in the AI settings section', () {
-    testWidgets('WONEQRB4-30: the field is shown where a standalone transport '
-        'exists, and the Choose button only where the host can pick a file',
-        (tester) async {
+  group('woneqrb4 the Node.js path in the AI tile', () {
+    testWidgets('WONEQRB4-30: the path is shown where a standalone transport '
+        'exists, and browsing only where the host can pick a file', (
+      tester,
+    ) async {
       final state = _state(discoverNode: (_) async => _found);
       addTearDown(state.dispose);
-      await tester.pumpWidget(_host(state));
-      await tester.pumpAndSettle();
+      await w17.pumpTile(tester, state, _aiGroup);
 
-      expect(find.byKey(_field), findsOneWidget);
-      expect(find.byKey(_discover), findsOneWidget);
-      expect(find.byKey(_pick), findsNothing,
-          reason: 'no host capability is bound, so no button promises one');
-      expect(find.byKey(_result), findsNothing,
-          reason: 'nothing has been looked for yet');
+      expect(w17.isShown(state, _aiGroup, 'nodePath'), isTrue);
+      expect(find.text('Node.js for the AI server'), findsOneWidget);
+      expect(
+        state.configuration.groups.nodePathPicker,
+        isNull,
+        reason: 'no host capability is bound, so no button promises one',
+      );
     });
 
-    testWidgets('WONEQRB4-31: without a standalone transport the block is '
+    testWidgets('WONEQRB4-31: without a standalone transport the setting is '
         'absent, not empty', (tester) async {
       final state = _state();
       addTearDown(state.dispose);
-      await tester.pumpWidget(_host(state));
-      await tester.pumpAndSettle();
+      await w17.pumpTile(tester, state, _aiGroup);
 
-      expect(find.byKey(const Key('webwork-settings-ai')), findsOneWidget);
-      expect(find.byKey(_field), findsNothing);
-      expect(find.byKey(_discover), findsNothing);
+      expect(w17.isShown(state, _aiGroup, 'nodePath'), isFalse);
+      expect(find.text('Node.js for the AI server'), findsNothing);
+      expect(find.text('VS Code window'), findsOneWidget);
     });
 
-    testWidgets('WONEQRB4-32: a typed path is applied on submit and '
-        'persisted; a cleared field is "discover" again', (tester) async {
+    testWidgets('WONEQRB4-32: a typed path is applied and persisted; an empty '
+        'one is "discover" again', (tester) async {
       final written = <WebworkAiSettings>[];
       final state = _state(
         discoverNode: (_) async => _found,
@@ -167,33 +159,41 @@ void main() {
         },
       );
       addTearDown(state.dispose);
-      await tester.pumpWidget(_host(state));
-      await tester.pumpAndSettle();
+      await w17.pumpTile(tester, state, _aiGroup);
 
-      await tester.ensureVisible(find.byKey(_field));
-      await tester.enterText(find.byKey(_field), ' /opt/node22/bin/node ');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
+      await w17.setSetting(
+        tester,
+        state,
+        _aiGroup,
+        'nodePath',
+        ' /opt/node22/bin/node ',
+      );
 
-      expect(state.ai.settings.nodePath, '/opt/node22/bin/node',
-          reason: 'trimmed, and applied as a setting');
-      expect(written.single.nodePath, '/opt/node22/bin/node');
       expect(
-        WebworkAiSettings.decode(written.single.encode()).nodePath,
+        state.ai.settings.nodePath,
+        '/opt/node22/bin/node',
+        reason: 'trimmed, and applied as a setting',
+      );
+      expect(written.last.nodePath, '/opt/node22/bin/node');
+      expect(
+        WebworkAiSettings.decode(written.last.encode()).nodePath,
         '/opt/node22/bin/node',
         reason: 'the value has to survive the fragment, not just the object',
       );
 
-      await tester.enterText(find.byKey(_field), '');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, state, _aiGroup, 'nodePath', '');
       expect(state.ai.settings.nodePath, isNull);
-      expect(written.last.encode(), isEmpty,
-          reason: 'discover states nothing, rather than stating ""');
+      expect(
+        written.last.encode(),
+        isEmpty,
+        reason: 'discover states nothing, rather than stating ""',
+      );
     });
 
-    testWidgets('WONEQRB4-33: Discover runs the search over the settings as '
-        'typed and shows what it found', (tester) async {
+    testWidgets('WONEQRB4-33: detection runs the search without the setting, '
+        'a check runs it over the path given, and both say what they found', (
+      tester,
+    ) async {
       final asked = <String?>[];
       final state = _state(
         discoverNode: (settings) async {
@@ -202,34 +202,42 @@ void main() {
         },
       );
       addTearDown(state.dispose);
-      await tester.pumpWidget(_host(state));
-      await tester.pumpAndSettle();
+      await w17.pumpTile(tester, state, _aiGroup);
+      asked.clear();
 
-      await tester.ensureVisible(find.byKey(_discover));
-      await tester.tap(find.byKey(_discover));
-      await tester.pumpAndSettle();
-
+      final found = (await tester.runAsync(
+        () => state.configuration.values.detectToolPath(_node),
+      ))!;
       expect(asked, [null]);
-      expect(find.byKey(_result), findsOneWidget);
-      expect(find.text('Node.js found'), findsOneWidget);
-      expect(find.textContaining('v25.6.1'), findsOneWidget,
-          reason: 'the user sees which Node the app will run');
+      expect(found.single.value, _found.executable);
+      expect(found.single.level, ForgeStatusLevel.ok);
+      expect(
+        found.single.version,
+        'v25.6.1',
+        reason: 'the user sees which Node the app will run',
+      );
 
-      // Typed but not yet submitted: Discover applies the field first, so it
-      // searches for what the user is looking at.
-      await tester.enterText(find.byKey(_field), '/usr/local/bin/node');
-      await tester.tap(find.byKey(_discover));
-      await tester.pumpAndSettle();
-
+      final checked = (await tester.runAsync(
+        () => state.configuration.values.checkToolPath(
+          _node,
+          value: '/usr/local/bin/node',
+        ),
+      ))!;
       expect(asked, [null, '/usr/local/bin/node']);
-      expect(state.ai.settings.nodePath, '/usr/local/bin/node');
-      expect(find.textContaining('No Node.js 20 or newer found'), findsOneWidget);
-      expect(find.textContaining('v16.17.0, below 20'), findsOneWidget,
-          reason: 'THE POINT: the report names what was there');
+      expect(checked.level, ForgeStatusLevel.error);
+      expect(
+        webworkConfigurationTextScope().resolve(checked.message!),
+        'No Node.js 20 or later was found.',
+      );
+      expect(
+        checked.reason,
+        contains('v16.17.0, below 20'),
+        reason: 'THE POINT: the report names what was there',
+      );
     });
 
-    testWidgets('WONEQRB4-34: Choose runs the host\'s picker and the chosen '
-        'path becomes the setting', (tester) async {
+    testWidgets('WONEQRB4-34: browsing runs the host\'s picker over the panel, '
+        'and the chosen path becomes the setting', (tester) async {
       final host = _PickingHost('/opt/homebrew/bin/node');
       final written = <WebworkAiSettings>[];
       final state = _state(
@@ -241,24 +249,32 @@ void main() {
         },
       );
       addTearDown(state.dispose);
-      await tester.pumpWidget(_host(state));
-      await tester.pumpAndSettle();
+      await w17.pumpTile(tester, state, _aiGroup);
 
-      await tester.ensureVisible(find.byKey(_pick));
-      await tester.tap(find.byKey(_pick));
-      await tester.pumpAndSettle();
-
+      final pick = state.configuration.groups.nodePathPicker!;
+      final chosen = await pick(
+        const ForgePathSetting(
+          id: 'nodePath',
+          storage: ForgeSettingStorage.none(),
+          label: ForgeText.literal('node'),
+        ),
+        '',
+      );
       expect(host.picks, 1);
+      expect(chosen, '/opt/homebrew/bin/node');
+      // The editor writes what the picker answered.
+      await w17.setSetting(tester, state, _aiGroup, 'nodePath', chosen);
       expect(state.ai.settings.nodePath, '/opt/homebrew/bin/node');
-      expect(written.single.nodePath, '/opt/homebrew/bin/node');
+      expect(written.last.nodePath, '/opt/homebrew/bin/node');
       expect(
-        tester.widget<TextField>(find.byKey(_field)).controller!.text,
+        w17.valueOf(state, _aiGroup, 'nodePath'),
         '/opt/homebrew/bin/node',
-        reason: 'the field follows the picker',
       );
     });
 
-    testWidgets('WONEQRB4-35: a cancelled picker changes nothing', (tester) async {
+    testWidgets('WONEQRB4-35: a cancelled picker changes nothing', (
+      tester,
+    ) async {
       final host = _PickingHost(null);
       final state = _state(
         discoverNode: (_) async => _found,
@@ -266,23 +282,28 @@ void main() {
         settings: const WebworkAiSettings(nodePath: '/x/node'),
       );
       addTearDown(state.dispose);
-      await tester.pumpWidget(_host(state));
-      await tester.pumpAndSettle();
+      await w17.pumpTile(tester, state, _aiGroup);
 
       expect(
-        tester.widget<TextField>(find.byKey(_field)).controller!.text,
+        w17.valueOf(state, _aiGroup, 'nodePath'),
         '/x/node',
         reason: 'the stored setting is what the field starts with',
       );
-      await tester.ensureVisible(find.byKey(_pick));
-      await tester.tap(find.byKey(_pick));
-      await tester.pumpAndSettle();
+      final chosen = await state.configuration.groups.nodePathPicker!(
+        const ForgePathSetting(
+          id: 'nodePath',
+          storage: ForgeSettingStorage.none(),
+          label: ForgeText.literal('node'),
+        ),
+        '/x/node',
+      );
       expect(host.picks, 1);
+      expect(chosen, isNull);
       expect(state.ai.settings.nodePath, '/x/node');
     });
 
     test('WONEQRB4-36: a search that throws is kept as nothing found, never '
-        'as an error the panel has to catch', () async {
+        'as an error the tile has to catch', () async {
       final controller = WebworkAiController(
         discoverNode: (_) async => throw StateError('no machine'),
         settings: const WebworkAiSettings(nodePath: '/x/node'),

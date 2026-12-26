@@ -2,9 +2,10 @@
 /// C17): one description per D3 §1.2 group, each one section, so each is one
 /// tile. A group whose values are plain typed settings is described setting
 /// by setting and edited by `tom_configuration_ui`'s editors; a group whose
-/// controls it has no editor for (a list with add and forget, a key typed
-/// twice, a measured cache) is one [WebworkPanelSetting] edited by the
-/// group's own panel.
+/// controls it has no editor for (a list with add, rename and forget, a key
+/// typed twice, a token, the collaboration backends) is one
+/// [WebworkPanelSetting] edited by the group's own panel. The typed groups
+/// that have a controller behind them are in `configuration_groups.dart`.
 ///
 /// The values are kept where they are today, through the two bindings of
 /// `settings_binding.dart`: the user settings (`webwork.userSettings`, the
@@ -17,6 +18,7 @@ import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../notifications/notification_configuration.dart';
+import 'configuration_groups.dart';
 import 'panel_setting.dart';
 import 'settings_binding.dart';
 
@@ -104,6 +106,28 @@ final webworkPreferencesDescription = ForgeConfigurationDescription(
       icon: ForgeIconRef(Icons.palette_outlined.codePoint),
       order: 10,
       settings: [
+        ForgeStatusSetting(
+          id: 'state',
+          label: const ForgeText.id(
+            'configuration.webworkPreferencesPanel.stateField.label',
+          ),
+          status: 'webwork.preferences.state',
+          visibleWhen: const ForgeSettingCondition.isTrue('report.unsaved'),
+        ),
+        ForgeBoolSetting(
+          id: 'report.unsaved',
+          storage: _user(WebworkRoamingPreferences.groupName, [
+            'report',
+            'unsaved',
+          ]),
+          label: const ForgeText.id(
+            'configuration.webworkPreferencesPanel.reportUnsavedSwitch.label',
+          ),
+          visibleWhen: const ForgeSettingCondition.equals(
+            'report.unsaved',
+            'never',
+          ),
+        ),
         ForgeChoiceSetting(
           id: 'themeMode',
           storage: _user(WebworkRoamingPreferences.groupName, ['themeMode']),
@@ -164,6 +188,25 @@ final webworkIdentityDescription = ForgeConfigurationDescription(
       icon: ForgeIconRef(Icons.badge_outlined.codePoint),
       order: 10,
       settings: [
+        ForgeStatusSetting(
+          id: 'state',
+          label: const ForgeText.id(
+            'configuration.webworkIdentityPanel.stateField.label',
+          ),
+          status: 'webwork.identity.state',
+          visibleWhen: const ForgeSettingCondition.isTrue('report.unsaved'),
+        ),
+        ForgeBoolSetting(
+          id: 'report.unsaved',
+          storage: _user(webworkIdentityGroup, ['report', 'unsaved']),
+          label: const ForgeText.id(
+            'configuration.webworkIdentityPanel.reportUnsavedSwitch.label',
+          ),
+          visibleWhen: const ForgeSettingCondition.equals(
+            'report.unsaved',
+            'never',
+          ),
+        ),
         ForgeStringSetting(
           id: 'authorId',
           storage: _user(webworkIdentityGroup, ['authorId']),
@@ -206,6 +249,28 @@ final webworkAppearanceDescription = ForgeConfigurationDescription(
       icon: ForgeIconRef(Icons.palette_outlined.codePoint),
       order: 100,
       settings: [
+        ForgeStatusSetting(
+          id: 'state',
+          label: const ForgeText.id(
+            'configuration.webworkAppearancePanel.stateField.label',
+          ),
+          status: 'webwork.appearance.state',
+          visibleWhen: const ForgeSettingCondition.isTrue('report.note'),
+        ),
+        ForgeBoolSetting(
+          id: 'report.note',
+          storage: _device(WebworkDeviceDocuments.appearance, [
+            'report',
+            'note',
+          ]),
+          label: const ForgeText.id(
+            'configuration.webworkAppearancePanel.reportNoteSwitch.label',
+          ),
+          visibleWhen: const ForgeSettingCondition.equals(
+            'report.note',
+            'never',
+          ),
+        ),
         ForgeChoiceSetting(
           id: 'themeOverride',
           storage: _device(WebworkDeviceDocuments.appearance, [
@@ -263,6 +328,13 @@ final webworkFormulaDescription = ForgeConfigurationDescription(
       icon: ForgeIconRef(Icons.functions.codePoint),
       order: 105,
       settings: [
+        ForgeStatusSetting(
+          id: 'state',
+          label: const ForgeText.id(
+            'configuration.webworkFormulaPanel.stateField.label',
+          ),
+          status: 'webwork.formula.state',
+        ),
         ForgeChoiceSetting(
           id: 'backend',
           storage: _device(WebworkDeviceDocuments.formula, ['backend']),
@@ -310,19 +382,6 @@ final List<ForgeConfigurationDescription> webworkPanelDescriptions = [
     icon: Icons.folder_open_outlined.codePoint,
   ),
   _panel(
-    id: WebworkConfigurationIds.sync,
-    title: const ForgeText.id('configuration.webworkSyncPanel.title'),
-    sectionTitle: const ForgeText.id(
-      'configuration.webworkSyncPanel.syncSection.title',
-    ),
-    fieldLabel: const ForgeText.id(
-      'configuration.webworkSyncPanel.syncField.label',
-    ),
-    section: 'sync',
-    order: 40,
-    icon: Icons.sync.codePoint,
-  ),
-  _panel(
     id: WebworkConfigurationIds.collaboration,
     title: const ForgeText.id('configuration.webworkCollaborationPanel.title'),
     sectionTitle: const ForgeText.id(
@@ -334,45 +393,6 @@ final List<ForgeConfigurationDescription> webworkPanelDescriptions = [
     section: 'collaboration',
     order: 50,
     icon: Icons.forum_outlined.codePoint,
-  ),
-  _panel(
-    id: WebworkConfigurationIds.ai,
-    title: const ForgeText.id('configuration.webworkAiPanel.title'),
-    sectionTitle: const ForgeText.id(
-      'configuration.webworkAiPanel.aiSection.title',
-    ),
-    fieldLabel: const ForgeText.id(
-      'configuration.webworkAiPanel.aiField.label',
-    ),
-    section: 'ai',
-    order: 60,
-    icon: Icons.auto_awesome_outlined.codePoint,
-  ),
-  _panel(
-    id: WebworkConfigurationIds.scripting,
-    title: const ForgeText.id('configuration.webworkScriptingPanel.title'),
-    sectionTitle: const ForgeText.id(
-      'configuration.webworkScriptingPanel.scriptingSection.title',
-    ),
-    fieldLabel: const ForgeText.id(
-      'configuration.webworkScriptingPanel.scriptingField.label',
-    ),
-    section: 'scripting',
-    order: 70,
-    icon: Icons.code.codePoint,
-  ),
-  _panel(
-    id: WebworkConfigurationIds.agentTools,
-    title: const ForgeText.id('configuration.webworkAgentToolsPanel.title'),
-    sectionTitle: const ForgeText.id(
-      'configuration.webworkAgentToolsPanel.agentToolsSection.title',
-    ),
-    fieldLabel: const ForgeText.id(
-      'configuration.webworkAgentToolsPanel.agentToolsField.label',
-    ),
-    section: 'agentTools',
-    order: 80,
-    icon: Icons.smart_toy_outlined.codePoint,
   ),
   _panel(
     id: WebworkConfigurationIds.keys,
@@ -388,19 +408,6 @@ final List<ForgeConfigurationDescription> webworkPanelDescriptions = [
     icon: Icons.key_outlined.codePoint,
   ),
   _panel(
-    id: WebworkConfigurationIds.cache,
-    title: const ForgeText.id('configuration.webworkCachePanel.title'),
-    sectionTitle: const ForgeText.id(
-      'configuration.webworkCachePanel.cacheSection.title',
-    ),
-    fieldLabel: const ForgeText.id(
-      'configuration.webworkCachePanel.cacheField.label',
-    ),
-    section: 'cache',
-    order: 110,
-    icon: Icons.storage_outlined.codePoint,
-  ),
-  _panel(
     id: WebworkConfigurationIds.deviceLocations,
     title: const ForgeText.id(
       'configuration.webworkDeviceLocationsPanel.title',
@@ -414,45 +421,6 @@ final List<ForgeConfigurationDescription> webworkPanelDescriptions = [
     section: 'deviceLocations',
     order: 120,
     icon: Icons.folder_outlined.codePoint,
-  ),
-  _panel(
-    id: WebworkConfigurationIds.layout,
-    title: const ForgeText.id('configuration.webworkLayoutPanel.title'),
-    sectionTitle: const ForgeText.id(
-      'configuration.webworkLayoutPanel.layoutSection.title',
-    ),
-    fieldLabel: const ForgeText.id(
-      'configuration.webworkLayoutPanel.layoutField.label',
-    ),
-    section: 'layout',
-    order: 130,
-    icon: Icons.dashboard_outlined.codePoint,
-  ),
-  _panel(
-    id: WebworkConfigurationIds.aiTrail,
-    title: const ForgeText.id('configuration.webworkAiTrailPanel.title'),
-    sectionTitle: const ForgeText.id(
-      'configuration.webworkAiTrailPanel.aiTrailSection.title',
-    ),
-    fieldLabel: const ForgeText.id(
-      'configuration.webworkAiTrailPanel.aiTrailField.label',
-    ),
-    section: 'aiTrail',
-    order: 140,
-    icon: Icons.timeline.codePoint,
-  ),
-  _panel(
-    id: WebworkConfigurationIds.logs,
-    title: const ForgeText.id('configuration.webworkLogsPanel.title'),
-    sectionTitle: const ForgeText.id(
-      'configuration.webworkLogsPanel.logsSection.title',
-    ),
-    fieldLabel: const ForgeText.id(
-      'configuration.webworkLogsPanel.logsField.label',
-    ),
-    section: 'logs',
-    order: 150,
-    icon: Icons.article_outlined.codePoint,
   ),
   _panel(
     id: WebworkConfigurationIds.tokens,
@@ -476,6 +444,14 @@ List<ForgeConfigurationDescription> get webworkConfigurationDescriptions => [
   webworkIdentityDescription,
   webworkAppearanceDescription,
   webworkFormulaDescription,
+  webworkSyncDescription,
+  webworkAiDescription,
+  webworkScriptingDescription,
+  webworkAgentToolsDescription,
+  webworkCacheDescription,
+  webworkLayoutDescription,
+  webworkAiTrailDescription,
+  webworkLogsDescription,
   ...webworkPanelDescriptions,
 ];
 

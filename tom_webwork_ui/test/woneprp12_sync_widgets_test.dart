@@ -26,6 +26,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'woneb17_typed_settings_test.dart' as w17;
 
 const idRoot = '00000000-0000-4000-8000-000000000001';
 const idIntro = '00000000-0000-4000-8000-000000000002';
@@ -206,6 +207,7 @@ WebworkAppState buildState({
   bool syncing = true,
   bool keyBlocked = false,
   Future<bool> Function(WebworkSyncSettings)? persistSettings,
+  WebworkFormulaBackendChoice? formulaBackend,
 }) {
   // Held by name: the controller is typed on the kdbx-free port, and the
   // storage double and the codec below need the KDBX binding itself.
@@ -230,6 +232,7 @@ WebworkAppState buildState({
       backends: const [TomLocalFileSystemStorage()],
     ),
     keys: keys,
+    formulaBackend: formulaBackend,
     sync: syncing
         ? WebworkSyncController(
             scheduler: TomSyncScheduler(),
@@ -853,21 +856,26 @@ void main() {
   });
 
   // ─────────────────────────────────────────────────────────────────────────
-  group('G the D3 §1.2 sync settings panel', () {
+  group('G the D3 §1.2 sync settings tile', () {
+    const sync = WebworkConfigurationIds.sync;
+
     testWidgets('W12-62: a workspace with no target says so instead of '
         'offering dead controls', (tester) async {
       final state = buildState(syncing: false);
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
+      await w17.pumpTile(tester, state, sync);
 
       expect(
-        find.byKey(const Key('webwork-settings-sync-unavailable')),
-        findsOneWidget,
+        w17.said(await w17.stateOf(tester, state, sync)),
+        'This workspace has no sync target.',
       );
-      expect(find.byKey(const Key('webwork-settings-sync')), findsNothing);
+      for (final id in ['enabled', 'pollInterval', 'targets', 'directions']) {
+        expect(w17.isShown(state, sync, id), isFalse, reason: id);
+      }
+      expect(find.text('Sync in the background'), findsNothing);
     });
 
-    testWidgets('W12-63: toggling the switch applies and persists', (
+    testWidgets('W12-63: turning the switch off applies and persists', (
       tester,
     ) async {
       final written = <WebworkSyncSettings>[];
@@ -878,17 +886,16 @@ void main() {
         },
       );
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
+      await w17.pumpTile(tester, state, sync);
+      expect(w17.isShown(state, sync, 'enabled'), isTrue);
 
-      await tester.tap(find.byKey(const Key('webwork-settings-sync-enabled')));
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, state, sync, 'enabled', false);
 
       expect(state.sync.settings.enabled, isFalse);
       expect(written.single.enabled, isFalse);
-      expect(
-        find.byKey(const Key('webwork-settings-sync-unsaved')),
-        findsNothing,
-      );
+      final said = w17.said(await w17.stateOf(tester, state, sync));
+      expect(said, contains('Manual "Sync now" only.'));
+      expect(said, isNot(contains('Applied, but not saved')));
     });
 
     testWidgets('W12-64: a refused write is reported, not swallowed', (
@@ -899,10 +906,9 @@ void main() {
       // is a different promise from a saved one and the user gets to know.
       final state = buildState(persistSettings: (_) async => false);
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
+      await w17.pumpTile(tester, state, sync);
 
-      await tester.tap(find.byKey(const Key('webwork-settings-sync-enabled')));
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, state, sync, 'enabled', false);
 
       expect(
         state.sync.settings.enabled,
@@ -910,8 +916,8 @@ void main() {
         reason: 'the change is in effect even though it was not stored',
       );
       expect(
-        find.byKey(const Key('webwork-settings-sync-unsaved')),
-        findsOneWidget,
+        w17.said(await w17.stateOf(tester, state, sync)),
+        contains('Applied, but not saved'),
       );
     });
 
@@ -919,14 +925,9 @@ void main() {
         'clamp is visible', (tester) async {
       final state = buildState();
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
+      await w17.pumpTile(tester, state, sync);
 
-      await tester.enterText(
-        find.byKey(const Key('webwork-settings-sync-poll')),
-        '5',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, state, sync, 'pollInterval', 5);
 
       expect(
         state.sync.settings.pollInterval,
@@ -936,61 +937,46 @@ void main() {
         state.sync.settings.requestedPollInterval,
         const Duration(seconds: 5),
       );
-      expect(find.textContaining('floor'), findsOneWidget);
+      expect(
+        w17.said(await w17.stateOf(tester, state, sync)),
+        contains('Below the 60 s floor: polling every 60 s.'),
+      );
     });
 
-    testWidgets('W12-66: targets round-trip as a comma-separated list', (
+    testWidgets('W12-66: targets are a list of locator prefixes', (
       tester,
     ) async {
       final state = buildState();
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
+      await w17.pumpTile(tester, state, sync);
 
-      await tester.enterText(
-        find.byKey(const Key('webwork-settings-sync-targets')),
-        'github:/work , github:/personal',
-      );
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, state, sync, 'targets', [
+        'github:/work',
+        ' github:/personal ',
+      ]);
 
       expect(state.sync.settings.targets, {'github:/work', 'github:/personal'});
     });
 
-    testWidgets('W12-67: direction is offered per open document only', (
-      tester,
-    ) async {
+    testWidgets('W12-67: a direction per document reaches its engine; both '
+        'ways is no entry', (tester) async {
       final state = buildState();
       addTearDown(state.dispose);
-      await tester.pumpWidget(hostWidget(state, const WebworkConfigurationPanel()));
       state.workspace.openDocument(opened(locA));
-      await tester.pump();
+      await w17.pumpTile(tester, state, sync);
 
-      expect(
-        find.byKey(const Key('webwork-settings-sync-direction-$locA')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('webwork-settings-sync-direction-$locB')),
-        findsNothing,
-      );
-
-      final dropdown = find.descendant(
-        of: find.byKey(const Key('webwork-settings-sync-direction-$locA')),
-        matching: find.byType(DropdownButton<TomSyncDirection>),
-      );
-      // Below the Keys section on a build that opens encrypted documents.
-      await tester.ensureVisible(dropdown);
-      await tester.pumpAndSettle();
-      await tester.tap(dropdown);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Receive only').last);
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, state, sync, 'directions', {
+        locA: 'pullOnly',
+        locB: 'twoWay',
+      });
 
       expect(state.sync.settings.directionFor(locA), TomSyncDirection.pullOnly);
+      expect(state.sync.settings.directions.keys, [locA]);
       expect(
         state.sync.scheduler!.engineFor(locA)!.direction,
         TomSyncDirection.pullOnly,
       );
+      expect(w17.valueOf(state, sync, 'directions'), {locA: 'pullOnly'});
     });
   });
 

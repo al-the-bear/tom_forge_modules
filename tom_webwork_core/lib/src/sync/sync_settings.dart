@@ -128,6 +128,10 @@ class WebworkSyncSettings implements TomSyncPolicy {
   bool syncsLocator(String locator) =>
       targets.isEmpty || targets.any(locator.startsWith);
 
+  /// The documents that sync in one direction only, by locator; a document
+  /// not listed syncs both ways.
+  Map<String, TomSyncDirection> get directions => _directions;
+
   @override
   TomSyncDirection directionFor(String locator) =>
       _directions[locator] ?? TomSyncDirection.twoWay;

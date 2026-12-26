@@ -18,6 +18,8 @@ import 'package:tom_llm/tom_llm.dart';
 import 'support/ai_run_host.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
+import 'woneb17_typed_settings_test.dart' as w17;
+
 const idRoot = '00000000-0000-4000-8000-0000000056d0';
 const idText = '00000000-0000-4000-8000-0000000056d1';
 const idTodo = '00000000-0000-4000-8000-0000000056d2';
@@ -154,45 +156,26 @@ void main() {
   });
 
   group('WONEQR56-6-U agentTools.defaultScope.allowedTypes in the shell', () {
-    Future<void> mountSettings(WidgetTester tester, WebworkAppState app) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: WebworkAppScope(
-            state: app,
-            child: const Scaffold(
-              body: SingleChildScrollView(
-                child: WebworkAgentToolsSettingsSection(),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-    }
+    const agents = WebworkConfigurationIds.agentTools;
 
-    FilterChip chip(WidgetTester tester, WebworkBodyKind type) =>
-        tester.widget<FilterChip>(
-          find.byKey(Key('webwork-agent-scope-type-${type.name}')),
-        );
-
-    testWidgets('WONEQR56-6-U-A: one chip per nameable type; unticking narrows '
-        'the default scope, ticking every kind lifts the restriction', (
-      tester,
-    ) async {
+    testWidgets('WONEQR56-6-U-A: one choice per nameable type; leaving one '
+        'out narrows the default scope, naming every kind lifts the '
+        'restriction', (tester) async {
       final h = _harness();
       addTearDown(h.app.dispose);
-      await mountSettings(tester, h.app);
+      await w17.pumpTile(tester, h.app, agents);
 
-      for (final type in WebworkAgentDefaultScope.nameableTypes) {
-        expect(chip(tester, type).selected, isTrue, reason: type.name);
-      }
-      expect(
-        find.byKey(const Key('webwork-agent-scope-type-password')),
-        findsNothing,
-      );
+      final every = [
+        for (final type in WebworkAgentDefaultScope.nameableTypes) type.name,
+      ];
+      expect(w17.valueOf(h.app, agents, 'allowedTypes'), every);
+      expect(every, isNot(contains('password')));
+      expect(w17.isStored(h.app, agents, 'allowedTypes'), isFalse);
 
-      await tester.tap(find.byKey(const Key('webwork-agent-scope-type-list')));
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, h.app, agents, 'allowedTypes', [
+        for (final name in every)
+          if (name != 'list') name,
+      ]);
       final narrowed = h.app.ai.agentToolSettings.defaultScope.allowedTypes!;
       expect(narrowed, isNot(contains(WebworkBodyKind.list)));
       expect(narrowed, contains(WebworkBodyKind.richtext));
@@ -200,10 +183,12 @@ void main() {
         webworkScopeTypesOf(h.app.ai.mintInvocation().scope),
         isNot(contains(WebworkBodyKind.list)),
       );
-      expect(chip(tester, WebworkBodyKind.list).selected, isFalse);
+      expect(
+        w17.valueOf(h.app, agents, 'allowedTypes'),
+        isNot(contains('list')),
+      );
 
-      await tester.tap(find.byKey(const Key('webwork-agent-scope-type-list')));
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, h.app, agents, 'allowedTypes', every);
       expect(h.app.ai.agentToolSettings.defaultScope.allowedTypes, isNull);
       expect(
         webworkScopeCoversWholeHandle(h.app.ai.mintInvocation().scope),
@@ -211,7 +196,7 @@ void main() {
       );
     });
 
-    testWidgets('WONEQR56-6-U-B: the last kind left cannot be unticked', (
+    testWidgets('WONEQR56-6-U-B: the last kind left cannot be taken away', (
       tester,
     ) async {
       final h = _harness(
@@ -222,10 +207,19 @@ void main() {
         ),
       );
       addTearDown(h.app.dispose);
-      await mountSettings(tester, h.app);
-      expect(chip(tester, WebworkBodyKind.richtext).selected, isTrue);
-      expect(chip(tester, WebworkBodyKind.richtext).onSelected, isNull);
-      expect(chip(tester, WebworkBodyKind.list).onSelected, isNotNull);
+      await w17.pumpTile(tester, h.app, agents);
+      expect(w17.valueOf(h.app, agents, 'allowedTypes'), ['richtext']);
+
+      await w17.setSetting(tester, h.app, agents, 'allowedTypes', const []);
+
+      expect(h.app.ai.agentToolSettings.defaultScope.allowedTypes, {
+        WebworkBodyKind.richtext,
+      });
+      expect(w17.valueOf(h.app, agents, 'allowedTypes'), ['richtext']);
+      expect(
+        w17.said(await w17.stateOf(tester, h.app, agents)),
+        contains('at least one kind of section must stay open to agents'),
+      );
     });
 
     testWidgets('WONEQR56-6-U-C: a narrowed default scope reaches the run — a '

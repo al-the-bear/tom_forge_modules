@@ -47,6 +47,8 @@ import 'package:tom_llm/tom_llm.dart';
 import 'support/ai_run_host.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'woneb17_typed_settings_test.dart' as w17;
+
 const idRoot = '00000000-0000-4000-8000-000000000001';
 const idText = '00000000-0000-4000-8000-000000000002';
 const idPassword = '00000000-0000-4000-8000-000000000003';
@@ -221,18 +223,6 @@ Widget _shellHost(WebworkAppState state) => MaterialApp(
       home: WebworkAppScope(
         state: state,
         child: const Scaffold(body: SafeArea(child: WebworkShell())),
-      ),
-    );
-
-/// Hosts the settings panel, for the group's own controls.
-Widget _settingsHost(WebworkAppState app) => MaterialApp(
-      home: WebworkAppScope(
-        state: app,
-        child: const Scaffold(
-          body: SafeArea(
-            child: SingleChildScrollView(child: WebworkAiSettingsSection()),
-          ),
-        ),
       ),
     );
 
@@ -673,11 +663,10 @@ void main() {
         written.add(settings);
         return true;
       });
-      await tester.pumpWidget(_settingsHost(h.app));
-      await tester.pumpAndSettle();
+      await w17.pumpTile(tester, h.app, WebworkConfigurationIds.ai);
 
-      await tester.tap(find.byKey(const Key('webwork-settings-ai-enabled')));
-      await tester.pumpAndSettle();
+      await w17.setSetting(
+          tester, h.app, WebworkConfigurationIds.ai, 'enabled', false);
 
       expect(h.app.ai.settings.enabled, isFalse);
       expect(written.single.enabled, isFalse);
@@ -708,8 +697,8 @@ void main() {
     });
 
     testWidgets(
-        'D109-U2: the settings switch for an open document\'s folder writes '
-        'the rule, and switching it back removes the rule [0930]',
+        'D109-U2: a folder rule written in the AI tile reaches the settings, '
+        'and removing it leaves no rule [0930]',
         (tester) async {
       final written = <WebworkAiSettings>[];
       final h = _harness(persistAi: (settings) async {
@@ -717,22 +706,18 @@ void main() {
         return true;
       });
       h.app.tabs.openSection(locator: locator, sectionId: idText);
-      await tester.pumpWidget(_settingsHost(h.app));
-      await tester.pumpAndSettle();
+      await w17.pumpTile(tester, h.app, WebworkConfigurationIds.ai);
 
-      final folder = find.byKey(const Key('webwork-settings-ai-folder-/docs'));
-      await tester.ensureVisible(folder);
-      await tester.pumpAndSettle();
-      await tester.tap(folder);
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, h.app, WebworkConfigurationIds.ai,
+          'folders', {'/docs': 'off'});
       expect(h.app.ai.settings.folderEnabled, {'/docs': false});
       expect(
           WebworkAiSettings.decode(written.last.encode()).folderEnabled,
           {'/docs': false},
           reason: 'it has to survive the fragment');
 
-      await tester.tap(folder);
-      await tester.pumpAndSettle();
+      await w17.setSetting(
+          tester, h.app, WebworkConfigurationIds.ai, 'folders', const {});
       expect(h.app.ai.settings.folderEnabled, isEmpty,
           reason: 'back to what the container says: no rule, not a '
               'restatement of it');

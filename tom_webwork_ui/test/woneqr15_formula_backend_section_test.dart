@@ -14,6 +14,8 @@ import 'package:tom_forge_core/tom_forge_core.dart' show ForgeSetting;
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
+import 'woneb17_typed_settings_test.dart' as w17;
+
 class _Choice implements WebworkFormulaBackendChoice {
   @override
   String active = 'native';
@@ -67,7 +69,7 @@ final _tile = find.byKey(
 ForgeSetting<Object> get _backend => webworkConfigurationDescriptions
     .singleWhere((d) => d.id == WebworkConfigurationIds.formula)
     .settings
-    .single;
+    .singleWhere((setting) => setting.id == 'backend');
 
 Future<void> _reveal(WidgetTester tester) async {
   for (var i = 0; i < 20 && _tile.evaluate().isEmpty; i++) {
@@ -113,7 +115,15 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(choice.selected, 'd4rt');
-    // The session keeps evaluating with what it started with.
+    // The session keeps evaluating with what it started with, and says so.
     expect(choice.active, 'native');
+    final said = w17.said(
+      await w17.stateOf(tester, state, WebworkConfigurationIds.formula),
+    );
+    expect(said, contains('This session evaluates with Native (default).'));
+    expect(
+      said,
+      contains('The next start evaluates with D4rt interpreter (diagnostic).'),
+    );
   });
 }

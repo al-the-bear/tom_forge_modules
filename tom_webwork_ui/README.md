@@ -307,8 +307,8 @@ more than one document at once:
   calls `author` a "free string — a display name, or the GitHub login", and the
   second half settles it: the Issues backend stamps `gh.user.login`, a stable
   handle, so stamping a renameable display name locally would make one person
-  two authors depending on which backend a folder used. The settings panel's
-  `identity` section is the only place either field is set and the only consumer
+  two authors depending on which backend a folder used. The Account area's
+  `identity` tile is the only place either field is set and the only consumer
   of `displayName`, **by decision** (D3 §1.2): every annotation shows its
   author's id, the user's own included, since Webwork can resolve its own
   display name and nobody else's and a list naming one author and numbering
@@ -810,13 +810,14 @@ more than one document at once:
   is in flight.
 - **Diagnostics (D3 §7.1)** — `WebworkDiagnosticsLog`, a port saying where
   this build's rolling log is, whether it stopped and at what level it keeps
-  lines, with a request to reveal it and one to set the level. The Settings
-  area's Diagnostics section offers the level (`info` by default, `debug` for
-  troubleshooting); a level applies at once, and the section says when it could
-  not also be recorded for the next start. Null when the build keeps none, which is the
-  browser's truthful answer — a rolling file is not a thing a tab has — and the
-  Settings area's Diagnostics section is then **absent** rather than offering
-  to reveal a file that cannot exist. Deliberately not a member of
+  lines, with a request to reveal it and one to set the level. The
+  Configuration area's Log tile offers the level (`info` by default, `debug`
+  for troubleshooting); a level applies at once, and the tile's state line
+  says where the log is written, that it stopped, or that a level could not
+  also be recorded for the next start. Null when the build keeps none, which
+  is the browser's truthful answer — a rolling file is not a thing a tab has —
+  and the Log tile is then **absent** rather than offering to reveal a file
+  that cannot exist. Deliberately not a member of
   `WebworkShellActions`: everything there is a command the chrome invokes with
   a `BuildContext`, and folding this in would have meant every widget-test fake
   implementing three members about a log it has nothing to do with, since
@@ -917,59 +918,59 @@ more than one document at once:
 Settings reach the shell through a **callback**, not a store the shell owns,
 because D3 §1.1 makes the settings location a deployment decision.
 
-The settings **panel** is an open registry on the same terms the settings
-container is (seam S23): a group's section is the only place in the shell that
-knows the group exists, so adding a group is adding a widget to one list and
-never an edit to the panel's plumbing. Wave 1 ships five — `identity`,
-`preferences`, `sync`, `collaboration` and `ai`.
+The Configuration area is an open registry on the same terms the settings
+container is (seam S23): a group is one configuration description with its
+adapter, so adding a group is adding a description and an adapter, never an
+edit to the panel's plumbing.
 
-The `sync` section carries a collapsed **rate-limit backoff** block — the
-throttle and block waits and their spread, used when GitHub refuses without
-saying for how long. It is exposed rather than left to the settings file because
-that file is an encrypted KDBX container nobody hand-edits, so "file-only" would
-mean "unreachable" for exactly the person who needs it. The control guards
-itself instead: it says in words that shorter waits usually earn longer blocks,
-refuses a block wait shorter than the throttle wait with the reason, and offers
-the measured defaults as one button.
+The `sync` tile carries a collapsed **rate-limit backoff** group — the throttle
+and block waits and their spread, used when GitHub refuses without saying for
+how long. It is exposed rather than left to the settings file because that file
+is an encrypted KDBX container nobody hand-edits, so "file-only" would mean
+"unreachable" for exactly the person who needs it. The group guards itself
+instead: its help says that shorter waits usually earn longer blocks, a block
+wait shorter than the throttle wait is refused with the reason in the tile's
+state line, and each value's reset brings back its measured default. Without a
+sync target the tile's controls are absent and its state line says so.
 
-Before a target is synced the section says what syncing a **plaintext
-bundle** means (D28 §10): "anyone who can read the repository can read it".
-Sync encrypts nothing, so the sentence is shown for the bundle forms and never
-for a `.webwork.kdbx` container, whose stored bytes are ciphertext — on each
-open document's row, and live under the targets field while a target is typed,
-so it is on screen before the target is submitted. A target that is a bare
-prefix names no document form and gets no sentence, since nothing true can be
-said about it (`webworkIsPlaintextSyncTarget`, `webworkPlaintextSyncStatement`).
+The sync tile's state line says what syncing a **plaintext bundle** means (D28
+§10): "anyone who can read the repository can read it". Sync encrypts nothing,
+so the sentence is said before any plaintext bundle is enabled, then for every
+open plaintext document that syncs and every plaintext target — never for a
+`.webwork.kdbx` container, whose stored bytes are ciphertext. A target that is a
+bare prefix names no document form and gets no sentence, since nothing true can
+be said about it (`webworkIsPlaintextSyncTarget`).
 
-The `preferences` section is the one group that writes through **no feature
-controller**. Every other section reaches the controller that *uses* the value;
+The `preferences` group is the one that writes through **no feature
+controller**. Every other group reaches the controller that *uses* the value;
 this group's consumer is the composition **root**, which applies the theme to
 the `MaterialApp` above the shell. `WebworkPreferencesController` is therefore a
 meeting point rather than a home for behaviour: the root adopts what it read and
-listens for changes, the section applies what the user chose. Both halves of
-that split matter — `adopt` never writes, because hydrating through the
-persisting path would author a settings revision on every launch (and on a
-shared location, a conflict) for a user who never opened the panel; and `apply`
-keeps the value even when the write is refused, because a theme the user just
-picked should change the screen whether or not there is anywhere to remember it.
-The theme applies on selection rather than on an Apply press, a theme's effect
-being its own feedback, while the categories field keeps a button — a half-typed
-list is not a thing to commit per keystroke — and is echoed back canonicalized,
-since D1 §5.1 treats those as a set and showing the typed order would teach the
-user that the order is information.
+listens for changes, the tile applies what the user chose. Both halves of that
+split matter — `adopt` never writes, because hydrating through the persisting
+path would author a settings revision on every launch (and on a shared
+location, a conflict) for a user who never opened the panel; and `apply` keeps
+the value even when the write is refused, because a theme the user just picked
+should change the screen whether or not there is anywhere to remember it. The
+categories are a list read back canonicalized, since D1 §5.1 treats them as a
+set and showing the typed order would teach the user that the order is
+information.
 
-The `ai` section is also the case that shows what *absence* is for. It needs a
+The `ai` tile is also the case that shows what *absence* is for. It needs a
 hosted transport to discover VS Code windows for, so a build without one — the
-browser root — shows **no section at all** rather than a picker that could never
-act. What it offers is the identities currently answering, never a typed name,
-because a window reports the basename of its open `.code-workspace` without the
-extension and that is routinely not the folder name a user would guess. A pin
-whose workspace is not answering right now is **kept and named as stale**:
-settings are edited with the editor closed as a matter of course, and erasing a
-correct configuration for being momentarily unverifiable is worse than the
-tidiness — the failure would otherwise arrive later as `unreachable`, which
-reads as "the editor is not running". Two windows on one workspace contribute
-**one** row, since a pin selects a workspace and cannot tell them apart.
+browser root — shows **no tile at all** rather than a picker that could never
+act. Its window is a choice of the identities currently answering, never a
+typed name, because a window reports the basename of its open
+`.code-workspace` without the extension and that is routinely not the folder
+name a user would guess; the windows are looked for on request
+(*Look for VS Code windows*), since a scan probes local ports. A pin whose
+workspace is not answering right now is **kept and named as stale**: settings are edited with the editor closed
+as a matter of course, and erasing a correct configuration for being
+momentarily unverifiable is worse than the tidiness — the failure would
+otherwise arrive later as `unreachable`, which reads as "the editor is not
+running". Two windows on one workspace contribute **one** choice naming both
+ports, since a pin selects a workspace and cannot tell them apart. The Node.js
+path is a tool path whose detector runs the search with and without it.
 
 ## The Configuration and Account areas (D4 §2.1, §5, W15)
 
@@ -1008,14 +1009,32 @@ where it was before and takes effect the same way. `WebworkConfigurationModule`
 registers the descriptions and the bindings with the kit
 (`ForgeConfigurationDescriptionsExtra`, `ForgeConfigurationBindingsExtra`).
 
-Preferences, Notifications, Identity, Appearance and Formula evaluation are
-**typed settings** edited by `tom_configuration_ui`'s editors. The groups whose
-controls it has no editor for — a list with add, rename and forget, a key typed
-twice, a measured cache, a discovered AI window — are one
-`WebworkPanelSetting` (kind `webwork.panel`) whose editor is the group's own
-section widget (`webworkConfigurationPanels`); inside a tile a section's own
-heading steps aside (`WebworkSettingsInTile`), the tile naming the group. A
-group with nothing to configure on this build has no tile
+Preferences, Notifications, Identity, Appearance, Formula evaluation, Sync,
+AI, Scripting, Agents, Cache, Layout, AI trail and Log are **typed settings**
+edited by `tom_configuration_ui`'s editors. The adapters of the groups with a
+feature controller behind them, the actions (view the audit trail, reveal the
+log, empty the cache, reset the layout), the AI window choices, the Node.js
+detector and each group's **state line** are `WebworkConfigurationGroups`
+(`configuration_group_wiring.dart`), the descriptions
+`configuration_groups.dart`. A group's document holds only what differs from
+its defaults, so a value left alone has nothing to reset. The state line says
+what the group is doing (polling every N s, where the log is written, what the
+cache holds) and "Applied, but not saved" after a write that did not land; for
+Preferences, Identity and Notifications it is shown only then, for Appearance
+it is the override badge naming the synced theme, for Formula evaluation the
+backend of this session and of the next start. A value an adapter cannot take
+is refused, the reason in the state line, and the tile reads back the value in
+force. A setting this build has nothing behind is hidden through a fact the
+adapter reports (`available.<x>`): the budgets without a script host, the
+Node.js path without a standalone transport, the trail directory where the
+root cannot move it; a capability a profile lacks is shown disabled with the
+reason. The groups whose controls `tom_configuration_ui` has no editor for — a
+list with add, rename and forget, a key typed twice, a token, the
+collaboration backends with their migration — are one `WebworkPanelSetting`
+(kind `webwork.panel`) whose editor is the group's own section widget
+(`webworkConfigurationPanels`); inside a tile a section's own heading steps
+aside (`WebworkSettingsInTile`), the tile naming the group. A group with
+nothing to configure on this build has no tile
 (`WebworkConfiguration.isAvailable`). The labels and help texts are entries of
 `tom_webwork_ui_en.json` under `configuration.<element>Panel`; every
 description, section and setting is a declared element
@@ -1049,19 +1068,20 @@ Either default and any per-file key can be removed. No token or key value is
 ever displayed. Keys is absent on a build with no KDBX codec, Tokens without a
 keeper, Locations on a host that keeps none.
 
-The **layout reset** is `WebworkLayoutPersistence.reset()`: the live
-arrangement goes back to the defaults (`WebworkWorkspaceController.resetLayout`
-— one pane keeping every tab, nothing closed) and the root's `clear` removes
-the four layout keys from the device file.
+The **layout reset** is the Layout tile's action over
+`WebworkLayoutPersistence.reset()`: the live arrangement goes back to the
+defaults (`WebworkWorkspaceController.resetLayout` — one pane keeping every
+tab, nothing closed) and the root's `clear` removes the four layout keys from
+the device file; the action's result says which of the two happened.
 
-The **cache** section (`WebworkCacheSettingsSection`) is device settings, like
-the diagnostics one, and shows where the cache is kept when the root names it
-(`WebworkCacheController.location`): the D3 §3.1 limit in MiB, the D3 §3.2 "Encrypt cached
-files" switch, what the cache holds now, and a button that empties it. It
-reads and writes through `WebworkCacheController`, whose `persist`, `clear` and
-`heldBytes` callbacks the composition root binds — the cache's medium, its key
-and the device file are the root's. It is absent when `WebworkAppState.cache`
-is null, which is a build that keeps no cache on disk.
+The **cache** tile is device settings, like the log, and its state line says
+what the cache holds now and where it is kept when the root names it
+(`WebworkCacheController.location`): the D3 §3.1 limit (stored in bytes, shown
+in MiB), the D3 §3.2 "Encrypt cached files" switch, and an action that empties
+it. It reads and writes through `WebworkCacheController`, whose `persist`,
+`clear` and `heldBytes` callbacks the composition root binds — the cache's
+medium, its key and the device file are the root's. It is absent when
+`WebworkAppState.cache` is null, which is a build that keeps no cache on disk.
 
 ## Readable colours in both themes (D4 §1.2)
 
@@ -1159,9 +1179,9 @@ Settings are all absent.
   focus document, a section of the context, or — for an agent run, whose tools
   reach every open document — any open one. The request carries the answer as
   `drawsOnEncryptedDocument`, and the trail writer keeps such a run in memory.
-- **Where the files go** is shown under This device → AI trail
-  (`TomAiTrailController.directory`), which also moves them
-  (`applyDirectory`, bound by the root).
+- **Where the files go** is the state line of the AI trail tile under This
+  device (`TomAiTrailController.directory`), whose directory setting moves
+  them (`applyDirectory`, bound by the root).
 - **Sessions of the user's own** (D13 §12.8). *New session* in the tab row
   creates one beside `default` and `chat`: an internal session, or a quest
   session bound to a folder chosen from `questFolders` — the quest folders
@@ -1206,8 +1226,8 @@ report `canUseTools`, so the action is present on either.
 `WebworkAppState.audit` holds the trail for this process. A composition root
 passes in the persisted one, and the script controller appends a script's agent
 tool calls to it. Its retention follows the `agentTools` setting, however that
-setting arrived. `WebworkAuditViewer`, opened from the Agent tools section of
-the settings panel, lists the record newest first and updates live. It filters
+setting arrived. `WebworkAuditViewer`, opened by the Agents tile's *View the
+audit trail*, lists the record newest first and updates live. It filters
 by invocation, document and outcome, and shows operations, ids, reasons and
 sizes — never content, which the trail does not hold.
 
@@ -1220,21 +1240,21 @@ answer and no settings switch, because consent is per invocation.
 `WebworkAiController.mintInvocation` answers the ordinary, ungranted
 invocation, under the current budgets.
 
-The settings panel's **Scripting** section, present only when a script host is
-linked, edits the D3 §1.2 `scripting` group: one block per profile, showing its
-built-in defaults and offering only to withhold. A capability a profile lacks
-is shown disabled with the reason, and a run can be shortened but not
-lengthened. It is applied through `WebworkScriptController.applySettings`,
-effective at once, persisted by the root, and a refused write is said.
+The **Scripting** tile, present only when a script host is linked, edits the
+D3 §1.2 `scripting` group: one group per profile, showing its built-in defaults
+and offering only to withhold. A capability a profile lacks is shown disabled
+with the reason, and a run can be shortened but not lengthened. It is applied
+through `WebworkScriptController.applySettings`, effective at once, persisted
+by the root, and a refused write is said in the state line.
 
-The settings panel's **Agent tools** section edits the `agentTools` group: the
-master switch (**Let an agent work on documents**), the default scope (**Agents
-may change documents** — off mints read-only invocations — and **Kinds of
-section an agent may work on**, one chip per type a scope can name, read by D31
-gate 3; ticking every kind stores no restriction, and the last kind left cannot
-be unticked), the budgets (the
-most changes per run, and the longest run) and the audit retention, and states
-the same residual-risk sentence. The budgets appear only when a script host is
+The **Agents** tile edits the `agentTools` group: the master switch (**Let an
+agent work on documents**), the default scope (**Agents may change
+documents** — off mints read-only invocations — and **Kinds of section an
+agent may work on**, one choice per type a scope can name, read by D31 gate 3;
+naming every kind stores no restriction, and a list without any kind is
+refused), the budgets (the most changes per run, and the longest run), the
+audit retention and *View the audit trail*; its state line states the same
+residual-risk sentence. The budgets appear only when a script host is
 linked, since with nothing that can run a script a budget governs nothing; the
 rest is always there, because the switch is how the surface is turned back on.
 
@@ -1308,9 +1328,9 @@ out the same way while the AI indicator keeps offering it.
 properties…* on every build: the D13 §4.2 AI opt-out, the D32 §4.3.2 scripting
 narrowing per profile (switches that can only take away), and every
 preferences group this build does not know, shown read-only. Each change is
-one `updatePreferences` mutation. The app-scoped settings panel carries the
-other layers of the AI switch: the global one and, since D13 §4.2's folder
-layer landed, one switch per open folder (`ai.folderEnabled`).
+one `updatePreferences` mutation. The AI tile carries the other layers of the
+AI switch: the global one and the rules per folder (`ai.folderEnabled`, D13
+§4.2's folder layer).
 
 ## The right panel: Annotations and Notifications (D4 §2.10)
 

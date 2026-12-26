@@ -20,6 +20,8 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_llm/tom_llm.dart';
 import 'package:tom_webwork_export/tom_webwork_export.dart';
 
+import 'woneb17_typed_settings_test.dart' as w17;
+
 const _root = '00000000-0000-4000-8000-0000000018a1';
 const _locator = 'mem:/data/trail.webwork';
 
@@ -256,17 +258,17 @@ void main() {
     state.areaLayout.showPinned(TomPinnedAreaKind.configuration);
     await tester.pumpAndSettle();
 
-    final toggle = find.byKey(const Key('webwork-settings-ai-trail-auto-open'));
-    await _revealInPanel(tester, toggle);
-    await tester.tap(toggle);
-    await tester.pump();
+    await tester.runAsync(state.configuration.load);
+    await tester.pumpAndSettle();
+    final tile = w17.tileOf(WebworkConfigurationIds.aiTrail);
+    await _revealInPanel(tester, tile);
+    await w17.setSetting(
+        tester, state, WebworkConfigurationIds.aiTrail, 'autoOpen', false);
     expect(autoOpen, [false]);
     expect(c.autoOpen, isFalse);
 
-    final reset = find.byKey(const Key('webwork-settings-layout-reset'));
-    await _revealInPanel(tester, reset, by: 200);
-    await tester.tap(reset);
-    await tester.pumpAndSettle();
+    await w17.runAction(tester, state, WebworkConfigurationIds.layout, 'reset',
+        'webwork.layout.reset');
     expect(c.isOpen, isFalse);
     expect(c.height, TomAiTrailController.defaultHeight);
   });

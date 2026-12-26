@@ -59,6 +59,26 @@ abstract final class WebworkNotificationConfiguration {
         ),
         icon: ForgeIconRef(Icons.notifications_outlined.codePoint),
         settings: [
+          // Shown only after a write that did not land (D4 §5).
+          ForgeStatusSetting(
+            id: 'state',
+            label: const ForgeText.id(
+              'configuration.webworkNotificationsPanel.stateField.label',
+            ),
+            status: 'webwork.notifications.state',
+            visibleWhen: const ForgeSettingCondition.isTrue('report.unsaved'),
+          ),
+          ForgeBoolSetting(
+            id: 'report.unsaved',
+            storage: _at(['report', 'unsaved']),
+            label: const ForgeText.id(
+              'configuration.webworkNotificationsPanel.reportUnsavedSwitch.label',
+            ),
+            visibleWhen: const ForgeSettingCondition.equals(
+              'report.unsaved',
+              'never',
+            ),
+          ),
           ForgeSettingsGroup(
             id: 'sources',
             collapsed: true,

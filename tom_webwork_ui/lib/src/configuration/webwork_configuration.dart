@@ -1,7 +1,8 @@
 /// The session's configuration (D4 §2.1, C17): Webwork's descriptions over
-/// the two settings bindings, the values service the tiles edit, the editor
-/// registry with the panels of the groups `tom_configuration_ui` has no
-/// editor for, and the kit module that registers all of it with the kit.
+/// the two settings bindings, the values service the tiles edit with the
+/// hooks the settings name, the editor registry with the panels of the
+/// groups `tom_configuration_ui` has no editor for, and the kit module that
+/// registers all of it with the kit.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -14,14 +15,11 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../content/attachment.dart' show webworkUiScope;
 import '../shell/app_state.dart';
 import '../shell/panels/account_settings_sections.dart';
-import '../shell/panels/agent_tools_settings_section.dart';
-import '../shell/panels/cache_settings_section.dart';
-import '../shell/panels/device_settings_sections.dart';
 import '../shell/panels/location_settings_sections.dart';
-import '../shell/panels/scripting_settings_section.dart';
 import '../shell/panels/settings_panel.dart';
 import '../shell/shell_actions.dart' show WebworkLocationBrowser;
 import 'configuration_descriptions.dart';
+import 'configuration_group_wiring.dart';
 import 'panel_setting.dart';
 import 'settings_binding.dart';
 
@@ -33,23 +31,12 @@ ForgeTextScope webworkConfigurationTextScope() =>
 final Map<String, WidgetBuilder> webworkConfigurationPanels = {
   WebworkConfigurationIds.locations: (_) =>
       const WebworkLocationsSettingsSection(),
-  WebworkConfigurationIds.sync: (_) => const WebworkSyncSettingsSection(),
   WebworkConfigurationIds.collaboration: (_) =>
       const WebworkCollaborationSettingsSection(),
-  WebworkConfigurationIds.ai: (_) => const WebworkAiSettingsSection(),
-  WebworkConfigurationIds.scripting: (_) =>
-      const WebworkScriptingSettingsSection(),
-  WebworkConfigurationIds.agentTools: (_) =>
-      const WebworkAgentToolsSettingsSection(),
   WebworkConfigurationIds.keys: (_) => const WebworkKeysSettingsSection(),
   WebworkConfigurationIds.tokens: (_) => const WebworkTokensSettingsSection(),
-  WebworkConfigurationIds.cache: (_) => const WebworkCacheSettingsSection(),
   WebworkConfigurationIds.deviceLocations: (_) =>
       const WebworkDeviceLocationsSettingsSection(),
-  WebworkConfigurationIds.layout: (_) => const WebworkLayoutSettingsSection(),
-  WebworkConfigurationIds.aiTrail: (_) => const WebworkAiTrailSettingsSection(),
-  WebworkConfigurationIds.logs: (_) =>
-      const WebworkDiagnosticsSettingsSection(),
 };
 
 /// The editors of Webwork's tiles: the standard ones and the panels.
@@ -94,18 +81,27 @@ class WebworkConfiguration {
 
   final WebworkAppState app;
 
+  /// The adapters, hooks and write outcomes of the typed groups.
+  late final WebworkConfigurationGroups groups = WebworkConfigurationGroups(
+    app,
+  );
+
   /// The user settings' groups, kept in the settings container.
   late final WebworkSettingsBinding userBinding = WebworkSettingsBinding(
     WebworkSettingsBinding.userSettings,
     {
       WebworkRoamingPreferences.groupName: WebworkSettingsGroupAdapter(
-        read: () => app.preferences.preferences.toMap(),
-        write: (document) async {
-          await app.preferences.apply(
-            WebworkRoamingPreferences.fromMap(document ?? const {}),
-          );
+        read: () => {
+          ...app.preferences.preferences.toMap(),
+          ..._report(WebworkRoamingPreferences.groupName),
         },
-        changes: app.preferences,
+        write: (document) async {
+          final landed = await app.preferences.apply(
+            WebworkRoamingPreferences.fromMap(_ownValues(document)),
+          );
+          groups.recordSaved(WebworkRoamingPreferences.groupName, landed);
+        },
+        changes: Listenable.merge([app.preferences, groups.outcomes]),
       ),
       webworkIdentityGroup: WebworkSettingsGroupAdapter(
         // What is not set is absent, so the tile reads it as the default
@@ -117,13 +113,14 @@ class WebworkConfiguration {
               'authorId': identity.authorId,
             if (identity != null && identity.displayName.isNotEmpty)
               'displayName': identity.displayName,
+            ..._report(webworkIdentityGroup),
           };
         },
         write: (document) async {
           final annotations = app.annotations;
           if (annotations == null) return;
           final id = (document?['authorId'] as String? ?? '').trim();
-          await annotations.applyIdentity(
+          final landed = await annotations.applyIdentity(
             TomIdentity(
               displayName: (document?['displayName'] as String? ?? '').trim(),
               // An empty id is the sentinel, never a second spelling of
@@ -131,20 +128,30 @@ class WebworkConfiguration {
               authorId: id.isEmpty ? TomIdentity.unknownAuthorId : id,
             ),
           );
+          groups.recordSaved(webworkIdentityGroup, landed);
         },
-        changes: app.annotations,
+        changes: Listenable.merge([?app.annotations, groups.outcomes]),
       ),
       WebworkNotificationSettings.groupName: WebworkSettingsGroupAdapter(
-        read: () => app.notificationSettings.value.toMap(),
+        read: () => {
+          ...app.notificationSettings.value.toMap(),
+          ..._report(WebworkNotificationSettings.groupName),
+        },
         write: (document) async {
           final next = WebworkNotificationSettings.fromMap(
-            _withQuietHours(document ?? const {}),
+            _withQuietHours(_ownValues(document)),
           );
           app.notificationSettings.value = next;
-          await app.persistNotificationSettings?.call(next);
+          if (app.persistNotificationSettings case final persist?) {
+            groups.recordSaved(
+              WebworkNotificationSettings.groupName,
+              await persist(next),
+            );
+          }
         },
-        changes: app.notificationSettings,
+        changes: Listenable.merge([app.notificationSettings, groups.outcomes]),
       ),
+      ...groups.userAdapters,
     },
   );
 
@@ -156,14 +163,20 @@ class WebworkConfiguration {
         read: () => {
           if (app.device.themeOverride case final mode?)
             'themeOverride': mode.name,
+          // The state line shows while this device overrides the synced
+          // theme, or after a write that did not land.
+          if (app.device.themeOverride != null ||
+              groups.isUnsaved(WebworkDeviceDocuments.appearance))
+            'report': {'note': true},
         },
         write: (document) async {
           final name = document?['themeOverride'] as String?;
-          await app.device.applyThemeOverride(
+          final landed = await app.device.applyThemeOverride(
             name == null || name.isEmpty ? null : WebworkThemeMode.parse(name),
           );
+          groups.recordSaved(WebworkDeviceDocuments.appearance, landed);
         },
-        changes: app.device,
+        changes: Listenable.merge([app.device, groups.outcomes]),
       ),
       WebworkDeviceDocuments.formula: WebworkSettingsGroupAdapter(
         read: () => {
@@ -172,12 +185,148 @@ class WebworkConfiguration {
         write: (document) async {
           final choice = app.formulaBackend;
           final id = document?['backend'] as String?;
-          if (choice == null || id == null) return;
-          await choice.select(id);
+          if (choice == null || id == null || id == choice.selected) return;
+          groups.recordSaved(
+            WebworkDeviceDocuments.formula,
+            await choice.select(id),
+          );
         },
+        changes: groups.outcomes,
       ),
+      ...groups.deviceAdapters,
     },
   );
+
+  /// `report.unsaved` while [group]'s last write did not land: its state
+  /// line is shown only then.
+  Map<String, Object?> _report(String group) => {
+    if (groups.isUnsaved(group)) 'report': {'unsaved': true},
+  };
+
+  /// The hooks of every description: the typed groups' and the state lines
+  /// of the groups adapted here.
+  late final ForgeSettingHooks hooks = groups.hooks()
+    ..addStatus(
+      groups.unsavedStatus(
+        'webwork.preferences.state',
+        WebworkRoamingPreferences.groupName,
+        const ForgeText.id(
+          'configuration.webworkPreferencesPanel.unsavedMessage.text',
+        ),
+      ),
+    )
+    ..addStatus(
+      groups.unsavedStatus(
+        'webwork.identity.state',
+        webworkIdentityGroup,
+        const ForgeText.id(
+          'configuration.webworkIdentityPanel.unsavedMessage.text',
+        ),
+      ),
+    )
+    ..addStatus(
+      groups.unsavedStatus(
+        'webwork.notifications.state',
+        WebworkNotificationSettings.groupName,
+        const ForgeText.id(
+          'configuration.webworkNotificationsPanel.unsavedMessage.text',
+        ),
+      ),
+    )
+    ..addStatus(
+      groups.followedStatus(
+        'webwork.appearance.state',
+        Listenable.merge([app.device, app.preferences, groups.outcomes]),
+        _appearanceState,
+      ),
+    )
+    ..addStatus(
+      groups.followedStatus(
+        'webwork.formula.state',
+        groups.outcomes,
+        _formulaState,
+      ),
+    );
+
+  /// The override badge (D4 §5): what this device shows, and the synced
+  /// theme it overrides; and a write that did not land.
+  ForgeStatusInfo _appearanceState() {
+    final textScope = webworkConfigurationTextScope();
+    final unsaved = groups.isUnsaved(WebworkDeviceDocuments.appearance);
+    final device = app.device.themeOverride;
+    return ForgeStatusInfo(
+      level: unsaved ? ForgeStatusLevel.warning : ForgeStatusLevel.info,
+      message: device == null
+          ? null
+          : ForgeText.id(
+              'configuration.webworkAppearancePanel.overrideMessage.text',
+              params: {
+                'device': _themeName(device),
+                'synced': _themeName(app.preferences.preferences.themeMode),
+              },
+            ),
+      items: [
+        if (unsaved)
+          ForgeStatusItem(
+            level: ForgeStatusLevel.warning,
+            text: textScope.text(
+              'configuration.webworkAppearancePanel.unsavedMessage.text',
+            ),
+          ),
+      ],
+    );
+  }
+
+  static ForgeText _themeName(WebworkThemeMode mode) => switch (mode) {
+    WebworkThemeMode.system => const ForgeText.id(
+      'configuration.webworkAppearancePanel.themeSystemOption.label',
+    ),
+    WebworkThemeMode.light => const ForgeText.id(
+      'configuration.webworkAppearancePanel.themeLightOption.label',
+    ),
+    WebworkThemeMode.dark => const ForgeText.id(
+      'configuration.webworkAppearancePanel.themeDarkOption.label',
+    ),
+  };
+
+  /// The backend this session evaluates with, the one the next start will,
+  /// and a choice that was not saved (D34 §4.5).
+  ForgeStatusInfo _formulaState() {
+    final textScope = webworkConfigurationTextScope();
+    final choice = app.formulaBackend;
+    if (choice == null) return ForgeStatusInfo.unknown;
+    final unsaved = groups.isUnsaved(WebworkDeviceDocuments.formula);
+    return ForgeStatusInfo(
+      level: unsaved ? ForgeStatusLevel.warning : ForgeStatusLevel.info,
+      message: ForgeText.id(
+        'configuration.webworkFormulaPanel.sessionMessage.text',
+        params: {'backend': _backendName(choice.active)},
+      ),
+      items: [
+        if (choice.selected != choice.active)
+          ForgeStatusItem(
+            level: ForgeStatusLevel.info,
+            text: textScope.text(
+              'configuration.webworkFormulaPanel.nextStartMessage.text',
+              params: {'backend': _backendName(choice.selected)},
+            ),
+          ),
+        if (unsaved)
+          ForgeStatusItem(
+            level: ForgeStatusLevel.warning,
+            text: textScope.text(
+              'configuration.webworkFormulaPanel.unsavedMessage.text',
+            ),
+          ),
+      ],
+    );
+  }
+
+  static ForgeText _backendName(String id) => id == 'd4rt'
+      ? const ForgeText.id('configuration.webworkFormulaPanel.d4rtOption.label')
+      : const ForgeText.id(
+          'configuration.webworkFormulaPanel.nativeOption.label',
+        );
 
   /// The values the tiles edit, over the kit's state store and both
   /// bindings.
@@ -190,6 +339,7 @@ class WebworkConfiguration {
       app.kitApi.stateStore,
       descriptions: webworkConfigurationDescriptions,
       bindings: [userBinding, deviceBinding],
+      hooks: hooks,
       textScopes: {
         for (final description in webworkConfigurationDescriptions)
           description.id: webworkConfigurationTextScope(),
@@ -223,6 +373,7 @@ class WebworkConfiguration {
       (codec) => codec.handles(WebworkDocumentFormat.kdbx),
     ),
     WebworkConfigurationIds.ai => app.ai.discoverWorkspaces != null,
+    WebworkConfigurationIds.sync => true,
     WebworkConfigurationIds.scripting => app.scripts.isAvailable,
     WebworkConfigurationIds.cache => app.cache != null,
     WebworkConfigurationIds.aiTrail => app.aiTrail.isAvailable,
@@ -238,8 +389,15 @@ class WebworkConfiguration {
     userBinding.dispose();
     deviceBinding.dispose();
     if (_valuesMade) values.dispose();
+    groups.dispose();
   }
 }
+
+/// [document] without the keys the tiles only read (`report`, `available`).
+Map<String, Object?> _ownValues(Map<String, Object?>? document) => {
+  for (final MapEntry(:key, :value) in (document ?? const {}).entries)
+    if (key != 'report' && key != 'available') key: value,
+};
 
 /// Quiet hours are a pair: a document naming one end takes the default of
 /// the other, so a tile can set one time at a time.
@@ -297,5 +455,6 @@ class WebworkConfigurationModule extends ForgeKitModule
       configuration.userBinding,
       configuration.deviceBinding,
     ]),
+    ForgeConfigurationHooksExtra(configuration.hooks),
   ];
 }

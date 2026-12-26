@@ -38,6 +38,11 @@ List<Widget> _tiles(WebworkConfiguration configuration, List<String> ids) => [
               description.sections.single,
             ),
             textScope: webworkConfigurationTextScope(),
+            // Only the AI tile browses: its Node.js path, with the host's
+            // executable picker. No other path setting has a picker here.
+            pickPath: id == WebworkConfigurationIds.ai
+                ? configuration.groups.nodePathPicker
+                : null,
           ),
         ),
 ];
@@ -54,6 +59,8 @@ class _Tiles extends StatelessWidget {
     // Drawn at once: before its load the values service answers the
     // defaults, and the tiles follow it when the stored values arrive.
     unawaited(configuration.load());
+    // The hooks that open a dialog or a picker do it over this panel.
+    configuration.groups.panelContext = context;
     return ForgeConfigurationScope(
       values: configuration.values,
       registry: webworkConfigurationEditors(),

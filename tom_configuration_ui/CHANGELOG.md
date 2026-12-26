@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- A setting whose `enabledWhen` does not hold has its label under `Semantics(enabled: false)`: an inactive control to assistive technology, and so exempt from the contrast minimum as WCAG 1.4.3 exempts inactive controls (webwork 06_woneb17).
 - **Texts in the package's resource file** (webwork 05d_woneb4):
   `ForgeConfigurationUiTexts` are `ForgeConfigurationUiText`s, entries
   `controls.*` of `lib/resources/tom_configuration_ui_en.json` read at the

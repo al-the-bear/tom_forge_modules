@@ -1010,7 +1010,9 @@ void main() {
       await driveToEnd(
         tester,
         find.byKey(const Key('webwork-settings-panel')),
-        reaches: find.byKey(const Key('webwork-settings-diagnostics')),
+        reaches: find.byKey(
+          const ValueKey('forge.configuration.tile.webwork.logs/logs'),
+        ),
         at: '$size, configuration',
       );
     });

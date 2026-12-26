@@ -1,24 +1,27 @@
-/// woneprpc109 — the Settings area's Diagnostics section.
+/// woneprpc109 — the Configuration area's Log tile.
 ///
 /// D3 §7.1 makes the log device-local and puts its location in device settings,
 /// which means the one thing a user needs from the shell is to be told where it
-/// is. The location is a pointer, not a form field: a §1.2 group is what a
-/// settings panel edits and the log's location is not one. (The level beside
-/// it is the one thing the section sets — woneprpd148.)
+/// is. The location is a pointer in the tile's state line, not a form field:
+/// a §1.2 group is what a tile edits and the log's location is not one. (The
+/// level beside it is the one thing the tile sets — woneprpd148.)
 ///
 /// The property worth a frame is **absence**. A build that keeps no log — the
 /// browser, which has no rolling file to have — must show nothing at all,
-/// because a section offering to reveal a file that cannot exist is worse than
-/// no section.
+/// because a tile offering to reveal a file that cannot exist is worse than
+/// no tile.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
+import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+
+import 'woneb17_typed_settings_test.dart' as w17;
 
 class _Log implements WebworkDiagnosticsLog {
   _Log(this.path, {this.failure});
@@ -63,32 +66,30 @@ WebworkAppState _state({WebworkDiagnosticsLog? log}) {
   );
 }
 
-Widget _host(WebworkAppState state) => MaterialApp(
-  home: WebworkAppScope(
-    state: state,
-    child: const Scaffold(
-      body: SizedBox(width: 400, height: 900, child: SingleChildScrollView(child: WebworkDiagnosticsSettingsSection())),
-    ),
-  ),
-);
-
-/// The section is on the Settings panel's "This device" tab (D4 §5).
-Future<void> _toDevice(WidgetTester tester) async {
-  await tester.pumpAndSettle();
-}
+const _logs = WebworkConfigurationIds.logs;
 
 void main() {
-  testWidgets('WONEPRPC109-S1: no log bound, no section [0923]', (
-    tester,
-  ) async {
+  testWidgets('WONEPRPC109-S1: no log bound, no tile [0923]', (tester) async {
     final state = _state();
     addTearDown(state.dispose);
-    await tester.pumpWidget(_host(state));
-    await _toDevice(tester);
+    expect(state.configuration.isAvailable(_logs), isFalse);
 
-    expect(find.byKey(const Key('webwork-settings-diagnostics')), findsNothing);
-    // ...and the section itself is built, so the absence above is evidence.
-    expect(find.byType(WebworkDiagnosticsSettingsSection), findsOneWidget);
+    tester.view.physicalSize = const Size(1400, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WebworkAppScope(
+          state: state,
+          child: const Scaffold(body: WebworkConfigurationPanel()),
+        ),
+      ),
+    );
+    await w17.loadValues(tester, state);
+    await tester.pumpAndSettle();
+    expect(w17.tileOf(_logs), findsNothing);
+    // ...and the panel's tiles are built, so the absence above is evidence.
+    expect(w17.tileOf(WebworkConfigurationIds.preferences), findsOneWidget);
   });
 
   testWidgets('WONEPRPC109-S2: a log bound shows where it is and reveals it '
@@ -96,21 +97,15 @@ void main() {
     final log = _Log('/tmp/x/logs/webwork.log');
     final state = _state(log: log);
     addTearDown(state.dispose);
-    await tester.pumpWidget(_host(state));
-    await _toDevice(tester);
+    expect(state.configuration.isAvailable(_logs), isTrue);
+    await w17.pumpTile(tester, state, _logs);
 
-    expect(
-      find.byKey(const Key('webwork-settings-diagnostics')),
-      findsOneWidget,
-    );
-    expect(find.text('/tmp/x/logs/webwork.log'), findsOneWidget);
-    expect(find.byKey(const Key('webwork-diagnostics-failure')), findsNothing);
+    final status = await w17.stateOf(tester, state, _logs);
+    expect(status.level, ForgeStatusLevel.ok);
+    expect(w17.said(status), 'Logging to /tmp/x/logs/webwork.log.');
+    expect(find.text('Logging to /tmp/x/logs/webwork.log.'), findsOneWidget);
 
-    await tester.ensureVisible(
-        find.byKey(const Key('webwork-diagnostics-reveal')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('webwork-diagnostics-reveal')));
-    await tester.pumpAndSettle();
+    await w17.runAction(tester, state, _logs, 'reveal', 'webwork.logs.reveal');
     expect(log.reveals, 1);
   });
 
@@ -124,43 +119,35 @@ void main() {
     );
     final state = _state(log: log);
     addTearDown(state.dispose);
-    await tester.pumpWidget(_host(state));
-    await _toDevice(tester);
+    expect(state.configuration.isAvailable(_logs), isTrue);
+    await w17.pumpTile(tester, state, _logs);
 
-    expect(
-      find.byKey(const Key('webwork-settings-diagnostics')),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const Key('webwork-diagnostics-failure')),
-      findsOneWidget,
-    );
-    expect(find.textContaining('No space left on device'), findsOneWidget);
+    final status = await w17.stateOf(tester, state, _logs);
+    expect(status.level, ForgeStatusLevel.error);
+    expect(w17.said(status), 'Logging stopped: No space left on device');
   });
 
   testWidgets(
-    'WONEPRPD148-U1: the section shows info by default and sets debug '
-    '[1001]',
+    'WONEPRPD148-U1: the tile shows info by default and sets debug [1001]',
     (tester) async {
       final log = _Log('/tmp/x/logs/webwork.log');
       final state = _state(log: log);
       addTearDown(state.dispose);
-      await tester.pumpWidget(_host(state));
-      await _toDevice(tester);
+      await w17.pumpTile(tester, state, _logs);
 
+      expect(w17.valueOf(state, _logs, 'level'), 'info');
       expect(find.text('Operations (default)'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('webwork-diagnostics-level')));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const Key('webwork-diagnostics-level-debug')).last,
-      );
+      expect(w17.isStored(state, _logs, 'level'), isFalse);
+
+      await w17.setSetting(tester, state, _logs, 'level', 'debug');
       await tester.pumpAndSettle();
 
       expect(log.level, TomDiagnosticLevel.debug);
+      expect(w17.valueOf(state, _logs, 'level'), 'debug');
       expect(find.text('Everything, for troubleshooting'), findsOneWidget);
       expect(
-        find.byKey(const Key('webwork-diagnostics-level-not-saved')),
-        findsNothing,
+        w17.said(await w17.stateOf(tester, state, _logs)),
+        isNot(contains('not saved')),
       );
     },
   );
@@ -172,20 +159,14 @@ void main() {
       final log = _Log('/tmp/x/logs/webwork.log')..recordable = false;
       final state = _state(log: log);
       addTearDown(state.dispose);
-      await tester.pumpWidget(_host(state));
-      await _toDevice(tester);
+      await w17.pumpTile(tester, state, _logs);
 
-      await tester.tap(find.byKey(const Key('webwork-diagnostics-level')));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const Key('webwork-diagnostics-level-warn')).last,
-      );
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, state, _logs, 'level', 'warn');
 
       expect(log.level, TomDiagnosticLevel.warn);
       expect(
-        find.byKey(const Key('webwork-diagnostics-level-not-saved')),
-        findsOneWidget,
+        w17.said(await w17.stateOf(tester, state, _logs)),
+        contains('Applied, but not saved'),
       );
     },
   );

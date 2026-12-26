@@ -1,9 +1,8 @@
-/// woneprpd145 — the D3 §1.2 `scripting` ceiling is editable per profile from
-/// the settings panel, only ever withholds, reaches the next run, and a
+/// woneprpd145 — the D3 §1.2 `scripting` ceiling is editable per profile in
+/// the scripting tile, only ever withholds, reaches the next run, and a
 /// refused write says so.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
@@ -11,6 +10,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
+import 'woneb17_typed_settings_test.dart' as w17;
 import 'woneprpc108_script_controller_test.dart' show FakeScriptHost;
 
 WebworkAppState _state({
@@ -37,25 +37,7 @@ WebworkAppState _state({
   );
 }
 
-Future<void> _show(WidgetTester tester, WebworkAppState state) async {
-  tester.view.physicalSize = const Size(1200, 2400);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      home: WebworkAppScope(
-        state: state,
-        child: const Scaffold(
-          body: SingleChildScrollView(child: WebworkScriptingSettingsSection()),
-        ),
-      ),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
-
-CheckboxListTile _box(WidgetTester tester, String key) =>
-    tester.widget<CheckboxListTile>(find.byKey(Key(key)));
+const _scripting = WebworkConfigurationIds.scripting;
 
 void main() {
   testWidgets('WONEPRPD145-U1: absent when no script host is linked', (
@@ -63,8 +45,10 @@ void main() {
   ) async {
     final state = _state();
     addTearDown(state.dispose);
-    await _show(tester, state);
-    expect(find.byKey(const Key('webwork-settings-scripting')), findsNothing);
+    expect(state.configuration.isAvailable(_scripting), isFalse);
+    final linked = _state(host: FakeScriptHost());
+    addTearDown(linked.dispose);
+    expect(linked.configuration.isAvailable(_scripting), isTrue);
   });
 
   testWidgets(
@@ -73,29 +57,40 @@ void main() {
     (tester) async {
       final state = _state(host: FakeScriptHost());
       addTearDown(state.dispose);
-      await _show(tester, state);
+      await w17.pumpTile(tester, state, _scripting);
 
       for (final name in ['dcliBridges', 'agentsApi', 'allowSave']) {
-        final full = _box(tester, 'webwork-scripting-full-$name');
-        expect(full.value, isTrue, reason: 'full has $name by default');
-        expect(full.onChanged, isNotNull);
-        final agent = _box(tester, 'webwork-scripting-agent-$name');
-        expect(agent.value, isFalse);
         expect(
-          agent.onChanged,
-          isNull,
+          w17.valueOf(state, _scripting, 'full.$name'),
+          isTrue,
+          reason: 'full has $name by default',
+        );
+        expect(w17.isEditable(state, _scripting, 'full.$name'), isTrue);
+        expect(w17.valueOf(state, _scripting, 'agent.$name'), isFalse);
+        expect(
+          w17.isEditable(state, _scripting, 'agent.$name'),
+          isFalse,
           reason: 'a setting can withhold, never add',
         );
       }
-      expect(
-        find.textContaining(
-          'keeps an agent\'s script from starting '
-          'another agent',
-        ),
-        findsOneWidget,
+      final help = webworkConfigurationTextScope().resolve(
+        w17.settingOf(_scripting, 'agent.agentsApi').help!,
       );
-      expect(find.textContaining('at most 30'), findsOneWidget);
-      expect(find.textContaining('at most 10'), findsOneWidget);
+      expect(
+        help,
+        contains("keeps an agent's script from starting another agent"),
+      );
+      expect(w17.valueOf(state, _scripting, 'full.timeout'), 30);
+      expect(w17.valueOf(state, _scripting, 'agent.timeout'), 10);
+      final textScope = webworkConfigurationTextScope();
+      expect(
+        textScope.resolve(w17.settingOf(_scripting, 'full.timeout').help!),
+        contains('at most 30'),
+      );
+      expect(
+        textScope.resolve(w17.settingOf(_scripting, 'agent.timeout').help!),
+        contains('at most 10'),
+      );
     },
   );
 
@@ -113,17 +108,16 @@ void main() {
         },
       );
       addTearDown(state.dispose);
-      await _show(tester, state);
+      await w17.pumpTile(tester, state, _scripting);
 
-      await tester.tap(
-        find.byKey(const Key('webwork-scripting-full-dcliBridges')),
+      await w17.setSetting(
+        tester,
+        state,
+        _scripting,
+        'full.dcliBridges',
+        false,
       );
-      await tester.enterText(
-        find.byKey(const Key('webwork-scripting-agent-timeout')),
-        '4',
-      );
-      await tester.tap(find.byKey(const Key('webwork-scripting-apply')));
-      await tester.pumpAndSettle();
+      await w17.setSetting(tester, state, _scripting, 'agent.timeout', 4);
 
       final expected = ScriptingPermissionSet.empty
           .withProfile(
@@ -132,14 +126,16 @@ void main() {
           )
           .withProfile(
             ScriptProfile.agent,
-            const WebworkScriptPermissionsNarrowing(timeout: Duration(seconds: 4)),
+            const WebworkScriptPermissionsNarrowing(
+              timeout: Duration(seconds: 4),
+            ),
           );
-      expect(written, [expected]);
+      expect(written.last, expected);
       expect(state.scripts.settings, expected);
       expect(state.scripts.settingsPersisted, isTrue);
       expect(
-        find.byKey(const Key('webwork-scripting-not-saved')),
-        findsNothing,
+        w17.said(await w17.stateOf(tester, state, _scripting)),
+        isNot(contains('Applied, but not saved')),
       );
 
       final resolution = webworkResolveScriptPermissions(
@@ -156,10 +152,8 @@ void main() {
   ) async {
     final state = _state(host: FakeScriptHost(), persist: (_) async => false);
     addTearDown(state.dispose);
-    await _show(tester, state);
-    await tester.tap(find.byKey(const Key('webwork-scripting-full-allowSave')));
-    await tester.tap(find.byKey(const Key('webwork-scripting-apply')));
-    await tester.pumpAndSettle();
+    await w17.pumpTile(tester, state, _scripting);
+    await w17.setSetting(tester, state, _scripting, 'full.allowSave', false);
 
     expect(
       state.scripts.settings.forProfile(ScriptProfile.full).allowSave,
@@ -167,8 +161,8 @@ void main() {
       reason: 'the ceiling holds for this session regardless',
     );
     expect(
-      find.byKey(const Key('webwork-scripting-not-saved')),
-      findsOneWidget,
+      w17.said(await w17.stateOf(tester, state, _scripting)),
+      contains('Applied, but not saved'),
     );
   });
 
@@ -184,20 +178,15 @@ void main() {
       },
     );
     addTearDown(state.dispose);
-    await _show(tester, state);
-    await tester.enterText(
-      find.byKey(const Key('webwork-scripting-full-timeout')),
-      '120',
-    );
-    await tester.tap(find.byKey(const Key('webwork-scripting-apply')));
-    await tester.pumpAndSettle();
+    await w17.pumpTile(tester, state, _scripting);
 
-    expect(find.byKey(const Key('webwork-scripting-problem')), findsOneWidget);
     expect(
-      find.textContaining('can shorten a run, not lengthen it'),
-      findsOneWidget,
+      await w17.setSetting(tester, state, _scripting, 'full.timeout', 120),
+      isNotNull,
+      reason: 'a setting can shorten a run, not lengthen it',
     );
     expect(written, isEmpty);
+    expect(w17.valueOf(state, _scripting, 'full.timeout'), 30);
   });
 
   testWidgets('WONEPRPD145-U6: a stored ceiling is shown as it stands', (
@@ -212,13 +201,11 @@ void main() {
     );
     final state = _state(host: FakeScriptHost(), settings: stored);
     addTearDown(state.dispose);
-    await _show(tester, state);
+    await w17.pumpTile(tester, state, _scripting);
 
-    expect(_box(tester, 'webwork-scripting-full-allowSave').value, isFalse);
-    expect(_box(tester, 'webwork-scripting-full-dcliBridges').value, isTrue);
-    final field = tester.widget<TextField>(
-      find.byKey(const Key('webwork-scripting-full-timeout')),
-    );
-    expect(field.controller!.text, '7');
+    expect(w17.valueOf(state, _scripting, 'full.allowSave'), isFalse);
+    expect(w17.valueOf(state, _scripting, 'full.dcliBridges'), isTrue);
+    expect(w17.valueOf(state, _scripting, 'full.timeout'), 7);
+    expect(w17.isStored(state, _scripting, 'full.dcliBridges'), isFalse);
   });
 }

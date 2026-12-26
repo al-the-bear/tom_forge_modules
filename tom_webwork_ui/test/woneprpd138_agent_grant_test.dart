@@ -7,10 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
+import 'package:tom_forge_core/tom_forge_core.dart' show ForgeBoolSetting;
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
+import 'woneb17_typed_settings_test.dart' as w17;
 import 'woneprpc108_script_controller_test.dart' show FakeScriptHost;
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
@@ -115,36 +117,19 @@ void main() {
     });
   });
 
-  group('WONEPRPD138 the agentTools settings section', () {
-    Future<void> show(WidgetTester tester, WebworkAppState state) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: WebworkAppScope(
-            state: state,
-            child: const Scaffold(
-              body: SingleChildScrollView(
-                child: WebworkAgentToolsSettingsSection(),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-    }
+  group('WONEPRPD138 the agents tile', () {
+    const agents = WebworkConfigurationIds.agentTools;
 
     testWidgets('WONEPRPD138-U3: the budgets are absent with no script host '
-        '(the section stays, for its master switch — woneqr53)', (
-      tester,
-    ) async {
+        '(the tile stays, for its master switch — woneqr53)', (tester) async {
       final state = _state();
       addTearDown(state.dispose);
-      await show(tester, state);
-      expect(
-        find.byKey(const Key('webwork-settings-agent-tools')),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('webwork-agent-step-budget')), findsNothing);
-      expect(find.byKey(const Key('webwork-agent-time-budget')), findsNothing);
+      expect(state.configuration.isAvailable(agents), isTrue);
+      await w17.pumpTile(tester, state, agents);
+      expect(w17.isShown(state, agents, 'enabled'), isTrue);
+      expect(w17.isShown(state, agents, 'scriptSteps'), isFalse);
+      expect(w17.isShown(state, agents, 'scriptSeconds'), isFalse);
+      expect(find.text('Most changes per run'), findsNothing);
     });
 
     testWidgets(
@@ -159,40 +144,36 @@ void main() {
           },
         );
         addTearDown(state.dispose);
-        await show(tester, state);
+        await w17.pumpTile(tester, state, agents);
 
-        final statement = tester.widget<Text>(
-          find.byKey(const Key('webwork-agent-residual-risk')),
-        );
         expect(
-          statement.data,
+          w17.said(await w17.stateOf(tester, state, agents)),
           webworkResolveText(webworkAgentResidualRiskStatement),
         );
-        // §5.2: consent is not a setting, so no toggle grants it — the two
+        // §5.2: consent is not a setting, so no switch grants it — the two
         // switches are the §10 master switch and the default scope.
-        expect(find.byType(Switch), findsNWidgets(2));
-        for (final tile in tester.widgetList<SwitchListTile>(
-          find.byType(SwitchListTile),
-        )) {
-          expect((tile.title! as Text).data, isNot(contains('script')));
+        final switches = [
+          for (final setting in w17.descriptionOf(agents).settings)
+            if (setting is ForgeBoolSetting &&
+                w17.isShown(state, agents, setting.id))
+              setting,
+        ];
+        expect([for (final s in switches) s.id], ['enabled', 'allowWrite']);
+        for (final setting in switches) {
+          expect(
+            webworkConfigurationTextScope().resolve(setting.label),
+            isNot(contains('script')),
+          );
         }
 
-        await tester.enterText(
-          find.byKey(const Key('webwork-agent-step-budget')),
-          '25',
-        );
-        await tester.enterText(
-          find.byKey(const Key('webwork-agent-time-budget')),
-          '4',
-        );
-        await tester.tap(find.byKey(const Key('webwork-agent-budgets-apply')));
-        await tester.pumpAndSettle();
+        await w17.setSetting(tester, state, agents, 'scriptSteps', 25);
+        await w17.setSetting(tester, state, agents, 'scriptSeconds', 4);
 
         const expected = WebworkAgentToolSettings(
           scriptStepBudget: 25,
           scriptTimeBudget: Duration(seconds: 4),
         );
-        expect(written, [expected]);
+        expect(written.last, expected);
         expect(state.ai.agentToolSettings, expected);
         expect(
           state.ai.mintInvocation().timeBudget,
@@ -206,16 +187,10 @@ void main() {
     ) async {
       final state = _state(host: FakeScriptHost());
       addTearDown(state.dispose);
-      await show(tester, state);
-      await tester.enterText(
-        find.byKey(const Key('webwork-agent-step-budget')),
-        '0',
-      );
-      await tester.tap(find.byKey(const Key('webwork-agent-budgets-apply')));
-      await tester.pumpAndSettle();
+      await w17.pumpTile(tester, state, agents);
       expect(
-        find.text('Each value is a whole number above zero.'),
-        findsOneWidget,
+        await w17.setSetting(tester, state, agents, 'scriptSteps', 0),
+        isNotNull,
       );
       expect(state.ai.agentToolSettings, WebworkAgentToolSettings.defaults);
     });

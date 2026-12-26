@@ -8,10 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_agentic/agent_tools.dart';
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
+import 'package:tom_forge_core/tom_forge_core.dart' show ForgeActionOutcome;
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
+import 'woneb17_typed_settings_test.dart' as w17;
 import 'woneprpc108_script_controller_test.dart' show FakeScriptHost;
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
@@ -203,37 +205,29 @@ void main() {
   });
 
   testWidgets(
-    'WONEPRPD139-U6: the Agent tools section opens the viewer and edits '
-    'retention',
+    'WONEPRPD139-U6: the agents tile opens the viewer and edits retention',
     (tester) async {
+      const agents = WebworkConfigurationIds.agentTools;
       final state = _state(host: FakeScriptHost());
       addTearDown(state.dispose);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: WebworkAppScope(
-            state: state,
-            child: const Scaffold(
-              body: SingleChildScrollView(
-                child: WebworkAgentToolsSettingsSection(),
-              ),
-            ),
-          ),
+      await w17.pumpTile(tester, state, agents);
+
+      await w17.setSetting(tester, state, agents, 'auditDays', 30);
+      expect(state.audit.retention, const Duration(days: 30));
+
+      final opened = tester.runAsync(
+        () => state.configuration.values.runAction(
+          w17.settingOf(agents, 'viewAudit'),
+          'webwork.agentTools.viewAudit',
         ),
       );
       await tester.pumpAndSettle();
-
-      await tester.enterText(
-        find.byKey(const Key('webwork-agent-audit-retention')),
-        '30',
-      );
-      await tester.tap(find.byKey(const Key('webwork-agent-budgets-apply')));
-      await tester.pumpAndSettle();
-      expect(state.audit.retention, const Duration(days: 30));
-
-      await tester.tap(find.byKey(const Key('webwork-agent-audit-open')));
-      await tester.pumpAndSettle();
       expect(find.byKey(const Key('webwork-audit-viewer')), findsOneWidget);
       expect(find.byKey(const Key('webwork-audit-empty')), findsOneWidget);
+      Navigator.of(tester.element(find.byKey(const Key('webwork-audit-viewer'))))
+          .pop();
+      await tester.pumpAndSettle();
+      expect((await opened)!.outcome, ForgeActionOutcome.success);
     },
   );
 }

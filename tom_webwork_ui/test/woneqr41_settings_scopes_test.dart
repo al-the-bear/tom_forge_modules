@@ -24,6 +24,8 @@ import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart'
     show ForgeDimensions;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
+import 'woneb17_typed_settings_test.dart' as w17;
+
 const _team = 'github:acme/team-notes';
 const _home = '/Users/me/Documents/webwork';
 const _secret = 'ghp_very_secret_value';
@@ -219,14 +221,11 @@ void main() {
       ),
       findsNothing,
     );
-    // The live layout can still be reset; the section says nothing is kept.
-    await _tapVisible(
-        tester, find.byKey(const Key('webwork-settings-layout-reset')));
-    expect(
-      tester.widget<Text>(
-          find.byKey(const Key('webwork-settings-layout-outcome'))).data,
-      contains('keeps no layout'),
-    );
+    // The live layout can still be reset; the result says nothing is kept.
+    await tester.runAsync(rig.state.configuration.load);
+    final result = await w17.runAction(tester, rig.state,
+        WebworkConfigurationIds.layout, 'reset', 'webwork.layout.reset');
+    expect(w17.resultText(result), contains('keeps no layout'));
   });
 
   testWidgets(
@@ -235,7 +234,8 @@ void main() {
     final rig = await _pump(tester, _Rig());
     await tester.runAsync(() => rig.state.configuration.load());
     final values = rig.state.configuration.values;
-    final setting = webworkAppearanceDescription.settings.single;
+    final setting = webworkAppearanceDescription.settings
+        .singleWhere((s) => s.id == 'themeOverride');
 
     await tester.runAsync(() async {
       await values.set(setting, 'dark');
@@ -307,8 +307,9 @@ void main() {
 
     await _pump(tester, rig);
     await _tab(tester, 'device');
-    await _tapVisible(
-        tester, find.byKey(const Key('webwork-settings-layout-reset')));
+    await tester.runAsync(rig.state.configuration.load);
+    final result = await w17.runAction(tester, rig.state,
+        WebworkConfigurationIds.layout, 'reset', 'webwork.layout.reset');
 
     expect(rig.state.tabs.panes, hasLength(1));
     expect(rig.state.tabs.panes.single.sectionTabs.map((t) => t.sectionId), ['r', 's']);
@@ -327,11 +328,7 @@ void main() {
       expect(reread[key], isNull, reason: key);
     }
     expect(reread.cacheQuotaBytes, 1 << 20);
-    expect(
-      tester.widget<Text>(
-          find.byKey(const Key('webwork-settings-layout-outcome'))).data,
-      contains('next start'),
-    );
+    expect(w17.resultText(result), contains('next start'));
     // The reset arrangement counts as written: nothing is written back.
     await tester.pump(const Duration(seconds: 2));
     expect(writes, 0);

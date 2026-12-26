@@ -2,111 +2,134 @@
 ///
 /// Exposed rather than left settings-file-only because the file is an
 /// encrypted KDBX container nobody hand-edits: "file-only" would have meant
-/// "unreachable". These tests hold the guards that make exposing it safe.
+/// "unreachable". These tests hold the guards that make exposing it safe,
+/// on the sync tile's `backoff` group.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
+import 'woneb17_typed_settings_test.dart' as w17;
 import 'woneprp12_sync_widgets_test.dart' as w12;
 
-const _throttle = Key('webwork-settings-sync-backoff-throttle');
-const _block = Key('webwork-settings-sync-backoff-block');
-const _jitter = Key('webwork-settings-sync-backoff-jitter');
-const _apply = Key('webwork-settings-sync-backoff-apply');
-const _defaults = Key('webwork-settings-sync-backoff-defaults');
-const _problem = Key('webwork-settings-sync-backoff-problem');
-
-Future<void> _open(WidgetTester tester, WebworkAppState state) async {
-  // The section alone: the full panel is a ListView, and a section below the
-  // fold is never built.
-  await tester.pumpWidget(
-      w12.hostWidget(state, const SingleChildScrollView(
-        child: WebworkSyncSettingsSection(),
-      )));
-  await tester.tap(find.byKey(const Key('webwork-settings-sync-backoff')));
-  await tester.pumpAndSettle();
-}
+const _sync = WebworkConfigurationIds.sync;
 
 void main() {
   testWidgets(
-      'C125-UI-1: collapsed by default, and saying the defaults are in force',
-      (tester) async {
-    final state = w12.buildState();
-    addTearDown(state.dispose);
-    await tester.pumpWidget(w12.hostWidget(state,
-        const SingleChildScrollView(child: WebworkSyncSettingsSection())));
+    'C125-UI-1: collapsed by default, and the measured defaults in force',
+    (tester) async {
+      final state = w12.buildState();
+      addTearDown(state.dispose);
+      await w17.pumpTile(tester, state, _sync);
 
-    expect(find.byKey(_throttle), findsNothing,
-        reason: 'advanced, so not in the way of the common settings');
-    expect(find.text('Measured defaults'), findsOneWidget);
-  });
+      expect(find.text('Rate-limit backoff (advanced)'), findsOneWidget);
+      expect(
+        find.text('Throttle wait'),
+        findsNothing,
+        reason: 'advanced, so not in the way of the common settings',
+      );
+      for (final id in [
+        'backoff.throttle',
+        'backoff.block',
+        'backoff.jitter',
+      ]) {
+        expect(w17.isStored(state, _sync, id), isFalse, reason: id);
+      }
+      expect(w17.valueOf(state, _sync, 'backoff.throttle'), 60);
+      expect(w17.valueOf(state, _sync, 'backoff.block'), 300);
+      expect(w17.valueOf(state, _sync, 'backoff.jitter'), 25);
+    },
+  );
 
-  testWidgets('C125-UI-2: an edit is applied to the loop and persisted',
-      (tester) async {
+  testWidgets('C125-UI-2: an edit is applied to the loop and persisted', (
+    tester,
+  ) async {
     final written = <WebworkSyncSettings>[];
-    final state = w12.buildState(persistSettings: (s) async {
-      written.add(s);
-      return true;
-    });
+    final state = w12.buildState(
+      persistSettings: (s) async {
+        written.add(s);
+        return true;
+      },
+    );
     addTearDown(state.dispose);
-    await _open(tester, state);
+    await w17.pumpTile(tester, state, _sync);
 
-    await tester.enterText(find.byKey(_throttle), '90');
-    await tester.enterText(find.byKey(_block), '40');
-    await tester.enterText(find.byKey(_jitter), '50');
-    await tester.tap(find.byKey(_apply));
-    await tester.pumpAndSettle();
+    await w17.setSetting(tester, state, _sync, 'backoff.throttle', 90);
+    // Stored in seconds, shown in minutes.
+    await w17.setSetting(tester, state, _sync, 'backoff.block', 40 * 60);
+    await w17.setSetting(tester, state, _sync, 'backoff.jitter', 50);
 
     const expected = TomBackoffPolicy(
       throttleFallback: Duration(seconds: 90),
       blockFallback: Duration(minutes: 40),
       jitterPercent: 50,
     );
-    expect(state.sync.settings.backoff, expected,
-        reason: 'the scheduler holds it, and hands it to every backend');
+    expect(
+      state.sync.settings.backoff,
+      expected,
+      reason: 'the scheduler holds it, and hands it to every backend',
+    );
     expect(written.last.backoff, expected);
-    expect(find.text('Custom: 90s / 40 min / 50%'), findsOneWidget);
   });
 
   testWidgets(
-      'C125-UI-3: an inverted pair is refused with the reason, and nothing '
-      'is applied', (tester) async {
+    'C125-UI-3: an inverted pair is refused with the reason, and nothing '
+    'is applied',
+    (tester) async {
+      final state = w12.buildState();
+      addTearDown(state.dispose);
+      await w17.pumpTile(tester, state, _sync);
+
+      // The block wait defaults to five minutes: ten minutes of throttle
+      // inverts the pair.
+      await w17.setSetting(tester, state, _sync, 'backoff.throttle', 600);
+
+      expect(state.sync.settings.backoff, TomBackoffPolicy.defaults);
+      expect(
+        w17.said(await w17.stateOf(tester, state, _sync)),
+        contains(
+          'Not saved: the block wait must not be shorter than the throttle '
+          'wait.',
+        ),
+      );
+      expect(
+        w17.valueOf(state, _sync, 'backoff.throttle'),
+        60,
+        reason: 'the tile shows what is in force, not what was refused',
+      );
+    },
+  );
+
+  testWidgets('C125-UI-4: the measured defaults are a reset away', (
+    tester,
+  ) async {
     final state = w12.buildState();
     addTearDown(state.dispose);
-    await _open(tester, state);
+    state.sync.applySettings(
+      state.sync.settings.copyWith(
+        backoff: const TomBackoffPolicy(jitterPercent: 5),
+      ),
+    );
+    await w17.pumpTile(tester, state, _sync);
+    expect(w17.valueOf(state, _sync, 'backoff.jitter'), 5);
+    expect(w17.isStored(state, _sync, 'backoff.jitter'), isTrue);
 
-    await tester.enterText(find.byKey(_throttle), '600');
-    await tester.enterText(find.byKey(_block), '1');
-    await tester.tap(find.byKey(_apply));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(_problem), findsOneWidget);
-    expect(
-        tester.widget<Text>(find.byKey(_problem)).data, contains('block'));
-    expect(state.sync.settings.backoff, TomBackoffPolicy.defaults);
-  });
-
-  testWidgets('C125-UI-4: the measured defaults are one button away, and the '
-      'fields follow', (tester) async {
-    final state = w12.buildState();
-    addTearDown(state.dispose);
-    state.sync.applySettings(state.sync.settings.copyWith(
-        backoff: const TomBackoffPolicy(jitterPercent: 5)));
-    await _open(tester, state);
-    expect(tester.widget<TextField>(find.byKey(_jitter)).controller!.text, '5');
-
-    await tester.tap(find.byKey(_defaults));
-    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await state.configuration.values.reset(
+        w17.settingOf(_sync, 'backoff.jitter'),
+      );
+      await state.configuration.values.flushed();
+    });
+    await tester.pump();
 
     expect(state.sync.settings.backoff, TomBackoffPolicy.defaults);
-    expect(tester.widget<TextField>(find.byKey(_jitter)).controller!.text, '25',
-        reason: 'the fields show what is in force, not the last thing typed');
+    expect(w17.valueOf(state, _sync, 'backoff.jitter'), 25);
     expect(
-        tester.widget<TextButton>(find.byKey(_defaults)).onPressed, isNull,
-        reason: 'nothing to restore once the defaults are in force');
+      w17.isStored(state, _sync, 'backoff.jitter'),
+      isFalse,
+      reason: 'nothing to restore once the defaults are in force',
+    );
   });
 }

@@ -1,6 +1,6 @@
-/// wonetesta19 — D13 §12.6: Configuration → This device names where the trail
-/// files go and why, and moves them: a directory typed and applied, or the
-/// default restored.
+/// wonetesta19 — D13 §12.6: the AI trail tile under This device names where
+/// the trail files go and why, and moves them: a directory set, or the
+/// default restored by a reset.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -13,18 +13,7 @@ import 'package:tom_core_storage/testing.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_llm/tom_llm.dart';
 
-/// Drags the Configuration panel until [target] is built.
-Future<void> _revealInPanel(
-  WidgetTester tester,
-  Finder target, {
-  double by = -300,
-}) async {
-  final panel = find.byKey(const Key('webwork-settings-panel'));
-  for (var i = 0; i < 40 && target.hitTestable().evaluate().isEmpty; i++) {
-    await tester.drag(panel, Offset(0, by));
-    await tester.pumpAndSettle();
-  }
-}
+import 'woneb17_typed_settings_test.dart' as w17;
 
 void main() {
   testWidgets('WONETESTA19-S1: the row shows the directory with its rule, '
@@ -71,34 +60,44 @@ void main() {
     state.areaLayout.showPinned(TomPinnedAreaKind.configuration);
     await tester.pumpAndSettle();
 
-    final row = find.byKey(const Key('webwork-settings-ai-trail-directory'));
-    await _revealInPanel(tester, row);
-    expect(tester.widget<SelectableText>(row).data,
-        '/home/u/notes (the directory the app was opened from)');
-    expect(find.byKey(const Key('webwork-settings-ai-trail-directory-default')),
-        findsNothing);
+    const aiTrail = WebworkConfigurationIds.aiTrail;
+    await tester.runAsync(state.configuration.load);
+    await tester.pumpAndSettle();
+    final tile = w17.tileOf(aiTrail);
+    await tester.dragUntilVisible(
+      tile,
+      find.byKey(const Key('webwork-settings-panel')),
+      const Offset(0, -300),
+    );
+    expect(tile, findsOneWidget);
+    expect(w17.isShown(state, aiTrail, 'directory'), isTrue);
+    expect(
+      w17.said(await w17.stateOf(tester, state, aiTrail)),
+      'Trails are written to /home/u/notes (the directory the app was opened '
+      'from).',
+    );
+    expect(w17.isStored(state, aiTrail, 'directory'), isFalse,
+        reason: 'the default: nothing to restore');
 
-    await tester.enterText(
-        find.byKey(const Key('webwork-settings-ai-trail-directory-field')),
-        '/q/demo');
-    await tester.ensureVisible(
-        find.byKey(const Key('webwork-settings-ai-trail-directory-apply')));
-    await tester.pumpAndSettle();
-    await tester.tap(
-        find.byKey(const Key('webwork-settings-ai-trail-directory-apply')));
-    await tester.pumpAndSettle();
+    await w17.setSetting(tester, state, aiTrail, 'directory', '/q/demo');
     expect(applied, ['/q/demo']);
-    expect(tester.widget<SelectableText>(row).data,
-        '/q/demo (set in settings)');
+    expect(
+      w17.said(await w17.stateOf(tester, state, aiTrail)),
+      'Trails are written to /q/demo (set in settings).',
+    );
+    expect(w17.isStored(state, aiTrail, 'directory'), isTrue);
 
-    await tester.ensureVisible(
-        find.byKey(const Key('webwork-settings-ai-trail-directory-default')));
-    await tester.pumpAndSettle();
-    await tester.tap(
-        find.byKey(const Key('webwork-settings-ai-trail-directory-default')));
+    await tester.runAsync(() async {
+      await state.configuration.values
+          .reset(w17.settingOf(aiTrail, 'directory'));
+      await state.configuration.values.flushed();
+    });
     await tester.pumpAndSettle();
     expect(applied, ['/q/demo', null]);
-    expect(tester.widget<SelectableText>(row).data,
-        '/home/u/notes (the directory the app was opened from)');
+    expect(
+      w17.said(await w17.stateOf(tester, state, aiTrail)),
+      'Trails are written to /home/u/notes (the directory the app was opened '
+      'from).',
+    );
   });
 }
