@@ -255,7 +255,10 @@ messaging) and the tabs an area adds (`setAreaTabs(areaId, tabs)`), shown
 after the global ones only while that area is active (`activateArea(areaId)`,
 null for none). A tab (`ForgeRightPanelTab`: id, title, icon) holds
 subpanels (`ForgeRightPanelSubpanel`: an id and a `ForgeView`) that open and
-close as accordion sections.
+close as accordion sections, or one `view` that fills it (an application's
+own arrangement, such as a harmonium); a tab's own `badge` (a
+`ValueListenable<int>`, e.g. an unread count) is shown before the arrivals
+count.
 
 - **Badges.** `notifyArrival(tabId)` on a global tab while an area's tab is
   in front counts on that tab's `badge(tabId)` until it is brought to front

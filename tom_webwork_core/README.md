@@ -1271,6 +1271,31 @@ the conflicts. `drop` follows a successful save, Discard or Start fresh;
 `setAside` keeps a copy that cannot be read (until `dropSetAside`, Start
 fresh); `locators` lists the copies.
 
+## Notifications (D4 §2.10, D3 §1.2)
+
+`notifications/notification.dart`, `notifications/notification_center.dart`,
+`settings/notification_settings.dart`. A `WebworkNotification` is one entry of
+the right panel's Notifications section: its `WebworkNotificationKind` (every
+kind D4 §2.10 names, the wave-3 ones included, each with its source), a
+`WebworkNotificationSeverity`, a summary, its anchors
+(`WebworkNotificationAnchor`: document and item), `raisedAt`, a `dedupeKey`,
+its `WebworkNotificationState` and `WebworkNotificationOrigin`.
+
+`WebworkNotificationCenter` holds the session's entries. Raising an entry with
+a key already there replaces it (a read entry stays read unless it grew more
+severe); a dismissed key stays hidden until its condition ends (`resolve`); a
+source switched off for the panel in the settings raises nothing. `changes` is
+the stream the shell follows. The history is device-local, bounded by the
+group's days and entries, through a `WebworkNotificationHistoryStore`
+(`WebworkMediumNotificationHistory`, `notifications.webwork.json` on a
+medium); an entry anchored in an encrypted document is held in memory only.
+
+`WebworkNotificationSettings` is the roaming `notifications` group of the
+user settings (`WebworkSettingsGroups.notificationSettings`): per source a
+panel and a system switch, the snooze steps (`snoozeDelay`), the time a
+date-only reminder rings, quiet hours, the history bound. A key it does not
+know, or a value of the wrong shape, is refused.
+
 ## The asset store (D21 §3)
 
 A document's embedded graphics live in `WebworkDocument.assets`, a

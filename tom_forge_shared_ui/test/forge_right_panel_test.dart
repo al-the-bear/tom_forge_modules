@@ -217,4 +217,39 @@ void main() {
     expect(end.right, tester.getRect(find.byType(ForgeRightPanel)).right);
     expect(end.left, greaterThanOrEqualTo(tab.right));
   });
+
+  testWidgets('FRPW-V: a tab drawn by its own view fills the panel, and a '
+      'tab with its own count shows that as its badge', (tester) async {
+    final unread = ValueNotifier(3);
+    final model = ForgeRightPanelModel(
+      globalTabs: [
+        ForgeRightPanelTab(
+          id: 'activity',
+          title: 'Activity',
+          icon: Icons.notifications,
+          view: _View('activity'),
+          badge: unread,
+        ),
+      ],
+    );
+    await _pump(tester, model);
+    expect(find.byKey(ForgeRightPanel.viewKey('activity')), findsOneWidget);
+    expect(find.byKey(const ValueKey('body.activity')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(ForgeRightPanel.badgeKey('activity')),
+        matching: find.text('3'),
+      ),
+      findsOneWidget,
+    );
+    expect(model.badge('activity'), same(unread));
+    unread.value = 0;
+    await tester.pump();
+    expect(
+      tester
+          .widget<Badge>(find.byKey(ForgeRightPanel.badgeKey('activity')))
+          .isLabelVisible,
+      isFalse,
+    );
+  });
 }

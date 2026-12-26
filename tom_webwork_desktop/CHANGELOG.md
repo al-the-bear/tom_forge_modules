@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- `WebworkDesktopSettings.notifications`: the user settings' `notifications` group, written with `persistNotifications` (webwork 06_woneb5, D3 §1.2).
 - The device binding brings back and writes the AI session the trail panel showed (`aiTrailPanel.session`); `portable.dart` exports `WebworkDeviceLayoutStore` for the browser root's device file (webwork 06_woneb4, D4 §4.3).
 - The device binding adopts the device key `autosaveInterval` (webwork 06_woneb3, D4 §4.3).
 - The device binding restores through `restoreWebworkWorkspace(store:)`, the open documents and the tabs kept by the area layout (webwork 06_woneb13); `WebworkDeviceLayoutStore` reads a mapping with the old editing-area entries into the layout's form and saves no write that changes nothing; `webworkEditingAreaEntries` is `tom_webwork_ui`'s.

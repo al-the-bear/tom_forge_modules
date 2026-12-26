@@ -26,6 +26,7 @@ import '../settings/scripting_settings.dart';
 import '../settings/agent_tool_settings.dart';
 import '../settings/ai_settings.dart';
 import 'package:tom_core_storage/settings.dart';
+import '../settings/notification_settings.dart';
 import '../settings/publishing_settings.dart';
 import '../settings/roaming_preferences.dart';
 import '../sync/sync_settings.dart';
@@ -49,14 +50,13 @@ extension WebworkSettingsGroups on TomKdbxSettingsStore {
   /// The D3 §1.2 `identity` group — who authored content is attributed to.
   TomIdentity get identity => TomKdbxIdentityStore(this).read();
 
-  set identity(TomIdentity value) =>
-      TomKdbxIdentityStore(this).write(value);
+  set identity(TomIdentity value) => TomKdbxIdentityStore(this).write(value);
 
   /// The D3 §1.2 `ai` group (D13 §9) — which AI backend this machine uses.
   WebworkAiSettings get aiSettings => WebworkAiSettings.decode(
-        readFragment(WebworkAiSettings.groupName),
-        location: 'settings.${WebworkAiSettings.groupName}',
-      );
+    readFragment(WebworkAiSettings.groupName),
+    location: 'settings.${WebworkAiSettings.groupName}',
+  );
 
   set aiSettings(WebworkAiSettings settings) =>
       writeFragment(WebworkAiSettings.groupName, settings.encode());
@@ -87,9 +87,9 @@ extension WebworkSettingsGroups on TomKdbxSettingsStore {
   /// The D3 §1.2 `scripting` group (D32 §4.3.2) — the settings-layer ceiling
   /// a document may narrow further, never widen.
   ScriptingPermissionSet get scriptingSettings => ScriptingPermissionSet.decode(
-        readFragment(ScriptingPermissionSet.groupName),
-        location: 'settings.${ScriptingPermissionSet.groupName}',
-      );
+    readFragment(ScriptingPermissionSet.groupName),
+    location: 'settings.${ScriptingPermissionSet.groupName}',
+  );
 
   set scriptingSettings(ScriptingPermissionSet permissions) =>
       writeFragment(ScriptingPermissionSet.groupName, permissions.encode());
@@ -98,9 +98,9 @@ extension WebworkSettingsGroups on TomKdbxSettingsStore {
   /// settings are advisory, and "states nothing" must behave exactly like
   /// "states the defaults".
   WebworkSyncSettings get syncSettings => WebworkSyncSettings.decode(
-        readFragment(WebworkSyncSettings.groupName),
-        location: 'settings.${WebworkSyncSettings.groupName}',
-      );
+    readFragment(WebworkSyncSettings.groupName),
+    location: 'settings.${WebworkSyncSettings.groupName}',
+  );
 
   /// Replaces the `sync` group. An all-defaults value encodes to the empty
   /// fragment, which the store stores as *no entry* — so the defaults have one
@@ -137,4 +137,17 @@ extension WebworkSettingsGroups on TomKdbxSettingsStore {
 
   set publishingSettings(WebworkPublishingSettings settings) =>
       writeFragment(WebworkPublishingSettings.groupName, settings.encode());
+
+  /// The D3 §1.2 `notifications` group (D4 §2.10): per source panel and
+  /// system notifications, snooze steps, the date-only time, quiet hours,
+  /// lists that ring, the history bound. Absent is
+  /// [WebworkNotificationSettings.defaults].
+  WebworkNotificationSettings get notificationSettings =>
+      WebworkNotificationSettings.decode(
+        readFragment(WebworkNotificationSettings.groupName),
+        location: 'settings.${WebworkNotificationSettings.groupName}',
+      );
+
+  set notificationSettings(WebworkNotificationSettings settings) =>
+      writeFragment(WebworkNotificationSettings.groupName, settings.encode());
 }

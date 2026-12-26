@@ -22,7 +22,9 @@ library;
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'support/rendered_text.dart';
+
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
@@ -695,10 +697,10 @@ void main() {
 
   group('shell placement (D4 §5)', () {
     // The panel is reachable from the shell or it does not exist as far as a
-    // user is concerned. The Collaboration area answers two different questions
-    // — "what does *this* section carry" (write) and "what in this folder is
-    // annotated at all" (read) — and only the first is section-scoped, so both
-    // are shown rather than one replacing the other.
+    // user is concerned. Two different questions — "what does *this* section
+    // carry" (write) and "what in this folder is annotated at all" (read) —
+    // have two places: the section panel in the right panel's Activity tab
+    // (D4 §2.10), the folder index in the Collaboration area.
     Future<void> pumpShell(WidgetTester tester, WebworkAppState app) async {
       tester.view.physicalSize = const Size(1600, 1200);
       tester.view.devicePixelRatio = 1;
@@ -714,26 +716,34 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('the collaboration area annotates the active section', (
-      tester,
-    ) async {
+    testWidgets('the right panel annotates the active section; the '
+        'collaboration area keeps the folder index', (tester) async {
       final h = _harness();
       h.app.tabs.openSection(locator: locator, sectionId: idText);
       webworkShowDocumentsTab(h.app, WebworkAreaIds.collaborationTab);
+      h.app.revealActivity(annotations: true);
       await pumpShell(tester, h.app);
 
-      expect(find.byType(WebworkSectionAnnotationPanel), findsOneWidget);
-      final panel = tester.widget<WebworkSectionAnnotationPanel>(
-        find.byType(WebworkSectionAnnotationPanel),
+      final inActivity = find.descendant(
+        of: find.byType(WebworkActivityAnnotations),
+        matching: find.byType(WebworkSectionAnnotationPanel),
       );
-      expect(panel.sectionId, idText);
-      // The folder-wide index is not replaced by the section panel — it is the
-      // only surface that can answer the cross-section question.
+      expect(inActivity, findsOneWidget);
+      expect(
+        tester.widget<WebworkSectionAnnotationPanel>(inActivity).sectionId,
+        idText,
+      );
+      // The folder-wide index stays in the Collaboration area — the only
+      // surface that can answer the cross-section question — and the section
+      // panel is not repeated there.
       expect(find.byType(WebworkCollaborationPanel), findsOneWidget);
+      expect(find.byType(WebworkSectionAnnotationPanel), findsOneWidget);
       h.app.dispose();
     });
 
-    testWidgets('the phone drawer carries the same area', (tester) async {
+    testWidgets('the phone drawer carries the Collaboration area', (
+      tester,
+    ) async {
       final h = _harness();
       h.app.tabs.openSection(locator: locator, sectionId: idText);
       tester.view.physicalSize = const Size(400, 900);
@@ -754,7 +764,9 @@ void main() {
       await tester.tap(find.byIcon(Icons.forum_outlined));
       await tester.pumpAndSettle();
 
-      expect(find.byType(WebworkSectionAnnotationPanel), findsOneWidget);
+      // The folder index; the section panel is the right panel's, which the
+      // phone reaches through its own inbox.
+      expect(find.byType(WebworkCollaborationPanel), findsOneWidget);
       h.app.dispose();
     });
 

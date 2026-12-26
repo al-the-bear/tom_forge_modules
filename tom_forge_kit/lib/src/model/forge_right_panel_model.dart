@@ -23,7 +23,12 @@ class ForgeRightPanelTab {
     required this.title,
     required this.icon,
     this.subpanels = const [],
-  });
+    this.view,
+    this.badge,
+  }) : assert(
+         view == null || subpanels.length == 0,
+         'a tab is drawn whole by its view or by its subpanels',
+       );
 
   /// Stable and unique among every tab of the panel, global and area tabs
   /// alike: the remembered layout and the badges are keyed by it.
@@ -35,6 +40,15 @@ class ForgeRightPanelTab {
   final IconData icon;
 
   final List<ForgeRightPanelSubpanel> subpanels;
+
+  /// The view that fills the whole tab, instead of [subpanels]: a tab that
+  /// arranges its own sections (an accordion with pinning, say).
+  final ForgeView? view;
+
+  /// The count the tab's button shows, instead of the things that arrived
+  /// while another tab was in front (a global tab only): an unread count
+  /// the application keeps.
+  final ValueListenable<int>? badge;
 }
 
 /// What the right panel shows in one area: the tab in front, the subpanels
@@ -219,7 +233,10 @@ class ForgeRightPanelModel extends ChangeNotifier {
 
   /// How many things arrived on the global tab [tabId] while an area's tab
   /// was in front, since it was last brought to front.
+  ///
+  /// A tab that brings its own [ForgeRightPanelTab.badge] answers that.
   ValueListenable<int> badge(String tabId) =>
+      globalTabs.where((t) => t.id == tabId).firstOrNull?.badge ??
       _badges[tabId] ??
       (throw ArgumentError.value(tabId, 'tabId', 'not a global tab'));
 

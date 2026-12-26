@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `ForgeRightPanelTab.view`: a view that fills the tab instead of subpanels; `ForgeRightPanelTab.badge`, the tab's own count, which `ForgeRightPanelModel.badge` reads first (webwork 06_woneb5).
 - `forgeActionAuth` grades an action whose title is a library's text (`ForgeText.library`) at the root, where its key already names the library, instead of under the action's scope, where the path doubled and nothing graded it (webwork 06_woneb14).
 
 - `package:tom_forge_kit/editor_state.dart` exports `EditorStateSnapshot` and `StandardEditingActions`, the types of `ForgeEditor`'s state and standard editing actions: a package implements an editor without taking `tom_editors_shared` itself (webwork 06_woneb14).

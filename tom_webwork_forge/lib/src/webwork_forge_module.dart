@@ -352,6 +352,9 @@ void webworkForgeAdoptSettings(
     ..adopt(settings.preferences)
     ..persist ??= settings.persistPreferences;
   app.sync.adoptSettings(settings.sync);
+  // D3 §1.2 `notifications` (D4 §2.10): which sources show, the history
+  // bound.
+  app.notificationSettings.value = settings.notifications;
   app.ai.adoptSettings(settings.ai);
   app.ai.adoptAgentToolSettings(settings.agentTools);
   app.scripts.adoptSettings(settings.scripting);
@@ -801,6 +804,14 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
               ),
       ),
     );
+    // D4 §2.10: the notification history is device-local, beside the device
+    // file; an entry about an encrypted document stays in memory.
+    if (settingsLocation case final folder?) {
+      app.notifications.historyStore = WebworkMediumNotificationHistory(
+        TomDirectoryBundleMedium(Directory(folder)),
+      );
+      unawaited(app.notifications.loadHistory());
+    }
     _appState.value = app;
     _bindHosted(app);
     // D36: the Workspace area over local folders, its roots in device

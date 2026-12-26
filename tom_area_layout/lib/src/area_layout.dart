@@ -864,6 +864,13 @@ class _Panels extends StatelessWidget {
     // to their tab strips; they open over the middle panel.
     final leftCollapsed = _leftCollapsed(controller, width);
     final rightCollapsed = _rightCollapsed(controller, width);
+    // A tab revealed while the right panel is collapsed opens over the middle
+    // panel (`revealRightTab`).
+    if (controller.takeRightReveal() && rightCollapsed) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => controller.openOverlay(TomAreaPanel.right),
+      );
+    }
     final maximized = controller.maximized;
     final mode = controller.maximizeMode;
     final coverAll = mode == TomAreaMaximizeMode.coverAll;

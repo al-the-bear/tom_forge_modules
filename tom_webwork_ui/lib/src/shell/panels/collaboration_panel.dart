@@ -3,47 +3,20 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
-import '../../collaboration/section_annotation_panel.dart';
+import '../../collaboration/section_annotation_panel.dart'
+    show showWebworkBackendMigration;
 import '../app_state.dart';
 
-/// The Collaboration activity area (spec_app_shell §5): the D11 §8 authoring
-/// panel for the **active section**, over a read-only index of every annotation
-/// the open folders hold.
-///
-/// Two panels rather than one because they answer two different questions, and
-/// only one of them is section-scoped. [WebworkSectionAnnotationPanel] answers
-/// "what does *this* section carry, and let me add to it"; the index below
-/// answers "what in this folder has annotations at all?" — which no anchored
-/// surface can answer, because each of them only ever shows one section. The
-/// index therefore stays read-only: every write in this area goes through the
-/// section panel, so there is exactly one authoring path.
-///
-/// The section panel is omitted, not disabled, when no section is active. There
-/// is nothing to annotate and nothing to say about it that the empty index does
-/// not already say.
+/// The Collaboration activity area (spec_app_shell §5): the read-only index
+/// of every annotation the open folders hold. The D11 §8.1 authoring panel
+/// on the active section moved to the right panel's Activity tab (D4 §2.10,
+/// `WebworkActivityAnnotations`), so every write goes through the one panel
+/// there.
 class WebworkCollaborationArea extends StatelessWidget {
   const WebworkCollaborationArea({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final app = WebworkAppState.of(context);
-    final tab = app.tabs.activeTab;
-    if (tab == null) return const WebworkCollaborationPanel();
-
-    return Column(
-      children: [
-        Expanded(
-          flex: 3,
-          child: WebworkSectionAnnotationPanel(
-            documentLocator: tab.documentLocator,
-            sectionId: tab.sectionId,
-          ),
-        ),
-        const Divider(height: 1),
-        const Expanded(flex: 2, child: WebworkCollaborationPanel()),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => const WebworkCollaborationPanel();
 }
 
 /// The folder-wide annotation index.
@@ -75,9 +48,7 @@ class WebworkCollaborationPanel extends StatelessWidget {
 
     return ListView(
       key: const Key('webwork-collaboration'),
-      children: [
-        for (final store in stores) ..._folder(context, app, store),
-      ],
+      children: [for (final store in stores) ..._folder(context, app, store)],
     );
   }
 
@@ -90,8 +61,9 @@ class WebworkCollaborationPanel extends StatelessWidget {
     // Sorted by UUID rather than by headline: the headline is not always
     // resolvable (the document may be closed), so ordering by it would put the
     // unresolvable rows in an order that changes as documents open and close.
-    final sections = store.allAnchors().where((e) => e.value.isNotEmpty).toList()
-      ..sort((a, b) => a.key.compareTo(b.key));
+    final sections =
+        store.allAnchors().where((e) => e.value.isNotEmpty).toList()
+          ..sort((a, b) => a.key.compareTo(b.key));
     final offline = store.offlineFailures;
 
     return [
@@ -102,8 +74,9 @@ class WebworkCollaborationPanel extends StatelessWidget {
             Expanded(
               child: Text(
                 store.scope.folder,
-                style: theme.textTheme.labelSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -127,8 +100,9 @@ class WebworkCollaborationPanel extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
           child: Text(
             '${offline.length} write(s) journalled — not yet delivered.',
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.tertiary),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.tertiary,
+            ),
           ),
         ),
       if (sections.isEmpty)
@@ -136,8 +110,9 @@ class WebworkCollaborationPanel extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
           child: Text(
             'No annotations.',
-            style: theme.textTheme.bodySmall
-                ?.copyWith(fontStyle: FontStyle.italic),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontStyle: FontStyle.italic,
+            ),
           ),
         )
       else
@@ -192,18 +167,17 @@ class _SectionRow extends StatelessWidget {
       onTap: location == null
           ? null
           : () => app.tabs.openSection(
-                locator: location.locator,
-                sectionId: sectionId,
-              ),
+              locator: location.locator,
+              sectionId: sectionId,
+            ),
     );
   }
 
   static String _summary(TomAnchorAnnotations a) => [
-        if (a.comments.isNotEmpty) '${a.comments.length} comment(s)',
-        if (a.todos.isNotEmpty) '${a.todos.length} todo(s)',
-        if (a.appointments.isNotEmpty)
-          '${a.appointments.length} appointment(s)',
-      ].join(' · ');
+    if (a.comments.isNotEmpty) '${a.comments.length} comment(s)',
+    if (a.todos.isNotEmpty) '${a.todos.length} todo(s)',
+    if (a.appointments.isNotEmpty) '${a.appointments.length} appointment(s)',
+  ].join(' · ');
 
   /// The open document holding [sectionId], if any.
   ///
@@ -245,14 +219,13 @@ class _Notice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: style.textTheme.bodySmall
-                ?.copyWith(fontStyle: FontStyle.italic),
-          ),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(12),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: style.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+      ),
+    ),
+  );
 }

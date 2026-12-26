@@ -218,6 +218,10 @@ class TomAreaLayoutController extends ChangeNotifier
   final Map<String, _AreaState> _states = {};
   final Map<TomPinnedAreaKind, String> _pinnedTabs = {};
   final Map<String, TomHarmoniumLayout> _pinnedHarmoniums = {};
+
+  /// The right panel's harmoniums, by tab: global like the panel (D4 §2.10),
+  /// not per area.
+  final Map<String, TomHarmoniumLayout> _rightHarmoniums = {};
   final Map<String, Object?> _unknownAreas = {};
   final ValueNotifier<ForgeEditor?> _activeEditor = ValueNotifier(null);
   late List<String> _order;
@@ -488,6 +492,27 @@ class TomAreaLayoutController extends ChangeNotifier
     _changed();
   }
 
+  bool _rightReveal = false;
+
+  /// Brings the right panel's [tabId] to front and shows the panel — over
+  /// the middle panel when a narrow window collapsed it (D4 §2.8): what an
+  /// application does when something there asks for the user (an urgent
+  /// notification, D4 §2.10).
+  void revealRightTab(String tabId) {
+    rightPanel.bringToFront(tabId);
+    _rightShown = true;
+    _rightReveal = true;
+    _changed();
+  }
+
+  /// For the layout: whether a [revealRightTab] waits to open a collapsed
+  /// right panel; answered once.
+  bool takeRightReveal() {
+    final reveal = _rightReveal;
+    _rightReveal = false;
+    return reveal;
+  }
+
   /// Hides or shows the right panel.
   void toggleRightPanel() {
     _rightShown = !_rightShown;
@@ -530,7 +555,8 @@ class TomAreaLayoutController extends ChangeNotifier
   }
 
   /// Where a harmonium's layout is kept: a pinned entry's beside the areas
-  /// (it belongs to none), an area's in its state, under the panel and tab.
+  /// (it belongs to none), a global right-panel tab's with the right panel,
+  /// an area's in its state, under the panel and tab.
   (Map<String, TomHarmoniumLayout>, String) _harmoniumSlot(
     TomAreaPanel panel,
     String tabId,
@@ -538,6 +564,8 @@ class TomAreaLayoutController extends ChangeNotifier
     TomPinnedAreaKind? pinnedKind,
   ) => pinnedKind != null
       ? (_pinnedHarmoniums, '${pinnedKind.name}/$tabId')
+      : panel == TomAreaPanel.right && areaId == null
+      ? (_rightHarmoniums, tabId)
       : (_stateOf(areaId ?? activeArea.id).harmoniums, '${panel.name}/$tabId');
 
   // ── Panes and editors ──────────────────────────────────────────────────
@@ -1095,6 +1123,7 @@ class TomAreaLayoutController extends ChangeNotifier
     _overlay = null;
     _pinnedTabs.clear();
     _pinnedHarmoniums.clear();
+    _rightHarmoniums.clear();
     _unknownAreas.clear();
     _activeEditor.value = activePaneOf(activeArea.id)?.activeEditor;
     if (_restored) _writer.write(layoutKey, null);
@@ -1121,6 +1150,11 @@ class TomAreaLayoutController extends ChangeNotifier
     'right': {
       'width': _round(_rightWidth),
       'shown': _rightShown,
+      if (_rightHarmoniums.isNotEmpty)
+        'harmoniums': {
+          for (final entry in _rightHarmoniums.entries)
+            entry.key: entry.value.toJson(),
+        },
       if (_rightMaximized case final mode?) 'maximized': mode.name,
     },
   };
@@ -1243,6 +1277,15 @@ class TomAreaLayoutController extends ChangeNotifier
         _rightWidth = width.toDouble().clamp(minSideWidth, maxSideWidth);
       }
       if (right['shown'] is bool) _rightShown = right['shown'] as bool;
+      final harmoniums = right['harmoniums'];
+      if (harmoniums is Map) {
+        for (final entry in harmoniums.entries) {
+          final layout = TomHarmoniumLayout.fromJson(entry.value);
+          if (entry.key is String && layout != null) {
+            _rightHarmoniums[entry.key as String] = layout;
+          }
+        }
+      }
       _rightMaximized = TomAreaMaximizeMode.values
           .where((m) => m.name == right['maximized'])
           .firstOrNull;

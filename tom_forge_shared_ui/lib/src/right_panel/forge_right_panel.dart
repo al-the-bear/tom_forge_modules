@@ -4,9 +4,10 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 import '../forge_dimensions.dart';
 
 /// Draws a [ForgeRightPanelModel]: a strip of tab buttons (the global tabs,
-/// then the active area's; a global tab with things arrived on it carries a
-/// badge) above the subpanels of the tab in front, each an accordion section
-/// that opens and closes and whose open height the user drags.
+/// then the active area's; a global tab with things arrived on it, or with a
+/// count of its own, carries a badge) above the subpanels of the tab in
+/// front, each an accordion section that opens and closes and whose open
+/// height the user drags — or the tab's own view, filling the panel.
 ///
 /// Every change goes to the model, which keeps it per area; the widget holds
 /// no layout of its own. It imposes no width: the host places it.
@@ -23,6 +24,7 @@ class ForgeRightPanel extends StatelessWidget {
   static Key tabKey(String tabId) => ValueKey('forge.rightPanel.tab.$tabId');
   static Key badgeKey(String tabId) =>
       ValueKey('forge.rightPanel.badge.$tabId');
+  static Key viewKey(String tabId) => ValueKey('forge.rightPanel.view.$tabId');
   static Key subpanelKey(String tabId, String subpanelId) =>
       ValueKey('forge.rightPanel.subpanel.$tabId.$subpanelId');
   static Key resizeKey(String tabId, String subpanelId) =>
@@ -46,9 +48,14 @@ class ForgeRightPanel extends StatelessWidget {
           ),
           const Divider(height: 1),
           Expanded(
-            child: front == null
-                ? const SizedBox.shrink()
-                : _Subpanels(model: model, tab: front),
+            child: switch (front) {
+              null => const SizedBox.shrink(),
+              ForgeRightPanelTab(:final view?) => KeyedSubtree(
+                key: ForgeRightPanel.viewKey(front.id),
+                child: view.buildMain(context),
+              ),
+              _ => _Subpanels(model: model, tab: front),
+            },
           ),
         ],
       );

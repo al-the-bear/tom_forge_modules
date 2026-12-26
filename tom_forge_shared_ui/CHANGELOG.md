@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `ForgeRightPanel` draws a tab's `view` when it has one (`ForgeRightPanel.viewKey`) (webwork 06_woneb5).
 - `ForgeRightPanel.trailing`: widgets at the end of the tab strip (a host's panel buttons); none by default (webwork 06_woneb2).
 
 - The status bar's height is a floor (`ForgeDimensions.statusBarHeight`) that grows with the text scale; `ForgeStatusItem.flex` makes an item share the bar's width and ellipsize; the text and icons take `ForgeShellTheme.statusBarForeground` (new, optional; null keeps `onPrimary`). A bar without flexible items, with Forge's theme, looks as before (webwork 06_woneb15).

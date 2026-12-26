@@ -1,6 +1,15 @@
 import 'package:tom_annotations_ui/tom_annotations_ui.dart';
 
+import 'package:tom_area_layout/tom_area_layout.dart' show TomAreaPanel;
+
 import '../collaboration/block_selection.dart';
+import '../notifications/activity_panel.dart'
+    show
+        webworkActivityHarmonium,
+        webworkActivityTabId,
+        WebworkActivitySections;
+import '../notifications/notification_sources.dart';
+import '../notifications/notifications_panel.dart' show WebworkReminderActions;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:tom_query/tom_query.dart';
@@ -742,6 +751,84 @@ class WebworkAppState extends ChangeNotifier
       ..onLocalCopyUnreadable = _reportUnreadableCopy;
     autosave?.failing.addListener(_onAutosaveFailing);
     _syncIndex();
+    // D4 §2.10: the badge follows the unread count; an urgent entry opens
+    // the panel once if it is closed.
+    _notificationFeed = notifications.changes.listen(_onNotification);
+    notificationSources.start();
+  }
+
+  // ── Notifications (D4 §2.10) ────────────────────────────────────────────
+
+  /// The `notifications` settings group (D3 §1.2) as the root read it.
+  final ValueNotifier<WebworkNotificationSettings> notificationSettings =
+      ValueNotifier(WebworkNotificationSettings.defaults);
+
+  /// The session's notification entries; the root binds its history store
+  /// (`historyStore`) and reads the history back.
+  late final WebworkNotificationCenter notifications =
+      WebworkNotificationCenter(
+        settings: () => notificationSettings.value,
+        clock: () => clock.now(),
+      );
+
+  /// The unread count, the Activity tab's badge.
+  final ValueNotifier<int> unreadNotifications = ValueNotifier(0);
+
+  /// What raises the app state's own conditions and events.
+  late final WebworkNotificationSources notificationSources =
+      WebworkNotificationSources(this);
+
+  /// What a reminder's tile does (`07_woneb6` binds it); null until then.
+  WebworkReminderActions? reminderActions;
+
+  StreamSubscription<WebworkNotificationChange>? _notificationFeed;
+  final Set<String> _revealedUrgent = {};
+
+  void _onNotification(WebworkNotificationChange change) {
+    unreadNotifications.value = notifications.unreadCount;
+    final entry = change.entry;
+    if (change.kind != WebworkNotificationChangeKind.raised) return;
+    if (entry.severity != WebworkNotificationSeverity.urgent) return;
+    if (!_revealedUrgent.add(entry.dedupeKey)) return;
+    if (!areaLayout.isRightShown ||
+        areaLayout.overlayPanel != TomAreaPanel.right) {
+      revealActivity(notifications: true);
+    }
+  }
+
+  /// Brings the right panel's Activity tab to front and opens its
+  /// [annotations] or [notifications] section (D4 §2.10).
+  void revealActivity({bool annotations = false, bool notifications = false}) {
+    areaLayout.revealRightTab(webworkActivityTabId);
+    var layout = areaLayout.harmonium(
+      TomAreaPanel.right,
+      webworkActivityHarmonium,
+    );
+    for (final (wanted, id) in [
+      (annotations, WebworkActivitySections.annotations),
+      (notifications, WebworkActivitySections.notifications),
+    ]) {
+      if (wanted && !layout.open.contains(id)) layout = layout.toggled(id);
+    }
+    areaLayout.setHarmonium(
+      TomAreaPanel.right,
+      webworkActivityHarmonium,
+      layout,
+    );
+  }
+
+  /// The active section of the area on show (D4 §2.10's Annotations
+  /// section), or null when it has none.
+  WebworkSectionTarget? get activeSectionTarget {
+    if (areaLayout.pinnedShown != null) return null;
+    if (areaLayout.activeArea.id != WebworkAreaIds.documents) return null;
+    final tab = tabs.activeTab;
+    if (tab == null) return null;
+    final document = workspace.documents[tab.documentLocator];
+    if (document == null || !document.sections.containsKey(tab.sectionId)) {
+      return null;
+    }
+    return tab.target;
   }
 
   /// The autosave of the local copies of documents with unsaved changes
@@ -1591,6 +1678,9 @@ class WebworkAppState extends ChangeNotifier
   @override
   void dispose() {
     _disposed = true;
+    notificationSources.dispose();
+    unawaited(_notificationFeed?.cancel());
+    notifications.dispose();
     _workspaceHost?.changes.removeListener(notifyListeners);
     layoutPersistence.dispose();
     tabs

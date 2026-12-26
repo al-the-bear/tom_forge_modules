@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The Webwork application adopts the `notifications` settings group and keeps the notification history beside its settings (webwork 06_woneb5, D4 §2.10).
 - Unsaved work is kept on the device (webwork 06_woneb3, D4 §4.3): `WebworkForgeHosting.localCopiesMedium`, `local-copies/` beside the device file; the Webwork application writes the copies of unsaved documents before it answers Forge's quit, and no longer objects to quitting over them.
 - The action titles are `tom_webwork_ui`'s (`webworkActionTitle`, `webworkActionTextScope`; webwork 06_woneb14): `webworkForgeActionTitle` and the `actions.*` entries of this package's resource files are gone, the actions graded as `tom_webwork_ui.actions.<x>Action`.
 

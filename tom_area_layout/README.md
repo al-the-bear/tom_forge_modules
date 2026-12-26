@@ -44,7 +44,9 @@ its layout too; it never takes Forge's panel shell.
   `ForgeEditorSurface`, which reports it to the kit and routes its keys.
 - **One right panel** across areas: the global tabs always, an area's own
   tabs while it is active (`ForgeRightPanelModel`, drawn by
-  `ForgeRightPanel`).
+  `ForgeRightPanel`). `revealRightTab` brings one to front and opens the
+  panel (the overlay in a narrow window); the right panel's harmoniums are
+  kept once for the panel, not per area.
 - **The harmonium** (`TomHarmonium`): a tab holding several views is a stack
   of collapsible sections; opening one closes the others unless they are
   pinned, and the open ones share the space with draggable separators. In the

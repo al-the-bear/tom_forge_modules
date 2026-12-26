@@ -32,6 +32,7 @@ export 'package:tom_area_layout/tom_area_layout.dart'
 
 import 'app_state.dart';
 import '../lifecycle/continue_flow.dart' show runWebworkStartFresh;
+import '../notifications/activity_panel.dart' show webworkRightTabs;
 import '../lifecycle/restore_flow.dart';
 import '../navigation/explorer_edits.dart' show WebworkExplorerSlot;
 import 'desktop_shell.dart' show WebworkTrailDock, WebworkWelcomePane;
@@ -61,8 +62,7 @@ abstract final class WebworkAreaIds {
 ForgeTextScope _uiTextScope() => ForgeTextScope(webworkUiScope());
 
 /// The area layout of [app]: Webwork's areas registered, the pinned
-/// Configuration and Account entries, no global right tabs yet (the right
-/// panel's tabs are `06_woneb5`'s). Its layout is restored by the root
+/// Configuration and Account entries, the right panel's Activity tab. Its layout is restored by the root
 /// (`TomAreaLayoutController.restore`).
 TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
   final textScope = _uiTextScope();
@@ -148,6 +148,9 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
         state: webworkOpenDocumentsState(app),
       ),
     ],
+    // D4 §2.10: the global right panel, its one tab Activity (Annotations
+    // and Notifications) in a wave-1b1 build.
+    rightTabs: webworkRightTabs(app),
     editorFor: (uri) => webworkTabEditorFor(app, uri),
     confirmClose: (editor) => app.tabs.confirmClose(editor),
     configuration: TomPinnedArea(

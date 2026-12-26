@@ -313,6 +313,9 @@ class _WebworkSectionSourceViewState extends State<WebworkSectionSourceView> {
   /// Below this width the Revert and Apply commands are drawn as icons.
   static const double _labelledCommandsFloor = 280;
 
+  /// Below this the id line goes and only the two commands stay.
+  static const double _idLineFloor = 140;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -329,6 +332,35 @@ class _WebworkSectionSourceViewState extends State<WebworkSectionSourceView> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final compact = constraints.maxWidth < _labelledCommandsFloor;
+              // Narrower than the two commands and the lock: only the
+              // commands, scaled down, so the row never runs past its edge.
+              if (constraints.maxWidth < _idLineFloor) {
+                return Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          key: const Key('webwork-source-revert'),
+                          visualDensity: VisualDensity.compact,
+                          tooltip: 'Revert',
+                          onPressed: _pending ? _revert : null,
+                          icon: const Icon(Icons.undo, size: 18),
+                        ),
+                        IconButton(
+                          key: const Key('webwork-source-apply'),
+                          visualDensity: VisualDensity.compact,
+                          tooltip: 'Apply',
+                          onPressed: _pending ? _commit : null,
+                          icon: const Icon(Icons.check, size: 18),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
               return Row(
                 children: [
                   Tooltip(

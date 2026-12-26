@@ -479,4 +479,45 @@ void main() {
       expect(await store.read('workspaceLayout'), isNull);
     });
   });
+
+  group('the right panel', () {
+    test('RIGHT-H1: a right-panel tab\'s harmonium is global — the same in '
+        'every area — and kept with the layout', () async {
+      final store = ForgeMemoryStateStore();
+      await layout.restore(store: store);
+      const tab = TomAreaTab.sections(
+        id: 'activity',
+        title: _activity,
+        icon: Icons.notifications,
+        sections: [],
+      );
+      const pinned = TomHarmoniumLayout(
+        open: {'annotations', 'notifications'},
+        pinned: {'annotations'},
+      );
+      layout.setHarmonium(TomAreaPanel.right, tab, pinned);
+      layout.selectArea('board');
+      expect(layout.harmonium(TomAreaPanel.right, tab), pinned);
+      await layout.flushed();
+
+      final next = StubApplication();
+      addTearDown(next.dispose);
+      await next.controller.restore(store: store);
+      expect(next.controller.harmonium(TomAreaPanel.right, tab), pinned);
+    });
+
+    test('RIGHT-R1: revealing a right-panel tab shows the panel and brings '
+        'the tab to front', () async {
+      await layout.restore();
+      layout.toggleRightPanel();
+      expect(layout.isRightShown, isFalse);
+      layout.revealRightTab('activity');
+      expect(layout.isRightShown, isTrue);
+      expect(layout.rightPanel.frontTabId, 'activity');
+      expect(layout.takeRightReveal(), isTrue);
+      expect(layout.takeRightReveal(), isFalse, reason: 'answered once');
+    });
+  });
 }
+
+String _activity() => 'Activity';

@@ -451,8 +451,9 @@ more than one document at once:
   states** a reader can tell apart — loading, could not be fetched (with Retry),
   and arrived-and-empty — and a build never re-asks a refused load. The panel asks the store for its section once
   (`loadSection`), which the GitHub Issues backend needs to find the issue at
-  all — without it the panel showed an Issues-backed section as empty. The shell's Collaboration area stacks this panel over the
-  read-only folder-wide index, so there is exactly one authoring path. Every
+  all — without it the panel showed an Issues-backed section as empty. The shell shows this panel in the right panel's Activity tab, on the active
+  section of the area on show, and keeps the read-only folder-wide index in the
+  Collaboration area, so there is exactly one authoring path. Every
   mutation is undoable **and redoable** on the document's own history, and a
   flush that fails is **reported rather than thrown**: D11 §7.3 keeps what
   happened to an annotation apart from whether it reached the backend, and a
@@ -1291,6 +1292,40 @@ preferences group this build does not know, shown read-only. Each change is
 one `updatePreferences` mutation. The app-scoped settings panel carries the
 other layers of the AI switch: the global one and, since D13 §4.2's folder
 layer landed, one switch per open folder (`ai.folderEnabled`).
+
+## The right panel: Annotations and Notifications (D4 §2.10)
+
+The right panel carries one tab, **Activity** (`webworkRightTabs`, given to
+the area layout as `rightTabs`), whose view is a harmonium of two sections —
+global like the panel, pinned open together or one at a time, its layout kept
+by the area layout:
+
+- **Annotations** (`WebworkActivityAnnotations`): `tom_annotations_ui`'s panel
+  on the active section of the area on show (`WebworkAppState.activeSectionTarget`),
+  or an empty state saying where annotations appear. The Collaboration area
+  keeps the folder-wide index.
+- **Notifications** (`WebworkNotificationsPanel`): the entries of
+  `WebworkAppState.notifications` (`tom_webwork_core`'s
+  `WebworkNotificationCenter`) — *Needs you* pinned at the top, the rest newest
+  first by day, filter chips per source, *Mark all read*, *Clear done*,
+  dismissing. A tile shows its severity, time, summary and anchors (greyed
+  when the document is not open; a password section named by its headline
+  only) and its actions (`webworkNotificationActions`); three or more open
+  reminders are one group tile. The tab's badge is the unread count
+  (`unreadNotifications`); an urgent entry opens the panel once
+  (`revealActivity`).
+
+`WebworkNotificationSources` raises the app state's own conditions into the
+center and resolves them when they end: sync conflicts, refusals and long
+offline spells, documents waiting for a key, a settings container or AI that
+needs setting up, local copies that cannot be written, annotations not
+delivered or whose block is gone, team annotations, failed script runs and
+appointments starting within `webworkAppointmentAlertLead`. A reminder's
+Complete and Snooze go through `WebworkAppState.reminderActions`. The
+`notifications` settings group is `WebworkNotificationConfiguration`'s
+description; the roots hand the group to `notificationSettings` and bind the
+history store. Confirmations stay notices; a wave-1b1 build has no Messages
+section and no AI tiles.
 
 ## Unsaved work on the device (D4 §4.3)
 

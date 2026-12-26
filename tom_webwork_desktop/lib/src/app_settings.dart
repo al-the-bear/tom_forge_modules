@@ -66,6 +66,11 @@ class WebworkAppSettings implements TomLocationRegistry {
   /// the clock.
   WebworkSyncSettings sync = WebworkSyncSettings.defaults;
 
+  /// The D3 §1.2 `notifications` group (D4 §2.10): sources, snooze steps,
+  /// the date-only time, quiet hours, lists that ring, the history bound.
+  WebworkNotificationSettings notifications =
+      WebworkNotificationSettings.defaults;
+
   /// The D3 §1.2 `collaboration` group — the per-location backend and container
   /// form the D11 store factory selects on (§4.2, §5).
   ///
@@ -480,6 +485,8 @@ class WebworkAppSettings implements TomLocationRegistry {
     }
     storageState = WebworkSettingsStorageState.writable;
     sync = _group('sync', () => store.syncSettings, WebworkSyncSettings.defaults);
+    notifications = _group('notifications', () => store.notificationSettings,
+        WebworkNotificationSettings.defaults);
     collaboration = _group('collaboration', () => store.collaborationSettings,
         TomCollaborationSettings());
     identity =
@@ -564,6 +571,13 @@ class WebworkAppSettings implements TomLocationRegistry {
     sync = settings;
     return _persist(
         'Update sync settings', (store) => store.syncSettings = settings);
+  }
+
+  /// Writes the D3 §1.2 `notifications` group; answers whether it landed.
+  Future<bool> persistNotifications(WebworkNotificationSettings settings) async {
+    notifications = settings;
+    return _persist('Update notification settings',
+        (store) => store.notificationSettings = settings);
   }
 
   /// Writes the D3 §1.2 `collaboration` group.

@@ -107,6 +107,10 @@ export 'src/keys/key_prompt.dart';
 // which owns it because the storage backends switch on it.
 export 'src/lifecycle/close_flow.dart';
 export 'src/lifecycle/continue_flow.dart';
+export 'src/notifications/activity_panel.dart';
+export 'src/notifications/notification_configuration.dart';
+export 'src/notifications/notification_sources.dart';
+export 'src/notifications/notifications_panel.dart';
 export 'src/lifecycle/autosave.dart';
 export 'src/lifecycle/unsaved_dialogs.dart';
 export 'src/lifecycle/lifecycle_controller.dart';
