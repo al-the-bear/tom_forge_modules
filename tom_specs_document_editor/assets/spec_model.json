@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-25T15:12:07.055541Z",
+  "generatedAt": "2026-12-26T07:19:41.353595Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.26.0+66.351503b7",
+  "modelVersionLabel": "1.27.0+67.aacbf4d2",
   "classCount": 1297,
   "rootCount": 15,
-  "modelHash": "725deca6895e8f76ff05ba5ee7c2e880ee45567df19b10aa07dbcd1e0ac5712d",
+  "modelHash": "696f23dd19f90a7f9d1ee6c97aebe81ca948edacb94bb54565225687945f363d",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -94190,7 +94190,7 @@
     "DocumentHeader": {
       "name": "DocumentHeader",
       "sectionId": "DOCHD",
-      "doc": "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nlast of the list, which is ordered newest last), derived from each\ndocument's own history. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.",
+      "doc": "Standard document header present at the top of every TomSpecs document.\n\nAll fields are optional strings representing the document's form fields.\nThe revision history is the holder of the document's version, date and\nauthor: the header shows those of its newest revision entry (`RVENT`, the\nentry with the highest version, wherever it stands in the list), derived\nfrom each document's own history; in a release in work they are written\nplain, the revision entry being the change of record. A document without a revision entry derives\nnothing. The id, the project and the status are the header's own.\n\nA leaf `SpecNode`: it owns only a scalar [content] field, so snapshots share\nan unchanged header by identity and `cloneShallow` needs no child handling.",
       "standardReferences": {
         "standards": [
           "ISO/IEC/IEEE 29148:2018 §6 — document front matter and identification"
@@ -94268,7 +94268,8 @@
                 "take": [
                   "RVENT.version"
                 ],
-                "map": {}
+                "map": {},
+                "newest": "RVENT.version"
               }
             },
             {
@@ -94283,7 +94284,8 @@
                 "take": [
                   "RVENT.date"
                 ],
-                "map": {}
+                "map": {},
+                "newest": "RVENT.version"
               }
             },
             {
@@ -94298,7 +94300,8 @@
                 "take": [
                   "RVENT.author"
                 ],
-                "map": {}
+                "map": {},
+                "newest": "RVENT.version"
               }
             },
             {
