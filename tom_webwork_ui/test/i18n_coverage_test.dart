@@ -31,6 +31,7 @@ bool migrated(String file) =>
     file.startsWith('lib/src/notifications/') ||
     file.startsWith('lib/src/problems/') ||
     file.startsWith('lib/src/items/') ||
+    file == 'lib/src/area_documents/area_documents.dart' ||
     file == 'lib/src/shell/create_dialog.dart' ||
     file == 'lib/src/shell/welcome_pane.dart' ||
     file == 'lib/src/lifecycle/recent_documents.dart' ||

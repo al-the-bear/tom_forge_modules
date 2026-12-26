@@ -16,6 +16,7 @@ import 'package:tom_forge_kit/tom_forge_kit.dart'
         forgeActionPermitted;
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
 
+import '../area_documents/area_documents.dart' show webworkRegisterLocation;
 import '../content/attachment.dart' show webworkUiScope;
 import '../lifecycle/open_flow.dart' show runWebworkOpen;
 import 'app_state.dart';
@@ -189,8 +190,12 @@ class WebworkWelcomePane extends StatelessWidget {
     final location = await (actions as WebworkLocationPicker).pickLocation(
       context,
     );
-    if (location == null) return;
-    await (actions as WebworkLocationBrowser).registerLocation(location);
+    if (location == null || !context.mounted) return;
+    await webworkRegisterLocation(
+      context,
+      WebworkAppState.of(context),
+      location,
+    );
   }
 }
 

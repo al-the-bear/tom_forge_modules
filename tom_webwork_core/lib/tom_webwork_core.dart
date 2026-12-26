@@ -48,6 +48,8 @@ export 'src/model/annotation_scope.dart';
 export 'src/model/asset.dart';
 export 'src/model/appointment.dart';
 export 'src/model/board.dart';
+export 'src/model/contacts.dart'
+    show WebworkContactsImport, webworkPlanContactsImport;
 export 'src/model/board_projection.dart';
 export 'src/model/boards_overview.dart';
 export 'src/model/change_event.dart';
@@ -104,6 +106,7 @@ export 'src/notifications/notification_center.dart';
 export 'src/problems/document_problems.dart';
 export 'src/problems/problems.dart';
 export 'src/settings/agent_tool_settings.dart';
+export 'src/settings/area_documents.dart';
 export 'src/settings/ai_settings.dart';
 export 'src/settings/device_settings.dart';
 export 'src/settings/notification_settings.dart';

@@ -26,6 +26,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_storage/settings.dart';
 
+import '../../area_documents/area_documents.dart'
+    show webworkScanRepository;
 import '../app_state.dart';
 import '../shell_actions.dart';
 import 'settings_scope.dart';
@@ -150,7 +152,7 @@ class _LocationListState extends State<_LocationList> {
       action: 'Add',
     );
     if (name == null || !mounted) return;
-    await _write(app, place.copyWith(displayName: name));
+    await _write(app, place.copyWith(displayName: name), added: true);
   }
 
   Future<void> _rename(
@@ -170,13 +172,18 @@ class _LocationListState extends State<_LocationList> {
 
   Future<void> _write(
     WebworkAppState app,
-    TomStorageLocation location,
-  ) async {
+    TomStorageLocation location, {
+    bool added = false,
+  }) async {
     final landed = await widget.browser.registerLocation(location);
     // The Explorer's LOCATIONS and the picker read the registry on build;
     // they are told so the new name is on them at once.
     app.locationsChanged();
     if (mounted) setState(() => _persisted = landed);
+    // An added repository is scanned for the areas' documents (D4 §2.1).
+    if (added && landed && mounted) {
+      await webworkScanRepository(context, app, location);
+    }
   }
 
   @override

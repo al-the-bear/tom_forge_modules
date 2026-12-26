@@ -356,6 +356,10 @@ void webworkForgeAdoptSettings(
   // bound.
   app.notificationSettings.value = settings.notifications;
   app.persistNotificationSettings = settings.persistNotifications;
+  // D3 §1.2 `areaDocuments` (D4 §2.1): each shortcut area's document.
+  app.areaDocuments
+    ..adopt(settings.areaDocuments)
+    ..persist = settings.persistAreaDocuments;
   app.ai.adoptSettings(settings.ai);
   app.ai.adoptAgentToolSettings(settings.agentTools);
   app.scripts.adoptSettings(settings.scripting);

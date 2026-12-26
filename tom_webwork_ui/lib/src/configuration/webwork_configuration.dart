@@ -12,6 +12,8 @@ import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../area_documents/area_documents.dart'
+    show WebworkAreaDocumentsSettingsSection;
 import '../content/attachment.dart' show webworkUiScope;
 import '../shell/app_state.dart';
 import '../shell/panels/account_settings_sections.dart';
@@ -37,6 +39,8 @@ final Map<String, WidgetBuilder> webworkConfigurationPanels = {
   WebworkConfigurationIds.tokens: (_) => const WebworkTokensSettingsSection(),
   WebworkConfigurationIds.deviceLocations: (_) =>
       const WebworkDeviceLocationsSettingsSection(),
+  WebworkConfigurationIds.areaDocuments: (_) =>
+      const WebworkAreaDocumentsSettingsSection(),
 };
 
 /// The editors of Webwork's tiles: the standard ones and the panels.
@@ -68,6 +72,7 @@ IconData? webworkConfigurationIcon(ForgeIconRef icon) {
     Icons.article_outlined,
     Icons.vpn_key_outlined,
     Icons.notifications_outlined,
+    Icons.inventory_2_outlined,
   ]) {
     if (candidate.codePoint == icon.codePoint) return candidate;
   }

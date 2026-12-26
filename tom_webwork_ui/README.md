@@ -972,6 +972,41 @@ running". Two windows on one workspace contribute **one** choice naming both
 ports, since a pin selects a workspace and cannot tell them apart. The Node.js
 path is a tool path whose detector runs the search with and without it.
 
+## The predefined documents of the shortcut areas (D4 §2.1)
+
+The personal journal, the contacts document and the idea inbox are one
+document per user each (`lib/src/area_documents/`). Which document each area
+keeps its items in is the synced settings group `areaDocuments`
+(`WebworkAreaDocuments` in core), held in the session by
+`WebworkAppState.areaDocuments` (`WebworkAreaDocumentsController`); a root
+adopts the group and binds its persist, so a second device finds the
+documents.
+
+- **First use** (`webworkCreateAreaDocument`, `webworkOpenAreaDocument`): the
+  area's document is created where the settings container syncs from
+  (`WebworkSettingsStorageStatus.remoteFolder`), under its well-known name
+  (`personal-journal`, `contacts`, `ideas`) with one section of the area's
+  type, after the user agreed; with no remote place yet the user adds a
+  repository or chooses a folder on this device. Nothing is created
+  silently. The format is KDBX where the build writes it and a default
+  document key exists, else a folder bundle.
+- **Configuration's area documents group**
+  (`WebworkAreaDocumentsSettingsSection`, `WebworkConfigurationIds.areaDocuments`):
+  a row per area with its document, Create and Choose another
+  (`webworkChooseAreaDocument`: the open and recent documents, a team's
+  document among them, or none).
+- **Repository scan** (`webworkRegisterLocation`, `webworkScanRepository`):
+  a repository added from the empty state, Configuration's Locations or
+  first use is listed for the well-known names in every container form
+  (`*.webwork/`, `*.webwork.zip`, `*.webwork.kdbx`, two levels of folders
+  deep) for each area without a document; the user picks one candidate or
+  none. Each `.vcf` found is offered for import into the contacts document
+  (`webworkOfferContactsImport`, created first when there is none; one undo
+  step).
+- **A missing document** (`WebworkAreaDocumentGate`,
+  `WebworkAreaDocumentNotice`): the area says so and offers Create it again
+  and Choose another; a storage that cannot be asked is not called missing.
+
 ## The Configuration and Account areas (D4 §2.1, §5, W15)
 
 The settings are the left panels of the two pinned areas at the bottom of the
@@ -984,8 +1019,9 @@ beside the document it concerns, and nothing opens in the editing area.
   Locations, Sync, Collaboration, AI, Scripting, Agents, Keys), **This
   device** (which device file, `WebworkDeviceScopeHeader`; Appearance,
   Formula evaluation, Cache, Locations on this device, Layout, AI trail,
-  Log), the **area documents** group (07_woneb3 fills it) and **Document
-  properties** of the document in front of the middle panel.
+  Log), the **area documents** group (each shortcut area's document, see
+  below) and **Document properties** of the document in front of the middle
+  panel.
 - **Account** (`WebworkAccountPanel`): Identity, Tokens, the browser root's
   sign-in (`TomSignInIndicator`, moved from the status line: signed in, replaced,
   signed out) and Teams, which come with team messaging.

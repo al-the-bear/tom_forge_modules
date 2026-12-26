@@ -2,8 +2,9 @@
 /// `tom_configuration_ui`'s editors (D4 §5).
 ///
 /// - T1: sync, AI, scripting, agents, AI trail, log, cache and layout are
-///   typed settings; only the location lists, the keys, the tokens and the
-///   collaboration backends remain panels;
+///   typed settings; only the location lists, the keys, the tokens, the
+///   collaboration backends and the area documents (a choice per area with
+///   first use and Choose another) remain panels;
 /// - T2: a group's document holds only what differs from the defaults, so a
 ///   value left alone has nothing to reset;
 /// - T3: the state lines of the groups adapted in `webwork_configuration.dart`
@@ -190,6 +191,7 @@ void main() {
       WebworkConfigurationIds.keys,
       WebworkConfigurationIds.tokens,
       WebworkConfigurationIds.collaboration,
+      WebworkConfigurationIds.areaDocuments,
     });
     expect(webworkConfigurationPanels.keys.toSet(), panels);
     for (final id in [

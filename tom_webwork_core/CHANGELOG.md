@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The roaming `areaDocuments` settings group (webwork 07_woneb3, D4 §2.1): each shortcut area's document by locator (`WebworkAreaDocuments`, `WebworkAreaDocumentKind` with its well-known name and section type, `WebworkSettingsGroups.areaDocuments`); `webworkPlanContactsImport` / `WebworkContactsImport`, a `.vcf` imported into a contacts section as one undoable step.
 - `WebworkChild.slot`: a plain reference slot naming a section of the same document, the factory a consumer builds a slot with (seam S2; webwork 07_woneb2).
 - The device key `recentDocuments` (webwork 07_woneb2, D4 §2.1): the documents opened most recently on this device, newest first, at most `recentDocumentsLimit` (10).
 - Problems' Items source (webwork 07_woneb1, D4 §2.11): a finished item that still rings — a reminder not acknowledged, or a `remind` rule's next reminder — is a warning (`WebworkItemOperations.ringingWhenDone`), beside missing dependencies and dependency cycles.

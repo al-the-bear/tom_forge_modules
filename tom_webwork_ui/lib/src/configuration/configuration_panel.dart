@@ -137,8 +137,10 @@ class WebworkConfigurationPanel extends StatelessWidget {
             // keeps none.
             const WebworkDeviceScopeHeader(),
             ..._tiles(configuration, webworkDeviceConfigurationIds),
+            // Configuration's last group before the active document: each
+            // shortcut area's document (D4 §2.1).
             _Heading(textScope.text('configuration.areaDocumentsText.label')),
-            _Note(textScope.text('configuration.areaDocumentsEmptyText.label')),
+            ..._tiles(configuration, webworkAreaDocumentsConfigurationIds),
             _Heading(
               textScope.text('configuration.documentPropertiesText.label'),
             ),

@@ -86,6 +86,8 @@ import '../texts/resolve_text.dart';
 import '../tabs/kit_api.dart';
 import '../tabs/tab_editor.dart' show WebworkTabHistory;
 import '../tabs/tabs.dart';
+import '../area_documents/area_documents.dart'
+    show WebworkAreaDocumentsController;
 import '../items/item_views.dart' show WebworkAreaItemViews;
 import '../lifecycle/recent_documents.dart';
 
@@ -593,6 +595,12 @@ class WebworkAppState extends ChangeNotifier
   /// area's empty state lists them. A root with a device file adopts and
   /// persists them.
   final WebworkRecentDocuments recentDocuments = WebworkRecentDocuments();
+
+  /// D4 §2.1: each shortcut area's predefined document — the personal
+  /// journal, the contacts document, the idea inbox. A root adopts the
+  /// synced `areaDocuments` group into it and binds its persist.
+  final WebworkAreaDocumentsController areaDocuments =
+      WebworkAreaDocumentsController();
   Set<String> _seenOpen = const {};
 
   /// D4 §2.2: the Documents area's tabs — kit editors in [areaLayout]'s
@@ -1824,6 +1832,7 @@ class WebworkAppState extends ChangeNotifier
     areaLayout.dispose();
     itemViews.dispose();
     recentDocuments.dispose();
+    areaDocuments.dispose();
     // A protected value must not outlive the window that copied it.
     unawaited(protectedClipboard.clearNow());
     referenced.removeListener(notifyListeners);

@@ -203,6 +203,7 @@ void main() {
             for (final id in [
               ...webworkSyncedConfigurationIds,
               ...webworkDeviceConfigurationIds,
+              ...webworkAreaDocumentsConfigurationIds,
               ...webworkAccountConfigurationIds,
             ])
               if (app.configuration.isAvailable(id)) id,

@@ -56,6 +56,7 @@ class WebworkSettingsStorageStatus extends ChangeNotifier {
   WebworkSettingsStorageStatus({
     this._state = WebworkSettingsStorageState.writable,
     this.location,
+    this.remoteFolder,
     this._onStartFresh,
     this._onRetry,
     this._onUnlock,
@@ -67,6 +68,12 @@ class WebworkSettingsStorageStatus extends ChangeNotifier {
 
   /// Where the container is, for a reader who wants to find the file.
   final String? location;
+
+  /// The remote folder the container syncs from — where an area's
+  /// predefined document is created by default, so it syncs like the
+  /// settings (D4 §2.1). Null while the container is kept on this device
+  /// only.
+  final String? remoteFolder;
 
   final Future<String?> Function({required bool keepBackup})? _onStartFresh;
 

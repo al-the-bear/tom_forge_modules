@@ -26,6 +26,7 @@ import '../settings/scripting_settings.dart';
 import '../settings/agent_tool_settings.dart';
 import '../settings/ai_settings.dart';
 import 'package:tom_core_storage/settings.dart';
+import '../settings/area_documents.dart';
 import '../settings/notification_settings.dart';
 import '../settings/publishing_settings.dart';
 import '../settings/roaming_preferences.dart';
@@ -150,4 +151,15 @@ extension WebworkSettingsGroups on TomKdbxSettingsStore {
 
   set notificationSettings(WebworkNotificationSettings settings) =>
       writeFragment(WebworkNotificationSettings.groupName, settings.encode());
+
+  /// The D3 §1.2 `areaDocuments` group (D4 §2.1): which document each
+  /// shortcut area keeps its items in. Absent is
+  /// [WebworkAreaDocuments.defaults].
+  WebworkAreaDocuments get areaDocuments => WebworkAreaDocuments.decode(
+    readFragment(WebworkAreaDocuments.groupName),
+    location: 'settings.${WebworkAreaDocuments.groupName}',
+  );
+
+  set areaDocuments(WebworkAreaDocuments documents) =>
+      writeFragment(WebworkAreaDocuments.groupName, documents.encode());
 }

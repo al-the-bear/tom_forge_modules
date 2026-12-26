@@ -66,6 +66,10 @@ class WebworkAppSettings implements TomLocationRegistry {
   /// the clock.
   WebworkSyncSettings sync = WebworkSyncSettings.defaults;
 
+  /// The D3 §1.2 `areaDocuments` group (D4 §2.1): each shortcut area's
+  /// document.
+  WebworkAreaDocuments areaDocuments = WebworkAreaDocuments.defaults;
+
   /// The D3 §1.2 `notifications` group (D4 §2.10): sources, snooze steps,
   /// the date-only time, quiet hours, lists that ring, the history bound.
   WebworkNotificationSettings notifications =
@@ -485,6 +489,8 @@ class WebworkAppSettings implements TomLocationRegistry {
     }
     storageState = WebworkSettingsStorageState.writable;
     sync = _group('sync', () => store.syncSettings, WebworkSyncSettings.defaults);
+    areaDocuments = _group('areaDocuments', () => store.areaDocuments,
+        WebworkAreaDocuments.defaults);
     notifications = _group('notifications', () => store.notificationSettings,
         WebworkNotificationSettings.defaults);
     collaboration = _group('collaboration', () => store.collaborationSettings,
@@ -571,6 +577,13 @@ class WebworkAppSettings implements TomLocationRegistry {
     sync = settings;
     return _persist(
         'Update sync settings', (store) => store.syncSettings = settings);
+  }
+
+  /// Writes the D3 §1.2 `areaDocuments` group; answers whether it landed.
+  Future<bool> persistAreaDocuments(WebworkAreaDocuments documents) async {
+    areaDocuments = documents;
+    return _persist('Update area documents',
+        (store) => store.areaDocuments = documents);
   }
 
   /// Writes the D3 §1.2 `notifications` group; answers whether it landed.

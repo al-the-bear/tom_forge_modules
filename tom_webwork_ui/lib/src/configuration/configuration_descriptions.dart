@@ -43,6 +43,7 @@ abstract final class WebworkConfigurationIds {
   static const layout = 'webwork.layout';
   static const aiTrail = 'webwork.aiTrail';
   static const logs = 'webwork.logs';
+  static const areaDocuments = 'webwork.areaDocuments';
 }
 
 /// The device-binding documents: the device theme and the formula backend.
@@ -369,6 +370,19 @@ final webworkFormulaDescription = ForgeConfigurationDescription(
 /// The groups drawn by their own panels, by id.
 final List<ForgeConfigurationDescription> webworkPanelDescriptions = [
   _panel(
+    id: WebworkConfigurationIds.areaDocuments,
+    title: const ForgeText.id('configuration.webworkAreaDocumentsPanel.title'),
+    sectionTitle: const ForgeText.id(
+      'configuration.webworkAreaDocumentsPanel.areaDocumentsSection.title',
+    ),
+    fieldLabel: const ForgeText.id(
+      'configuration.webworkAreaDocumentsPanel.areaDocumentsField.label',
+    ),
+    section: 'areaDocuments',
+    order: 130,
+    icon: Icons.inventory_2_outlined.codePoint,
+  ),
+  _panel(
     id: WebworkConfigurationIds.locations,
     title: const ForgeText.id('configuration.webworkLocationsPanel.title'),
     sectionTitle: const ForgeText.id(
@@ -477,6 +491,12 @@ const webworkDeviceConfigurationIds = [
   WebworkConfigurationIds.layout,
   WebworkConfigurationIds.aiTrail,
   WebworkConfigurationIds.logs,
+];
+
+/// The group Configuration ends with: each shortcut area's document (D4
+/// §2.1), synced.
+const webworkAreaDocumentsConfigurationIds = [
+  WebworkConfigurationIds.areaDocuments,
 ];
 
 /// The groups the Account area shows, in order.
