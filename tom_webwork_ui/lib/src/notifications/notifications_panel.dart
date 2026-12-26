@@ -17,6 +17,7 @@ import '../ai/ai_install_dialog.dart' show showWebworkAiInstallDialog;
 import '../content/attachment.dart' show webworkUiScope;
 import '../lifecycle/save_flow.dart' show runWebworkSaveDocument;
 import '../lifecycle/open_flow.dart' show runWebworkOpen;
+import 'system_notifications.dart' show WebworkSystemPermission;
 import '../merge/merge_view.dart' show showWebworkMergeView;
 import '../shell/app_state.dart';
 import 'notification_sources.dart';
@@ -64,6 +65,10 @@ class WebworkNotificationsPanel extends StatefulWidget {
       ValueKey('webwork-notifications-chip-$chip');
   static const markAllReadKey = Key('webwork-notifications-mark-all-read');
   static const clearDoneKey = Key('webwork-notifications-clear-done');
+
+  /// The button asking for system notifications, shown while they can be
+  /// asked for (a browser asks only from a click).
+  static const allowSystemKey = Key('webwork-notifications-allow-system');
   static const emptyKey = Key('webwork-notifications-empty');
   static const needsYouKey = Key('webwork-notifications-needs-you');
   static Key groupKey(String day) =>
@@ -247,6 +252,7 @@ class _Toolbar extends StatelessWidget {
       );
     }
 
+    final app = WebworkAppState.of(context);
     final hasUnread = center.unreadCount > 0;
     final hasDone = center.entries.any(
       (e) => e.state == WebworkNotificationState.done,
@@ -285,6 +291,31 @@ class _Toolbar extends StatelessWidget {
           Wrap(
             alignment: WrapAlignment.end,
             children: [
+              if (app.systemNotifications case final system?)
+                ValueListenableBuilder(
+                  valueListenable: system.permission,
+                  builder: (context, permission, _) =>
+                      permission != WebworkSystemPermission.prompt
+                      ? const SizedBox.shrink()
+                      : _Action(
+                          keyValue: WebworkNotificationsPanel.allowSystemKey,
+                          label: textScope.text(
+                            'actions.allowSystemNotificationsAction.label',
+                          ),
+                          grade: textScope.auth(
+                            'actions.allowSystemNotificationsAction',
+                          ),
+                          onPressed: () {
+                            // Checked again when it runs, as every action.
+                            if (!_texts()
+                                .auth('actions.allowSystemNotificationsAction')
+                                .isInteractive) {
+                              return;
+                            }
+                            unawaited(system.requestPermission());
+                          },
+                        ),
+                ),
               _Action(
                 keyValue: WebworkNotificationsPanel.markAllReadKey,
                 label: textScope.text('actions.markAllReadAction.label'),
@@ -557,14 +588,30 @@ void Function(BuildContext context)? webworkOpenAnchor(
   WebworkNotificationAnchor anchor, {
   bool inAnnotations = false,
 }) {
+  if (_anchorSection(app, anchor) == null) return null;
+  return (_) => webworkOpenAnchorNow(app, anchor, inAnnotations: inAnnotations);
+}
+
+/// Opens [anchor]'s section now, as [webworkOpenAnchor]'s action does;
+/// false when its document is not open or the section is gone. For callers
+/// without a `BuildContext`: a system notification's Open.
+bool webworkOpenAnchorNow(
+  WebworkAppState app,
+  WebworkNotificationAnchor anchor, {
+  bool inAnnotations = false,
+}) {
+  final sectionId = _anchorSection(app, anchor);
+  if (sectionId == null) return false;
+  app.tabs.openSection(locator: anchor.documentLocator, sectionId: sectionId);
+  if (inAnnotations) app.revealActivity(annotations: true);
+  return true;
+}
+
+String? _anchorSection(WebworkAppState app, WebworkNotificationAnchor anchor) {
   final document = app.workspace.documents[anchor.documentLocator];
   if (document == null) return null;
   final sectionId = anchor.itemId ?? document.rootId;
-  if (!document.sections.containsKey(sectionId)) return null;
-  return (_) {
-    app.tabs.openSection(locator: anchor.documentLocator, sectionId: sectionId);
-    if (inAnnotations) app.revealActivity(annotations: true);
-  };
+  return document.sections.containsKey(sectionId) ? sectionId : null;
 }
 
 /// The actions of [entry]'s tile, by its kind (D4 §2.10's table): a
@@ -613,7 +660,7 @@ List<WebworkNotificationAction> webworkNotificationActions(
         label: textScope.text('actions.completeReminderAction.label'),
         run: app.reminderActions == null
             ? null
-            : (context) => app.reminderActions!.complete(context, entry),
+            : (_) => unawaited(app.reminderActions!.complete(entry)),
       ),
       snooze,
       open(),
@@ -801,8 +848,7 @@ Future<void> _snooze(
   if (step == null) return;
   if (entry.kind == WebworkNotificationKind.reminderDue &&
       app.reminderActions != null) {
-    if (!context.mounted) return;
-    app.reminderActions!.snooze(context, entry, step);
+    unawaited(app.reminderActions!.snooze(entry, step));
     return;
   }
   app.notificationSources.snooze(entry, step);
@@ -826,10 +872,12 @@ Future<void> _details(BuildContext context, WebworkNotification entry) {
   );
 }
 
-/// What the reminder clock (`07_woneb6`) does from a reminder's tile:
-/// Complete and Snooze write through the item model. Null until it is
-/// bound: Complete is then greyed out and Snooze only snoozes the entry.
+/// What the reminder clock (`07_woneb6`) does from a reminder's tile and its
+/// system notification: Complete and Snooze write through the item model.
+/// Null until it is bound: Complete is then greyed out and Snooze only
+/// snoozes the entry. No `BuildContext`: a system notification's action
+/// arrives with none.
 abstract interface class WebworkReminderActions {
-  void complete(BuildContext context, WebworkNotification entry);
-  void snooze(BuildContext context, WebworkNotification entry, String step);
+  Future<void> complete(WebworkNotification entry);
+  Future<void> snooze(WebworkNotification entry, String step);
 }

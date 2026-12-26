@@ -203,6 +203,7 @@ original authors published.
 | `analyzer` | <https://pub.dev/packages/analyzer>, the Dart project authors | BSD-3-Clause | `tom_webwork_scripts`, `tom_webwork_views` |
 | `archive` | <https://pub.dev/packages/archive>, Brendan Duncan | MIT | `tom_webwork_core` |
 | `file_picker` | <https://pub.dev/packages/file_picker>, Miguel Ruivo | MIT | `tom_webwork_forge` |
+| `flutter_local_notifications` | <https://pub.dev/packages/flutter_local_notifications> (<https://github.com/MaikuB/flutter_local_notifications>), Michael Bui | BSD-3-Clause | `tom_webwork_desktop` — the system notifications reminders and appointments ring through (D4 §2.10): the operating system's on macOS, Windows and Linux, the browser's Notification API on the web; its platform packages (`_platform_interface`, `_linux`, `_windows`, `_web`) are BSD-3-Clause too, `timezone` BSD-2-Clause, `clock` Apache-2.0 |
 | `file_selector` | <https://pub.dev/packages/file_selector>, the Flutter Authors | BSD-3-Clause | `tom_webwork_forge` |
 | `http` | <https://pub.dev/packages/http>, the Dart project authors | BSD-3-Clause | `tom_webwork_desktop` — the client the git tier reaches servers through |
 | `meta` | <https://pub.dev/packages/meta>, the Dart project authors | BSD-3-Clause | `tom_webwork_core`, `tom_webwork_export`, `tom_webwork_scripts`, `tom_webwork_structure` |
@@ -280,9 +281,10 @@ here. One transitive package is copyleft today:
 
 - **`dbus` — MPL-2.0.** <https://github.com/canonical/dbus.dart>, by
   Canonical, unmodified from pub.dev; the Linux half of `file_picker`
-  (`file_picker_linux`) talks to the desktop portal through it. Its files stay
-  under MPL-2.0 and their source is the published package on pub.dev
-  (MPL §3.2).
+  (`file_picker_linux`) talks to the desktop portal through it, and the Linux
+  half of `flutter_local_notifications` (`flutter_local_notifications_linux`)
+  to the notification server. Its files stay under MPL-2.0 and their source is
+  the published package on pub.dev (MPL §3.2).
 
 ## On the script editor's path
 

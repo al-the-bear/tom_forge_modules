@@ -341,7 +341,8 @@
       "detailsAction": {},
       "enterKeyAction": {},
       "installAiAction": {},
-      "saveNowAction": {}
+      "saveNowAction": {},
+      "allowSystemNotificationsAction": {}
     },
     "tabs": {
       "settingsEditor": {},

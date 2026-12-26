@@ -178,6 +178,19 @@ implementation.
   whether to call the first is still the root's decision, since the backend is
   per process and only the process's owner may choose it (S25).
 
+- **The system notifications' platform** — `WebworkLocalSystemNotifier`, the
+  shell's `WebworkSystemNotifier` over `flutter_local_notifications` (D4
+  §2.10): the operating system's notifications on macOS, Windows and Linux,
+  the browser's Notification API on the web (the plugin registers its own
+  service worker, so action buttons reach the page). It registers the action
+  sets as Apple's categories at start, gives each notification its actions on
+  the other platforms, identifies the application to Windows
+  (`WebworkNotifierIdentity.webwork`, `.webforge`) with a group so a shown
+  toast can be removed, asks Apple's platforms for permission at start and
+  the browser only when the shell's button asks, and hands every click and
+  action back with the entry's key. Both entry points export it; each root
+  binds one (`WebworkAppState.bindSystemNotifier`).
+
 ## What is deliberately not here
 
 - **Nothing a composition root decides on its own.** No codec registration,
@@ -203,9 +216,9 @@ pulls in Flutter, the shell, `flutter_secure_storage`, `dart:io` and the KDBX
 side of `tom_webwork_core`.
 
 `package:tom_webwork_desktop/portable.dart` — `WebworkAppSettings` with
-`WebworkAppTokenSource`, and the D28 §9 collaboration sync-unit factory
-(`webworkCollaborationSyncUnits`): the part a root without a file system
-binds too. It links under dart2js; the browser root is its other caller.
+`WebworkAppTokenSource`, the D28 §9 collaboration sync-unit factory
+(`webworkCollaborationSyncUnits`) and the system notifier: the part a root
+without a file system binds too. It links under dart2js; the browser root is its other caller.
 
 ## Example
 

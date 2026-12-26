@@ -507,6 +507,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     this.auditLog,
     this.formulaBackend,
     this.fileDrop,
+    this.systemNotifier,
   }) : _createApp = createApp ?? webworkForgeDefaultApp,
        _scriptHostFor = scriptHost,
        _keyStore = keyStore ?? TomInMemoryKeyStore(),
@@ -559,6 +560,11 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   /// The drop target for files dragged in from the operating system (D2
   /// §2.5): Webforge passes `tom_webwork_file_drop`'s; null takes no drops.
   final WebworkFileDropSource? fileDrop;
+
+  /// The platform's notifications the reminders and appointments ring
+  /// through (D4 §2.10): Webforge passes `tom_webwork_desktop`'s; null
+  /// leaves the Notifications section alone.
+  final WebworkSystemNotifier? systemNotifier;
 
   /// This activation's AI wiring, script host, Workspace browser, trail
   /// writer and device binding — what the standalone root builds in its
@@ -811,6 +817,9 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
         TomDirectoryBundleMedium(Directory(folder)),
       );
       unawaited(app.notifications.loadHistory());
+    }
+    if (systemNotifier case final notifier?) {
+      unawaited(app.bindSystemNotifier(notifier));
     }
     _appState.value = app;
     _bindHosted(app);

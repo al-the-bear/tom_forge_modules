@@ -8,8 +8,12 @@
 /// settings container sits in IndexedDB under a passphrase typed once per
 /// session (D3 §1.4), imports this one, which links under dart2js because it
 /// exports nothing that touches a file system, a secret store or a process.
+///
+/// The system notifier is portable too: `flutter_local_notifications`' web
+/// half is the browser's Notification API (D4 §2.10).
 library;
 
 export 'src/app_settings.dart';
 export 'src/collaboration_sync_units.dart';
 export 'src/device_layout_store.dart';
+export 'src/system_notifier.dart';

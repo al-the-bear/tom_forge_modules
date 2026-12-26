@@ -9,6 +9,7 @@ import '../notifications/activity_panel.dart'
         webworkActivityTabId,
         WebworkActivitySections;
 import '../notifications/notification_sources.dart';
+import '../notifications/system_notifications.dart';
 import '../notifications/notifications_panel.dart' show WebworkReminderActions;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
@@ -780,6 +781,24 @@ class WebworkAppState extends ChangeNotifier
 
   /// What a reminder's tile does (`07_woneb6` binds it); null until then.
   WebworkReminderActions? reminderActions;
+
+  /// The system notifications (D4 §2.10, "Outside the window"), once the
+  /// composition root bound a platform's notifier; null in a build without
+  /// one, where the panel is all there is.
+  WebworkSystemNotifications? get systemNotifications => _systemNotifications;
+  WebworkSystemNotifications? _systemNotifications;
+
+  /// Binds the platform's [notifier] (a composition root calls it once) and
+  /// starts ringing the panel's reminders and appointments through it.
+  Future<void> bindSystemNotifier(WebworkSystemNotifier notifier) {
+    assert(_systemNotifications == null, 'bound once');
+    final system = _systemNotifications = WebworkSystemNotifications(
+      this,
+      notifier,
+    );
+    notifyListeners();
+    return system.start();
+  }
 
   StreamSubscription<WebworkNotificationChange>? _notificationFeed;
   final Set<String> _revealedUrgent = {};
@@ -1678,6 +1697,7 @@ class WebworkAppState extends ChangeNotifier
   @override
   void dispose() {
     _disposed = true;
+    _systemNotifications?.dispose();
     notificationSources.dispose();
     unawaited(_notificationFeed?.cancel());
     notifications.dispose();

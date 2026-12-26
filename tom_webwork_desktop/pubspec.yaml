@@ -26,6 +26,10 @@ dependencies:
   tom_basics: ">=3.3.0"
   flutter:
     sdk: flutter
+  # System notifications (D4 §2.10): the operating system's on macOS,
+  # Windows and Linux, the browser's Notification API on the web
+  # (BSD-3-Clause; its Linux half takes `dbus`, MPL-2.0).
+  flutter_local_notifications: ^23.2.0
   # Joining and normalizing the D13 §12.6 trail directory, on every desktop
   # platform's separators.
   # The client the git tier reaches servers through; a test passes its

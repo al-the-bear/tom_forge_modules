@@ -1327,6 +1327,21 @@ description; the roots hand the group to `notificationSettings` and bind the
 history store. Confirmations stay notices; a wave-1b1 build has no Messages
 section and no AI tiles.
 
+**Outside the window.** Reminders and appointments also ring as system
+notifications once a root binds a platform's `WebworkSystemNotifier`
+(`WebworkAppState.bindSystemNotifier`; `tom_webwork_desktop`'s
+`WebworkLocalSystemNotifier` on the desktop and in the browser).
+`WebworkSystemNotifications` follows the center's raised entries: a
+`reminderDue` or `appointmentStarting` entry rings once, when its source's
+system switch is on, outside quiet hours and with permission, and its
+notification goes away when the entry ends. Its buttons are the entry's
+actions — Complete (through `reminderActions`, context-free so a
+notification can call it), the group's snooze steps, Open, Dismiss — those the
+grade lets run, checked again when they run. An entry anchored in an
+encrypted document shows only its kind. While the permission can still be
+asked (a browser asks only from a click), the Notifications section shows
+**Allow system notifications**.
+
 ## Unsaved work on the device (D4 §4.3)
 
 Webwork never saves to a document's storage by itself: **Save** and **Save
