@@ -1012,7 +1012,7 @@ registers the descriptions and the bindings with the kit
 Preferences, Notifications, Identity, Appearance, Formula evaluation, Sync,
 AI, Scripting, Agents, Cache, Layout, AI trail and Log are **typed settings**
 edited by `tom_configuration_ui`'s editors. The adapters of the groups with a
-feature controller behind them, the actions (view the audit trail, reveal the
+feature controller behind them, the actions (view the audit trail, open the
 log, empty the cache, reset the layout), the AI window choices, the Node.js
 detector and each group's **state line** are `WebworkConfigurationGroups`
 (`configuration_group_wiring.dart`), the descriptions
