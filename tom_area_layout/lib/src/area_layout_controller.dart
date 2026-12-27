@@ -130,6 +130,18 @@ class TomAreaLayoutController extends ChangeNotifier
     }
     _order = [for (final area in areas) area.id];
     _activeAreaId = areas.first.id;
+    for (final area in areas) {
+      if (area.middle case TomAreaCustomMiddle(:final editor?)) {
+        void follow() {
+          if (!_disposed && _activeAreaId == area.id) {
+            _activeEditor.value = editor.value;
+          }
+        }
+
+        editor.addListener(follow);
+        _middleEditors.add((editor, follow));
+      }
+    }
     rightPanel = ForgeRightPanelModel(globalTabs: rightTabs, store: _store);
     for (final area in areas) {
       if (area.rightTabs.isNotEmpty) {
@@ -306,7 +318,7 @@ class TomAreaLayoutController extends ChangeNotifier
       _activeAreaId = id;
     }
     rightPanel.activateArea(id);
-    _activeEditor.value = activePaneOf(id)?.activeEditor;
+    _activeEditor.value = _frontEditorOf(id);
     _changed();
   }
 
@@ -590,6 +602,20 @@ class TomAreaLayoutController extends ChangeNotifier
   /// The index of area [areaId]'s active pane.
   int activePaneIndexOf(String areaId) => _stateOf(areaId).activePane;
 
+  /// The editor area [areaId] shows in front: its custom middle panel's
+  /// editor ([TomAreaCustomMiddle.editor]), else its active pane's.
+  ForgeEditor? _frontEditorOf(String areaId) {
+    for (final area in areas) {
+      if (area.id == areaId && area.middle is TomAreaCustomMiddle) {
+        final editor = (area.middle as TomAreaCustomMiddle).editor;
+        if (editor != null) return editor.value;
+      }
+    }
+    return activePaneOf(areaId)?.activeEditor;
+  }
+
+  final List<(ValueListenable<ForgeEditor?>, VoidCallback)> _middleEditors = [];
+
   /// Area [areaId]'s active pane, or null for an unknown area.
   TomAreaPane? activePaneOf(String areaId) {
     final state = _states[areaId];
@@ -743,7 +769,7 @@ class TomAreaLayoutController extends ChangeNotifier
     final confirm = confirmClose;
     if (confirm != null && !await confirm(editor)) return false;
     _detach(editor);
-    _activeEditor.value = activePaneOf(activeArea.id)?.activeEditor;
+    _activeEditor.value = _frontEditorOf(activeArea.id);
     _changed();
     return true;
   }
@@ -760,7 +786,7 @@ class TomAreaLayoutController extends ChangeNotifier
   bool removeEditor(ForgeEditor editor) {
     if (placementOf(editor) == null) return false;
     _detach(editor);
-    _activeEditor.value = activePaneOf(activeArea.id)?.activeEditor;
+    _activeEditor.value = _frontEditorOf(activeArea.id);
     _changed();
     return true;
   }
@@ -1094,7 +1120,7 @@ class TomAreaLayoutController extends ChangeNotifier
     // Disposed while the start was still reading: the application is gone.
     if (_disposed) return;
     rightPanel.activateArea(activeArea.id);
-    _activeEditor.value = activePaneOf(activeArea.id)?.activeEditor;
+    _activeEditor.value = _frontEditorOf(activeArea.id);
     _restored = true;
     _writer.open();
     notifyListeners();
@@ -1137,7 +1163,7 @@ class TomAreaLayoutController extends ChangeNotifier
     _pinnedHarmoniums.clear();
     _rightHarmoniums.clear();
     _unknownAreas.clear();
-    _activeEditor.value = activePaneOf(activeArea.id)?.activeEditor;
+    _activeEditor.value = _frontEditorOf(activeArea.id);
     if (_restored) _writer.write(layoutKey, null);
     notifyListeners();
   }
@@ -1452,6 +1478,9 @@ class TomAreaLayoutController extends ChangeNotifier
   @override
   void dispose() {
     _disposed = true;
+    for (final (editor, listener) in _middleEditors) {
+      editor.removeListener(listener);
+    }
     for (final listenable in _middleListeners) {
       listenable.removeListener(_middleChanged);
     }

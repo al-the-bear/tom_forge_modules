@@ -267,4 +267,26 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
           frame: host.clock.frame,
         ),
       );
+  // D4 §2.1, D9 §5: the Calendar area's view of every calendar — the grid,
+  // the day and the agenda of `tom_calendar_ui` — over the area's entries,
+  // read-only: an entry opens in its own view, the shell's.
+  host.registry.calendarArea = (context, data) => webworkInPackageScope(
+    'tom_calendar_ui',
+    () => TomCalendarBrowser(
+      key: const ValueKey('webwork-calendar-area-view'),
+      day: data.day,
+      clock: data.clock,
+      occurrencesOn: (day) => [
+        for (final entry in data.entriesOn(day))
+          TomCalendarOccurrence(
+            appointment: entry.appointment,
+            series: entry.series,
+            shared: entry.shared,
+            data: entry,
+          ),
+      ],
+      onOpen: (occurrence) =>
+          data.onOpen(occurrence.data! as WebworkCalendarEntry),
+    ),
+  );
 }

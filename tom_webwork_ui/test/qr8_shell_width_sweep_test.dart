@@ -856,7 +856,6 @@ void main() {
       WebworkAreaIds.categoriesTab,
       WebworkAreaIds.searchTab,
       WebworkAreaIds.workspaceTab,
-      WebworkAreaIds.boardsTab,
       WebworkAreaIds.collaborationTab,
     ]) {
       sweep('QR8-6-$tab', 'the $tab tab lays out', (tester, size) async {

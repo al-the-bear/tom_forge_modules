@@ -190,11 +190,25 @@ void main() {
       // Boards: both documents' boards.
       await show('Webwork Boards');
       expect(
-        find.byKey(Key('webwork-boards-board-${a.board}')),
+        find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith(
+                'webwork-boards-section-',
+              ) &&
+              (w.key! as ValueKey<String>).value.endsWith('#${a.board}'),
+        ),
         findsOneWidget,
       );
       expect(
-        find.byKey(Key('webwork-boards-board-${b.board}')),
+        find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith(
+                'webwork-boards-section-',
+              ) &&
+              (w.key! as ValueKey<String>).value.endsWith('#${b.board}'),
+        ),
         findsOneWidget,
       );
 

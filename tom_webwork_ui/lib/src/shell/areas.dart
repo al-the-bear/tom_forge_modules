@@ -15,8 +15,10 @@ library;
 
 import 'dart:async';
 
+import '../areas/calendar/calendar_area.dart';
 import '../areas/journal/journal_area.dart';
 import '../areas/reminders/reminders_area.dart';
+import '../areas/section_areas.dart';
 import '../areas/todos/todos_area.dart';
 
 import 'package:flutter/services.dart';
@@ -59,7 +61,6 @@ import '../tabs/tab_editor.dart' show WebworkTabEditor;
 import '../controller/workspace_controller.dart' show WebworkTab;
 import '../navigation/explorer_edits.dart' show WebworkExplorerSlot;
 import 'welcome_pane.dart' show WebworkWelcomePane;
-import 'panels/boards_panel.dart';
 import 'panels/categories_panel.dart';
 import 'panels/collaboration_panel.dart';
 import 'panels/explorer_panel.dart';
@@ -75,7 +76,6 @@ abstract final class WebworkAreaIds {
   static const categoriesTab = 'categories';
   static const searchTab = 'search';
   static const workspaceTab = 'workspace';
-  static const boardsTab = 'boards';
   static const collaborationTab = 'collaboration';
   static const settingsTab = 'settings';
   static const accountTab = 'account';
@@ -138,13 +138,6 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
           ),
           webworkLinksTab(app),
           TomAreaTab(
-            id: WebworkAreaIds.boardsTab,
-            title: () => textScope.text('areas.documents.boardsTab.text'),
-            icon: Icons.view_kanban_outlined,
-            grade: () => textScope.auth('areas.documents.boardsTab'),
-            builder: (_) => const WebworkBoardsPanel(),
-          ),
-          TomAreaTab(
             id: WebworkAreaIds.collaborationTab,
             title: () =>
                 textScope.text('areas.documents.collaborationTab.text'),
@@ -190,6 +183,14 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
       webworkRemindersArea(app),
       // D8 §11.4: the Journal area.
       webworkJournalArea(app),
+      // D9 §5's workspace view and the D2 §6a dated items.
+      webworkCalendarArea(app),
+      // D8 §7, §11.6: every board of the loaded stores.
+      webworkBoardsArea(app),
+      // D10: the KDBX documents' password entries, read-only.
+      webworkPasswordsArea(app),
+      // D32, D33: the script sections and the run history.
+      webworkScriptingArea(app),
     ],
     // D4 §2.10: the global right panel, its one tab Activity (Annotations
     // and Notifications) in a wave-1b1 build.

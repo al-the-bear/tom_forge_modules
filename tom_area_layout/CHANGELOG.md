@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- `TomAreaCustomMiddle.editor`: the editor an application's own middle panel shows is the layout's active editor while its area is shown, and follows it, so the frame's undo, redo and save act on it (webwork 07_woneb9).
 - A side panel's icon tab strip reckons an icon at the platform's tap target where it is padded (48 on a touch platform), and counts only the tabs it shows, so a strip of many tabs scrolls instead of overflowing beside the title (webwork 07_woneb2).
 - `TomAreaTab.badge` (a count beside a tab's title, none at zero) and `TomAreaLayoutController.toggleBottomTab` (a bottom tab's own show-and-hide command) (webwork 06_woneb7, D4 §2.11).
 - The right panel's harmoniums are kept once for the whole panel (`right.harmoniums`), not per area; `revealRightTab` brings a right-panel tab to front and opens the panel, as the overlay in a narrow window (webwork 06_woneb5, D4 §2.10).

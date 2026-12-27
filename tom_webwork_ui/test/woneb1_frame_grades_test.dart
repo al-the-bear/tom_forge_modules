@@ -90,11 +90,11 @@ void main() {
   testWidgets('WONEB1-F2: an area tab graded none is not built; the '
       'Documents area graded none has no entry', (tester) async {
     await withAuthGrades(
-      {'tom_webwork_ui.areas.documents.boardsTab': TomAuthState.none},
+      {'tom_webwork_ui.areas.documents.collaborationTab': TomAuthState.none},
       () async {
         await _pump(tester);
         expect(
-          find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.boardsTab)),
+          find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.collaborationTab)),
           findsNothing,
         );
         expect(

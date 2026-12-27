@@ -2,7 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
     show TomAuthState;
-import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeRightPanelTab;
+import 'package:tom_forge_kit/tom_forge_kit.dart'
+    show ForgeEditor, ForgeRightPanelTab;
 
 import 'harmonium.dart';
 
@@ -133,9 +134,14 @@ enum TomAreaPaneEdge { left, right }
 /// it keeps across restarts ([state]). Editors are not placed here by the
 /// editor host.
 class TomAreaCustomMiddle extends TomAreaMiddle {
-  const TomAreaCustomMiddle({required this.builder, this.state});
+  const TomAreaCustomMiddle({required this.builder, this.state, this.editor});
 
   final WidgetBuilder builder;
+
+  /// The editor the panel shows, if any: while the area is shown it is the
+  /// layout's active editor, so the frame's standard actions (undo, redo,
+  /// save) act on it. Null: the panel shows no editor.
+  final ValueListenable<ForgeEditor?>? editor;
 
   /// How the middle panel is saved with the layout; null: it keeps none.
   final TomAreaMiddleState? state;

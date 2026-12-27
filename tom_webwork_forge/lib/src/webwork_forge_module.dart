@@ -2305,7 +2305,7 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
       'boards',
       textScope.text('views.boardsView.title'),
       Icons.view_kanban_outlined,
-      () => const WebworkBoardsPanel(),
+      () => const WebworkBoardsListPanel(),
     ),
     // D13 §12.5: the sessions' trails, as the standalone shell docks them
     // below its editing area.

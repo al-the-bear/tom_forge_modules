@@ -529,36 +529,19 @@ more than one document at once:
   second history, in the standalone shell and hosted in Forge alike
   (`test/woneqrb12_one_history_shell_test.dart`;
   `tom_webwork_forge/test/woneqrb12_forge_one_history_test.dart`).
-- **Boards area (D8 §9)** — `WebworkBoardsPanel`, the cross-cutting view: every
-  `kanban` section in the **open set**, not the active document's; selecting
-  one opens it in the active pane. Its todo list is the Todos area's (D8 §9 as
-  amended by 03a_woneb11, see below). The aggregation is
-  `WebworkBoardsOverview` in `tom_webwork_core`, so this file is rendering and
-  nothing else. It also hosts the **D9 §5 workspace-level
-  calendar view** — every open document's appointments plus the folders' §6.1
-  sidecar ones — because §5 assigns that view to a D4 activity area and D8 §9.3
-  is the one it lands in. A calendar *section's* editor is deliberately narrower
-  (its own body plus the sidecar); the wide index is this panel's. An anchored todo names the section it annotates
-  rather than a todo section, because that is what tapping it opens.
-
-  The status, priority and due filters each take the width of their longest
-  choice and wrap onto the next line when they do not fit beside one another,
-  so no label breaks across two lines; the category filter takes the full
-  width below them.
-
-  The category filter offers every effective category of a listed todo's
-  section together with its ancestors, and hands the choice to the grammar
-  (`todosMatching`), so `docs` lists the todos under `docs/api` and a
-  category inherited from a parent section counts.
-
-  Selecting a **board** row is the one path out of this panel into real editing,
-  and it crosses two joins nothing in this package can test: the content-view
-  registry has to render the board over the document the panel selected from —
-  which is routinely *not* the active tab, that being the whole point — and the
-  group the board opens on that document has to be the one the shell's
-  per-document `WebworkUndoStack` is recording. Both are covered end to end in
-  `tom_webwork_app`, because a test that needs the real board needs a package
-  this one may not name (S26).
+- **Boards area (D8 §9, D4 §2.1)** — `webworkBoardsArea`: every `kanban`
+  section in the **open set**, not the active document's, grouped by
+  document; the chosen board is drawn in the area's middle panel with its
+  frame (`WebworkHostedSection`), its editor the area's middle-panel editor so
+  the frame's undo and redo act on its document. The phone and Webforge list
+  the boards with `WebworkBoardsListPanel`, which opens the chosen one in its
+  tab. The D9 §5 workspace-level calendar view is the Calendar area's (see
+  *The Calendar, Boards, Passwords and Scripting areas*). A drop on a board
+  must reach the document the board lives in, and the group the board opens
+  on that document has to be the one the shell's per-document
+  `WebworkUndoStack` is recording; both are covered end to end in
+  `tom_webwork_app`, because a test that needs the real board needs a
+  package this one may not name (S26).
 - **The D3 §1.2 `locations` picker** — `tom_storage_ui`'s, which this
   package re-exports: `TomLocationSteps` puts up the sheet that stands in
   front of choosing a place (registered locations of every storage tier as
@@ -1080,6 +1063,30 @@ Todo View*; *Edit as todo* opens the generic item view. An entry of a
 document that is not loaded shows as such, with Open. Deleting a journal
 removes the memberships naming it in every open document
 (`webworkDeleteJournal`); its entries stay in their lists.
+
+## The Calendar, Boards, Passwords and Scripting areas (D4 §2.1)
+
+**Calendar** (`webworkCalendarArea`) is D9 §5's workspace view. Its left
+panel lists the calendars: every calendar section, each document's sidecar
+appointments, and the items with a date. Each one can be shown or hidden.
+The panel also has a month picker and a search field. The middle panel is
+the view the registry holds (`WebworkContentViewRegistry.calendarArea`,
+registered by `tom_webwork_views` with `tom_calendar_ui`'s browser: the
+month and week grid, the day, the agenda). It is drawn over
+`webworkCalendarEntriesOn`, the event indexes' appointments plus every item
+with a due date or a reminder on the day it is scheduled (D2 §6a). An
+appointment opens its section in Documents; an item opens in the reminder
+editor.
+
+**Boards**, **Passwords** and **Scripting** (`section_areas.dart`) list the
+kanban sections, the KDBX documents' password sections and the script
+sections of the open documents, grouped by document and narrowed by a
+search. The chosen one is drawn with its frame and registered body by
+`WebworkHostedSection`, a tab of its own the tabs know as hosted. The shell
+names no content-type package. The password entry view is read-only (D10's
+write half is `wtwoprp32`), and the search reads headlines only. Scripting
+adds the run history and carries the bottom panel's Scripts and Output
+tabs.
 
 ## What the item areas gather (D4 §2.1)
 
@@ -2116,7 +2123,7 @@ carries it.
 are registered by `webworkAreaLayout` (Documents, whose left panel holds the
 Explorer, the Outline, Categories, Search, the Workspace browser where a root
 registered one (the desktop root; not the browser), the Links tab, and the
-interim Boards and Collaboration tabs; Configuration and Account
+interim Collaboration tab; Configuration and Account
 pinned), and the frame's actions of D12 §3.3 are `webworkFrameActions`, kit
 actions bound to their keys through the kit's shortcut manager: the panel
 toggles, the two maximize modes (Primary+Shift+M, Primary+Alt+Shift+M) and

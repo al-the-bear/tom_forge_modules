@@ -195,6 +195,43 @@ void main() {
       );
     });
 
+    test('AREA-8b: a custom middle panel\'s editor is the active editor '
+        'while its area is shown, and follows it [1227]', () async {
+      final shown = ValueNotifier<ForgeEditor?>(StubEditor(_uri('board')));
+      addTearDown(shown.dispose);
+      final custom = TomAreaLayoutController(
+        areas: [
+          TomAreaRegistration(
+            id: 'first',
+            title: () => 'First',
+            icon: Icons.note,
+            middle: TomAreaCustomMiddle(builder: (_) => const SizedBox()),
+          ),
+          TomAreaRegistration(
+            id: 'boards',
+            title: () => 'Boards',
+            icon: Icons.note,
+            middle: TomAreaCustomMiddle(
+              builder: (_) => const SizedBox(),
+              editor: shown,
+            ),
+          ),
+        ],
+      );
+      addTearDown(custom.dispose);
+      await custom.restore();
+      expect(custom.activeEditor.value, isNull);
+      custom.selectArea('boards');
+      expect(custom.activeEditor.value, same(shown.value));
+      final next = StubEditor(_uri('garden'));
+      shown.value = next;
+      expect(custom.activeEditor.value, same(next));
+      custom.selectArea('first');
+      expect(custom.activeEditor.value, isNull);
+      shown.value = StubEditor(_uri('other'));
+      expect(custom.activeEditor.value, isNull, reason: 'not shown');
+    });
+
     test('AREA-9: dragging a separator trades width between its two panes '
         'only, neither below 96 lp', () async {
       await layout.restore();

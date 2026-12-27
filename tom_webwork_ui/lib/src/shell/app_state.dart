@@ -90,7 +90,9 @@ import '../area_documents/area_documents.dart'
     show WebworkAreaDocumentsController;
 import '../areas/gathering.dart'
     show WebworkAreaGathering, WebworkTodoFileStores;
+import '../areas/calendar/calendar_area.dart' show WebworkCalendarAreaState;
 import '../areas/journal/journal_area.dart' show WebworkJournalState;
+import '../areas/section_areas.dart' show WebworkSectionAreaState;
 import '../areas/reminders/reminders_area.dart'
     show WebworkDueRemindersBadge, WebworkRemindersState;
 import '../areas/todos/todos_area.dart' show WebworkTodosState;
@@ -629,6 +631,14 @@ class WebworkAppState extends ChangeNotifier
 
   /// D8 §11.4: the Journal area's chosen journal.
   final WebworkJournalState journal = WebworkJournalState();
+
+  /// D4 §2.1: the Calendar area's day, hidden calendars and search words.
+  final WebworkCalendarAreaState calendarArea = WebworkCalendarAreaState();
+
+  /// D4 §2.1: the Boards, Passwords and Scripting areas' choice and search.
+  final WebworkSectionAreaState boardsArea = WebworkSectionAreaState();
+  final WebworkSectionAreaState passwordsArea = WebworkSectionAreaState();
+  final WebworkSectionAreaState scriptingArea = WebworkSectionAreaState();
 
   /// D4 §2.1: the Reminders area's badge, the open items in Today.
   late final WebworkDueRemindersBadge dueRemindersBadge = _makeBadge();
@@ -1518,7 +1528,10 @@ class WebworkAppState extends ChangeNotifier
   }
 
   /// What a tab's undo and redo act on (D2 §7, D36 §6.4): a section's
-  /// document's history, a file's through its Workspace host.
+  /// document's history, a file's through its Workspace host. Also for a
+  /// tab an area hosts (`WebworkHostedSection`).
+  WebworkTabHistory? historyOfTab(WebworkPaneTab tab) => _historyOf(tab);
+
   WebworkTabHistory? _historyOf(WebworkPaneTab tab) => switch (tab) {
     WebworkTab() => WebworkTabHistory(
       canUndo: () => undoFor(tab.documentLocator)?.canUndo ?? false,
@@ -1902,6 +1915,10 @@ class WebworkAppState extends ChangeNotifier
     todos.dispose();
     reminders.dispose();
     journal.dispose();
+    calendarArea.dispose();
+    boardsArea.dispose();
+    passwordsArea.dispose();
+    scriptingArea.dispose();
     // A protected value must not outlive the window that copied it.
     unawaited(protectedClipboard.clearNow());
     referenced.removeListener(notifyListeners);

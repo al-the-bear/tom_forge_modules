@@ -11,7 +11,7 @@ import '../merge/merge_view.dart';
 import 'app_state.dart';
 import 'icon_bar.dart';
 import 'overlay_cluster.dart';
-import 'panels/boards_panel.dart';
+import '../areas/section_areas.dart' show WebworkBoardsListPanel;
 import 'panels/categories_panel.dart';
 import 'panels/collaboration_panel.dart';
 import 'panels/explorer_panel.dart';
@@ -108,7 +108,7 @@ class _PhoneDrawer extends StatelessWidget {
       id: 'boards',
       icon: Icons.view_kanban_outlined,
       label: 'Boards',
-      body: WebworkBoardsPanel(),
+      body: WebworkBoardsListPanel(),
     ),
     (
       id: 'collaboration',

@@ -173,7 +173,6 @@ void main() {
         WebworkAreaIds.searchTab,
         // No Workspace browser registered (the web root registers none).
         WebworkAreaIds.linksTab,
-        WebworkAreaIds.boardsTab,
         WebworkAreaIds.collaborationTab,
       ],
     );

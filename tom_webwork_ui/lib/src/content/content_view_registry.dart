@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tom_calendar_model/tom_calendar_model.dart'
+    show CalendarAppointment, CalendarClock;
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
@@ -363,6 +365,13 @@ typedef WebworkContentViewBuilder =
 /// name** (Spreadsheet, Markdown, PDF), which the shell shows instead of the
 /// full type.
 class WebworkContentViewRegistry {
+  /// The Calendar area's view of every calendar (D9 §5's workspace view,
+  /// D4 §2.1): month, week and day views and the agenda, over the entries
+  /// the area gathers. Registered beside the calendar body by the
+  /// composition package, so the shell names no calendar widget; null: the
+  /// area says no calendar view is registered.
+  WebworkCalendarAreaBuilder? calendarArea;
+
   final Map<String?, WebworkContentViewBuilder> _builders = {};
   final Map<String, String> _shortNames = {};
   final Set<String?> _placesEmbeds = {};
@@ -435,6 +444,66 @@ class WebworkContentViewRegistry {
     BuildContext context,
     WebworkContentViewContext data,
   ) => WebworkFallbackSectionBody(data: data);
+}
+
+/// Builds the Calendar area's view over [data].
+typedef WebworkCalendarAreaBuilder =
+    Widget Function(BuildContext context, WebworkCalendarAreaData data);
+
+/// One entry the Calendar area shows on a day: an appointment of a calendar
+/// section or of a folder's sidecar, or an item with a due date or a
+/// reminder, drawn as an appointment of its own.
+class WebworkCalendarEntry {
+  const WebworkCalendarEntry({
+    required this.key,
+    required this.appointment,
+    this.series,
+    this.shared = false,
+    this.item = false,
+    this.locator,
+    this.sectionId,
+  });
+
+  /// Names the entry in the session.
+  final String key;
+
+  /// Where it opens: an appointment's calendar section (a sidecar
+  /// appointment's anchored section) or an item's home document.
+  final String? locator;
+  final String? sectionId;
+
+  /// The occurrence as an appointment: its title, start and end.
+  final CalendarAppointment appointment;
+
+  /// The series an occurrence of a repeated appointment belongs to.
+  final CalendarAppointment? series;
+
+  /// A sidecar appointment, shared by the folder.
+  final bool shared;
+
+  /// An item with a date, not an appointment.
+  final bool item;
+}
+
+/// What the Calendar area's view draws: the entries of a day, the day the
+/// month picker chose, the clock, and opening an entry in its own view.
+class WebworkCalendarAreaData {
+  const WebworkCalendarAreaData({
+    required this.entriesOn,
+    required this.day,
+    required this.clock,
+    required this.onOpen,
+  });
+
+  /// The entries on a day, a date in [clock]'s frame.
+  final List<WebworkCalendarEntry> Function(DateTime day) entriesOn;
+
+  /// The day shown, a date in [clock]'s frame.
+  final DateTime day;
+  final CalendarClock clock;
+
+  /// Opens an entry: an appointment's calendar section, an item's editor.
+  final ValueChanged<WebworkCalendarEntry> onOpen;
 }
 
 /// [section]'s `body_type`: its kind's, or for a foreign section the type it
