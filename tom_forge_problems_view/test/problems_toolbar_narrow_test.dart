@@ -39,6 +39,8 @@ void main() {
         () => ForgeProblemsView(
           diagnosticManager: diagnostics,
           openFile: (uri, {line, column}) {},
+          // Every row shown, so the rows' fit is checked too.
+          collapseThreshold: 1000,
         ),
       );
       await tester.binding.setSurfaceSize(const Size(1000, 600));

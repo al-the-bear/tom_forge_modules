@@ -3,7 +3,7 @@ description: >-
   Forge's Problems view as a kit component: the diagnostics grouped by file with filters and search (ForgeProblemsView), a diagnostic opened at its position through the kit, contributed to any application on the kit by forgeProblemsViewModule with a layout-free placement hint.
   License: BSD-3-Clause.
 publish_to: none
-version: 0.2.0
+version: 0.3.0
 repository: https://github.com/al-the-bear/tom_forge_modules
 
 environment:

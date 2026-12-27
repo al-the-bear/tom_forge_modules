@@ -21,8 +21,12 @@
         "warningsFilterChip": {
           "label": "Warnings (${count|number})"
         },
-        "infoCountText": {
-          "label": "${count|number} info"
+        "infosFilterChip": {
+          "label": "Info (${count|number})"
+        },
+        "sourceFilterChip": {
+          "label": "${source} (${count|number})",
+          "tooltip": "Show or hide this source's problems"
         },
         "filterSearchField": {
           "hint": "Filter problems..."
@@ -38,6 +42,9 @@
         },
         "truncatedText": {
           "label": "Showing ${shown|number} of ${total|number} items. Use filters to narrow results."
+        },
+        "noSourceText": {
+          "label": "No source"
         },
         "copyMenuItem": {
           "label": "Copy"

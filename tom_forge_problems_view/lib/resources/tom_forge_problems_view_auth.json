@@ -5,6 +5,8 @@
         "allFilterChip": {},
         "errorsFilterChip": {},
         "warningsFilterChip": {},
+        "infosFilterChip": {},
+        "sourceFilterChip": {},
         "filterSearchField": {},
         "useRegexIconButton": {},
         "matchWordIconButton": {},

@@ -3,5 +3,6 @@
 /// [forgeProblemsViewModule].
 library;
 
+export 'src/forge_problems_filter.dart';
 export 'src/forge_problems_view.dart';
 export 'src/forge_problems_view_module.dart';

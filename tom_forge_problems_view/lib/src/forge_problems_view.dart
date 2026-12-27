@@ -6,14 +6,44 @@ import 'package:flutter/services.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
-/// Problems panel showing diagnostics grouped by file.
+import 'forge_problems_filter.dart';
+
+/// Opens what a diagnostic is about, as the application decides (a section,
+/// a cell, a script line, a todo), instead of a file at a text position.
+typedef ForgeProblemOpen = void Function(ForgeDiagnostic diagnostic);
+
+/// The name a group of diagnostics is shown under, for its URI (a document
+/// locator, not only a file).
+typedef ForgeProblemGroupName = String Function(Uri uri);
+
+/// The position a row shows for a diagnostic (`12:4`), or null for none.
+typedef ForgeProblemPosition = String? Function(ForgeDiagnostic diagnostic);
+
+/// The name a group is shown under by default: the URI's last path segment.
+String forgeProblemsFileName(Uri uri) =>
+    uri.pathSegments.isNotEmpty ? uri.pathSegments.last : uri.path;
+
+/// The position a row shows by default: the range's start, one-based.
+String? forgeProblemsLineColumn(ForgeDiagnostic diagnostic) =>
+    '${diagnostic.range.start.line + 1}:${diagnostic.range.start.column + 1}';
+
+/// Problems panel showing diagnostics grouped by file, then by source.
 ///
-/// Severity icon, message, and source location. Clicking a diagnostic
-/// opens the file at the diagnostic position ([openFile]).
+/// Severity icon, message, and source location. Each group (a file, a
+/// source under it) folds; one with more than [collapseThreshold] findings
+/// starts folded. Clicking a diagnostic opens it: through [onOpen] when the
+/// application decides the jump, else the file at the diagnostic position
+/// ([openFile]).
+///
+/// The tool bar filters by severity (all, errors, errors and warnings,
+/// info), by source (a chip per source present) and by text. The filter is
+/// a [ForgeProblemsFilter] in [filter] when the caller holds it (one per
+/// place it shows the view), else the view's own.
 ///
 /// A kit component: it takes the diagnostics of [diagnosticManager] and
 /// opens files through [openFile], so any application on the kit shows it
-/// ([ForgeProblemsView.forApi]).
+/// ([ForgeProblemsView.forApi]). A group is named by [groupName] (default:
+/// the file name), a row's position by [positionOf] (default `line:column`).
 ///
 /// Its words are the entries `views.problemsView.*` of its package, read
 /// under [textScope]; the severity filters, the filter field, the search
@@ -22,8 +52,25 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 class ForgeProblemsView extends ForgeView {
   final ForgeDiagnosticManager diagnosticManager;
 
-  /// Opens the file of a diagnostic at its position.
-  final ForgeOpenFileAt openFile;
+  /// Opens the file of a diagnostic at its position, when [onOpen] is not
+  /// given.
+  final ForgeOpenFileAt? openFile;
+
+  /// Opens what a diagnostic is about, as the application decides; wins
+  /// over [openFile].
+  final ForgeProblemOpen? onOpen;
+
+  /// The filter, when the caller holds it; null: the view keeps its own.
+  final ValueNotifier<ForgeProblemsFilter>? filter;
+
+  /// The name a group is shown under, for its URI.
+  final ForgeProblemGroupName groupName;
+
+  /// The position a row shows, or null for none.
+  final ForgeProblemPosition positionOf;
+
+  /// A group with more findings than this starts folded.
+  final int collapseThreshold;
 
   /// The scope the view's texts are read under: its module's.
   final ForgeTextScope textScope;
@@ -35,9 +82,18 @@ class ForgeProblemsView extends ForgeView {
 
   ForgeProblemsView({
     required this.diagnosticManager,
-    required this.openFile,
+    this.openFile,
+    this.onOpen,
+    this.filter,
+    this.groupName = forgeProblemsFileName,
+    this.positionOf = forgeProblemsLineColumn,
+    this.collapseThreshold = 20,
     ForgeTextScope? textScope,
-  }) : textScope = textScope ?? ForgeTextScope() {
+  }) : assert(
+         openFile != null || onOpen != null,
+         'a Problems view opens a diagnostic through openFile or onOpen',
+       ),
+       textScope = textScope ?? ForgeTextScope() {
     // Keep the title extension in sync with diagnostic count.
     if (diagnosticManager is DefaultDiagnosticManager) {
       final dm = diagnosticManager as DefaultDiagnosticManager;
@@ -77,58 +133,77 @@ class ForgeProblemsView extends ForgeView {
 
   @override
   Widget buildMain(BuildContext context) {
-    return _ProblemsContent(
-      diagnosticManager: diagnosticManager,
-      openFile: openFile,
-      textScope: textScope,
-    );
+    return _ProblemsContent(view: this);
   }
 
   @override
   Widget buildCopy(BuildContext context) => buildMain(context);
 }
 
-/// Filter mode for the problems panel.
-enum _SeverityFilter { all, errors, warnings }
-
 class _ProblemsContent extends StatefulWidget {
-  final ForgeDiagnosticManager diagnosticManager;
-  final ForgeOpenFileAt openFile;
-  final ForgeTextScope textScope;
+  final ForgeProblemsView view;
 
-  const _ProblemsContent({
-    required this.diagnosticManager,
-    required this.openFile,
-    required this.textScope,
-  });
+  const _ProblemsContent({required this.view});
 
   @override
   State<_ProblemsContent> createState() => _ProblemsContentState();
 }
 
+/// A file group, then its source groups, each with its findings.
+typedef _Group = ({
+  Uri uri,
+  String name,
+  List<({String source, List<ForgeDiagnostic> diagnostics})> sources,
+  int count,
+});
+
 class _ProblemsContentState extends State<_ProblemsContent> {
-  _SeverityFilter _filter = _SeverityFilter.all;
+  ValueNotifier<ForgeProblemsFilter>? _ownFilter;
+  late ValueNotifier<ForgeProblemsFilter> _filter;
   final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = '';
-  bool _searchIsRegex = false;
-  bool _searchFullWord = false;
-  bool _searchCaseSensitive = false;
   final Set<ForgeDiagnostic> _selected = {};
+
+  /// The groups the user opened or folded: group key -> open. A group not
+  /// in here is open unless it has more than the view's collapse threshold.
+  final Map<String, bool> _open = {};
+
+  ForgeProblemsView get _view => widget.view;
+  ForgeTextScope get _textScope => _view.textScope;
 
   @override
   void initState() {
     super.initState();
-    if (widget.diagnosticManager is DefaultDiagnosticManager) {
-      final dm = widget.diagnosticManager as DefaultDiagnosticManager;
+    _bindFilter();
+    final dm = _view.diagnosticManager;
+    if (dm is DefaultDiagnosticManager) {
       dm.allNotifier.addListener(_onDiagnosticsChanged);
+    }
+  }
+
+  void _bindFilter() {
+    _filter =
+        _view.filter ??
+        (_ownFilter ??= ValueNotifier(const ForgeProblemsFilter()));
+    _filter.addListener(_onFilterChanged);
+    _searchController.text = _filter.value.query;
+  }
+
+  @override
+  void didUpdateWidget(covariant _ProblemsContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.view.filter, _view.filter)) {
+      _filter.removeListener(_onFilterChanged);
+      _bindFilter();
     }
   }
 
   @override
   void dispose() {
     _searchController.dispose();
-    if (widget.diagnosticManager is DefaultDiagnosticManager) {
-      final dm = widget.diagnosticManager as DefaultDiagnosticManager;
+    _filter.removeListener(_onFilterChanged);
+    _ownFilter?.dispose();
+    final dm = _view.diagnosticManager;
+    if (dm is DefaultDiagnosticManager) {
       dm.allNotifier.removeListener(_onDiagnosticsChanged);
     }
     super.dispose();
@@ -138,71 +213,72 @@ class _ProblemsContentState extends State<_ProblemsContent> {
     if (mounted) setState(() {});
   }
 
-  List<ForgeDiagnostic> get _filteredDiags {
-    // Only show analysis diagnostics (tool results), not system messages.
-    var diags = widget.diagnosticManager.all
-        .where((d) => d.category == DiagnosticCategory.analysis)
-        .toList();
-    diags = switch (_filter) {
-      _SeverityFilter.all => diags,
-      _SeverityFilter.errors =>
-        diags.where((d) => d.severity == ForgeSeverity.error).toList(),
-      _SeverityFilter.warnings =>
-        diags
-            .where(
-              (d) =>
-                  d.severity == ForgeSeverity.error ||
-                  d.severity == ForgeSeverity.warning,
-            )
-            .toList(),
-    };
-    if (_searchQuery.isEmpty) return diags;
-    final RegExp? pattern = _buildSearchPattern();
-    if (pattern == null) return diags;
-    return diags.where((d) {
-      final fileName = d.uri.pathSegments.isNotEmpty
-          ? d.uri.pathSegments.last
-          : d.uri.path;
-      return pattern.hasMatch(d.message) || pattern.hasMatch(fileName);
-    }).toList();
+  void _onFilterChanged() {
+    if (!mounted) return;
+    final query = _filter.value.query;
+    if (_searchController.text != query) _searchController.text = query;
+    setState(() {});
   }
 
-  RegExp? _buildSearchPattern() {
-    if (_searchQuery.isEmpty) return null;
-    try {
-      if (_searchIsRegex) {
-        return RegExp(_searchQuery, caseSensitive: _searchCaseSensitive);
-      }
-      var query = RegExp.escape(_searchQuery);
-      if (_searchFullWord) {
-        query = '\\b$query\\b';
-      }
-      return RegExp(query, caseSensitive: _searchCaseSensitive);
-    } catch (_) {
-      return null; // Invalid regex
+  void _setFilter(ForgeProblemsFilter Function(ForgeProblemsFilter) change) =>
+      _filter.value = change(_filter.value);
+
+  /// The analysis diagnostics (tool results, not system messages).
+  List<ForgeDiagnostic> get _analysis => _view.diagnosticManager.all
+      .where((d) => d.category == DiagnosticCategory.analysis)
+      .toList();
+
+  /// The shown diagnostics, grouped by URI and then by source, in the order
+  /// they came.
+  List<_Group> get _groups {
+    final filter = _filter.value;
+    final byUri = <Uri, Map<String, List<ForgeDiagnostic>>>{};
+    for (final d in _analysis) {
+      if (!filter.shows(d, groupName: _view.groupName(d.uri))) continue;
+      byUri.putIfAbsent(d.uri, () => {}).putIfAbsent(d.source, () => []).add(d);
     }
+    return [
+      for (final MapEntry(key: uri, value: sources) in byUri.entries)
+        (
+          uri: uri,
+          name: _view.groupName(uri),
+          sources: [
+            for (final MapEntry(key: source, value: list) in sources.entries)
+              (source: source, diagnostics: list),
+          ],
+          count: sources.values.fold(0, (n, l) => n + l.length),
+        ),
+    ];
   }
+
+  static String _fileKey(Uri uri) => 'file:$uri';
+  static String _sourceKey(Uri uri, String source) =>
+      'source:$uri\u0000$source';
+
+  bool _isOpen(String key, int count) =>
+      _open[key] ?? count <= _view.collapseThreshold;
+
+  void _toggle(String key, int count) =>
+      setState(() => _open[key] = !_isOpen(key, count));
 
   @override
   Widget build(BuildContext context) {
-    final allDiags = _filteredDiags;
-
+    final groups = _groups;
     return Column(
       children: [
         _buildToolBar(context),
         Expanded(
-          child: allDiags.isEmpty
+          child: groups.isEmpty
               ? Center(
                   child: Text(
-                    widget.textScope.text('views.problemsView.empty'),
+                    _textScope.text('views.problemsView.empty'),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.4),
+                      color: Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: 0.4),
                     ),
                   ),
                 )
-              : _buildDiagnosticList(context, allDiags),
+              : _buildDiagnosticList(context, groups),
         ),
       ],
     );
@@ -211,12 +287,12 @@ class _ProblemsContentState extends State<_ProblemsContent> {
   /// Combined filter chips + search bar.
   /// Shows them in one row when wide enough, wraps to two rows when narrow.
   /// Nothing overflows at any width: the chips scroll sideways when they do
-  /// not fit, the info count is cut with an ellipsis, and the search toggles
-  /// give way to the field below [_searchTogglesMinWidth].
+  /// not fit, and the search toggles give way to the field below
+  /// [_searchTogglesMinWidth].
   Widget _buildToolBar(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Below 560 px (three chips with three-digit counts, a usable search
+        // Below 560 px (the chips with three-digit counts, a usable search
         // field and the toggles), stack vertically.
         final inline = constraints.maxWidth >= 560;
         if (inline) {
@@ -241,7 +317,12 @@ class _ProblemsContentState extends State<_ProblemsContent> {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildFilterBar(context),
+            Container(
+              height: 26,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              color: Theme.of(context).colorScheme.surface,
+              child: _scrollingChips(_buildFilterChips(context)),
+            ),
             _buildSearchBar(context, constraints.maxWidth),
           ],
         );
@@ -260,40 +341,29 @@ class _ProblemsContentState extends State<_ProblemsContent> {
     child: Row(mainAxisSize: MainAxisSize.min, children: chips),
   );
 
-  /// The counts the filter chips show.
-  ({int all, int errors, int warnings, int infos}) get _counts {
-    final all = widget.diagnosticManager.all;
-    int count(ForgeSeverity s) => all.where((d) => d.severity == s).length;
-    return (
-      all: all.length,
-      errors: count(ForgeSeverity.error),
-      warnings: count(ForgeSeverity.warning),
-      infos: count(ForgeSeverity.info),
-    );
-  }
-
-  /// One filter chip: an element of the view ([grade], narrowed by the
-  /// view's), not shown for none and inactive under the not-permitted
+  /// One chip of the tool bar: an element of the view ([grade], narrowed by
+  /// the view's), not shown for none and inactive under the not-permitted
   /// tooltip otherwise.
   Widget _chip(
-    BuildContext context,
-    _SeverityFilter f,
-    IconData icon,
-    Color color,
-    String label,
-    TomAuthState grade,
-  ) {
+    BuildContext context, {
+    Key? key,
+    required bool selected,
+    required VoidCallback onTap,
+    required IconData icon,
+    required Color color,
+    required String label,
+    required TomAuthState grade,
+    String? tooltip,
+  }) {
     final theme = Theme.of(context);
     final effective = ForgeAuthGrade.narrow(context, grade);
     if (!effective.isVisible) return const SizedBox.shrink();
-    final selected = _filter == f;
     final chip = Padding(
+      key: key,
       padding: const EdgeInsets.only(right: 4),
       child: InkWell(
         borderRadius: BorderRadius.circular(4),
-        onTap: effective.isInteractive
-            ? () => setState(() => _filter = f)
-            : null,
+        onTap: effective.isInteractive ? onTap : null,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
@@ -320,83 +390,111 @@ class _ProblemsContentState extends State<_ProblemsContent> {
         ),
       ),
     );
-    return effective.isInteractive
-        ? chip
-        : Tooltip(message: forgeNotPermittedTooltip(), child: chip);
+    if (!effective.isInteractive) {
+      return Tooltip(message: forgeNotPermittedTooltip(), child: chip);
+    }
+    return tooltip == null ? chip : Tooltip(message: tooltip, child: chip);
   }
 
-  /// The three severity filters, each graded as its element.
+  /// The four severity filters, then one chip per source present, each
+  /// graded as its element.
   List<Widget> _buildFilterChips(BuildContext context) {
     final theme = Theme.of(context);
-    final textScope = widget.textScope;
-    final counts = _counts;
+    final textScope = _textScope;
+    final filter = _filter.value;
+    final analysis = _analysis;
+    int count(ForgeSeverity s) => analysis.where((d) => d.severity == s).length;
+    Widget severity(
+      ForgeProblemsSeverity mode,
+      IconData icon,
+      Color color,
+      String label,
+      TomAuthState grade,
+    ) => _chip(
+      context,
+      key: ValueKey('forge.problems.severity.${mode.name}'),
+      selected: filter.severity == mode,
+      onTap: () => _setFilter((f) => f.copyWith(severity: mode)),
+      icon: icon,
+      color: color,
+      label: label,
+      grade: grade,
+    );
+    final sources = {
+      for (final d in analysis)
+        if (d.source.isNotEmpty) d.source,
+    }.toList()..sort();
     return [
-      _chip(
-        context,
-        _SeverityFilter.all,
+      severity(
+        ForgeProblemsSeverity.all,
         Icons.list,
         theme.colorScheme.onSurface,
         textScope.text(
           'views.problemsView.allFilterChip.label',
-          params: {'count': counts.all},
+          params: {'count': analysis.length},
         ),
         textScope.auth('views.problemsView.allFilterChip'),
       ),
-      _chip(
-        context,
-        _SeverityFilter.errors,
+      severity(
+        ForgeProblemsSeverity.errors,
         Icons.error,
         theme.colorScheme.error,
         textScope.text(
           'views.problemsView.errorsFilterChip.label',
-          params: {'count': counts.errors},
+          params: {'count': count(ForgeSeverity.error)},
         ),
         textScope.auth('views.problemsView.errorsFilterChip'),
       ),
-      _chip(
-        context,
-        _SeverityFilter.warnings,
+      severity(
+        ForgeProblemsSeverity.warnings,
         Icons.warning_amber,
         Colors.orange,
         textScope.text(
           'views.problemsView.warningsFilterChip.label',
-          params: {'count': counts.warnings},
+          params: {'count': count(ForgeSeverity.warning)},
         ),
         textScope.auth('views.problemsView.warningsFilterChip'),
       ),
-    ];
-  }
-
-  /// The chips with the info count after them: the stacked layout's first
-  /// row.
-  Widget _buildFilterBar(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      height: 26,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      color: theme.colorScheme.surface,
-      child: Row(
-        children: [
-          Expanded(child: _scrollingChips(_buildFilterChips(context))),
-          const SizedBox(width: 4),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 64),
-            child: Text(
-              widget.textScope.text(
-                'views.problemsView.infoCountText.label',
-                params: {'count': _counts.infos},
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              softWrap: false,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-              ),
-            ),
-          ),
-        ],
+      severity(
+        ForgeProblemsSeverity.infos,
+        Icons.info_outline,
+        theme.colorScheme.primary,
+        textScope.text(
+          'views.problemsView.infosFilterChip.label',
+          params: {'count': count(ForgeSeverity.info)},
+        ),
+        textScope.auth('views.problemsView.infosFilterChip'),
       ),
-    );
+      if (sources.isNotEmpty)
+        Container(
+          width: 1,
+          height: 14,
+          margin: const EdgeInsets.only(left: 2, right: 6),
+          color: theme.colorScheme.outlineVariant,
+        ),
+      for (final source in sources)
+        _chip(
+          context,
+          key: ValueKey('forge.problems.source.$source'),
+          selected: !filter.hiddenSources.contains(source),
+          onTap: () => _setFilter((f) => f.toggleSource(source)),
+          icon: filter.hiddenSources.contains(source)
+              ? Icons.check_box_outline_blank
+              : Icons.check_box,
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+          label: textScope.text(
+            'views.problemsView.sourceFilterChip.label',
+            params: {
+              'source': source,
+              'count': analysis.where((d) => d.source == source).length,
+            },
+          ),
+          tooltip: textScope.text(
+            'views.problemsView.sourceFilterChip.tooltip',
+          ),
+          grade: textScope.auth('views.problemsView.sourceFilterChip'),
+        ),
+    ];
   }
 
   /// The filter field: hint-only, an element of the view.
@@ -404,17 +502,18 @@ class _ProblemsContentState extends State<_ProblemsContent> {
     final theme = Theme.of(context);
     final effective = ForgeAuthGrade.narrow(
       context,
-      widget.textScope.auth('views.problemsView.filterSearchField'),
+      _textScope.auth('views.problemsView.filterSearchField'),
     );
     if (!effective.isVisible) return const SizedBox.shrink();
+    final query = _filter.value.query;
     return SizedBox(
       height: 22,
       child: TextField(
         controller: _searchController,
         enabled: effective.isInteractive,
-        onChanged: (v) => setState(() => _searchQuery = v),
+        onChanged: (v) => _setFilter((f) => f.copyWith(query: v)),
         decoration: InputDecoration(
-          hintText: widget.textScope.text(
+          hintText: _textScope.text(
             'views.problemsView.filterSearchField.hint',
           ),
           hintStyle: theme.textTheme.bodySmall?.copyWith(
@@ -438,12 +537,9 @@ class _ProblemsContentState extends State<_ProblemsContent> {
             minWidth: 24,
             minHeight: 22,
           ),
-          suffixIcon: _searchQuery.isNotEmpty
+          suffixIcon: query.isNotEmpty
               ? GestureDetector(
-                  onTap: () => setState(() {
-                    _searchController.clear();
-                    _searchQuery = '';
-                  }),
+                  onTap: () => _setFilter((f) => f.copyWith(query: '')),
                   child: Padding(
                     padding: const EdgeInsets.only(right: 4),
                     child: Icon(
@@ -465,7 +561,7 @@ class _ProblemsContentState extends State<_ProblemsContent> {
   }
 
   /// One search toggle: its glyph, its tooltip and its grade.
-  Widget _toggle(
+  Widget _searchToggle(
     BuildContext context,
     String glyph,
     bool active,
@@ -513,29 +609,30 @@ class _ProblemsContentState extends State<_ProblemsContent> {
 
   /// The regex, whole-word and case toggles.
   List<Widget> _buildSearchToggles(BuildContext context) {
-    final textScope = widget.textScope;
+    final textScope = _textScope;
+    final filter = _filter.value;
     return [
-      _toggle(
+      _searchToggle(
         context,
         '.*',
-        _searchIsRegex,
-        () => setState(() => _searchIsRegex = !_searchIsRegex),
+        filter.regex,
+        () => _setFilter((f) => f.copyWith(regex: !f.regex)),
         textScope.text('views.problemsView.useRegexIconButton.tooltip'),
         textScope.auth('views.problemsView.useRegexIconButton'),
       ),
-      _toggle(
+      _searchToggle(
         context,
         'W',
-        _searchFullWord,
-        () => setState(() => _searchFullWord = !_searchFullWord),
+        filter.wholeWord,
+        () => _setFilter((f) => f.copyWith(wholeWord: !f.wholeWord)),
         textScope.text('views.problemsView.matchWordIconButton.tooltip'),
         textScope.auth('views.problemsView.matchWordIconButton'),
       ),
-      _toggle(
+      _searchToggle(
         context,
         'Aa',
-        _searchCaseSensitive,
-        () => setState(() => _searchCaseSensitive = !_searchCaseSensitive),
+        filter.caseSensitive,
+        () => _setFilter((f) => f.copyWith(caseSensitive: !f.caseSensitive)),
         textScope.text('views.problemsView.matchCaseIconButton.tooltip'),
         textScope.auth('views.problemsView.matchCaseIconButton'),
       ),
@@ -559,23 +656,48 @@ class _ProblemsContentState extends State<_ProblemsContent> {
     );
   }
 
-  Widget _buildDiagnosticList(
-    BuildContext context,
-    List<ForgeDiagnostic> diags,
-  ) {
-    // Group by URI.
-    final grouped = <Uri, List<ForgeDiagnostic>>{};
-    for (final diag in diags) {
-      grouped.putIfAbsent(diag.uri, () => []).add(diag);
-    }
-
-    // Flatten into a list of display items for virtualized rendering.
-    // Each item is either a file header or a diagnostic row.
-    final items = <_DiagListItem>[];
-    for (final entry in grouped.entries) {
-      items.add(_DiagListItem.header(entry.key, entry.value.length));
-      for (final diag in entry.value) {
-        items.add(_DiagListItem.diagnostic(diag));
+  Widget _buildDiagnosticList(BuildContext context, List<_Group> groups) {
+    // Flatten into a list of display items for virtualized rendering: a
+    // file header, its source headers, and the rows of the open groups.
+    final items = <Widget Function()>[];
+    for (final group in groups) {
+      final fileKey = _fileKey(group.uri);
+      final fileOpen = _isOpen(fileKey, group.count);
+      items.add(
+        () => _buildGroupHeader(
+          context,
+          key: ValueKey('forge.problems.group.${group.uri}'),
+          label: group.name,
+          count: group.count,
+          open: fileOpen,
+          indent: 0,
+          bold: true,
+          onTap: () => _toggle(fileKey, group.count),
+        ),
+      );
+      if (!fileOpen) continue;
+      for (final source in group.sources) {
+        final count = source.diagnostics.length;
+        final key = _sourceKey(group.uri, source.source);
+        final open = _isOpen(key, count);
+        items.add(
+          () => _buildGroupHeader(
+            context,
+            key: ValueKey('forge.problems.group.${group.uri}.${source.source}'),
+            label: source.source.isEmpty
+                ? _textScope.text('views.problemsView.noSourceText.label')
+                : source.source,
+            count: count,
+            open: open,
+            indent: 12,
+            bold: false,
+            onTap: () => _toggle(key, count),
+          ),
+        );
+        if (!open) continue;
+        for (final diag in source.diagnostics) {
+          items.add(() => _buildDiagnostic(context, diag));
+        }
       }
     }
 
@@ -593,7 +715,7 @@ class _ProblemsContentState extends State<_ProblemsContent> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             color: Colors.orange.withValues(alpha: 0.15),
             child: Text(
-              widget.textScope.text(
+              _textScope.text(
                 'views.problemsView.truncatedText.label',
                 params: {'shown': scalabilityLimit, 'total': items.length},
               ),
@@ -604,53 +726,78 @@ class _ProblemsContentState extends State<_ProblemsContent> {
           child: ListView.builder(
             padding: const EdgeInsets.symmetric(vertical: 2),
             itemCount: displayItems.length,
-            itemExtent: null,
-            itemBuilder: (context, index) {
-              final item = displayItems[index];
-              if (item.isHeader) {
-                return _buildFileHeader(context, item.uri!, item.headerCount!);
-              }
-              return _buildDiagnostic(context, item.diagnostic!);
-            },
+            itemBuilder: (context, index) => displayItems[index](),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildFileHeader(BuildContext context, Uri uri, int count) {
-    final name = uri.pathSegments.isNotEmpty ? uri.pathSegments.last : uri.path;
-    return Padding(
-      padding: const EdgeInsets.only(left: 8, top: 6, bottom: 2),
-      child: Row(
-        children: [
-          Flexible(
-            child: Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              softWrap: false,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+  /// A group's header: a fold arrow, its name and its count; a tap folds
+  /// or opens it.
+  Widget _buildGroupHeader(
+    BuildContext context, {
+    required Key key,
+    required String label,
+    required int count,
+    required bool open,
+    required double indent,
+    required bool bold,
+    required VoidCallback onTap,
+  }) {
+    final theme = Theme.of(context);
+    return InkWell(
+      key: key,
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.only(left: 4 + indent, top: 4, bottom: 2),
+        child: Row(
+          children: [
+            Icon(
+              open ? Icons.expand_more : Icons.chevron_right,
+              size: 14,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
             ),
-          ),
-          const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-            decoration: BoxDecoration(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+            const SizedBox(width: 2),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: bold ? FontWeight.bold : null,
+                  color: bold
+                      ? null
+                      : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                ),
+              ),
             ),
-            child: Text(
-              '$count',
-              style: Theme.of(context).textTheme.labelSmall,
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text('$count', style: theme.textTheme.labelSmall),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+
+  void _openDiagnostic(ForgeDiagnostic diag) {
+    final onOpen = _view.onOpen;
+    if (onOpen != null) {
+      onOpen(diag);
+      return;
+    }
+    _view.openFile?.call(
+      diag.uri,
+      line: diag.range.start.line,
+      column: diag.range.start.column,
     );
   }
 
@@ -669,6 +816,7 @@ class _ProblemsContentState extends State<_ProblemsContent> {
       ForgeSeverity.info => theme.colorScheme.primary,
       ForgeSeverity.hint => Colors.grey,
     };
+    final position = _view.positionOf(diag);
 
     return GestureDetector(
       onSecondaryTapUp: (details) {
@@ -705,24 +853,24 @@ class _ProblemsContentState extends State<_ProblemsContent> {
                 ..clear()
                 ..add(diag);
             });
-            widget.openFile(
-              diag.uri,
-              line: diag.range.start.line,
-              column: diag.range.start.column,
-            );
+            _openDiagnostic(diag);
           }
         },
         child: Container(
           color: isSelected
               ? theme.colorScheme.primary.withValues(alpha: 0.15)
               : null,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          padding: const EdgeInsets.only(
+            left: 34,
+            right: 16,
+            top: 2,
+            bottom: 2,
+          ),
           child: Row(
             children: [
               Icon(iconData, size: 14, color: iconColor),
               const SizedBox(width: 6),
               Expanded(
-                flex: 3,
                 child: Text(
                   diag.message,
                   style: theme.textTheme.bodySmall,
@@ -731,27 +879,13 @@ class _ProblemsContentState extends State<_ProblemsContent> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (diag.source.isNotEmpty) ...[
-                // The source gives way before the message and the position.
-                Flexible(
-                  child: Text(
-                    diag.source,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-                    ),
+              if (position != null)
+                Text(
+                  position,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
-                const SizedBox(width: 8),
-              ],
-              Text(
-                '${diag.range.start.line + 1}:${diag.range.start.column + 1}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                ),
-              ),
             ],
           ),
         ),
@@ -764,7 +898,7 @@ class _ProblemsContentState extends State<_ProblemsContent> {
     // the not-permitted tooltip below full.
     final copy = ForgeAuthGrade.narrow(
       context,
-      widget.textScope.auth('views.problemsView.copyMenuItem'),
+      _textScope.auth('views.problemsView.copyMenuItem'),
     );
     if (!copy.isVisible) return;
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
@@ -780,7 +914,7 @@ class _ProblemsContentState extends State<_ProblemsContent> {
           enabled: copy.isInteractive,
           child: Text(
             copy.isInteractive
-                ? widget.textScope.text('views.problemsView.copyMenuItem.label')
+                ? _textScope.text('views.problemsView.copyMenuItem.label')
                 : forgeNotPermittedTooltip(),
           ),
         ),
@@ -796,8 +930,12 @@ class _ProblemsContentState extends State<_ProblemsContent> {
     final items = _selected.map((diag) {
       final line = diag.range.start.line + 1;
       final column = diag.range.start.column + 1;
+      final uri = diag.uri;
       return {
-        'file': diag.uri.path,
+        // A file's path; a URI that is no file as it is written.
+        'file': uri.scheme.isEmpty || uri.scheme == 'file'
+            ? uri.path
+            : uri.toString(),
         'line': line,
         'column': column,
         'message': diag.message,
@@ -806,31 +944,8 @@ class _ProblemsContentState extends State<_ProblemsContent> {
       };
     }).toList();
 
-    final json = const JsonEncoder.withIndent(
-      '  ',
-    ).convert(items.length == 1 ? items.first : items);
+    final json = const JsonEncoder.withIndent('  ')
+        .convert(items.length == 1 ? items.first : items);
     Clipboard.setData(ClipboardData(text: json));
   }
-}
-
-/// Display item for the virtualized problems list.
-/// Either a file header or a diagnostic row.
-class _DiagListItem {
-  final bool isHeader;
-  final Uri? uri;
-  final int? headerCount;
-  final ForgeDiagnostic? diagnostic;
-
-  _DiagListItem._({
-    required this.isHeader,
-    this.uri,
-    this.headerCount,
-    this.diagnostic,
-  });
-
-  factory _DiagListItem.header(Uri uri, int count) =>
-      _DiagListItem._(isHeader: true, uri: uri, headerCount: count);
-
-  factory _DiagListItem.diagnostic(ForgeDiagnostic diag) =>
-      _DiagListItem._(isHeader: false, diagnostic: diag);
 }
