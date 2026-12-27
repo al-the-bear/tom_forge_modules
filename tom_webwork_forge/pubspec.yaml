@@ -125,6 +125,22 @@ dev_dependencies:
   # `http.Client`; both are named by the test and nowhere in `lib/`.
   tom_github_api: ^1.7.0
   http: ^1.2.0
+  # 07_woneb15: a file section opens in Forge's office and PDF editors, run
+  # on their fakes (a scripted LibreOffice helper, a fake PDFium engine).
+  tom_forge_office_lok:
+    path: ../tom_forge_office_lok
+  tom_forge_office_lok_testing:
+    path: ../tom_forge_office_lok_testing
+  tom_office_editor:
+    path: ../../modules/tom_office_editor
+  tom_file_session:
+    path: ../../modules/tom_file_session
+  tom_forge_pdf_pdfium:
+    path: ../tom_forge_pdf_pdfium
+  tom_forge_pdf_pdfium_testing:
+    path: ../tom_forge_pdf_pdfium_testing
+  tom_pdf_editor:
+    path: ../../modules/tom_pdf_editor
   flutter_lints: ^6.0.0
 
 flutter:

@@ -42,7 +42,9 @@ for PDFs with `pdfJs.handles(uri)`.
   where the application places it (`api.editorHost.showEditor`), so a file
   may be open in both routes. The editor gets the file through the storage
   hook (`tom_file_session`'s `TomDocumentStorage`, from the constructor's
-  `storageOf`, default `tomDocumentStorageOf`): a file of a local file system
+  `storageOf`, default `tomDocumentStorageOf`, asked for the file system
+  `forgeFileSystemFor` names: the application's, else one a module
+  contributes): a file of a local file system
   is read and saved through the module's `TomBinaryFiles` on its path; a
   file of any other file system through `TomFileSystemBinaryFiles` over the
   application's file system: pdf.js gets the bytes through its content.

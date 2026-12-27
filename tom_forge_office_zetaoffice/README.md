@@ -45,7 +45,9 @@ the user confirms and kept in `~/Library/Caches/tom_office_editor/zetaoffice/`
   path and `TomBinaryFiles` (`TomBinaryFileAccess` on local files, the file
   system's for any other: the editor gets the storage hook,
   `tom_file_session`'s `TomDocumentStorage`, from the module's `storageOf`,
-  default `tomDocumentStorageOf`), the kit's
+  default `tomDocumentStorageOf`, asked for the file system
+  `forgeFileSystemFor` names: the application's, else one a module
+  contributes), the kit's
   notifications for notices, `openExternal` for links. ZetaOffice starts no
   LibreOffice helper (`helper` refuses) and inserts images in its own
   interface (`pickImage` answers null).

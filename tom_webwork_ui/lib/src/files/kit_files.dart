@@ -38,25 +38,65 @@ class WebworkSectionFileSystem extends TomFileSystemBase {
   /// The URI of the file section [sectionId] of the open document [locator].
   Uri uriOfSection(String locator, String sectionId) {
     final section = app.workspace.documents[locator]?.sections[sectionId];
-    final name = section == null || section.headline.isEmpty
-        ? 'file${webworkExtensionOf(section?.typeName ?? '') ?? ''}'
-        : section.headline;
     return Uri(
       scheme: webworkFileSectionScheme,
-      pathSegments: ['', locator, sectionId, name],
+      pathSegments: ['', locator, sectionId, _fileNameOf(section)],
     );
   }
 
-  /// The document and file section [uri] names, or null.
-  ({String locator, WebworkDocument document, WebworkSection section})?
-  sectionOf(Uri uri) {
+  /// The name of [section]'s file: its headline, else `file` with its type's
+  /// extension.
+  static String _fileNameOf(WebworkSection? section) =>
+      section == null || section.headline.isEmpty
+      ? 'file${webworkExtensionOf(section?.typeName ?? '') ?? ''}'
+      : section.headline;
+
+  /// The path of [uri]: `<locator>/<section id>/<file name>`, the locator
+  /// percent-encoded as one segment, so the path names the file again
+  /// through [uriOf] (a locator holds `/`, `github:owner/repo/a.webwork`);
+  /// null outside this file system.
+  @override
+  String? pathOf(Uri uri) {
+    final segments = _segmentsOf(uri);
+    if (segments == null) return null;
+    if (segments.isEmpty) return '';
+    return [Uri.encodeComponent(segments.first), ...segments.skip(1)].join('/');
+  }
+
+  /// The URI of [path] as [pathOf] writes it.
+  @override
+  Uri uriOf(String path) {
+    final segments = [
+      for (final s in path.split('/'))
+        if (s.isNotEmpty) s,
+    ];
+    if (segments.isEmpty) return root;
+    return Uri(
+      scheme: webworkFileSectionScheme,
+      pathSegments: [
+        '',
+        Uri.decodeComponent(segments.first),
+        ...segments.skip(1),
+      ],
+    );
+  }
+
+  /// [uri]'s path segments (the locator decoded), or null outside this file
+  /// system.
+  List<String>? _segmentsOf(Uri uri) {
     final target = absolute(uri);
     if (target.scheme != webworkFileSectionScheme) return null;
-    final segments = [
+    return [
       for (final s in target.pathSegments)
         if (s.isNotEmpty) s,
     ];
-    if (segments.length < 2) return null;
+  }
+
+  /// The open document and file section whose folder [segments] are in (the
+  /// locator and section id first), or null.
+  ({String locator, WebworkDocument document, WebworkSection section})?
+  _folderOf(List<String>? segments) {
+    if (segments == null || segments.length < 2) return null;
     final locator = segments[0];
     final document = app.workspace.documents[locator];
     final section = document?.sections[segments[1]];
@@ -68,6 +108,42 @@ class WebworkSectionFileSystem extends TomFileSystemBase {
     }
     return (locator: locator, document: document, section: section);
   }
+
+  /// The document and file section [uri] names — the section's folder and
+  /// its own file name ([uriOfSection]) — or null.
+  ({String locator, WebworkDocument document, WebworkSection section})?
+  sectionOf(Uri uri) {
+    final segments = _segmentsOf(uri);
+    final found = _folderOf(segments);
+    if (found == null || segments!.length != 3) return null;
+    return segments[2] == _fileNameOf(found.section) ? found : null;
+  }
+
+  /// Files beside a file section, by URI: an editor's temporary save target
+  /// (`.<name>.tom-save-<n>`) or a copy it keeps. They live in memory for the
+  /// session, never in the document; renaming one onto the section's own
+  /// file writes the section.
+  final Map<String, ({Uint8List bytes, DateTime modified})> _scratch = {};
+
+  /// Whether [uri] is a file in a file section's folder that is not the
+  /// section's own file.
+  bool _isScratch(Uri uri) {
+    final segments = _segmentsOf(uri);
+    return segments != null &&
+        segments.length == 3 &&
+        _folderOf(segments) != null &&
+        sectionOf(uri) == null;
+  }
+
+  /// Whether [uri] is a file section's folder.
+  bool _isFolder(Uri uri) {
+    final segments = _segmentsOf(uri);
+    return segments != null &&
+        segments.length == 2 &&
+        _folderOf(segments) != null;
+  }
+
+  String _keyOf(Uri uri) => absolute(uri).toString();
 
   Future<Uint8List> _bytesOf(WebworkDocument document, WebworkSection s) async {
     final body = webworkFileBody(s)!;
@@ -87,6 +163,13 @@ class WebworkSectionFileSystem extends TomFileSystemBase {
 
   @override
   Future<TomFileContent> read(Uri uri) async {
+    final scratch = _scratch[_keyOf(uri)];
+    if (scratch != null) {
+      return TomFileContent(
+        scratch.bytes,
+        TomFileRevision.of(scratch.bytes, scratch.modified),
+      );
+    }
     final found = sectionOf(uri);
     if (found == null) {
       throw TomFileSystemException('no file section', uri);
@@ -112,13 +195,22 @@ class WebworkSectionFileSystem extends TomFileSystemBase {
 
   /// Writes [bytes] into the file section, refused with a
   /// [TomFileConflict] when it is no longer [expected], and with a
-  /// [TomFileSystemException] when its document is read-only.
+  /// [TomFileSystemException] when its document is read-only; a file beside
+  /// the section is kept in memory.
   @override
   Future<TomFileRevision> write(
     Uri uri,
     Uint8List bytes, {
     TomFileRevision? expected,
   }) async {
+    if (_isScratch(uri)) {
+      final modified = DateTime.now().toUtc();
+      _scratch[_keyOf(uri)] = (
+        bytes: Uint8List.fromList(bytes),
+        modified: modified,
+      );
+      return TomFileRevision.of(bytes, modified);
+    }
     final found = sectionOf(uri);
     if (found == null) {
       throw TomFileSystemException('no file section', uri);
@@ -143,10 +235,32 @@ class WebworkSectionFileSystem extends TomFileSystemBase {
 
   @override
   Future<TomFileEntry?> stat(Uri uri) async {
-    final found = sectionOf(uri);
+    final target = absolute(uri);
+    final segments = _segmentsOf(target);
+    final folder = _folderOf(segments);
+    if (folder != null && segments!.length == 2) {
+      return TomFileEntry(
+        name: nameOf(target),
+        path: pathOf(target) ?? '',
+        uri: target,
+        kind: TomFileEntryKind.directory,
+        modified: folder.section.updated,
+      );
+    }
+    final scratch = _scratch[_keyOf(target)];
+    if (scratch != null) {
+      return TomFileEntry(
+        name: nameOf(target),
+        path: pathOf(target) ?? '',
+        uri: target,
+        kind: TomFileEntryKind.file,
+        size: scratch.bytes.length,
+        modified: scratch.modified,
+      );
+    }
+    final found = sectionOf(target);
     if (found == null) return null;
     final bytes = await _bytesOf(found.document, found.section);
-    final target = absolute(uri);
     return TomFileEntry(
       name: nameOf(target),
       path: pathOf(target) ?? '',
@@ -158,26 +272,67 @@ class WebworkSectionFileSystem extends TomFileSystemBase {
   }
 
   @override
-  Future<bool> exists(Uri uri) async => sectionOf(uri) != null;
+  Future<bool> exists(Uri uri) async =>
+      sectionOf(uri) != null ||
+      _scratch.containsKey(_keyOf(uri)) ||
+      _isFolder(uri);
 
-  /// A file section is no folder: nothing is listed.
+  /// A file section's folder lists the section's file and the files kept
+  /// beside it; nothing else is listed.
   @override
-  Future<List<TomFileEntry>> list(Uri directory) async => const [];
+  Future<List<TomFileEntry>> list(Uri directory) async {
+    final segments = _segmentsOf(directory);
+    final found = _folderOf(segments);
+    if (found == null || segments!.length != 2) return const [];
+    final own = uriOfSection(found.locator, found.section.id);
+    final prefix = _keyOf(own).substring(0, _keyOf(own).lastIndexOf('/') + 1);
+    final entries = <TomFileEntry>[(await stat(own))!];
+    for (final key in _scratch.keys) {
+      if (key.startsWith(prefix) &&
+          !key.substring(prefix.length).contains('/')) {
+        entries.add((await stat(Uri.parse(key)))!);
+      }
+    }
+    return entries;
+  }
 
+  /// Creates an empty file beside a file section; a file section itself is
+  /// made in its document.
   @override
-  Future<void> create(Uri uri, {bool directory = false}) =>
+  Future<void> create(Uri uri, {bool directory = false}) async {
+    if (directory || !_isScratch(uri)) {
       throw UnsupportedError('a file section is made in its document');
+    }
+    _scratch.putIfAbsent(
+      _keyOf(uri),
+      () => (bytes: Uint8List(0), modified: DateTime.now().toUtc()),
+    );
+  }
 
+  /// Moves a file kept beside a file section: onto the section's own file it
+  /// writes the section, beside it it keeps the bytes under the new name. A
+  /// file section is renamed in its document.
   @override
-  Future<void> rename(Uri from, Uri to) =>
+  Future<void> rename(Uri from, Uri to) async {
+    final scratch = _scratch[_keyOf(from)];
+    if (scratch == null || (sectionOf(to) == null && !_isScratch(to))) {
       throw UnsupportedError('a file section is renamed in its document');
+    }
+    await write(to, scratch.bytes);
+    _scratch.remove(_keyOf(from));
+  }
 
   @override
   Future<bool> trash(Uri uri) async => false;
 
+  /// Deletes a file kept beside a file section; a file section is deleted in
+  /// its document.
   @override
-  Future<void> delete(Uri uri) =>
-      throw UnsupportedError('a file section is deleted in its document');
+  Future<void> delete(Uri uri) async {
+    if (_scratch.remove(_keyOf(uri)) != null) return;
+    if (_isScratch(uri)) return;
+    throw UnsupportedError('a file section is deleted in its document');
+  }
 
   @override
   Stream<TomFileChange>? watch({bool Function(String path)? descend}) => null;
@@ -200,6 +355,9 @@ class WebworkJoinedFileSystem implements TomFileSystem {
 
   /// Every mount: those it was made with, then those mounted since.
   List<TomFileSystem> get mounts => List.unmodifiable([..._owned, ..._mounted]);
+
+  /// The file systems [mount]ed since it was made, in order.
+  List<TomFileSystem> get mounted => List.unmodifiable(_mounted);
 
   /// Mounts [fileSystem] (a Workspace root's tree): its files open in the
   /// kit's editors on its own terms (a local one on its path). Mounting one

@@ -209,7 +209,11 @@ for one: `ForgeExternalTool` descriptors with their detection, `check` and
 `autoDetect` answering `ForgeToolCopy`s, the path setting
 `forge.tools.<id>.path`, and `buildHelp`, the help a row shows while the copy
 is not usable — LibreOffice's install help — which the panel shell shows as
-rows of its *External Tools* section); the others are the application's.
+rows of its *External Tools* section) and `ForgeFileSystemsExtra` (file
+systems the module contributes beside the application's own: a file the
+application's file system does not hold, such as a document's attached office
+file, opens in an editor that asks `forgeFileSystemFor(api, uri)` for the
+file system holding it); the others are the application's.
 
 ## Configuration descriptions and their values
 

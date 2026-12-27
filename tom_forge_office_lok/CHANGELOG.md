@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The storage hook is asked for the file system `forgeFileSystemFor` names — the application's, else one a module contributes (`ForgeFileSystemsExtra`) — so a Webwork document's file section opens in the LibreOfficeKit editor in Webforge (webwork 07_woneb15).
 - `ForgeOfficeLokModule.storageOf`: the storage hook of a file of the
   application's file system (default `tomDocumentStorageOf`), as the PDF
   modules have it, so an application whose file system joins several gives

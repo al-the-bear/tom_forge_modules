@@ -45,7 +45,9 @@ With* for PDFs with `pdf.handles(uri)`.
   where the application places them (`api.editorHost.showEditor`).
   The editor gets the file through the storage hook (`tom_file_session`'s
   `TomDocumentStorage`, from the constructor's `storageOf`, default
-  `tomDocumentStorageOf`): a file of a local file system is read and saved
+  `tomDocumentStorageOf`, asked for the file system `forgeFileSystemFor`
+  names: the application's, else one a module contributes): a file of a
+  local file system is read and saved
   through the module's `TomBinaryFiles` on its path; a file of any other
   file system (remote, virtual, in memory) through
   `TomFileSystemBinaryFiles` over the application's file system — PDFium

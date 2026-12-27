@@ -511,7 +511,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
   /// file system.
   TomDocumentStorage? _storage(Uri uri) {
     final api = _api;
-    return api == null ? null : storageOf(api.fileSystem, uri);
+    return api == null ? null : storageOf(forgeFileSystemFor(api, uri), uri);
   }
 
   @override

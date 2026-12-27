@@ -202,7 +202,7 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
   /// The local path of [uri]: the content server reads the file there.
   TomDocumentStorage? _storage(Uri uri) {
     final api = _api;
-    return api == null ? null : storageOf(api.fileSystem, uri);
+    return api == null ? null : storageOf(forgeFileSystemFor(api, uri), uri);
   }
 
   @override

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The storage hook is asked for the file system `forgeFileSystemFor` names — the application's, else one a module contributes (`ForgeFileSystemsExtra`) — so a Webwork document's PDF file section opens in the PDFium editor in Webforge (webwork 07_woneb15).
 - The editor gets its file through the storage hook (`TomDocumentStorage`,
   shared with the office editor): `ForgePdfiumModule(storageOf:)` replaces
   `fileSystemFiles`; a file has a local path when the application's file

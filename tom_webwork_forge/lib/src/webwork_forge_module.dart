@@ -496,7 +496,8 @@ String webworkForgeDeclinedMessage(String locator, ForgeTextScope textScope) {
 /// D11 §8.1 annotation panel (`webwork.annotate`), the Collaboration view
 /// and the Collaboration and Identity settings sections are present in Forge
 /// as they are standalone.
-class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
+class WebworkForgeModule extends ForgeModule
+    implements WebworkForgeLocations, ForgeModuleExtrasProvider {
   WebworkForgeModule({
     this.navigatorKey,
     TomKeyStore? keyStore,
@@ -703,6 +704,17 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   /// search, explorer, categories, sync, annotations, keys, settings and AI.
   /// Built on [activate] and disposed on [deactivate]; null in between.
   WebworkAppState? get app => _appState.value;
+
+  /// The session's file systems — its documents' file sections and the
+  /// Workspace roots it mounted — contributed to Forge
+  /// ([ForgeFileSystemsExtra]): Forge's office and PDF modules, Webforge's
+  /// one office editor type, open a file section there and save it back
+  /// into its section (07_woneb15).
+  @override
+  List<ForgeModuleExtra> get ownExtras => [
+    if (_appState.value case final app?)
+      ForgeFileSystemsExtra(app.editableFileSystems),
+  ];
   WebworkAppState? get _app => _appState.value;
   final ValueNotifier<WebworkAppState?> _appState = ValueNotifier(null);
 
@@ -859,6 +871,12 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
     }
     _appState.value = app;
     _bindHosted(app);
+    // 07_woneb15: a file section opens in Forge's office and PDF editors,
+    // which Forge places in its own application: that one comes to the
+    // front first, since Forge keeps open editors per application.
+    app
+      ..fileEditorsKit = shell
+      ..fileEditorOpening = () => _showEditorsApplication(shell);
     // D36: the Workspace area over local folders, its roots in device
     // settings once the container is read.
     final browser = WebworkWorkspaceBrowser();
@@ -1129,6 +1147,19 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
   /// process there and one per Forge session here. The settings callbacks are
   /// bound over the container as every other group's are: through the getter,
   /// because the container opens after this runs.
+  /// Brings to the front the application Forge's editors are placed in
+  /// (the first that is not full screen), unless it is in front already.
+  static void _showEditorsApplication(ForgeShellApi shell) {
+    final applications = shell.applications;
+    if (applications.active?.isFullScreen == false) return;
+    for (final application in applications.all) {
+      if (!application.isFullScreen) {
+        applications.activate(application.id);
+        return;
+      }
+    }
+  }
+
   _WebworkForgeSession _openSession() {
     final diagnostics = _diagnostics;
     // D3 §5: every desktop tier, from the builder the standalone root calls

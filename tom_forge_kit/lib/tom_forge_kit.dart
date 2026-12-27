@@ -126,6 +126,7 @@ export 'src/model/forge_right_panel_model.dart';
 
 // ── Module ──
 export 'src/module/forge_configuration_contributions.dart';
+export 'src/module/forge_contributed_file_systems.dart';
 export 'src/module/forge_kit_module.dart';
 export 'src/module/forge_kit_module_registry.dart';
 export 'src/module/forge_quick_open_contribution.dart';

@@ -141,7 +141,7 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
   /// URI outside the application's file system.
   TomDocumentStorage? _storageOf(Uri uri) {
     final api = _api;
-    return api == null ? null : storageOf(api.fileSystem, uri);
+    return api == null ? null : storageOf(forgeFileSystemFor(api, uri), uri);
   }
 
   /// Opens [uri] itself only when the file-type default for `.pdf` names

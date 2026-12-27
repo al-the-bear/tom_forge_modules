@@ -267,6 +267,22 @@ now), undelivered annotations (select to retry) and why AI is unavailable
 group is Forge actions in the Edit menu, one per `webworkFormattingActions`
 entry, sent to the focused rich-text body.
 
+## Office and PDF file sections in Forge's editors
+
+A document's office file or PDF (a file section, D1 §7.13) opens in Forge's
+own office and PDF editors — LibreOfficeKit and ZetaOffice, PDFium and pdf.js
+— the one office editor type in Webforge; Webwork registers none of its own.
+The module contributes the session's file systems to Forge as a
+`ForgeFileSystemsExtra` (the documents' file sections and the mounted
+Workspace roots, `WebworkAppState.editableFileSystems`), which Forge's modules'
+storage hook reaches through `forgeFileSystemFor`, and sets the session's
+`fileEditorsKit` to the shell, so *Open* and *Open with…* in the attachment
+view and the Workspace file tab list Forge's editors. Before one opens, Forge's
+application comes to the front, since Forge keeps open editors per
+application. The editor works on a working copy; its save writes the section
+(one undo step) and the document's Save takes it to its tier — a local folder,
+GitHub or git.
+
 ## Registering it with a Forge shell
 
 `WebworkForgeModule` is the D12 §4 module. Register and activate it, and Forge

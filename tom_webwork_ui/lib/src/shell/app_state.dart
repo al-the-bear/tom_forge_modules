@@ -104,7 +104,7 @@ import '../items/item_views.dart' show WebworkAreaItemViews;
 import '../lifecycle/recent_documents.dart';
 
 import 'package:tom_forge_kit/tom_forge_kit.dart'
-    show DefaultKitApi, ForgeContentItem, ForgeKitApi;
+    show DefaultKitApi, ForgeContentItem, ForgeKitApi, forgeFileSystemFor;
 
 import 'status_line.dart' show webworkDocumentDisplayName;
 
@@ -1538,16 +1538,43 @@ class WebworkAppState extends ChangeNotifier
     if (joined is WebworkJoinedFileSystem) joined.mount(fileSystem);
   }
 
+  /// The file systems whose files this session opens in the kit's editors:
+  /// [sectionFiles] and every file system mounted with [mountFiles]. A host
+  /// whose editors run on a kit of their own ([fileEditorsKit]) contributes
+  /// them to it (Webforge: a `ForgeFileSystemsExtra` of its module).
+  List<TomFileSystem> get editableFileSystems => [
+    sectionFiles,
+    if (_kitApi?.fileSystem case final WebworkJoinedFileSystem joined)
+      ...joined.mounted,
+  ];
+
+  /// The kit whose editors open the files of [editableFileSystems], when it
+  /// is not the session's own ([kitApi]): in Webforge, Forge's shell, so a
+  /// file section opens in Forge's office and PDF editors (07_woneb15; one
+  /// office editor type in Webforge). Null: the session's kit.
+  ForgeKitApi? fileEditorsKit;
+
+  /// Called before one of [fileEditorsKit]'s editors opens, so the host
+  /// brings forward where the editor is placed (Webforge: Forge's
+  /// application, which keeps its own open editors).
+  VoidCallback? fileEditorOpening;
+
   /// The editors the kit's modules offer for the file at [uri], the default
-  /// first; empty when no editor takes it or no mount of the kit's file
-  /// system holds it.
+  /// first; empty when no editor takes it or no file system the kit reaches
+  /// holds it. The kit is [fileEditorsKit] when a host set one, else the
+  /// session's own.
   Future<List<WebworkFileEditor>> kitEditorsFor(Uri uri) async {
-    final kit = _kitApi;
+    final shared = fileEditorsKit;
+    final kit = shared ?? _kitApi;
     if (kit == null) return const [];
-    if (kit.fileSystem.pathOf(uri) == null) return const [];
+    if (forgeFileSystemFor(kit, uri).pathOf(uri) == null) return const [];
     final answer = await kit.editorPicker.choicesFor(ForgeContentItem(uri));
     if (answer.isFallback) return const [];
-    final preferred = answer.defaultChoice?.id;
+    // The user's stored default, else the first choice: the module
+    // registered first is the default for its kinds (Forge: LibreOfficeKit,
+    // PDFium).
+    final preferred =
+        answer.defaultChoice?.id ?? answer.choices.firstOrNull?.id;
     final ordered = [
       for (final c in answer.choices)
         if (c.id == preferred) c,
@@ -1560,7 +1587,10 @@ class WebworkAppState extends ChangeNotifier
           id: c.id,
           label: c.label,
           isDefault: c.id == preferred,
-          open: () => c.open(uri),
+          open: () {
+            if (shared != null) fileEditorOpening?.call();
+            c.open(uri);
+          },
         ),
     ];
   }

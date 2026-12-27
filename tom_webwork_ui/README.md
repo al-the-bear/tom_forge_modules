@@ -1119,6 +1119,23 @@ A URI is answered by the most specific mount holding it, so a root's local
 tree wins over a file system rooted at `/`, and its file opens on its own
 path and is saved there.
 
+An editor saves by the save rules (`tom_file_session`'s
+`TomFileSystemBinaryFiles`): a temporary file beside the file, then a replace.
+In the section file system a path names its file again (the locator stays
+percent-encoded in it), a URI names the section only with the section's own
+file name, and files beside a section — the temporary save target, a copy an
+editor keeps — live in memory for the session, listed in the section's folder;
+renaming one onto the section's file writes the section.
+
+A host whose editors run on a kit of their own sets
+`WebworkAppState.fileEditorsKit`: the session then asks that kit for a file's
+editors and calls `fileEditorOpening` before one opens. Webforge sets Forge's
+shell, so a file section opens in Forge's office and PDF editors — Webforge's
+one office editor type — through the file systems its module contributes to
+Forge (`editableFileSystems` as a `ForgeFileSystemsExtra`), and brings Forge's
+application to the front first, since Forge keeps open editors per
+application.
+
 ## The Contacts area and the contacts section (D41 §4, §5, §7)
 
 **Contacts** (`webworkContactsArea`) is a shortcut to the contacts document

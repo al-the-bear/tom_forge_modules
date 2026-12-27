@@ -163,7 +163,7 @@ class ForgePdfiumModule extends ForgeKitModule implements ForgeKitApiProvider {
   /// system.
   TomDocumentStorage? _storageOf(Uri uri) {
     final api = _api;
-    return api == null ? null : storageOf(api.fileSystem, uri);
+    return api == null ? null : storageOf(forgeFileSystemFor(api, uri), uri);
   }
 
   /// The other modules registered with the application, when it tells them.
