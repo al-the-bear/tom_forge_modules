@@ -674,7 +674,7 @@ packages:
       path: "../tom_forge_core"
       relative: true
     source: path
-    version: "3.0.0"
+    version: "3.1.0"
   tom_forge_file_explorer:
     dependency: "direct main"
     description:
