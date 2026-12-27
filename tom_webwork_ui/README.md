@@ -1101,7 +1101,11 @@ organisation, email, phone and notes of every section) and *Links* (the
 items that name the contact shown — a people field, a `related` entry, a
 link in their text — and those holding one of its addresses without a
 reference, with *Link to contact*: `webworkContactMentions`,
-`webworkLinkToContact`). The middle panel draws the section shown with its
+`webworkLinkToContact`). It reads the open documents' items and the items
+the areas gather from todo files, a reference there relative to the file;
+*Link to contact* writes a todo file's item through its home store, and such
+a mention opens in the Todos area on its file's list
+(`webworkOpenContactMention`). The middle panel draws the section shown with its
 frame (`WebworkHostedSection`), driven by the area's selection
 (`WebworkAppState.contactsArea`, `WebworkContactsSelectionScope`).
 

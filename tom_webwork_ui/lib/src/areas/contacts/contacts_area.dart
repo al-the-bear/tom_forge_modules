@@ -31,11 +31,13 @@ import '../../content/attachment.dart' show webworkUiScope;
 import '../../items/item_views.dart' show webworkOpenInCurrentArea;
 import '../../shell/app_state.dart';
 import '../hosted_section.dart';
+import '../todos/todos_area.dart'
+    show WebworkTodosIds, webworkTodoItemWritable, webworkTodoListKeyOf;
 import '../section_areas.dart' show webworkAreaShown, webworkDocumentLabel;
 
 /// The ids of the Contacts area and its left tabs.
 abstract final class WebworkContactsIds {
-  static const area = 'contacts';
+  static const area = webworkContactsAreaId;
   static const contactsTab = 'contacts-contacts';
   static const groupsTab = 'contacts-groups';
   static const searchTab = 'contacts-search';
@@ -483,14 +485,20 @@ class WebworkContactLinksPanel extends StatelessWidget {
                 [
                   kindText(mention.kind),
                   ?mention.address,
-                  webworkDocumentLabel(app, mention.item.locator),
+                  switch (mention.todoFile) {
+                    final file? => file.split(RegExp(r'[/\\]')).last,
+                    null => webworkDocumentLabel(app, mention.item.locator),
+                  },
                 ].join(' · '),
               ),
-              onTap: () => webworkOpenInCurrentArea(app, mention.item),
+              onTap: () => webworkOpenContactMention(app, mention),
               trailing:
                   mention.kind == WebworkMentionKind.unlinked &&
                       linkGrade.isVisible &&
-                      !app.isReadOnly(mention.item.locator)
+                      switch (mention.fileItem) {
+                        final item? => webworkTodoItemWritable(app, item),
+                        null => !app.isReadOnly(mention.item.locator),
+                      }
                   ? TextButton(
                       key: linkKey(mention.item.locator, mention.item.itemId),
                       onPressed: linkGrade.isInteractive
@@ -511,6 +519,24 @@ class WebworkContactLinksPanel extends StatelessWidget {
       );
     },
   );
+}
+
+/// Opens [mention]'s item: a document's in the current area's middle panel,
+/// a todo file's where the Todos area opens it — its file's list, the item
+/// selected.
+void webworkOpenContactMention(
+  WebworkAppState app,
+  WebworkContactMention mention,
+) {
+  final item = mention.fileItem;
+  if (item == null) {
+    webworkOpenInCurrentArea(app, mention.item);
+    return;
+  }
+  app.areaLayout.selectArea(WebworkTodosIds.area);
+  app.todos
+    ..showList(webworkTodoListKeyOf(item))
+    ..select(item.entry.id);
 }
 
 /// The middle panel: the section shown with its frame, driven by the area's

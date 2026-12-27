@@ -11,8 +11,13 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart' show TomPersonOffer;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../areas/gathering.dart' show WebworkGatheredItem, webworkGather;
+import '../areas/todos/todos_area.dart' show webworkWriteTodoItem;
 import '../items/item_views.dart' show WebworkItemRef;
 import '../shell/app_state.dart';
+
+/// The Contacts area's id (D41 §7), what it gathers todo files' items as.
+const webworkContactsAreaId = 'contacts';
 
 /// What a contacts section shows: the contact chosen (and whether it is
 /// being edited, or a new one written), the group and the search words.
@@ -243,14 +248,24 @@ class WebworkContactMention {
     required this.label,
     required this.kind,
     this.address,
+    this.fileItem,
   });
 
+  /// The item: in a document, its locator and id; in a todo file, the
+  /// file's path and the item's id.
   final WebworkItemRef item;
   final String label;
   final WebworkMentionKind kind;
 
   /// The address an [WebworkMentionKind.unlinked] mention holds.
   final String? address;
+
+  /// The item as the areas gather it, when it is a todo file's: written
+  /// through its home store.
+  final WebworkGatheredItem? fileItem;
+
+  /// The todo file the item is in; null for a document's item.
+  String? get todoFile => fileItem?.todoFile;
 }
 
 /// Every item of [document]: its sections and their light items.
@@ -306,45 +321,65 @@ List<WebworkContactMention> webworkContactMentions(
     for (final e in [...contact.email, ...contact.tel])
       e.value.trim().toLowerCase(),
   };
+  ({WebworkMentionKind kind, String? address})? mentionOf(
+    TomItem item,
+    String locator,
+  ) {
+    final people = _addressesOf(item);
+    if (people.any((a) => names(a.contact, locator))) {
+      return (kind: WebworkMentionKind.person, address: null);
+    }
+    if (item.links.related.any((r) => names(r.ref, locator))) {
+      return (kind: WebworkMentionKind.related, address: null);
+    }
+    if (_linksInText(item, contact.uid).any((r) => names(r, locator))) {
+      return (kind: WebworkMentionKind.inText, address: null);
+    }
+    for (final a in people) {
+      if (a.contact == null &&
+          addresses.contains(a.address.trim().toLowerCase())) {
+        return (kind: WebworkMentionKind.unlinked, address: a.address);
+      }
+    }
+    return null;
+  }
+
+  String labelOf(TomItem item) =>
+      item.headline.isEmpty ? item.id : item.headline;
+
   final mentions = <WebworkContactMention>[];
   for (final MapEntry(key: locator, value: document)
       in app.workspace.documents.entries) {
     for (final item in webworkItemsOf(document)) {
       if (item.id == source.sectionId && locator == source.locator) continue;
-      final ref = WebworkItemRef(locator: locator, itemId: item.id);
-      final label = item.headline.isEmpty ? item.id : item.headline;
-      final people = _addressesOf(item);
-      WebworkMentionKind? kind;
-      String? unlinked;
-      if (people.any((a) => names(a.contact, locator))) {
-        kind = WebworkMentionKind.person;
-      } else if (item.links.related.any((r) => names(r.ref, locator))) {
-        kind = WebworkMentionKind.related;
-      } else if (_linksInText(
-        item,
-        contact.uid,
-      ).any((r) => names(r, locator))) {
-        kind = WebworkMentionKind.inText;
-      } else {
-        for (final a in people) {
-          if (a.contact == null &&
-              addresses.contains(a.address.trim().toLowerCase())) {
-            kind = WebworkMentionKind.unlinked;
-            unlinked = a.address;
-            break;
-          }
-        }
-      }
-      if (kind != null) {
+      if (mentionOf(item, locator) case final found?) {
         mentions.add(
           WebworkContactMention(
-            item: ref,
-            label: label,
-            kind: kind,
-            address: unlinked,
+            item: WebworkItemRef(locator: locator, itemId: item.id),
+            label: labelOf(item),
+            kind: found.kind,
+            address: found.address,
           ),
         );
       }
+    }
+  }
+  // The gathered todo files' items: a reference there is relative to the
+  // file (as webworkContactOffers writes it).
+  for (final gathered in webworkGather(app, webworkContactsAreaId).items) {
+    final file = gathered.todoFile;
+    if (file == null) continue;
+    final item = gathered.entry.payload;
+    if (mentionOf(item, file) case final found?) {
+      mentions.add(
+        WebworkContactMention(
+          item: WebworkItemRef(locator: file, itemId: item.id),
+          label: labelOf(item),
+          kind: found.kind,
+          address: found.address,
+          fileItem: gathered,
+        ),
+      );
     }
   }
   return mentions;
@@ -381,46 +416,68 @@ bool _endsLink(int c) =>
 
 /// **Link to contact** (D41 §5): writes the reference to [contact] of
 /// [source] into every people field of the item [mention] names that holds
-/// one of its addresses without a reference, as one undoable step. Answers
-/// whether the item changed.
-bool webworkLinkToContact(
+/// one of its addresses without a reference, as one undoable step — a
+/// document's item through the document, a todo file's through its home
+/// store, the reference then relative to the file. Answers whether the item
+/// changed.
+Future<bool> webworkLinkToContact(
   WebworkAppState app,
   WebworkContactMention mention,
   WebworkContactsSource source,
   Contact contact,
-) {
+) async {
   final locator = mention.item.locator;
-  final document = app.workspace.documents[locator];
-  if (document == null || app.isReadOnly(locator)) return false;
-  final item = document.item(mention.item.itemId);
-  if (item == null) return false;
   final ref = webworkContactRef(
     itemLocator: locator,
     contactsLocator: source.locator,
     uid: contact.uid,
   );
-  final addresses = {
-    for (final e in [...contact.email, ...contact.tel])
-      e.value.trim().toLowerCase(),
-  };
-  var changed = false;
-  TomItemAddress link(TomItemAddress a) {
-    if (a.contact != null ||
-        !addresses.contains(a.address.trim().toLowerCase())) {
-      return a;
-    }
-    changed = true;
-    return TomItemAddress(
-      address: a.address,
-      name: a.name ?? contact.displayName,
-      contact: ref,
+  if (mention.fileItem case final fileItem?) {
+    if (!_relinks(fileItem.entry.payload, contact)) return false;
+    return webworkWriteTodoItem(
+      app,
+      fileItem,
+      (draft) => _relink(draft, contact, ref),
+      label: const ForgeText.id('contacts.linkToContactText.label'),
     );
   }
+  final document = app.workspace.documents[locator];
+  if (document == null || app.isReadOnly(locator)) return false;
+  final item = document.item(mention.item.itemId);
+  if (item == null || !_relinks(item, contact)) return false;
+  final draft = TomItem.fromMap(item.toMap());
+  _relink(draft, contact, ref);
+  document.writeItem(draft);
+  return true;
+}
 
-  final map = item.toMap();
-  final draft = TomItem.fromMap(map);
-  draft.assignees = [for (final a in item.assignees) link(a)];
-  if (item.people case final people?) {
+Set<String> _addressSet(Contact contact) => {
+  for (final e in [...contact.email, ...contact.tel])
+    e.value.trim().toLowerCase(),
+};
+
+bool _unlinkedOf(TomItemAddress a, Set<String> addresses) =>
+    a.contact == null && addresses.contains(a.address.trim().toLowerCase());
+
+/// Whether [item] holds an address of [contact] without a reference.
+bool _relinks(TomItem item, Contact contact) {
+  final addresses = _addressSet(contact);
+  return _addressesOf(item).any((a) => _unlinkedOf(a, addresses));
+}
+
+/// Writes [ref] into every people field of [draft] that holds an address of
+/// [contact] without a reference.
+void _relink(TomItem draft, Contact contact, String ref) {
+  final addresses = _addressSet(contact);
+  TomItemAddress link(TomItemAddress a) => _unlinkedOf(a, addresses)
+      ? TomItemAddress(
+          address: a.address,
+          name: a.name ?? contact.displayName,
+          contact: ref,
+        )
+      : a;
+  draft.assignees = [for (final a in draft.assignees) link(a)];
+  if (draft.people case final people?) {
     draft.people = TomItemPeople(
       from: people.from == null ? null : link(people.from!),
       to: [for (final a in people.to) link(a)],
@@ -429,7 +486,4 @@ bool webworkLinkToContact(
       unknownFields: people.unknownFields,
     );
   }
-  if (!changed) return false;
-  document.writeItem(draft);
-  return true;
 }

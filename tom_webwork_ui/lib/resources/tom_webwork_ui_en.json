@@ -2483,6 +2483,9 @@
       },
       "noSectionText": {
         "label": "No contacts section is open."
+      },
+      "linkToContactText": {
+        "label": "Link to contact"
       }
     }
   }

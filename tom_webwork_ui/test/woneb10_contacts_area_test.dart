@@ -486,4 +486,78 @@ void main() {
       },
     );
   });
+
+  testWidgets('K9: Links lists a todo file\'s items naming the contact and '
+      'holding its address; Link to contact writes the reference relative '
+      'to the file, one edit of it; a mention opens in Todos [1227]', (
+    tester,
+  ) async {
+    final app = await _app(tester);
+    const file = 'mem:/w/team/tasks.todo.yaml';
+    final text = TomMemoryTodoFileText('''# The team's todos.
+todos:
+  - id: tt1_aa-agenda
+    title: Send the agenda
+    status: not-started
+    assignees:
+      - address: ada@example.org
+        name: Ada
+        contact: "../contacts.webwork#urn:uuid:ada"
+  - id: tt2_aa-slides
+    title: Check the slides   # by hand
+    status: not-started
+    assignees:
+      - address: ada@example.org
+  - id: tt3_aa-other
+    title: Water the plants
+    status: not-started
+''');
+    app.todoFileStores.set(file, TomTodoFileStore(storeId: file, text: text));
+    await _pump(tester, app, const SizedBox());
+    final source = webworkContactsSources(app).first;
+    final mentions = webworkContactMentions(app, source, _ada);
+    expect(
+      [
+        for (final m in mentions)
+          if (m.todoFile != null) '${m.item.itemId}:${m.kind.name}',
+      ],
+      ['tt1_aa-agenda:person', 'tt2_aa-slides:unlinked'],
+    );
+
+    app.contactsArea.show(source.key, uid: _ada.uid);
+    await _pump(tester, app, WebworkContactLinksPanel(app: app));
+    expect(find.text('Send the agenda'), findsOneWidget);
+    expect(find.text('Water the plants'), findsNothing);
+    expect(find.textContaining('tasks.todo.yaml'), findsWidgets);
+    await tester.tap(
+      find.byKey(WebworkContactLinksPanel.linkKey(file, 'tt2_aa-slides')),
+    );
+    await _settle(tester);
+    expect(text.text, contains('contact: "../contacts.webwork#urn:uuid:ada"'));
+    expect(
+      RegExp('../contacts.webwork#urn:uuid:ada').allMatches(text.text).length,
+      2,
+      reason: 'the one held already and the one written',
+    );
+    expect(
+      text.text,
+      contains('# by hand'),
+      reason: 'the rest kept as written',
+    );
+    expect(text.text, contains('name: Ada Lovelace'));
+    expect(
+      webworkContactMentions(
+        app,
+        source,
+        _ada,
+      ).where((m) => m.todoFile != null).map((m) => m.kind),
+      everyElement(WebworkMentionKind.person),
+    );
+
+    await tester.tap(find.text('Send the agenda'));
+    await tester.pump();
+    expect(app.areaLayout.activeArea.id, WebworkTodosIds.area);
+    expect(app.todos.listKey, 'file:$file');
+    expect(app.todos.selectedId, 'tt1_aa-agenda');
+  });
 }
