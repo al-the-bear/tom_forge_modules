@@ -23,6 +23,15 @@
         },
         "clearIconButton": {
           "tooltip": "Clear"
+        },
+        "copyIconButton": {
+          "tooltip": "Copy the whole channel"
+        },
+        "holdsFromText": {
+          "label": "Holds text from ${time}"
+        },
+        "holdsFromTrimmedText": {
+          "label": "Holds text from ${time}; older text was dropped"
         }
       }
     }

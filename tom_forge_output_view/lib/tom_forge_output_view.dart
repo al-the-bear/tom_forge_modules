@@ -3,5 +3,6 @@
 /// by [forgeOutputViewModule].
 library;
 
+export 'src/forge_output_presentation.dart';
 export 'src/forge_output_view.dart';
 export 'src/forge_output_view_module.dart';

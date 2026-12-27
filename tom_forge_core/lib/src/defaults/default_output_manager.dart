@@ -36,7 +36,10 @@ class DefaultOutputChannelManager implements ForgeOutputChannelManager {
   }
 }
 
-/// Default in-memory output channel with ring-buffer line limits.
+/// Default in-memory output channel, bounded: the newest lines up to
+/// [maxLines] or [maxBytes] (UTF-8, a newline each), whichever is reached
+/// first; older lines are dropped, and [holdsFrom] / [trimmed] say from when
+/// it holds text and whether it dropped any.
 class DefaultOutputChannel implements ForgeOutputChannel {
   @override
   final String name;
@@ -44,13 +47,23 @@ class DefaultOutputChannel implements ForgeOutputChannel {
   /// Maximum number of lines retained. Oldest lines are discarded first.
   final int maxLines;
 
+  /// Maximum bytes retained (UTF-8, a newline each), or null for no byte
+  /// bound. Oldest lines are discarded first.
+  final int? maxBytes;
+
   final List<OutputLine> _lines = [];
+  int _bytes = 0;
+  int _dropped = 0;
   bool _isVisible = false;
 
   final StreamController<String> _lineController =
       StreamController<String>.broadcast();
 
-  DefaultOutputChannel(this.name, {this.maxLines = 1000});
+  DefaultOutputChannel(this.name, {this.maxLines = 1000, this.maxBytes});
+
+  /// The bound it keeps.
+  ForgeOutputBound get bound =>
+      ForgeOutputBound(lines: maxLines, bytes: maxBytes);
 
   @override
   void append(String text, {OutputMessageType type = OutputMessageType.info}) {
@@ -75,16 +88,42 @@ class DefaultOutputChannel implements ForgeOutputChannel {
       hasNewline: newline,
       type: type,
     ));
-    // Enforce ring buffer limit.
-    while (_lines.length > maxLines) {
-      _lines.removeAt(0);
+    _bytes += forgeOutputLineBytes(text);
+    // Keep the bound: the oldest lines go first; the newest line stays even
+    // when it alone is over the byte bound.
+    final maxBytes = this.maxBytes;
+    while (_lines.length > 1 &&
+        (_lines.length > maxLines ||
+            (maxBytes != null && _bytes > maxBytes))) {
+      _bytes -= forgeOutputLineBytes(_lines.removeAt(0).text);
+      _dropped++;
     }
   }
 
   @override
   void clear() {
     _lines.clear();
+    _bytes = 0;
+    _dropped = 0;
   }
+
+  /// When the oldest kept line was written; null when it holds nothing.
+  DateTime? get holdsFrom => _lines.firstOrNull?.timestamp;
+
+  /// Whether the bound dropped older lines since the channel was created or
+  /// last cleared.
+  bool get trimmed => _dropped > 0;
+
+  /// What it holds, in the uniform `[HH:MM:SS] [TYPE] text` form, with from
+  /// when and whether older lines were dropped (what the Output view shows).
+  ForgeOutputText get text => ForgeOutputText(
+    [for (final line in _lines) _format(line)],
+    holdsFrom: holdsFrom,
+    trimmed: trimmed,
+  );
+
+  static String _format(OutputLine line) =>
+      '[${_formatTimestamp(line.timestamp)}] [${line.type.label}] ${line.text}';
 
   @override
   void show({bool preserveFocus = true}) {
@@ -114,8 +153,7 @@ class DefaultOutputChannel implements ForgeOutputChannel {
   String get contents {
     final buf = StringBuffer();
     for (final line in _lines) {
-      final ts = _formatTimestamp(line.timestamp);
-      final formatted = '[$ts] [${line.type.label}] ${line.text}';
+      final formatted = _format(line);
       if (line.hasNewline) {
         buf.writeln(formatted);
       } else {

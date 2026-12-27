@@ -5,12 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart' show TomMemoryFileSystem;
-import 'package:tom_forge_core/tom_forge_core.dart'
-    show
-        ForgeOutputChannel,
-        ForgeTerminal,
-        ForgeTerminalManager,
-        OutputMessageType;
 import 'package:tom_forge_shell/tom_forge_shell.dart';
 import 'package:tom_forge_terminal/tom_forge_terminal.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';

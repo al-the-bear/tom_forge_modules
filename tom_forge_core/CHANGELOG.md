@@ -1,3 +1,7 @@
+## 3.3.0
+
+- **Bounded output** (tom_forge forgeoutput1): `ForgeOutputBound` (lines and bytes, whichever is reached first), `ForgeOutputText` (the lines held, from when, whether older text was dropped; `joined`) and `forgeBoundedOutput`, one bounding for every channel owner (`forgeOutputLineBytes`: UTF-8 and a newline). `DefaultOutputChannel` takes `maxBytes` beside `maxLines`, keeps the newest line even when it alone is over the byte bound, and answers `bound`, `holdsFrom`, `trimmed` and `text` (its `[HH:MM:SS] [TYPE] text` lines as a `ForgeOutputText`); `clear` starts afresh.
+
 ## 3.2.0
 
 - **Advice on a value while it is typed** (tom_forge cfgadvice1):

@@ -1,16 +1,28 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_flutter_ui/tom_flutter_ui.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 
+import 'forge_output_presentation.dart';
+
 /// Output view with channel dropdown and monospace log display.
 ///
 /// Takes [ForgeOutputChannelManager] and shows the active channel's output.
-/// Supports auto-scroll when the user is at the bottom. Lines are rendered in
-/// the channel's own uniform `[HH:MM:SS] [TYPE] text` form — there is no
-/// timestamp toggle, because the format is unconditional at the source.
+/// Supports auto-scroll when the user is at the bottom. A channel is shown
+/// as it holds its text within its bound, with a line saying from when it
+/// holds text (and that older text was dropped, when it was):
+///
+/// - a `DefaultOutputChannel` in its uniform `[HH:MM:SS] [TYPE] text` form,
+///   with *Copy* and *Clear*;
+/// - a channel that implements [ForgeOutputPresentation] as its owner
+///   formats and filters it, with its own tool-bar controls (filters, *Open
+///   log file*), *Copy*, and *Clear* only when it is not read-only.
+///
+/// An application with channels of its own hands the view a
+/// [ForgeOutputChannelManager] that lists them.
 ///
 /// Its words are the entries `views.outputView.*` of its package, read under
 /// [textScope]; the channel select and the two tool-bar buttons are elements
@@ -62,10 +74,21 @@ class _OutputContent extends StatefulWidget {
   State<_OutputContent> createState() => _OutputContentState();
 }
 
+/// The time of day a line was written, as the from-when line shows it.
+String _clock(DateTime at) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final local = at.toLocal();
+  return '${two(local.hour)}:${two(local.minute)}:${two(local.second)}';
+}
+
 class _OutputContentState extends State<_OutputContent> {
   String? _selectedChannel;
   final ScrollController _scrollController = ScrollController();
+
+  /// The channel the view follows now, and how it follows it.
+  ForgeOutputChannel? _bound;
   StreamSubscription<String>? _subscription;
+  Listenable? _listened;
   bool _autoScroll = true;
 
   @override
@@ -78,7 +101,7 @@ class _OutputContentState extends State<_OutputContent> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    _subscription?.cancel();
+    _unbind();
     super.dispose();
   }
 
@@ -92,18 +115,35 @@ class _OutputContentState extends State<_OutputContent> {
     }
   }
 
-  void _subscribeToChannel(DefaultOutputChannel channel) {
+  /// Follows [channel]'s new text: a presentation's `changes`, a default
+  /// channel's appends. Bound once per channel, not on every build.
+  void _bind(ForgeOutputChannel? channel) {
+    if (identical(channel, _bound)) return;
+    _unbind();
+    _bound = channel;
+    if (channel is ForgeOutputPresentation) {
+      final changes = (channel as ForgeOutputPresentation).changes;
+      changes.addListener(_onChannelChanged);
+      _listened = changes;
+    } else if (channel is DefaultOutputChannel) {
+      _subscription = channel.onDidAppend.listen((_) => _onChannelChanged());
+    }
+  }
+
+  void _unbind() {
     _subscription?.cancel();
-    _subscription = channel.onDidAppend.listen((_) {
-      if (mounted) {
-        setState(() {});
-        if (_autoScroll) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            _scrollToBottom();
-          });
-        }
-      }
-    });
+    _subscription = null;
+    _listened?.removeListener(_onChannelChanged);
+    _listened = null;
+    _bound = null;
+  }
+
+  void _onChannelChanged() {
+    if (!mounted) return;
+    setState(() {});
+    if (_autoScroll) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+    }
   }
 
   void _scrollToBottom() {
@@ -112,34 +152,43 @@ class _OutputContentState extends State<_OutputContent> {
     }
   }
 
+  /// What [channel] shows now.
+  static ForgeOutputText _textOf(ForgeOutputChannel? channel) =>
+      switch (channel) {
+        final ForgeOutputPresentation presented => presented.outputText,
+        final DefaultOutputChannel plain => plain.text,
+        _ => ForgeOutputText.empty,
+      };
+
   @override
   Widget build(BuildContext context) {
     final channels = widget.channelManager.channels;
     if (channels.isEmpty) {
+      _bind(null);
       return Center(
         child: Text(
           widget.textScope.text('views.outputView.empty'),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(
-              context,
-            ).colorScheme.onSurface.withValues(alpha: 0.4),
+            color: Theme.of(context).colorScheme.onSurface
+                .withValues(alpha: 0.4),
           ),
         ),
       );
     }
 
-    _selectedChannel ??= channels.first.name;
-    final active = widget.channelManager.get(_selectedChannel!);
-
-    // Subscribe to the selected channel for live updates.
-    if (active is DefaultOutputChannel) {
-      _subscribeToChannel(active);
+    if (_selectedChannel == null ||
+        widget.channelManager.get(_selectedChannel!) == null) {
+      _selectedChannel = channels.first.name;
     }
+    final active = widget.channelManager.get(_selectedChannel!);
+    _bind(active);
+    final text = _textOf(active);
 
     return Column(
       children: [
-        _buildToolbar(context, channels),
-        Expanded(child: _buildOutputText(context, active)),
+        _buildToolbar(context, channels, active, text),
+        _buildHoldsFrom(context, text),
+        Expanded(child: _buildOutputText(context, text)),
       ],
     );
   }
@@ -147,9 +196,15 @@ class _OutputContentState extends State<_OutputContent> {
   Widget _buildToolbar(
     BuildContext context,
     List<ForgeOutputChannel> channels,
+    ForgeOutputChannel? active,
+    ForgeOutputText text,
   ) {
     final theme = Theme.of(context);
     final textScope = widget.textScope;
+    final presentation = active is ForgeOutputPresentation
+        ? active as ForgeOutputPresentation
+        : null;
+    final readOnly = presentation?.readOnly ?? false;
     // The select is an element of the view: hidden for none, closed below
     // full.
     final select = ForgeAuthGrade.narrow(
@@ -183,7 +238,6 @@ class _OutputContentState extends State<_OutputContent> {
                           ? null
                           : (value) => setState(() {
                               _selectedChannel = value;
-                              _subscription?.cancel();
                               _autoScroll = true;
                             }),
                       isDense: true,
@@ -210,7 +264,18 @@ class _OutputContentState extends State<_OutputContent> {
                 ),
               ),
             ),
-          const Spacer(),
+          // The channel's own controls: its filters, an Open log file.
+          if (presentation != null)
+            Expanded(
+              child: SingleChildScrollView(
+                key: const ValueKey('forge.output.channelToolbar'),
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.only(left: 8),
+                child: Row(children: presentation.buildToolbar(context)),
+              ),
+            )
+          else
+            const Spacer(),
           // Auto-scroll indicator / toggle: one element per state, so each
           // has its tooltip.
           _autoScroll
@@ -244,29 +309,66 @@ class _OutputContentState extends State<_OutputContent> {
                   },
                 ),
           const SizedBox(width: 8),
+          // Copy: the whole channel as it holds it, not only what is on
+          // screen.
           TomIconButton(
-            tomId: 'views.outputView.clearIconButton',
+            tomId: 'views.outputView.copyIconButton',
             scope: textScope.scope,
             authorizer: ForgeAuthGrade.authorizer(context),
-            icon: const Icon(Icons.delete_outline, size: 14),
+            icon: const Icon(Icons.copy, size: 14),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
-            onPressed: () {
-              final channel = widget.channelManager.get(_selectedChannel!);
-              channel?.clear();
-              setState(() {});
-            },
+            onPressed: text.lines.isEmpty
+                ? null
+                : () => Clipboard.setData(ClipboardData(text: text.joined)),
           ),
+          if (!readOnly) ...[
+            const SizedBox(width: 8),
+            TomIconButton(
+              tomId: 'views.outputView.clearIconButton',
+              scope: textScope.scope,
+              authorizer: ForgeAuthGrade.authorizer(context),
+              icon: const Icon(Icons.delete_outline, size: 14),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              onPressed: () {
+                active?.clear();
+                setState(() {});
+              },
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildOutputText(BuildContext context, ForgeOutputChannel? channel) {
-    if (channel == null) return const SizedBox.expand();
+  /// From when the channel holds text, and that older text was dropped.
+  Widget _buildHoldsFrom(BuildContext context, ForgeOutputText text) {
+    final holdsFrom = text.holdsFrom;
+    if (holdsFrom == null) return const SizedBox.shrink();
+    final time = _clock(holdsFrom);
+    final textScope = widget.textScope;
+    return Container(
+      key: const ValueKey('forge.output.holdsFrom'),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
+      color: Theme.of(context).colorScheme.surfaceContainerLowest,
+      child: Text(
+        text.trimmed
+            ? textScope.text(
+                'views.outputView.holdsFromTrimmedText.label',
+                params: {'time': time},
+              )
+            : textScope.text(
+                'views.outputView.holdsFromText.label',
+                params: {'time': time},
+              ),
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    );
+  }
 
-    final contents = channel is DefaultOutputChannel ? channel.contents : '';
-
+  Widget _buildOutputText(BuildContext context, ForgeOutputText text) {
     return Container(
       width: double.infinity,
       color: Theme.of(context).colorScheme.surfaceContainerLowest,
@@ -276,7 +378,7 @@ class _OutputContentState extends State<_OutputContent> {
         child: SizedBox(
           width: double.infinity,
           child: SelectableText(
-            contents,
+            text.joined,
             textAlign: TextAlign.left,
             style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
           ),

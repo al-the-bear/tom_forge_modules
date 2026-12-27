@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The output types travel with the kit: `OutputMessageType` (part of `ForgeOutputChannel`'s signature, so a kit user can implement a channel), `ForgeOutputBound`, `ForgeOutputText`, `forgeBoundedOutput` and `forgeOutputLineBytes` (tom_forge forgeoutput1).
 - `ForgeConfigurationValues.adviceFor(setting, draft, key:)`: what the setting's advisor (`ForgeSetting.advisor`) says about a value being typed; null when it names none, the advisor is missing or throws, or it has nothing to say; never refuses or writes (tom_forge cfgadvice1).
 - `ForgeConfigurationValues.isVisible` / `isEnabled` answer a condition the application answers (`ForgeSettingCondition.hook`) through its `ForgeSettingConditionProvider` in `hooks`: false when no provider has the id or it throws; the provider's `changes` are followed from the first question on and notify the service's listeners, so the configuration tiles show, hide, enable and disable the setting as the fact changes (tom_forge cfgcondhook1).
 - `ForgeRightPanelTab.view`: a view that fills the tab instead of subpanels; `ForgeRightPanelTab.badge`, the tab's own count, which `ForgeRightPanelModel.badge` reads first (webwork 06_woneb5).
