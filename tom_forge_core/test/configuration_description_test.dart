@@ -252,6 +252,62 @@ void main() {
       expect(const ForgeSettingCondition.isTrue('a').hookId, isNull);
     });
 
+    test('an advisor is a hook a setting names: in its hookIds, in the '
+        'registry, and a missing one is a problem', () {
+      const targets = ForgeStringListSetting(
+        id: 'targets',
+        storage: ForgeSettingStorage('demo.targets'),
+        label: ForgeText('demo.targets', 'Targets'),
+        advisor: 'demo.plaintextWarning',
+      );
+      expect(targets.hookIds, ['demo.plaintextWarning']);
+      const text = ForgeStringSetting(
+        id: 'text',
+        storage: ForgeSettingStorage('demo.text'),
+        label: ForgeText('demo.text', 'Text'),
+        advisor: 'demo.textAdvice',
+      );
+      expect(text.hookIds, ['demo.textAdvice']);
+      const map = ForgeStringMapSetting(
+        id: 'map',
+        storage: ForgeSettingStorage('demo.map'),
+        label: ForgeText('demo.map', 'Map'),
+        valueChoicesProvider: 'demo.choices',
+        advisor: 'demo.mapAdvice',
+      );
+      expect(map.hookIds, ['demo.choices', 'demo.mapAdvice']);
+
+      final advisor = ForgeCallbackAdvisor(
+        id: 'demo.plaintextWarning',
+        onAdvise: (_, draft) => const ForgeStatusInfo(
+          level: ForgeStatusLevel.warning,
+        ),
+      );
+      final hooks = ForgeSettingHooks(advisors: [advisor]);
+      expect(hooks.advisor('demo.plaintextWarning'), same(advisor));
+      expect(hooks.has('demo.plaintextWarning'), isTrue);
+      expect(hooks.ids, contains('demo.plaintextWarning'));
+      expect(
+        ForgeSettingHooks.merged([hooks]).advisor('demo.plaintextWarning'),
+        same(advisor),
+      );
+
+      const described = ForgeConfigurationDescription(
+        id: 'demo',
+        title: ForgeText('demo', 'Demo'),
+        sections: [
+          ForgeSettingsSection(
+            id: 's',
+            title: ForgeText('s', 'S'),
+            settings: [targets, text],
+          ),
+        ],
+      );
+      expect(described.problems(hooks: hooks), [
+        'text names the hook "demo.textAdvice", which is missing',
+      ]);
+    });
+
     test('a condition provider is a hook of the registry', () {
       final provider = ForgeCallbackConditionProvider(
         id: 'demo.hasScriptHost',

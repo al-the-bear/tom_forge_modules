@@ -423,6 +423,44 @@ class ForgeCallbackChoicesProvider extends ForgeChoicesProvider {
       onChoices(context);
 }
 
+/// Says something about a value while it is typed, before it is committed:
+/// what the user should know that is no refusal (a plaintext bundle's
+/// locator: anyone who can read the repository can read it). A setting names
+/// it by id (`ForgeSetting.advisor`); the text, string-list and string-map
+/// editors show its answer under their input as the user types.
+///
+/// [advise] gets the setting's value as the user is making it (`draft`, of
+/// the setting's own type: the text typed; the list with the item typed in
+/// its add field; the map with the entry being typed) and in
+/// `context.key` the part being typed (the item, or the entry's key); null
+/// when nothing is being typed beyond the value). It answers at once, the
+/// advice or null for none; it never refuses the value (that is
+/// `ForgeSetting.validate`'s).
+abstract class ForgeSettingAdvisor {
+  const ForgeSettingAdvisor();
+
+  /// The id settings name it by.
+  String get id;
+
+  /// The advice on [draft], or null when there is none.
+  ForgeStatusInfo? advise(ForgeSettingContext context, Object? draft);
+}
+
+/// A [ForgeSettingAdvisor] made of a function.
+class ForgeCallbackAdvisor extends ForgeSettingAdvisor {
+  const ForgeCallbackAdvisor({required this.id, required this.onAdvise});
+
+  @override
+  final String id;
+
+  final ForgeStatusInfo? Function(ForgeSettingContext context, Object? draft)
+  onAdvise;
+
+  @override
+  ForgeStatusInfo? advise(ForgeSettingContext context, Object? draft) =>
+      onAdvise(context, draft);
+}
+
 /// A fact the application answers for a setting's `visibleWhen` or
 /// `enabledWhen` (`ForgeSettingCondition.hook`): something that is no
 /// setting, such as whether a script host is there or whether the last
@@ -918,8 +956,8 @@ class ForgeCallbackActionCatalogue extends ForgeActionCatalogue {
 // ── The registry ──
 
 /// The behaviour the settings name, by id: actions, flows, detectors,
-/// choices providers, status providers, action catalogues and condition
-/// providers, supplied by
+/// choices providers, status providers, action catalogues, condition
+/// providers and advisors, supplied by
 /// the application and its modules at run time.
 ///
 /// A module hands its hooks over with the kit's
@@ -936,6 +974,7 @@ class ForgeSettingHooks {
     Iterable<ForgeSettingStatusProvider> statuses = const [],
     Iterable<ForgeActionCatalogue> catalogues = const [],
     Iterable<ForgeSettingConditionProvider> conditions = const [],
+    Iterable<ForgeSettingAdvisor> advisors = const [],
   }) {
     actions.forEach(addAction);
     flows.forEach(addFlow);
@@ -944,6 +983,7 @@ class ForgeSettingHooks {
     statuses.forEach(addStatus);
     catalogues.forEach(addCatalogue);
     conditions.forEach(addCondition);
+    advisors.forEach(addAdvisor);
   }
 
   final Map<String, ForgeSettingAction> _actions = {};
@@ -953,6 +993,7 @@ class ForgeSettingHooks {
   final Map<String, ForgeSettingStatusProvider> _statuses = {};
   final Map<String, ForgeActionCatalogue> _catalogues = {};
   final Map<String, ForgeSettingConditionProvider> _conditions = {};
+  final Map<String, ForgeSettingAdvisor> _advisors = {};
 
   void addAction(ForgeSettingAction action) => _actions[action.id] = action;
   void addFlow(ForgeSettingFlow flow) => _flows[flow.id] = flow;
@@ -966,6 +1007,8 @@ class ForgeSettingHooks {
       _catalogues[catalogue.id] = catalogue;
   void addCondition(ForgeSettingConditionProvider provider) =>
       _conditions[provider.id] = provider;
+  void addAdvisor(ForgeSettingAdvisor advisor) =>
+      _advisors[advisor.id] = advisor;
 
   ForgeSettingAction? action(String id) => _actions[id];
   ForgeSettingFlow? flow(String id) => _flows[id];
@@ -974,6 +1017,7 @@ class ForgeSettingHooks {
   ForgeSettingStatusProvider? status(String id) => _statuses[id];
   ForgeActionCatalogue? catalogue(String id) => _catalogues[id];
   ForgeSettingConditionProvider? condition(String id) => _conditions[id];
+  ForgeSettingAdvisor? advisor(String id) => _advisors[id];
 
   /// Whether a hook of any type has [id].
   bool has(String id) =>
@@ -983,7 +1027,8 @@ class ForgeSettingHooks {
       _choices.containsKey(id) ||
       _statuses.containsKey(id) ||
       _catalogues.containsKey(id) ||
-      _conditions.containsKey(id);
+      _conditions.containsKey(id) ||
+      _advisors.containsKey(id);
 
   /// Every id registered.
   Set<String> get ids => {
@@ -994,6 +1039,7 @@ class ForgeSettingHooks {
     ..._statuses.keys,
     ..._catalogues.keys,
     ..._conditions.keys,
+    ..._advisors.keys,
   };
 
   /// Adds every hook of [other] (its ids replace these).
@@ -1005,6 +1051,7 @@ class ForgeSettingHooks {
     _statuses.addAll(other._statuses);
     _catalogues.addAll(other._catalogues);
     _conditions.addAll(other._conditions);
+    _advisors.addAll(other._advisors);
   }
 
   /// A registry of every hook of [registries], later ones replacing earlier

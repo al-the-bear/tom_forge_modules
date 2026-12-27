@@ -12,6 +12,7 @@ import 'color_picker.dart';
 import 'font_family_editor.dart';
 import 'key_binding_table_editor.dart';
 import 'key_capture.dart';
+import 'setting_advice.dart';
 import 'setting_tom_field.dart';
 import 'value_editors.dart';
 
@@ -378,16 +379,30 @@ class _ForgeSettingTextFieldState extends State<ForgeSettingTextField> {
       onChanged: r.onChanged,
     );
     final trailing = widget.trailing;
-    if (trailing == null) return Semantics(label: r.label, child: field);
-    return Semantics(
-      label: r.label,
-      child: Row(
-        children: [
-          Expanded(child: field),
-          const SizedBox(width: 8),
-          trailing(_controller),
-        ],
-      ),
+    final Widget input = trailing == null
+        ? Semantics(label: r.label, child: field)
+        : Semantics(
+            label: r.label,
+            child: Row(
+              children: [
+                Expanded(child: field),
+                const SizedBox(width: 8),
+                trailing(_controller),
+              ],
+            ),
+          );
+    if (!ForgeSettingAdvice.wanted(r)) return input;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        input,
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _controller,
+          builder: (context, typed, _) =>
+              ForgeSettingAdvice(request: r, draft: typed.text),
+        ),
+      ],
     );
   }
 }
@@ -478,6 +493,19 @@ class _ForgeSettingStringListFieldState
             ),
           ],
         ),
+        if (ForgeSettingAdvice.wanted(r))
+          // The list as it would be with the item being typed added.
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _controller,
+            builder: (context, typed, _) {
+              final item = typed.text.trim();
+              return ForgeSettingAdvice(
+                request: r,
+                draft: item.isEmpty ? _items : [..._items, item],
+                draftKey: item.isEmpty ? null : item,
+              );
+            },
+          ),
       ],
     );
   }
@@ -601,6 +629,9 @@ class _ForgeSettingStringMapFieldState
     extends State<ForgeSettingStringMapField> {
   final TextEditingController _newKey = TextEditingController();
 
+  /// The entry whose value the user typed last, for the advisor.
+  String? _typedKey;
+
   Map<String, String> get _entries =>
       widget.request.value as Map<String, String>;
 
@@ -688,9 +719,43 @@ class _ForgeSettingStringMapFieldState
         isDense: r.style.dense,
         border: const OutlineInputBorder(),
       ),
-      onChanged: (text) => r.onChanged({..._entries, key: text}),
+      onChanged: (text) {
+        if (ForgeSettingAdvice.wanted(r)) setState(() => _typedKey = key);
+        r.onChanged({..._entries, key: text});
+      },
     );
   }
+
+  /// The advice line: on the entry whose key is being typed (the map with
+  /// it added as [_add] would add it), else on the entry whose value was
+  /// typed last, else on the map.
+  Widget _advice(ForgeSettingEditorRequest r, ForgeStringMapSetting setting) =>
+      ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _newKey,
+        builder: (context, typed, _) {
+          final key = setting.normalizeKey(typed.text);
+          if (key.isNotEmpty) {
+            final defaultKey = setting.defaultKey;
+            final initial =
+                (defaultKey == null ? null : _entries[defaultKey]) ??
+                setting.valueChoices?.firstOrNull?.value ??
+                '';
+            return ForgeSettingAdvice(
+              request: r,
+              draft: {..._entries, key: _entries[key] ?? initial},
+              draftKey: key,
+            );
+          }
+          final typedKey = _typedKey;
+          return ForgeSettingAdvice(
+            request: r,
+            draft: _entries,
+            draftKey: typedKey != null && _entries.containsKey(typedKey)
+                ? typedKey
+                : null,
+          );
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -794,6 +859,7 @@ class _ForgeSettingStringMapFieldState
             ),
           ],
         ),
+        if (ForgeSettingAdvice.wanted(r)) _advice(r, setting),
       ],
     );
   }

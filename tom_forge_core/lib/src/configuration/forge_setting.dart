@@ -165,6 +165,7 @@ abstract class ForgeSetting<T extends Object> extends ForgeSectionEntry {
     this.visibleWhen,
     this.enabledWhen,
     this.actions = const [],
+    this.advisor,
   });
 
   /// The id, unique within its description (a condition names it).
@@ -193,6 +194,13 @@ abstract class ForgeSetting<T extends Object> extends ForgeSectionEntry {
   /// buttons beside the setting, in order.
   final List<String> actions;
 
+  /// The id of the `ForgeSettingAdvisor` (`ForgeSettingHooks`) that says
+  /// something about a value while it is typed, before it is committed (a
+  /// locator anyone who can read the repository can read): shown under the
+  /// input of the text, string-list and string-map editors, never refusing
+  /// the value. Null: no advice.
+  final String? advisor;
+
   /// Whether the setting keeps a value ([storage] is not
   /// [ForgeSettingStorage.none]); an action button or a status line does
   /// not, and has no reset.
@@ -209,7 +217,7 @@ abstract class ForgeSetting<T extends Object> extends ForgeSectionEntry {
 
   /// The ids of every hook the setting names ([actions] and its kind's own),
   /// for `ForgeConfigurationDescription.problems` against a hooks registry.
-  Iterable<String> get hookIds => actions;
+  Iterable<String> get hookIds => [...actions, ?advisor];
 
   /// The kind id, which names the editor (`ForgeSettingKinds`).
   String get kind;

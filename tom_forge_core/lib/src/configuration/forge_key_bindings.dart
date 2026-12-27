@@ -656,7 +656,7 @@ class ForgeKeyBindingTableSetting extends ForgeSetting<ForgeKeyBindingTable> {
   List<ForgeSetting<Object>> get companions => [?deletedBindings];
 
   @override
-  Iterable<String> get hookIds => [...actions, catalogue];
+  Iterable<String> get hookIds => [...actions, catalogue, ?advisor];
 
   @override
   ForgeKeyBindingTable? decode(Object? stored) {

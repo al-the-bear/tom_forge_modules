@@ -49,7 +49,7 @@ resolver and the application's help panels
 (`ForgeHelpPanelBuilder`).
 
 Give the values service the hooks the settings name (actions, flows,
-detectors, choices providers, status providers, action catalogues, condition
+detectors, choices providers, status providers, action catalogues, advisors, condition
 providers: the
 kit's `forgeConfigurationHooksOf(api)`, or a `ForgeSettingHooks` of the
 application's own); the editors run them through it:
@@ -79,7 +79,12 @@ choices and status again. A setting whose `enabledWhen` does not hold is
 shown disabled. A condition the application answers
 (`ForgeSettingCondition.hook`) is asked again whenever its provider's
 `changes` fire, so the tile shows, hides, enables or disables the setting as
-the fact changes. Every value the user makes is validated at once and written
+the fact changes. A setting that names an advisor (`ForgeSetting.advisor`)
+has its answer under the input while the user types, before anything is
+committed: under a text field (the text), under a string list's add field
+(the list with the item being typed) and under a string map's rows (the map
+with the key or value being typed); the advice never refuses a value
+(`ForgeSettingAdvice`). Every value the user makes is validated at once and written
 through the values service; a value changed elsewhere (another window, a
 reset) is shown.
 

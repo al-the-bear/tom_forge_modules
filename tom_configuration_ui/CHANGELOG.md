@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+- **Advice while a value is typed** (tom_forge cfgadvice1): a setting that
+  names an advisor (`ForgeSetting.advisor`, tom_forge_core 3.2.0) has its
+  answer shown under the input as the user types, before anything is
+  committed, without refusing the value (`ForgeSettingAdvice`):
+  - the single-line text field (`ForgeSettingTomField`, any kind that names
+    one) and the multiline text field (`ForgeSettingTextField`): the text;
+  - the string list's add field: the list with the item being typed;
+  - the string map: the map with the new key or the value being typed.
+  Covered by `test/setting_advice_test.dart`.
+
 ## 0.4.0
 
 - **A path picker that declines some settings** (tom_forge cfgpathpick1):

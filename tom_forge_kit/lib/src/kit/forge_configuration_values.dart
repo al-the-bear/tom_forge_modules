@@ -71,7 +71,7 @@ class ForgeSettingChange {
 ///   whose binding is missing keeps its default, and [set] refuses it
 ///   (`ForgeConfigurationTexts.noBinding`).
 /// - **Hooks:** [runAction], [startFlow], [checkToolPath], [detectToolPath],
-///   [choicesFor], [statusOf] / [watchStatus], [catalogueOf] and
+///   [choicesFor], [statusOf] / [watchStatus], [adviceFor], [catalogueOf] and
 ///   [keyBindingRows] find the hook a setting names in [hooks] and run it
 ///   with a [ForgeSettingContext] ([contextFor]); a missing hook or a hook
 ///   that throws is answered as a failure, never thrown.
@@ -372,6 +372,31 @@ class ForgeConfigurationValues extends ChangeNotifier {
       provider: provider,
       subscription: subscription,
     );
+  }
+
+  /// What the advisor [setting] names (`ForgeSetting.advisor`) says about
+  /// [draft], the value as the user is making it, with [key] the part being
+  /// typed (a list's item, a map entry's key); null when the setting names
+  /// none, no advisor has that id, it throws, or it has nothing to say.
+  /// Advice never refuses or writes a value.
+  ForgeStatusInfo? adviceFor(
+    ForgeSetting<Object> setting,
+    Object? draft, {
+    String? key,
+  }) {
+    final id = setting.advisor;
+    if (id == null) return null;
+    final advisor = hooks.advisor(id);
+    if (advisor == null) {
+      configurationValuesTrail('advisor $id: missing');
+      return null;
+    }
+    try {
+      return advisor.advise(contextFor(setting, key: key), draft);
+    } on Object catch (error) {
+      configurationValuesTrail('advisor $id failed: $error');
+      return null;
+    }
   }
 
   /// Why [value] is not a valid value of [setting], or null when it is.

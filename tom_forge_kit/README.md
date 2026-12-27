@@ -243,7 +243,10 @@ context and answer a missing or failing hook as a failure. A `visibleWhen` /
 `enabledWhen` answered by a hook (`ForgeSettingCondition.hook`) is asked of
 its `ForgeSettingConditionProvider` by `isVisible` / `isEnabled` (a missing
 or throwing provider does not hold); the service follows the provider's
-`changes` and notifies its listeners, so the tiles follow the fact. Set
+`changes` and notifies its listeners, so the tiles follow the fact.
+`adviceFor(setting, draft, key:)` asks the setting's advisor about a value
+being typed (none for a missing or throwing advisor; it never refuses or
+writes). Set
 `kConfigurationValuesDebug` for the `[CV …]` trail of reads, writes, binding
 changes and hook runs.
 

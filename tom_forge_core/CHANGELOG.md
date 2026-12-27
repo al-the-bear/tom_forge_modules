@@ -1,3 +1,14 @@
+## 3.2.0
+
+- **Advice on a value while it is typed** (tom_forge cfgadvice1):
+  `ForgeSetting.advisor` names a `ForgeSettingAdvisor` (`advise(context,
+  draft)` → `ForgeStatusInfo?`, at once; `ForgeCallbackAdvisor`) in
+  `ForgeSettingHooks` (`advisors:`, `addAdvisor`, `advisor(id)`). The text,
+  string-list and string-map settings take it (`advisor:`). The draft is the
+  setting's value as the user is making it, and `context.key` names the part
+  being typed. The advisor is one of the setting's `hookIds`, so
+  `problems(hooks:)` names a missing one.
+
 ## 3.1.0
 
 - **A condition the application answers** (tom_forge cfgcondhook1):

@@ -5,6 +5,7 @@ import 'package:tom_flutter_ui_forms/tom_flutter_ui_forms.dart' show TomField;
 
 import '../configuration_ui_trail.dart';
 import '../forge_setting_editor_registry.dart';
+import 'setting_advice.dart';
 
 /// An editor drawn by one of `tom_flutter_ui_forms`'s form fields (a
 /// `TomFormFieldFamily` field, no `TomForm` around it): [create] makes the
@@ -35,9 +36,14 @@ class _ForgeSettingTomFieldState<T extends Object>
   late final TomFunctionObserver<TomObservable> _observer;
   bool _syncing = false;
 
+  /// What the field holds, for the advisor (the value in effect until the
+  /// user types).
+  Object? _draft;
+
   @override
   void initState() {
     super.initState();
+    _draft = widget.request.value;
     _field = widget.create(widget.request.fieldId, widget.request.value as T);
     _observer = _field >> (_) => _onFieldChanged();
   }
@@ -48,6 +54,9 @@ class _ForgeSettingTomFieldState<T extends Object>
     configurationUiTrail(
       'edit ${widget.request.setting.storage.location} = $value',
     );
+    if (ForgeSettingAdvice.wanted(widget.request) && mounted) {
+      setState(() => _draft = value);
+    }
     widget.request.onChanged(value);
   }
 
@@ -57,6 +66,7 @@ class _ForgeSettingTomFieldState<T extends Object>
     final setting = widget.request.setting;
     final value = widget.request.value;
     if (setting.sameValue(oldWidget.request.value, value)) return;
+    _draft = value;
     if (setting.sameValue(_field.get(), value)) return;
     _syncing = true;
     try {
@@ -76,13 +86,22 @@ class _ForgeSettingTomFieldState<T extends Object>
   @override
   Widget build(BuildContext context) {
     final enabled = widget.request.enabled;
-    return Semantics(
+    final field = Semantics(
       label: widget.request.label,
       enabled: enabled,
       child: IgnorePointer(
         ignoring: !enabled,
         child: Opacity(opacity: enabled ? 1 : 0.5, child: _field.widget),
       ),
+    );
+    if (!ForgeSettingAdvice.wanted(widget.request)) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        field,
+        ForgeSettingAdvice(request: widget.request, draft: _draft),
+      ],
     );
   }
 }

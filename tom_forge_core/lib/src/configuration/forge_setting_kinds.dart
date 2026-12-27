@@ -250,6 +250,7 @@ class ForgeStringSetting extends ForgeSetting<String> {
     super.visibleWhen,
     super.enabledWhen,
     super.actions,
+    super.advisor,
   });
 
   /// Whether the empty text is a value.
@@ -360,7 +361,7 @@ class ForgeChoiceSetting extends ForgeSetting<String> {
   final ForgeChoiceDisplay display;
 
   @override
-  Iterable<String> get hookIds => [...actions, ?choicesProvider];
+  Iterable<String> get hookIds => [...actions, ?choicesProvider, ?advisor];
 
   /// The choice of [value], or null.
   ForgeSettingChoice? choiceOf(String value) {
@@ -402,6 +403,7 @@ class ForgeStringListSetting extends ForgeSetting<List<String>> {
     super.visibleWhen,
     super.enabledWhen,
     super.actions,
+    super.advisor,
   });
 
   /// The items to choose from, or null for free items.
@@ -619,6 +621,7 @@ class ForgeStringMapSetting extends ForgeSetting<Map<String, String>> {
     super.visibleWhen,
     super.enabledWhen,
     super.actions,
+    super.advisor,
   });
 
   /// The heading of the keys' column, or null.
@@ -657,7 +660,7 @@ class ForgeStringMapSetting extends ForgeSetting<Map<String, String>> {
   String get kind => ForgeSettingKinds.stringMap;
 
   @override
-  Iterable<String> get hookIds => [...actions, ?valueChoicesProvider];
+  Iterable<String> get hookIds => [...actions, ?valueChoicesProvider, ?advisor];
 
   /// [key] as this map writes it ([keyNormalizer]); [defaultKey] as it is.
   String normalizeKey(String key) {

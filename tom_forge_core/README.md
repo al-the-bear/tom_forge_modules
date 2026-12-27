@@ -121,7 +121,8 @@ application only decides how they are shown:
   its label, help, default, `visibleWhen` / `enabledWhen` (a
   `ForgeSettingCondition` on another setting's value, or
   `ForgeSettingCondition.hook(id)`: a fact the application answers),
-  `actions`, and
+  `actions`, `advisor` (text, string-list and string-map settings: the
+  advisor that comments on a value while it is typed), and
   `decode`, `encode`, `validate`, `check` and `read` (a stored value it
   refuses leaves the default in effect, with the reason). A new kind is a
   subclass with a kind id of its own and an editor registered under it.
@@ -163,8 +164,10 @@ id, and the application or a module supplies it at run time in a
 sign-in or a one-time code: `ForgeFlowSession` answers `ForgeFlowStep`s the
 UI draws), `ForgeSettingDetector` (`check` / `detect` a tool with
 `ForgeDetectionHints`), `ForgeChoicesProvider`, `ForgeSettingStatusProvider`
-(`current`, `watch`), `ForgeActionCatalogue` and
-`ForgeSettingConditionProvider` (answers a `ForgeSettingCondition.hook` at
+(`current`, `watch`), `ForgeActionCatalogue`, `ForgeSettingAdvisor`
+(`advise(context, draft)`: what the user should know about a value being
+typed, before it is committed, that is no refusal; `context.key` names the
+part being typed) and `ForgeSettingConditionProvider` (answers a `ForgeSettingCondition.hook` at
 once, `holds`, and tells when the answer may have changed, `changes`: a fact
 that is no setting, such as whether a script host is there). Each has a
 `ForgeCallback…` form; `problems(hooks:)` names every hook a description

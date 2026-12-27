@@ -434,6 +434,87 @@ void main() {
       expect(hooked.isVisible(orphan), isTrue);
     });
 
+    test('advice on a draft: the advisor gets the draft and the part being '
+        'typed; a missing or throwing advisor gives none', () async {
+      const targets = ForgeStringListSetting(
+        id: 'targets',
+        storage: ForgeSettingStorage('demo.targets'),
+        label: ForgeText('demo.targets', 'Targets'),
+        advisor: 'demo.plaintext',
+      );
+      const orphan = ForgeStringSetting(
+        id: 'orphan',
+        storage: ForgeSettingStorage('demo.orphan'),
+        label: ForgeText('demo.orphan', 'Orphan'),
+        advisor: 'demo.nobody',
+      );
+      const broken = ForgeStringSetting(
+        id: 'broken',
+        storage: ForgeSettingStorage('demo.broken'),
+        label: ForgeText('demo.broken', 'Broken'),
+        advisor: 'demo.throws',
+      );
+      const description = ForgeConfigurationDescription(
+        id: 'demo.advised',
+        title: ForgeText('demo.advised', 'Advised'),
+        sections: [
+          ForgeSettingsSection(
+            id: 'main',
+            title: ForgeText('demo.advised.main', 'Main'),
+            settings: [targets, orphan, broken],
+          ),
+        ],
+      );
+      ForgeSettingContext? asked;
+      Object? draftSeen;
+      final advised = ForgeConfigurationValues(
+        ForgeMemoryStateStore(),
+        descriptions: [description],
+        hooks: ForgeSettingHooks(
+          advisors: [
+            ForgeCallbackAdvisor(
+              id: 'demo.plaintext',
+              onAdvise: (context, draft) {
+                asked = context;
+                draftSeen = draft;
+                return (context.key ?? '').endsWith('.yaml')
+                    ? const ForgeStatusInfo(
+                        level: ForgeStatusLevel.warning,
+                        message: ForgeText.literal('Readable by anyone'),
+                      )
+                    : null;
+              },
+            ),
+            ForgeCallbackAdvisor(
+              id: 'demo.throws',
+              onAdvise: (_, _) => throw StateError('no advice'),
+            ),
+          ],
+        ),
+      );
+      addTearDown(advised.dispose);
+      await advised.load();
+
+      final advice = advised.adviceFor(targets, [
+        'a.kdbx',
+        'b.yaml',
+      ], key: 'b.yaml');
+      expect(advice?.level, ForgeStatusLevel.warning);
+      expect(asked?.setting, same(targets));
+      expect(asked?.key, 'b.yaml');
+      expect(draftSeen, ['a.kdbx', 'b.yaml']);
+      expect(
+        advised.adviceFor(targets, ['a.kdbx', 'c.kdbx'], key: 'c.kdbx'),
+        isNull,
+      );
+      // No advisor named, none registered, or one that throws: no advice.
+      expect(advised.adviceFor(_wrap, true), isNull);
+      expect(advised.adviceFor(orphan, 'x'), isNull);
+      expect(advised.adviceFor(broken, 'x'), isNull);
+      // Advice never touches the stored value.
+      expect(advised.valueOf(targets), isEmpty);
+    });
+
     test('a description added after load is read at once', () async {
       await values.load();
       const extra = ForgeIntSetting(

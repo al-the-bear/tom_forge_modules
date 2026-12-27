@@ -3,7 +3,7 @@ description: >-
   Tom Forge's core types, service contracts and defaults: documents,
   diagnostics, decorations, the undo manager, the workspace edit and the
   services the shell and its editors share.
-version: 3.1.0
+version: 3.2.0
 repository: https://github.com/al-the-bear/tom_forge_modules
 
 environment:

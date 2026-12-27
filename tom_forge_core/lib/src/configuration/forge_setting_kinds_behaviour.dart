@@ -57,7 +57,7 @@ class ForgeFontFamilySetting extends ForgeSetting<String> {
   String get kind => ForgeSettingKinds.fontFamily;
 
   @override
-  Iterable<String> get hookIds => [...actions, ?fontsProvider];
+  Iterable<String> get hookIds => [...actions, ?fontsProvider, ?advisor];
 
   @override
   String? decode(Object? stored) => stored is String ? stored : null;
@@ -129,7 +129,7 @@ class ForgeToolPathSetting extends ForgeSetting<String> {
   String get kind => ForgeSettingKinds.toolPath;
 
   @override
-  Iterable<String> get hookIds => [...actions, detector];
+  Iterable<String> get hookIds => [...actions, detector, ?advisor];
 
   @override
   String? decode(Object? stored) => stored is String ? stored.trim() : null;
@@ -213,7 +213,7 @@ class ForgeActionSetting extends ForgeValuelessSetting {
   String get kind => ForgeSettingKinds.action;
 
   @override
-  Iterable<String> get hookIds => [...actions, ?action, ?flow];
+  Iterable<String> get hookIds => [...actions, ?action, ?flow, ?advisor];
 }
 
 /// A read-only line: the status a `ForgeSettingStatusProvider` ([status])
@@ -245,5 +245,5 @@ class ForgeStatusSetting extends ForgeValuelessSetting {
   String get kind => ForgeSettingKinds.status;
 
   @override
-  Iterable<String> get hookIds => [...actions, status];
+  Iterable<String> get hookIds => [...actions, status, ?advisor];
 }
