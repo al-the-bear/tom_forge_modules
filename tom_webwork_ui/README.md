@@ -1110,6 +1110,15 @@ contributes (LibreOffice), its state, its path on this device (the kit's
 state store, never synced), *Check again* and the tool's install help while
 it is not usable.
 
+A file of another file system — a Workspace root's office file or PDF — opens
+in the same editors through `WebworkKitFilePanel`: it mounts that file system
+in the kit's (`WebworkAppState.mountFiles`, `WebworkJoinedFileSystem.mount`)
+and offers *Open* and *Open with…* for the editors the kit names for the file
+(`WebworkAppState.kitEditorsFor`), or shows its fallback when none takes it.
+A URI is answered by the most specific mount holding it, so a root's local
+tree wins over a file system rooted at `/`, and its file opens on its own
+path and is saved there.
+
 ## The Contacts area and the contacts section (D41 §4, §5, §7)
 
 **Contacts** (`webworkContactsArea`) is a shortcut to the contacts document

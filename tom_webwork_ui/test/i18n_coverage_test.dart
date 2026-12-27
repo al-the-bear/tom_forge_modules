@@ -18,6 +18,7 @@ import 'package:tom_webwork_testkit/text_coverage.dart';
 /// The code that reads its texts from the resource file.
 bool migrated(String file) =>
     file == 'lib/src/content/attachment.dart' ||
+    file == 'lib/src/files/kit_file_panel.dart' ||
     file == 'lib/src/shell/section_editor_grade.dart' ||
     file == 'lib/src/ai/ai_not_configured.dart' ||
     file == 'lib/src/ai/ai_words.dart' ||

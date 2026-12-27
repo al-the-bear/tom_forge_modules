@@ -20,8 +20,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
-    show TomAuthState;
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/testing.dart';
 import 'package:tom_file_system/tom_file_system.dart';
@@ -291,7 +289,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(
-      find.byKey(const Key('webwork-attachment-editor-office.other')),
+      find.byKey(const Key('webwork-open-with-office.other')),
     );
     await tester.pumpAndSettle();
     expect(module.opened.last, ('office.other', uri));

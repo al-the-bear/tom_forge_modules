@@ -184,18 +184,44 @@ class WebworkSectionFileSystem extends TomFileSystemBase {
 }
 
 /// The kit's file system: [mounts], each answering for the URIs it holds
-/// (by `pathOf`), the first that does. Its root is the first mount's.
+/// (by `pathOf`); of several that hold one, the one with the longest root (a
+/// Workspace root's tree before a file system rooted at `/`), the first of
+/// equal ones. Its root is the first mount's.
 class WebworkJoinedFileSystem implements TomFileSystem {
-  WebworkJoinedFileSystem(this.mounts) : assert(mounts.isNotEmpty);
+  WebworkJoinedFileSystem(List<TomFileSystem> mounts)
+    : assert(mounts.isNotEmpty),
+      _owned = List.unmodifiable(mounts);
 
-  final List<TomFileSystem> mounts;
+  /// The file systems it was made with; [dispose] disposes them.
+  final List<TomFileSystem> _owned;
 
-  /// The mount holding [uri], or null.
+  /// The file systems mounted since ([mount]), whose owners dispose them.
+  final List<TomFileSystem> _mounted = [];
+
+  /// Every mount: those it was made with, then those mounted since.
+  List<TomFileSystem> get mounts => List.unmodifiable([..._owned, ..._mounted]);
+
+  /// Mounts [fileSystem] (a Workspace root's tree): its files open in the
+  /// kit's editors on its own terms (a local one on its path). Mounting one
+  /// already mounted changes nothing; its owner keeps it and disposes it.
+  void mount(TomFileSystem fileSystem) {
+    if (mounts.contains(fileSystem)) return;
+    _mounted.add(fileSystem);
+  }
+
+  /// Takes back a file system [mount]ed before.
+  void unmount(TomFileSystem fileSystem) => _mounted.remove(fileSystem);
+
+  /// The most specific mount holding [uri], or null.
   TomFileSystem? mountOf(Uri uri) {
+    TomFileSystem? found;
     for (final mount in mounts) {
-      if (mount.pathOf(uri) != null) return mount;
+      if (mount.pathOf(uri) == null) continue;
+      if (found == null || mount.root.path.length > found.root.path.length) {
+        found = mount;
+      }
     }
-    return null;
+    return found;
   }
 
   TomFileSystem _of(Uri uri) =>
@@ -300,8 +326,9 @@ class WebworkJoinedFileSystem implements TomFileSystem {
 
   @override
   Future<void> dispose() async {
-    for (final mount in mounts) {
+    for (final mount in _owned) {
       await mount.dispose();
     }
+    _mounted.clear();
   }
 }

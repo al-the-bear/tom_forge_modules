@@ -44,6 +44,7 @@ import '../actions/action_focus.dart';
 import '../actions/context_menu_seam.dart';
 import '../ai/ai_controller.dart';
 import '../content/attachment.dart';
+import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
 import '../files/kit_files.dart';
 import '../content/content_view_registry.dart';
 import '../content/history_commands.dart';
@@ -1523,15 +1524,26 @@ class WebworkAppState extends ChangeNotifier
   );
 
   @override
-  Future<List<WebworkFileEditor>> fileEditorsFor(
-    WebworkSectionTarget target,
-  ) async {
+  Future<List<WebworkFileEditor>> fileEditorsFor(WebworkSectionTarget target) =>
+      kitEditorsFor(
+        sectionFiles.uriOfSection(target.documentLocator, target.sectionId),
+      );
+
+  /// Mounts [fileSystem] (a Workspace root's tree) in the kit's file system,
+  /// so its files open in the kit's editors (an office file in LibreOffice on
+  /// its own path); nothing where the kit's file system is not Webwork's
+  /// joined one.
+  void mountFiles(TomFileSystem fileSystem) {
+    final joined = _kitApi?.fileSystem;
+    if (joined is WebworkJoinedFileSystem) joined.mount(fileSystem);
+  }
+
+  /// The editors the kit's modules offer for the file at [uri], the default
+  /// first; empty when no editor takes it or no mount of the kit's file
+  /// system holds it.
+  Future<List<WebworkFileEditor>> kitEditorsFor(Uri uri) async {
     final kit = _kitApi;
     if (kit == null) return const [];
-    final uri = sectionFiles.uriOfSection(
-      target.documentLocator,
-      target.sectionId,
-    );
     if (kit.fileSystem.pathOf(uri) == null) return const [];
     final answer = await kit.editorPicker.choicesFor(ForgeContentItem(uri));
     if (answer.isFallback) return const [];

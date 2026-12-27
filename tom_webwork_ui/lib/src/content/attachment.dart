@@ -19,6 +19,7 @@ import 'package:tom_ui_support/tom_ui_support.dart' show tomShowNotice;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:uuid/uuid.dart';
 
+import '../files/kit_file_panel.dart' show webworkShowOpenWith;
 import '../shell/created_section_notice.dart';
 import 'content_view_registry.dart';
 import 'section_editor_hosting.dart';
@@ -174,26 +175,18 @@ class _WebworkAttachmentViewState extends State<WebworkAttachmentView> {
     );
   }
 
-  Future<void> _openWith(List<WebworkFileEditor> editors) async {
-    final picked = await showDialog<WebworkFileEditor>(
-      context: context,
-      builder: (context) => _scope.runInScope(
-        () => TomSimpleDialog(
-          key: const Key('webwork-attachment-open-with'),
-          tomId: 'attachment.openWithDialog',
-          children: [
-            for (final editor in editors)
-              ListTile(
-                key: Key('webwork-attachment-editor-${editor.id}'),
-                title: Text(editor.label),
-                onTap: () => Navigator.of(context).pop(editor),
-              ),
-          ],
+  Future<void> _openWith(List<WebworkFileEditor> editors) =>
+      webworkShowOpenWith(
+        context,
+        editors,
+        dialog: (rows) => _scope.runInScope(
+          () => TomSimpleDialog(
+            key: const Key('webwork-attachment-open-with'),
+            tomId: 'attachment.openWithDialog',
+            children: rows,
+          ),
         ),
-      ),
-    );
-    picked?.open();
-  }
+      );
 
   Future<WebworkAttachmentFile?> _read() =>
       webworkAttachmentFileOf(widget.data.document, widget.data.section);

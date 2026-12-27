@@ -104,7 +104,15 @@ class _FileTabViewState extends State<WebworkFileTabView> {
         return notice('Deleted on disk: "${widget.tab.path}" is no longer in '
             '${widget.tab.root}.');
       case ForgeFileSessionState.refused:
-        return notice(session.refusal!);
+        // A binary file (an office file, a PDF) opens in the kit's editors
+        // on its own path, the root's tree mounted in the kit's file system
+        // (07_woneb19); one no editor takes keeps the refusal.
+        return WebworkKitFilePanel(
+          uri: session.uri,
+          name: widget.tab.name,
+          fileSystem: session.fileSystem,
+          fallback: notice(session.refusal!),
+        );
       case ForgeFileSessionState.ready:
         break;
     }
@@ -133,9 +141,14 @@ class _FileTabViewState extends State<WebworkFileTabView> {
                     builder: (context) => builder(context, widget.tab),
                   ),
                 )
-              : _ReadOnlyText(
-                  text: session.text,
-                  reason: session.readOnlyReason ?? webworkNoEditorSentence,
+              : WebworkKitFilePanel(
+                  uri: session.uri,
+                  name: widget.tab.name,
+                  fileSystem: session.fileSystem,
+                  fallback: _ReadOnlyText(
+                    text: session.text,
+                    reason: session.readOnlyReason ?? webworkNoEditorSentence,
+                  ),
                 ),
         ),
       ],

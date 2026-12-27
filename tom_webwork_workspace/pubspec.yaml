@@ -76,6 +76,9 @@ dev_dependencies:
   # KDBX storage: the record store, the settings container and its groups,
   # the KDBX key binding.
   tom_kdbx_store: ^0.2.6
+  # A kit module offering editors for an office file (07_woneb19's test).
+  tom_forge_kit:
+    path: ../tom_forge_kit
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

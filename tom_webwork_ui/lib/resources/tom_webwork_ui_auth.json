@@ -862,6 +862,11 @@
         ]
       },
       "checkAgainButton": {}
+    },
+    "kitFile": {
+      "openButton": {},
+      "openWithButton": {},
+      "openWithDialog": {}
     }
   }
 }

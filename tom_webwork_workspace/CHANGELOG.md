@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An office file or a PDF of a registered root opens in the kit's editors (webwork 07_woneb19; WF-1, WF-2): the file tab of a binary file, or of a text file no file editor takes, shows `WebworkKitFilePanel` with *Open* and *Open with…*, the root's `TomLocalFileSystem` mounted in the kit's file system so the editor works on the file's own path; a file no kit editor takes keeps the refusal.
 - A todo file open in a tab registers its editor's store with the session (`WebworkAppState.todoFileStores`, from `TomTodoFileEditor.onControllerChanged`): the Todos area reads and writes the file through it, so an edit there is an edit of the tab's session (webwork 07_woneb5, D36 §7.2).
 - `WebworkReportingTodoFileValidator`: a todo file's schema findings also reach the Problems list while its tab is open; `openTodo` implements the Workspace seam's (webwork 06_woneb7, D4 §2.11).
 

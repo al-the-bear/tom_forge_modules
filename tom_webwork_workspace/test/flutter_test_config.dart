@@ -30,6 +30,8 @@ const _modules = [
   'tom_webwork_export',
   'tom_webwork_structure',
   'tom_webwork_scripts',
+  // The kit's file panel of an office file or a PDF (07_woneb19).
+  'tom_webwork_ui',
 ];
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {

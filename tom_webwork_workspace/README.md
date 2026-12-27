@@ -71,7 +71,11 @@ The file system underneath is checked on Linux and on Windows (under Wine) by
   it — `registerWebworkWorkspace` registers one for every text kind — and
   otherwise the text is shown read-only under the sentence saying so. A
   file larger than 2 MiB opens read-only, one larger than 50 MiB is not
-  opened, and a binary file is refused with its reason.
+  opened, and a binary file is refused with its reason — unless the kit's
+  editors take it: an office file or a PDF shows *Open* in the kit's default
+  editor (LibreOfficeKit, PDFium) and *Open with…* for the others
+  (`WebworkKitFilePanel`), the root's tree mounted in the kit's file system,
+  so the editor works on the file's own path and saves there.
 
 ## Editing a file (D36 §6)
 
