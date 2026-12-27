@@ -14,7 +14,8 @@
 ///   `test/fixtures/md_browser_edits/round_consolidation/` (`round.yaml`,
 ///   `base.md`, one copy per member, `merged/` with `merge-report.json`).
 ///
-/// Run from the package root: `dart run tool/make_consolidation_round_fixture.dart`.
+/// Run it as the `regenerate:` entry of buildkit.yaml:
+/// `buildkit -p MDBRWS :regenerate --only consolidation-round-fixture`.
 library;
 
 import 'dart:convert';

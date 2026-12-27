@@ -5,7 +5,7 @@
 # (assets/resources/tom_md_browser_editor_example_en.json) and authorization
 # file from the component's, mounted under the scope the example constructs
 # its controller in (`tom_md_browser_editor`).
-project_id: MDBROWSEREX
+project_id: MDBREX
 tom-resources:
   languages: [en]
   mounts:

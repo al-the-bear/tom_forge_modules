@@ -3,3 +3,25 @@
 
 project_id: WSECORE
 natures: [tom-forge]
+
+# The JSON Schema of tom.website-editor.yaml, written from the field-spec model
+# (the single source of truth) into the Tom root's .tom/json-schema/
+# (tool/schema_location.dart finds the root). `buildkit :regenerate` writes it
+# when the model changes; `--check` and the TWEC-SCH-08 test say whether the
+# committed file is current.
+tools:
+  website-editor-schema:
+    entry: tool/write_schema.dart
+    description: The JSON Schema of tom.website-editor.yaml in the Tom root's .tom/json-schema/website-editor/
+    inputs: [lib/**, tool/write_schema.dart, tool/schema_location.dart]
+    outputs:
+      - ../../../../../../../.tom/json-schema/website-editor/tom.website-editor.schema.json
+
+regenerate:
+  website-editor-schema:
+    kind: schemas
+    description: .tom/json-schema/website-editor/tom.website-editor.schema.json from the field-spec model
+    inputs: [lib/**, tool/write_schema.dart, tool/schema_location.dart]
+    outputs:
+      - ../../../../../../../.tom/json-schema/website-editor/tom.website-editor.schema.json
+    tool: website-editor-schema

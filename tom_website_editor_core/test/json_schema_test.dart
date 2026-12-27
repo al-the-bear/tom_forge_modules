@@ -136,7 +136,7 @@ websites:
       final file = committedWebsiteEditorSchema();
       expect(file.existsSync(), isTrue,
           reason: 'committed schema missing at ${file.path} — '
-              'run tool/write_schema.dart');
+              'run buildkit -p WSECORE :regenerate --only website-editor-schema');
       final onDisk = jsonDecode(file.readAsStringSync());
       expect(onDisk, equals(websiteEditorJsonSchema()),
           reason: 'committed schema drifted from the field-spec model');

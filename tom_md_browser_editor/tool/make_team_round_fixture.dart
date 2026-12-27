@@ -5,7 +5,8 @@
 /// team_round_merged.md and its .team.json) with the TomSpecs runtime's
 /// mergeReviews, from a base and the copies of two members and a guest: a
 /// base mark voted on, a conflict, members' answers, a guest's change and a
-/// comment. Run from the package root: `dart run tool/make_team_round_fixture.dart`.
+/// comment. Run it as the `regenerate:` entry of buildkit.yaml:
+/// `buildkit -p MDBRWS :regenerate --only team-round-fixture`.
 library;
 
 import 'dart:convert';

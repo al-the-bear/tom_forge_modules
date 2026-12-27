@@ -3,3 +3,42 @@
 
 project_id: MDBRWS
 natures: [tom-forge, tom-flutter]
+
+# The package's own fixture writers (buildkit :tool <name>; compiled AOT on
+# first use). Each writes committed test fixtures with the TomSpecs runtime's
+# mergeReviews; `buildkit :regenerate` runs them when their inputs change and
+# `buildkit :regenerate --check` says whether the committed fixtures are
+# current (it regenerates in place, compares and puts them back).
+tools:
+  team-round-fixture:
+    entry: tool/make_team_round_fixture.dart
+    description: The merged team-review fixture test/fixtures/md_browser/team_round_merged.md and its .team.json
+    inputs: [tool/make_team_round_fixture.dart]
+    outputs:
+      - test/fixtures/md_browser/team_round_merged.md
+      - test/fixtures/md_browser/team_round_merged.team.json
+  consolidation-round-fixture:
+    entry: tool/make_consolidation_round_fixture.dart
+    description: The consolidation round fixture (a review folder and a round folder with four conflicts)
+    inputs: [tool/make_consolidation_round_fixture.dart]
+    outputs:
+      - test/fixtures/md_team_review/reviews/limits/**
+      - test/fixtures/md_browser_edits/round_consolidation/**
+
+regenerate:
+  team-round-fixture:
+    kind: fixtures
+    description: test/fixtures/md_browser/team_round_merged.md and .team.json
+    inputs: [tool/make_team_round_fixture.dart]
+    outputs:
+      - test/fixtures/md_browser/team_round_merged.md
+      - test/fixtures/md_browser/team_round_merged.team.json
+    tool: team-round-fixture
+  consolidation-round-fixture:
+    kind: fixtures
+    description: the review folder and the round folder of the consolidation round
+    inputs: [tool/make_consolidation_round_fixture.dart]
+    outputs:
+      - test/fixtures/md_team_review/reviews/limits/**
+      - test/fixtures/md_browser_edits/round_consolidation/**
+    tool: consolidation-round-fixture

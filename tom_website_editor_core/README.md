@@ -122,14 +122,17 @@ that holds `.tom/tom_root.yaml` (`tool/schema_location.dart`):
 ```
 
 A workspace folder's own `.tom` holds no schemas. Regenerate the file after
-changing the field-spec, then commit it in the root's repository:
+changing the field-spec, then commit it in the root's repository. The writer
+(`tool/write_schema.dart`) is the `regenerate:` entry `website-editor-schema` of
+the package's `buildkit.yaml`:
 
 ```bash
-dart run tool/write_schema.dart
+buildkit -p WSECORE :regenerate --only website-editor-schema
 ```
 
-The `json_schema_test.dart` sync test fails if the committed file drifts from
-the generated output.
+`buildkit -p WSECORE :regenerate --check` says whether the committed file is
+current, and the `json_schema_test.dart` sync test fails if it drifts from the
+generated output.
 
 ## Testing
 
