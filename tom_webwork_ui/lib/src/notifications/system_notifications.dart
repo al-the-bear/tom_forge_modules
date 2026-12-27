@@ -230,11 +230,86 @@ class WebworkSystemNotifications {
     final entry = change.entry;
     if (!entry.isOpen) {
       final id = _shown.remove(entry.dedupeKey);
-      if (id != null) unawaited(notifier.cancel(id));
+      // The grouped notification goes once none of its reminders is open.
+      if (id != null && !_shown.containsValue(id)) {
+        unawaited(notifier.cancel(id));
+      }
       return;
     }
     if (change.kind != WebworkNotificationChangeKind.raised) return;
     if (_shown.containsKey(entry.dedupeKey)) return;
+    if (entry.kind == WebworkNotificationKind.reminderDue) {
+      // Reminders raised at one check ring together: three or more as one
+      // "N reminders due" notification (D8 §11.7).
+      _batch.add(entry);
+      if (_held == 0 && _batch.length == 1) {
+        scheduleMicrotask(_flushReminders);
+      }
+      return;
+    }
+    _show(entry);
+  }
+
+  /// The reminders raised since the last flush.
+  final List<WebworkNotification> _batch = [];
+
+  int _held = 0;
+
+  /// Holds the reminders raised until [releaseReminders], so a check that
+  /// raises them across several awaits rings them together.
+  void holdReminders() => _held++;
+
+  /// Ends a [holdReminders]; the last one rings what was raised meanwhile.
+  void releaseReminders() {
+    if (_held == 0) return;
+    if (--_held == 0) _flushReminders();
+  }
+
+  /// The platform id of the grouped reminders' notification.
+  static const _groupKey = 'reminders:group';
+
+  void _flushReminders() {
+    final batch = List.of(_batch);
+    _batch.clear();
+    if (_disposed || batch.isEmpty) return;
+    if (batch.length < 3) {
+      batch.forEach(_show);
+      return;
+    }
+    if (permission.value != WebworkSystemPermission.granted) return;
+    final settings = app.notificationSettings.value;
+    if (!(settings
+            .sources[WebworkNotificationKind.reminderDue.source]
+            ?.system ??
+        true)) {
+      return;
+    }
+    if (settings.quietHours?.covers(app.clock.now()) ?? false) return;
+    final texts = _texts;
+    final id = idOf(_groupKey);
+    for (final entry in batch) {
+      _shown[entry.dedupeKey] = id;
+    }
+    unawaited(
+      notifier.show(
+        WebworkSystemNotificationRequest(
+          id: id,
+          title: texts.text('notifications.systemTitleText.label'),
+          body: texts.texts.count(
+            'notifications.systemManyRemindersMessage',
+            batch.length,
+            params: {'count': batch.length},
+          ),
+          category: categories().firstWhere(
+            (c) => c.id == WebworkSystemCategories.reminder,
+          ),
+          payload: _groupKey,
+        ),
+      ),
+    );
+  }
+
+  void _show(WebworkNotification entry) {
     final request = requestFor(entry);
     if (request == null) return;
     _shown[entry.dedupeKey] = request.id;
@@ -279,6 +354,11 @@ class WebworkSystemNotifications {
   /// entry, an action the grade does not let run, or one that needs what is
   /// not there does nothing — the panel still lists the entry.
   void respond(String payload, String? actionId) {
+    if (payload == _groupKey) {
+      // The grouped reminders open the right panel's Notifications.
+      app.revealActivity(notifications: true);
+      return;
+    }
     final entry = app.notifications.entryFor(payload);
     if (entry == null || !entry.isOpen) return;
     final texts = _texts;

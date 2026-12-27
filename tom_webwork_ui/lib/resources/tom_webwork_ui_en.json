@@ -846,6 +846,25 @@
       },
       "systemChannelText": {
         "label": "Reminders and appointments"
+      },
+      "repeatReturnsText": {
+        "label": "A repeated item comes back"
+      },
+      "reminderRangText": {
+        "label": "A reminder rang"
+      },
+      "completeReminderText": {
+        "label": "Complete from its reminder"
+      },
+      "snoozeReminderText": {
+        "label": "Snooze a reminder"
+      },
+      "readOnlyReminderText": {
+        "label": "${title} — ${reason}"
+      },
+      "systemManyRemindersMessage": {
+        "one": "1 reminder due",
+        "other": "${count} reminders due"
       }
     },
     "configuration": {

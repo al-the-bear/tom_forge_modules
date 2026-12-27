@@ -119,6 +119,7 @@ export 'src/notifications/activity_panel.dart';
 export 'src/notifications/notification_configuration.dart';
 export 'src/notifications/notification_sources.dart';
 export 'src/notifications/notifications_panel.dart';
+export 'src/notifications/reminder_clock.dart';
 export 'src/notifications/system_notifications.dart';
 export 'src/output/output_panel.dart';
 export 'src/output/session_log.dart';

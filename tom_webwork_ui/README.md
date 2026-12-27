@@ -1475,6 +1475,26 @@ encrypted document shows only its kind. While the permission can still be
 asked (a browser asks only from a click), the Notifications section shows
 **Allow system notifications**.
 
+**The reminder clock** (`WebworkReminderClock`, D8 §11.2; started by
+the roots with `WebworkAppState.startReminderClock`, which makes it the
+session's `reminderActions`) applies `tom_todo_model`'s reminder rules to
+every item of the open documents, whatever its types, and to the items of the
+todo files the area gathering reads. Every minute and when the documents
+change it releases a waiting repeated item whose `next_repeat` has come, and
+records what rings — `due_reminded`, the entries' `acknowledged`, the
+`remind` schedule advanced — as an item edit, which goes into the device-local
+copy with the next autosave (a todo file is written with its layout kept).
+Each ringing item is one derived `reminderDue` entry
+(`reminder:<source>`), resolved when the item is done or gone. A date-only
+`due` rings at the group's date-only time; a list switched off there rings
+nothing. Complete (a repetition included; a parent asks about its open
+subtasks with `tom_todo_ui`'s question) and Snooze write the item's home; a
+read-only home refuses both, its entry saying why and its tile greying them.
+Reminders raised in one check ring outside the window together: three or more
+as one "N reminders due" notification. `upcoming` answers the nearest moments
+(64 by default), for a platform that schedules a bounded number of local
+notifications.
+
 ## The bottom panel and Problems (D4 §2.11)
 
 The bottom panel is `tom_area_layout`'s, per area: shown or hidden, its

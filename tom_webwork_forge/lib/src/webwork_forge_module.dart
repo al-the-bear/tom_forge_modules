@@ -356,6 +356,8 @@ void webworkForgeAdoptSettings(
   // bound.
   app.notificationSettings.value = settings.notifications;
   app.persistNotificationSettings = settings.persistNotifications;
+  // D8 §11.2: what rings is recorded and raised from now on.
+  app.startReminderClock();
   // D3 §1.2 `areaDocuments` (D4 §2.1): each shortcut area's document.
   app.areaDocuments
     ..adopt(settings.areaDocuments)

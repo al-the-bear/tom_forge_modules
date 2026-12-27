@@ -652,17 +652,27 @@ List<WebworkNotificationAction> webworkNotificationActions(
     label: textScope.text('actions.detailsAction.label'),
     run: (context) => _details(context, entry),
   );
+  // A reminder of an item whose home is read-only (a locked KDBX, a
+  // read-only document) is not completed or snoozed: its entry says why, and
+  // only Open is offered (D8 §11.7).
+  final refused = entry.data['readOnly'] != null;
   return switch (entry.kind) {
     WebworkNotificationKind.reminderDue => [
       WebworkNotificationAction(
         id: 'complete',
         element: 'actions.completeReminderAction',
         label: textScope.text('actions.completeReminderAction.label'),
-        run: app.reminderActions == null
+        run: app.reminderActions == null || refused
             ? null
             : (_) => unawaited(app.reminderActions!.complete(entry)),
       ),
-      snooze,
+      refused
+          ? WebworkNotificationAction(
+              id: snooze.id,
+              element: snooze.element,
+              label: snooze.label,
+            )
+          : snooze,
       open(),
     ],
     WebworkNotificationKind.appointmentStarting => [open(), snooze, dismiss],

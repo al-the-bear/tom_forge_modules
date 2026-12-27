@@ -91,6 +91,7 @@ import '../area_documents/area_documents.dart'
 import '../areas/gathering.dart'
     show WebworkAreaGathering, WebworkTodoFileStores;
 import '../areas/todos/todos_area.dart' show WebworkTodosState;
+import '../notifications/reminder_clock.dart' show WebworkReminderClock;
 import '../items/item_views.dart' show WebworkAreaItemViews;
 import '../lifecycle/recent_documents.dart';
 
@@ -873,8 +874,22 @@ class WebworkAppState extends ChangeNotifier
   late final WebworkNotificationSources notificationSources =
       WebworkNotificationSources(this);
 
-  /// What a reminder's tile does (`07_woneb6` binds it); null until then.
+  /// What a reminder's tile does: the [reminderClock] once started; null
+  /// until then.
   WebworkReminderActions? reminderActions;
+
+  /// D8 §11.2: the reminder clock over the loaded stores, once a root has
+  /// started it ([startReminderClock]).
+  WebworkReminderClock? reminderClock;
+
+  /// Starts the reminder clock and makes it the reminder actions: what
+  /// rings is recorded and raised from now on.
+  WebworkReminderClock startReminderClock() {
+    final clock = reminderClock ??= WebworkReminderClock(this);
+    reminderActions = clock;
+    clock.start();
+    return clock;
+  }
 
   /// The system notifications (D4 §2.10, "Outside the window"), once the
   /// composition root bound a platform's notifier; null in a build without
@@ -1860,6 +1875,7 @@ class WebworkAppState extends ChangeNotifier
     recentDocuments.dispose();
     areaDocuments.dispose();
     if (_gatheringMade) gathering.dispose();
+    reminderClock?.dispose();
     todoFileStores.dispose();
     todos.dispose();
     // A protected value must not outlive the window that copied it.
