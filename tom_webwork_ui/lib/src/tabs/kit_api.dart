@@ -9,13 +9,16 @@ import 'package:tom_forge_kit/tom_forge_kit.dart'
     show DefaultKitApi, ForgeStateStore;
 
 import '../actions/kit_actions.dart';
+import '../files/kit_files.dart' show WebworkJoinedFileSystem;
 import '../configuration/webwork_configuration.dart'
     show WebworkConfigurationModule;
 import '../shell/app_state.dart';
 
-/// A kit API for [app]'s editors: its area layout as the editor host,
-/// [fileSystem] as the kit's file system (default an empty one in memory:
-/// Webwork's editors read and write through its own stores, not the kit's),
+/// A kit API for [app]'s editors: its area layout as the editor host, as the
+/// kit's file system the open documents' file sections
+/// (`WebworkAppState.sectionFiles`, where an office file or a PDF opens and
+/// saves; 07_woneb11) joined with [fileSystem] (default an empty one in
+/// memory: Webwork's own editors read and write through its stores),
 /// [stateStore] where the kit keeps its preferences (null: for the run
 /// only). The root builds it and sets it as `app.kitApi`, which disposes it
 /// with the app.
@@ -26,7 +29,10 @@ DefaultKitApi webworkKitApi(
 }) {
   final api = DefaultKitApi(
     editorHost: app.areaLayout,
-    fileSystem: fileSystem ?? TomMemoryFileSystem(),
+    fileSystem: WebworkJoinedFileSystem([
+      app.sectionFiles,
+      fileSystem ?? TomMemoryFileSystem(),
+    ]),
     stateStore: stateStore,
   );
   registerWebworkKitActions(api, app);

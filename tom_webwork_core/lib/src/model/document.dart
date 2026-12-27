@@ -10,6 +10,7 @@ import 'asset.dart';
 import 'change_event.dart';
 import 'dataset.dart';
 import 'errors.dart';
+import 'file_section.dart' show webworkFileBody;
 import 'item_operations.dart';
 import 'mutation.dart';
 import 'new_section_content.dart';
@@ -1050,6 +1051,38 @@ class WebworkDocument {
     WebworkChangeKind.contentChanged,
     (section) => section.applyContent = content,
   );
+
+  /// D1 §7.13: replaces the body of the **file section** [id] — a section
+  /// of a type this build does not know whose body is a file (text, base64
+  /// or `{asset}`) — with [content], the section as its new fragment reads
+  /// (`webworkReplaceFileBytes` builds it). The one write an opaque section
+  /// takes (D6 §1): its fields stay as read, only the file changes, so a
+  /// registered editor of its MIME type (D2 §2.5) saves an edited file.
+  WebworkSectionEdit? updateFileContent(
+    String id,
+    Map<String, Object?> content, {
+    ForgeText label = const WebworkCoreText('undo.replaceFileText.label'),
+    WebworkChangeOrigin origin = WebworkChangeOrigin.user,
+  }) {
+    final section = _requireSection(id);
+    if (!section.isOpaque || webworkFileBody(section) == null) {
+      throw StateError('Section $id holds no file body (D1 §7.13).');
+    }
+    final inverse = WebworkSectionEdit.capture(section: section, label: label);
+    section.applyContent = content;
+    if (inverse.matches(section)) return null;
+    section.applyUpdated = DateTime.now();
+    _dirty = true;
+    _record(inverse);
+    _emit(
+      WebworkChangeEvent(
+        sectionId: id,
+        kind: WebworkChangeKind.contentChanged,
+        origin: origin,
+      ),
+    );
+    return inverse;
+  }
 
   /// §2.3 `updateHeadline`.
   WebworkSectionEdit? updateHeadline(

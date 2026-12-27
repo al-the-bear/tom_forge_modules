@@ -135,6 +135,10 @@ class _Host extends ChangeNotifier implements WebworkSectionEditorHost {
   @override
   WebworkFilePickActions? get filePick => null;
   @override
+  Future<List<WebworkFileEditor>> fileEditorsFor(
+    WebworkSectionTarget target,
+  ) async => const [];
+  @override
   WebworkFileDropSource? get fileDrop => null;
 
   @override

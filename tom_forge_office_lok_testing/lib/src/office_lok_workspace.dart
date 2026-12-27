@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tom_file_session/io.dart' show tomDocumentStorageOf;
 import 'package:tom_file_session/tom_file_session.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
@@ -39,6 +40,7 @@ class ForgeOfficeLokWorkspace {
     alternative,
     TomRouteInstaller? installer,
     Uri? root,
+    TomDocumentStorage? Function(TomFileSystem fileSystem, Uri uri)? storageOf,
   }) : fs = TomMemoryFileSystem(root: root) {
     shell = DefaultShellApi.withDefaultsAndFileSystem(
       fileSystem: fs,
@@ -51,6 +53,7 @@ class ForgeOfficeLokWorkspace {
       'tom_forge_office_lok',
       () => ForgeOfficeLokModule(
         files: files,
+        storageOf: storageOf ?? tomDocumentStorageOf,
         detect: (path) async {
           detections.add(path);
           return installation;

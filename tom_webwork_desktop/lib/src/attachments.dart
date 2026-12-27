@@ -37,3 +37,24 @@ Future<void> webworkDesktopOpenExternally(WebworkAttachmentFile file) async {
     );
   }
 }
+
+/// Opens [uri] (a link of a document an office or PDF editor shows, or a
+/// LibreOffice the system holds in quarantine) with the platform's handler:
+/// what the office and PDF adapters call `openExternal` (07_woneb11).
+Future<void> webworkDesktopOpenUri(Uri uri) async {
+  final target = uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
+  final (command, arguments) = switch (Platform.operatingSystem) {
+    'macos' => ('open', [target]),
+    'windows' => ('cmd', ['/c', 'start', '', target]),
+    _ => ('xdg-open', [target]),
+  };
+  final result = await Process.run(command, arguments);
+  if (result.exitCode != 0) {
+    throw ProcessException(
+      command,
+      arguments,
+      '${result.stderr}'.trim(),
+      result.exitCode,
+    );
+  }
+}

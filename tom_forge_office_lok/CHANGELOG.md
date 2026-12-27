@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `ForgeOfficeLokModule.storageOf`: the storage hook of a file of the
+  application's file system (default `tomDocumentStorageOf`), as the PDF
+  modules have it, so an application whose file system joins several gives
+  the one the file is in (webwork 07_woneb11). `ForgeOfficeLokWorkspace`
+  passes it through.
 - The install help and the detection view grade themselves: the module
   passes `onInstall` and `onChooseLibreOffice` unconditionally, and the help's
   install buttons are graded by `tom_tool_installer_ui`'s own

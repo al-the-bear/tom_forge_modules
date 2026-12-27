@@ -11,6 +11,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 
 import '../yaml/section_codec.dart';
 import 'document.dart';
+import 'mutation.dart' show WebworkSectionEdit;
 import 'ref.dart';
 import 'section.dart';
 import 'user_message.dart';
@@ -151,6 +152,64 @@ WebworkSection webworkAddFileSection(
     }
   });
   return document.sections[id]!;
+}
+
+/// Replaces the bytes of the file section [section] (§7.13) with [bytes] as
+/// one undoable write (`WebworkDocument.updateFileContent`), stored as
+/// [webworkAddFileSection] stores a new file: a type that is not text above
+/// [assetThreshold] in the asset store, text as text, anything else as
+/// base64. Everything else of the section stays. Null when [section] is no
+/// file section or already holds those bytes.
+///
+/// [ceiling] is the document's per-object ceiling (D21 §4.3): an asset above
+/// it is refused with [TomObjectTooLargeException] before anything changes.
+/// A previous asset left unreferenced is retired by the next save (§5.6).
+WebworkSectionEdit? webworkReplaceFileBytes(
+  WebworkSection section,
+  Uint8List bytes, {
+  DateTime? now,
+  ForgeText label = const WebworkCoreText('undo.replaceFileText.label'),
+  TomObjectCeiling ceiling = const TomObjectCeiling(
+    configured: tomDefaultObjectCeilingBytes,
+  ),
+  int assetThreshold = webworkFileAssetThresholdBytes,
+}) {
+  final document = section.document;
+  if (document == null || !section.isOpaque) return null;
+  final current = webworkFileBody(section);
+  if (current == null) return null;
+  if (current.bytes case final held? when _sameBytes(held, bytes)) return null;
+  final type = current.mimeType.toLowerCase();
+  final Object body;
+  if (webworkFileBecomesAsset(type, bytes.length, threshold: assetThreshold)) {
+    final asset = document.assets.ingest(
+      bytes,
+      mime: type,
+      ceiling: ceiling,
+      what: '"${section.headline}"',
+    );
+    // Content-addressed: the same bytes are the same asset.
+    if (asset.id == current.assetId) return null;
+    body = {'asset': asset.id};
+  } else if (WebworkBodyTypes.isText(type)) {
+    body = utf8.decode(bytes, allowMalformed: true).replaceAll('\r\n', '\n');
+  } else {
+    body = base64.encode(bytes);
+  }
+  const codec = WebworkSectionCodec();
+  final map = codec.toMap(section)
+    ..['body'] = body
+    ..['updated'] = TomItem.encodeDateOrTime((now ?? DateTime.now()).toUtc());
+  final replaced = codec.decode(codec.emit(map));
+  return document.updateFileContent(section.id, replaced.content, label: label);
+}
+
+bool _sameBytes(Uint8List a, Uint8List b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 /// The size above which [webworkAddFileSection] stores a file that is not

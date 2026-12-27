@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- `webworkDesktopOpenUri`: a link opened with the platform's handler, the office and PDF editors' `openExternal` (webwork 07_woneb11).
 - The device binding adopts and writes the device key `areaGathering`, what each item area gathers (webwork 07_woneb4, D4 §2.1).
 - `WebworkAppSettings.areaDocuments` and `persistAreaDocuments`: the synced `areaDocuments` group, each shortcut area's document (webwork 07_woneb3, D4 §2.1).
 - The device binding adopts and writes the device key `recentDocuments`, the documents the Documents area's empty state lists (webwork 07_woneb2, D4 §2.1).

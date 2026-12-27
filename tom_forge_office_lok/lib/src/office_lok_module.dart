@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_file_session/tom_file_session.dart'
     show TomBinaryFiles, TomDocumentStorage;
+import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_office_editor/io.dart';
 import 'package:tom_office_editor/tom_office_editor.dart';
@@ -101,7 +102,11 @@ class ForgeOfficeLokModule extends ForgeKitModule
   /// application's bundle, else `$TOM_BINARY_PATH` (`findHelper`),
   /// [filePickers]' folder picker for *Choose
   /// LibreOffice…*, the application's lifecycle for [windowFocus]. Tests give
-  /// fakes.
+  /// fakes. [storageOf] says where a file of the application's file system
+  /// is stored (default `tomDocumentStorageOf`: with its local path when the
+  /// file system is a local one, else through the file system on a working
+  /// copy); an application whose file system joins several gives the one
+  /// the file is in.
   ForgeOfficeLokModule({
     TomBinaryFiles? files,
     Future<LibreOfficeInstallation> Function(String userPath)? detect,
@@ -122,6 +127,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
     TomRouteInstaller? installer,
     TomOfficeDeviceFiles? deviceFiles,
     this.passwords,
+    this.storageOf = tomDocumentStorageOf,
   }) : files = files ?? const TomBinaryFileAccess(),
        deviceFiles = deviceFiles ?? TomOfficeDeviceFolder.temporary(),
        detect =
@@ -148,6 +154,11 @@ class ForgeOfficeLokModule extends ForgeKitModule
   /// The application's passwords of protected files, or null: the user is
   /// asked.
   final TomOfficePasswords? passwords;
+
+  /// The storage hook of a file of the application's file system, or
+  /// `null` outside it.
+  final TomDocumentStorage? Function(TomFileSystem fileSystem, Uri uri)
+  storageOf;
 
   /// Detects LibreOffice for a user path (empty: search).
   final Future<LibreOfficeInstallation> Function(String userPath) detect;
@@ -500,7 +511,7 @@ class ForgeOfficeLokModule extends ForgeKitModule
   /// file system.
   TomDocumentStorage? _storage(Uri uri) {
     final api = _api;
-    return api == null ? null : tomDocumentStorageOf(api.fileSystem, uri);
+    return api == null ? null : storageOf(api.fileSystem, uri);
   }
 
   @override

@@ -1088,6 +1088,28 @@ write half is `wtwoprp32`), and the search reads headlines only. Scripting
 adds the run history and carries the bottom panel's Scripts and Output
 tabs.
 
+## Office and PDF files (D2 §2.5, D1 §7.13)
+
+An office file or a PDF a document holds is a **file section** (a foreign
+section with a file body). The shell names no office or PDF editor: the
+roots register Forge's kit adapters in the kit (the desktop root:
+LibreOfficeKit, PDFium, and pdf.js under *Open with*), and the kit's file
+system joins the open documents' file sections (`WebworkSectionFileSystem`,
+`WebworkAppState.sectionFiles`, URIs `webwork-file:/<locator>/<section>/<name>`)
+with the root's own (`WebworkJoinedFileSystem`; `mountOf` tells a storage
+hook which mount holds a file, so a local file keeps its path). The
+attachment view asks the host for the kit's editors of the file
+(`WebworkSectionEditorHost.fileEditorsFor`) and offers *Open* in the default
+one and *Open with…* for the others, beside *Open externally* and *Save as*.
+An editor works on a working copy; its save writes the file back into the
+section (core's `webworkReplaceFileBytes`, one undo step, a stale revision a
+conflict, a read-only document refused), and the document's Save takes it to
+its tier — local, GitHub or git. Configuration's device group *External
+tools* (`WebworkExternalToolsSettingsSection`) shows each tool a kit module
+contributes (LibreOffice), its state, its path on this device (the kit's
+state store, never synced), *Check again* and the tool's install help while
+it is not usable.
+
 ## The Contacts area and the contacts section (D41 §4, §5, §7)
 
 **Contacts** (`webworkContactsArea`) is a shortcut to the contacts document

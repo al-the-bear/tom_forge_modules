@@ -861,8 +861,9 @@ const forgeKitPackages = <String>{
 ///   editor (its maths fonts and the webview) or the Workspace browser;
 /// - the mobile root: the YAML editor, never `tom_dart_editor` or
 ///   `tom_md_editor`;
-/// - the desktop root: the web root's, the Markdown editor and the quest
-///   view.
+/// - the desktop root: the web root's, the Markdown editor, the quest view,
+///   and the office and PDF adapters (WF-1, WF-2: LibreOfficeKit, PDFium,
+///   pdf.js under *Open With*).
 const forgeReachAllowed = <String, Set<String>>{
   'tom_webwork_views': {
     ...forgeKitPackages,
@@ -889,8 +890,52 @@ const forgeReachAllowed = <String, Set<String>>{
     'tom_yaml_editor',
     'tom_md_editor',
     'tom_forge_quest_view',
+    'tom_forge_office_lok',
+    'tom_forge_pdf_pdfium',
+    'tom_forge_pdf_pdfjs',
   },
 };
+
+/// The packages [isBanned] matches that [root] reaches through what ships,
+/// each with its chain: [root]'s three declared blocks (its tests count as
+/// its own), then each dependency's runtime `dependencies` only — the
+/// `dev_dependencies` of a dependency are its own suites' and never reach an
+/// application built from [root]. `dependencyReach` follows every path
+/// package's three blocks; FORGE-REACH-1 asks what the application carries.
+({Map<String, List<String>> reached, Set<String> unresolved}) shippedReach(
+  Pubspec root, {
+  required bool Function(String package) isBanned,
+  Map<String, Pubspec?>? pubspecs,
+}) {
+  final cache = pubspecs ?? <String, Pubspec?>{};
+  final reached = <String, List<String>>{};
+  final unresolved = <String>{};
+  final resolved = resolvedPackagesOf(root.directory);
+  final seen = <String>{};
+  void walk(Pubspec node, List<String> chain, {required bool isRoot}) {
+    if (!seen.add(node.directory)) return;
+    final edges = isRoot ? node.dependencies : node.runtimeDependencies;
+    for (final dependency in edges) {
+      if (isBanned(dependency)) {
+        reached.putIfAbsent(dependency, () => [...chain, node.name]);
+        continue;
+      }
+      final directory =
+          node.pathDependencies[dependency] ?? resolved?[dependency];
+      if (directory == null) {
+        if (resolved == null && !node.sdkDependencies.contains(dependency)) {
+          unresolved.add(dependency);
+        }
+        continue;
+      }
+      final next = cache.putIfAbsent(directory, () => Pubspec.read(directory));
+      if (next != null) walk(next, [...chain, node.name], isRoot: false);
+    }
+  }
+
+  walk(root, const [], isRoot: true);
+  return (reached: reached, unresolved: unresolved);
+}
 
 /// The Forge packages [package] may take.
 Set<String> forgeReachAllowedFor(String package) =>
@@ -973,8 +1018,10 @@ List<SeamViolation> auditForgeReach(
 
   for (final package in webwork) {
     if (forgeHostPackages.contains(package.name)) continue;
-    // FORGE-REACH-1 — the shell packages, through any chain.
-    final shell = dependencyReach(
+    // FORGE-REACH-1 — the shell packages, through any chain that ships: a
+    // dependency's own test bed (a Forge adapter's dev dependency on a panel
+    // shell for its suites) never enters Webwork's application.
+    final shell = shippedReach(
       package,
       isBanned: forgeShellPackages.contains,
       pubspecs: cache,

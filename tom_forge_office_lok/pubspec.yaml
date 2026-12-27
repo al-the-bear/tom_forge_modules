@@ -26,6 +26,8 @@ dependencies:
   # The binary save rules the host hands the editor (TomBinaryFiles).
   tom_file_session:
     path: ../../modules/tom_file_session
+  # The file system an application hands the storage hook (storageOf).
+  tom_file_system: ^0.2.1
   # The Forge kit: the editor and module contracts, ForgeKitApi, the editor
   # host and picker, the preferences, the host ports (file pickers) and the
   # External Tools descriptor and extra. Never the shell (R9).

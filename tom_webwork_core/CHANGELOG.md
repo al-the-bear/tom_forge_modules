@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Office and PDF file sections an editor saves (webwork 07_woneb11, D1 §7.13, D2 §2.5): `webworkReplaceFileBytes` (the file stored as a new one is: an asset above the threshold, text as text, else base64; one undo step) over `WebworkDocument.updateFileContent`, the one write an opaque section takes — its fields stay as read, only its file body changes (D6 §1). The FORGE-REACH seam lets the desktop root take the office and PDF adapters and follows what ships (`shippedReach`: a dependency's dev dependencies are its own suites').
 - Contacts writes and references (webwork 07_woneb10, D41 §5, §7): `webworkPutContact` and `webworkRemoveContact` (one undoable write each, records that do not read kept as written), `webworkContactsOf` exported, `WebworkContactsImport.plan` (for the review), `webworkContactRef` and `webworkResolveContactRef` (`[<contacts document>]#<UID>`, the document relative to the item's and left out within one).
 - A smart list's evaluation in parts the areas share (webwork 07_woneb7, D1 §7.11): `webworkSmartListCondition` (its `match` lowered), `webworkSmartListFiltersAdmit` (its filters over an entry, its computed properties read from the index it is in) and `webworkSmartListSorted` (its `sort`); `webworkSmartListItems` is built from them.
 - `WebworkItemIndex` drops a further store's read that finishes after `dispose` instead of emitting on its closed stream, and places it by the list as it is after the read (webwork 07_woneb4).

@@ -22,6 +22,7 @@ import '../shell/panels/settings_panel.dart';
 import '../shell/shell_actions.dart' show WebworkLocationBrowser;
 import 'configuration_descriptions.dart';
 import 'configuration_group_wiring.dart';
+import 'external_tools_section.dart';
 import 'panel_setting.dart';
 import 'settings_binding.dart';
 
@@ -41,6 +42,8 @@ final Map<String, WidgetBuilder> webworkConfigurationPanels = {
       const WebworkDeviceLocationsSettingsSection(),
   WebworkConfigurationIds.areaDocuments: (_) =>
       const WebworkAreaDocumentsSettingsSection(),
+  WebworkConfigurationIds.externalTools: (_) =>
+      const WebworkExternalToolsSettingsSection(),
 };
 
 /// The editors of Webwork's tiles: the standard ones and the panels.
@@ -55,6 +58,7 @@ ForgeSettingEditorRegistry webworkConfigurationEditors() =>
 IconData? webworkConfigurationIcon(ForgeIconRef icon) {
   for (final candidate in const [
     Icons.palette_outlined,
+    Icons.build_outlined,
     Icons.badge_outlined,
     Icons.computer_outlined,
     Icons.folder_open_outlined,

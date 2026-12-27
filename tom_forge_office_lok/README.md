@@ -85,7 +85,9 @@ shell
   other with none, so the editor works on a working copy in the module's
   `deviceFiles` (default `TomOfficeDeviceFolder.temporary()`, which also
   keeps the recovery copies) and saves back through the file system. A URI
-  outside the file system is declined. The application's `passwords`
+  outside the file system is declined. The module's `storageOf` (default
+  `tomDocumentStorageOf`) decides where a file is stored, so an application
+  whose file system joins several hands the file its own. The application's `passwords`
   (optional) are tried before the user is asked. It shows an editor already
   open on the file (its own, or the alternative route's), leaves the file to
   the alternative route when the file-type default names its choice

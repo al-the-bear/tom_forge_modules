@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show StandardEditingActions;
+import 'package:tom_file_session/tom_file_session.dart' show TomDocumentStorage;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_office_lok/tom_forge_office_lok.dart';
 import 'package:tom_forge_office_lok_testing/tom_forge_office_lok_testing.dart';
@@ -114,6 +115,32 @@ void main() {
     expect(await w.text('/docs/a.docx'), 'doc typed');
     await w.close(tester);
     expect(w.deviceFiles.workingCopy(c.documentId), isNull);
+  });
+
+  testWidgets('FOFF-STORE-2: the application\'s storage hook decides where '
+      'a file is stored; a file it declines is not opened or offered', (
+    tester,
+  ) async {
+    final asked = <Uri>[];
+    final w = ForgeOfficeLokWorkspace(
+      root: Uri.parse('memory:/'),
+      storageOf: (fileSystem, uri) {
+        asked.add(uri);
+        return uri.path.startsWith('/private/')
+            ? null
+            : TomDocumentStorage.inFileSystem(fileSystem, uri);
+      },
+    );
+    final hidden = await w.add('/private/b.docx');
+    expect(w.module.openUri(hidden), isFalse);
+    expect(w.module.editorChoicesFor(hidden), isEmpty);
+    final shown = await w.add('/docs/a.docx');
+    expect(w.module.openUri(shown), isTrue);
+    expect(asked, containsAll([hidden, shown]));
+    final editor = w.editorOf(shown)! as ForgeOfficeEditor;
+    await w.show(tester, editor);
+    expect(editor.controller.usesWorkingCopy, isTrue);
+    await w.close(tester);
   });
 
   testWidgets('FOFF-CHOICE-1: Open With offers the LibreOfficeKit editor; '

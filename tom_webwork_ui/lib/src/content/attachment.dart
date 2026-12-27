@@ -39,6 +39,29 @@ class WebworkAttachmentFile {
   final Uint8List bytes;
 }
 
+/// An editor the application offers for a file section (an office file, a
+/// PDF; D2 §2.5), from its kit's modules (07_woneb11).
+class WebworkFileEditor {
+  const WebworkFileEditor({
+    required this.id,
+    required this.label,
+    required this.open,
+    this.isDefault = false,
+  });
+
+  /// The editor choice's id (`office.lok`, `pdf.pdfium`, …).
+  final String id;
+
+  /// Its name, in the offering module's words.
+  final String label;
+
+  /// Opens the file section in it.
+  final void Function() open;
+
+  /// Whether it is the default for the file.
+  final bool isDefault;
+}
+
 /// What a host offers to read a file the user picks — a host capability,
 /// like [WebworkAttachmentActions]: the shell cannot reach the platform's
 /// file dialogs on its own. A `.vcf` import (D41 §4) takes the file through
@@ -103,7 +126,10 @@ String webworkAttachmentFileName(String headline, String mimeType) {
 /// The attachment view (D2 §2.5): a section whose body type no editor
 /// registers — a foreign file, or a Webwork type this build does not know —
 /// with its headline, its type's short name, its size, and *Open externally*
-/// and *Save as*. It never edits the body (format spec §3.6).
+/// and *Save as*. It never edits the body itself (format spec §3.6); for a
+/// file an editor of the application takes (an office file, a PDF;
+/// 07_woneb11) it offers *Open* in the default one and *Open with…*, which
+/// edit the file through the host's kit and save it back into the section.
 class WebworkAttachmentView extends StatefulWidget {
   const WebworkAttachmentView({super.key, required this.data});
 
@@ -117,17 +143,56 @@ class _WebworkAttachmentViewState extends State<WebworkAttachmentView> {
   late final TomScope _scope = webworkUiScope();
   late final TomTexts _texts = TomTexts(_scope);
   late Future<WebworkAttachmentFile?> _file;
+  late Future<List<WebworkFileEditor>> _editors;
 
   @override
   void initState() {
     super.initState();
     _file = _read();
+    _editors = _editorsOf();
   }
 
   @override
   void didUpdateWidget(WebworkAttachmentView old) {
     super.didUpdateWidget(old);
-    if (!identical(old.data.section, widget.data.section)) _file = _read();
+    if (!identical(old.data.section, widget.data.section)) {
+      _file = _read();
+      _editors = _editorsOf();
+    }
+  }
+
+  /// The editors the host offers for the file, none for a section that is
+  /// not a file of a document it holds.
+  Future<List<WebworkFileEditor>> _editorsOf() async {
+    final host = widget.data.scope.host;
+    final locator = host?.locatorOf(widget.data.document);
+    if (host == null || locator == null || !widget.data.section.isOpaque) {
+      return const [];
+    }
+    return host.fileEditorsFor(
+      WebworkSectionTarget(locator, widget.data.section.id),
+    );
+  }
+
+  Future<void> _openWith(List<WebworkFileEditor> editors) async {
+    final picked = await showDialog<WebworkFileEditor>(
+      context: context,
+      builder: (context) => _scope.runInScope(
+        () => TomSimpleDialog(
+          key: const Key('webwork-attachment-open-with'),
+          tomId: 'attachment.openWithDialog',
+          children: [
+            for (final editor in editors)
+              ListTile(
+                key: Key('webwork-attachment-editor-${editor.id}'),
+                title: Text(editor.label),
+                onTap: () => Navigator.of(context).pop(editor),
+              ),
+          ],
+        ),
+      ),
+    );
+    picked?.open();
   }
 
   Future<WebworkAttachmentFile?> _read() =>
@@ -210,10 +275,13 @@ class _WebworkAttachmentViewState extends State<WebworkAttachmentView> {
         // The builder runs after this build returned, outside its scope, so
         // it enters the scope itself: a component reads its texts and grades
         // under the scope it is constructed in.
-        builder: (context, snapshot) => _scope.runInScope(() {
+        builder: (context, snapshot) => FutureBuilder<List<WebworkFileEditor>>(
+          future: _editors,
+          builder: (context, editorsSnapshot) => _scope.runInScope(() {
           final file = snapshot.data;
           final actions = _actions;
           final ready = file != null && actions != null;
+          final editors = editorsSnapshot.data ?? const <WebworkFileEditor>[];
           return Container(
             key: const Key('webwork-attachment'),
             padding: const EdgeInsets.all(12),
@@ -260,7 +328,14 @@ class _WebworkAttachmentViewState extends State<WebworkAttachmentView> {
                     style: theme.textTheme.bodySmall,
                   ),
                 const SizedBox(height: 8),
-                if (vendor)
+                if (editors.isNotEmpty)
+                  TomText(
+                    key: const Key('webwork-attachment-editors'),
+                    tomId: 'attachment.editorsText',
+                    params: {'editor': editors.first.label},
+                    style: theme.textTheme.bodySmall,
+                  )
+                else if (vendor)
                   TomText(
                     tomId: 'attachment.unknownTypeText',
                     params: {'type': type},
@@ -284,6 +359,18 @@ class _WebworkAttachmentViewState extends State<WebworkAttachmentView> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
+                    if (editors.isNotEmpty)
+                      TomFilledButton(
+                        key: const Key('webwork-attachment-edit'),
+                        tomId: 'attachment.openInEditorButton',
+                        onPressed: editors.first.open,
+                      ),
+                    if (editors.length > 1)
+                      TomOutlinedButton(
+                        key: const Key('webwork-attachment-open-with-button'),
+                        tomId: 'attachment.openWithButton',
+                        onPressed: () => _openWith(editors),
+                      ),
                     TomFilledButton(
                       key: const Key('webwork-attachment-open'),
                       tomId: 'attachment.openExternallyButton',
@@ -299,7 +386,8 @@ class _WebworkAttachmentViewState extends State<WebworkAttachmentView> {
               ],
             ),
           );
-        }),
+          }),
+        ),
       ),
     );
   });

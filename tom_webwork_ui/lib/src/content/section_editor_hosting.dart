@@ -226,6 +226,12 @@ abstract interface class WebworkSectionEditorHost implements Listenable {
   /// text.
   WebworkFilePickActions? get filePick;
 
+  /// The editors the application offers for the file section [target] (an
+  /// office file, a PDF; D2 §2.5), the default first; empty where none
+  /// takes it, and the attachment view offers only *Open externally* and
+  /// *Save as*.
+  Future<List<WebworkFileEditor>> fileEditorsFor(WebworkSectionTarget target);
+
   /// What receives files dragged in from the operating system (D2 §2.5);
   /// null where the application has no drop target, and a tab then takes no
   /// drop.

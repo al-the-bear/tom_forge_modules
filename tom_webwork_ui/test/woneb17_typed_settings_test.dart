@@ -192,6 +192,8 @@ void main() {
       WebworkConfigurationIds.tokens,
       WebworkConfigurationIds.collaboration,
       WebworkConfigurationIds.areaDocuments,
+      // 07_woneb11: the kit's external tools, drawn by their own panel.
+      WebworkConfigurationIds.externalTools,
     });
     expect(webworkConfigurationPanels.keys.toSet(), panels);
     for (final id in [

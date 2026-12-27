@@ -45,6 +45,7 @@ abstract final class WebworkConfigurationIds {
   static const logs = 'webwork.logs';
   static const areaDocuments = 'webwork.areaDocuments';
   static const areaGathering = 'webwork.areaGathering';
+  static const externalTools = 'webwork.externalTools';
 }
 
 /// The device-binding documents: the device theme and the formula backend.
@@ -492,6 +493,19 @@ final webworkAreaGatheringDescription = ForgeConfigurationDescription(
 /// The groups drawn by their own panels, by id.
 final List<ForgeConfigurationDescription> webworkPanelDescriptions = [
   _panel(
+    id: WebworkConfigurationIds.externalTools,
+    title: const ForgeText.id('configuration.webworkExternalToolsPanel.title'),
+    sectionTitle: const ForgeText.id(
+      'configuration.webworkExternalToolsPanel.externalToolsSection.title',
+    ),
+    fieldLabel: const ForgeText.id(
+      'configuration.webworkExternalToolsPanel.externalToolsField.label',
+    ),
+    section: 'externalTools',
+    order: 125,
+    icon: Icons.build_outlined.codePoint,
+  ),
+  _panel(
     id: WebworkConfigurationIds.areaDocuments,
     title: const ForgeText.id('configuration.webworkAreaDocumentsPanel.title'),
     sectionTitle: const ForgeText.id(
@@ -615,6 +629,7 @@ const webworkDeviceConfigurationIds = [
   WebworkConfigurationIds.layout,
   WebworkConfigurationIds.aiTrail,
   WebworkConfigurationIds.logs,
+  WebworkConfigurationIds.externalTools,
 ];
 
 /// The group Configuration ends with: each shortcut area's document (D4

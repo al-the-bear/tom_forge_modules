@@ -15,6 +15,7 @@ export 'src/texts/read_only.dart';
 export 'src/texts/resolve_text.dart';
 export 'src/texts/text_resources.dart';
 export 'src/files/file_kind.dart';
+export 'src/files/kit_files.dart';
 export 'src/files/workspace_seam.dart';
 
 // Content-view registry seam, plus the §3.7 scope-aware renderer every content
@@ -51,6 +52,7 @@ export 'src/ai/ai_indicator.dart';
 export 'src/ai/ai_install_dialog.dart';
 export 'src/ai/ai_actions.dart';
 export 'src/ai/ai_tab.dart';
+export 'src/configuration/external_tools_section.dart';
 export 'src/configuration/configuration_descriptions.dart';
 export 'src/configuration/configuration_group_wiring.dart';
 export 'src/configuration/configuration_groups.dart';

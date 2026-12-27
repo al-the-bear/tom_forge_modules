@@ -44,6 +44,7 @@ import '../actions/action_focus.dart';
 import '../actions/context_menu_seam.dart';
 import '../ai/ai_controller.dart';
 import '../content/attachment.dart';
+import '../files/kit_files.dart';
 import '../content/content_view_registry.dart';
 import '../content/history_commands.dart';
 import '../content/render_scope.dart';
@@ -102,7 +103,7 @@ import '../items/item_views.dart' show WebworkAreaItemViews;
 import '../lifecycle/recent_documents.dart';
 
 import 'package:tom_forge_kit/tom_forge_kit.dart'
-    show DefaultKitApi, ForgeKitApi;
+    show DefaultKitApi, ForgeContentItem, ForgeKitApi;
 
 import 'status_line.dart' show webworkDocumentDisplayName;
 
@@ -1513,6 +1514,44 @@ class WebworkAppState extends ChangeNotifier
     final WebworkFilePickActions a => a,
     _ => null,
   };
+
+  /// The open documents' file sections as files, for the kit's editors
+  /// (07_woneb11): an office file or a PDF opens there and saves back into
+  /// its section.
+  late final WebworkSectionFileSystem sectionFiles = WebworkSectionFileSystem(
+    this,
+  );
+
+  @override
+  Future<List<WebworkFileEditor>> fileEditorsFor(
+    WebworkSectionTarget target,
+  ) async {
+    final kit = _kitApi;
+    if (kit == null) return const [];
+    final uri = sectionFiles.uriOfSection(
+      target.documentLocator,
+      target.sectionId,
+    );
+    if (kit.fileSystem.pathOf(uri) == null) return const [];
+    final answer = await kit.editorPicker.choicesFor(ForgeContentItem(uri));
+    if (answer.isFallback) return const [];
+    final preferred = answer.defaultChoice?.id;
+    final ordered = [
+      for (final c in answer.choices)
+        if (c.id == preferred) c,
+      for (final c in answer.choices)
+        if (c.id != preferred) c,
+    ];
+    return [
+      for (final c in ordered)
+        WebworkFileEditor(
+          id: c.id,
+          label: c.label,
+          isDefault: c.id == preferred,
+          open: () => c.open(uri),
+        ),
+    ];
+  }
 
   @override
   void sectionCreated(

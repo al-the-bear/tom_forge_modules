@@ -129,6 +129,9 @@
       "addFileText": {
         "label": "Add file"
       },
+      "replaceFileText": {
+        "label": "Replace file"
+      },
       "editBoardText": {
         "label": "Edit board"
       },
