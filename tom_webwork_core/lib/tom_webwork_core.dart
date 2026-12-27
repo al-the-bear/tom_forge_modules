@@ -56,6 +56,7 @@ export 'src/model/change_event.dart';
 export 'src/model/mutation.dart';
 export 'src/model/new_section_content.dart';
 export 'src/model/dataset.dart';
+export 'src/model/device_item_index.dart';
 export 'src/model/document.dart';
 export 'src/model/item_operations.dart';
 export 'src/model/store_edit.dart';

@@ -123,6 +123,8 @@ export 'src/notifications/system_notifications.dart';
 export 'src/output/output_panel.dart';
 export 'src/output/session_log.dart';
 export 'src/area_documents/area_documents.dart';
+export 'src/areas/gathering.dart';
+export 'src/areas/location_walk.dart';
 export 'src/items/item_places.dart';
 export 'src/items/item_views.dart';
 export 'src/items/links_panel.dart';

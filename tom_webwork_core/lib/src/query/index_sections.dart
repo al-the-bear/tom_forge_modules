@@ -48,6 +48,10 @@ enum WebworkIndexSource {
 
   /// In the mail store.
   mail,
+
+  /// In the device index (D4 §2.1): an item of a document that is not open,
+  /// read in the background; read-only — opening it loads its document.
+  deviceIndex,
 }
 
 /// What an instance knows about the **sections** its entries belong to: the

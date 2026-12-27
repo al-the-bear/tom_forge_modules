@@ -832,6 +832,13 @@ class WebworkForgeModule extends ForgeModule implements WebworkForgeLocations {
         TomDirectoryBundleMedium(Directory(folder)),
       );
       unawaited(app.notifications.loadHistory());
+      // D4 §2.1: the device index of the areas that gather every document;
+      // an encrypted document's entries stay in memory.
+      unawaited(
+        app.gathering.bindFile(
+          WebworkDeviceIndexFile(TomDirectoryBundleMedium(Directory(folder))),
+        ),
+      );
     }
     if (systemNotifier case final notifier?) {
       unawaited(app.bindSystemNotifier(notifier));

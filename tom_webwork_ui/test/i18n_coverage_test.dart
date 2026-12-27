@@ -32,6 +32,8 @@ bool migrated(String file) =>
     file.startsWith('lib/src/problems/') ||
     file.startsWith('lib/src/items/') ||
     file == 'lib/src/area_documents/area_documents.dart' ||
+    file == 'lib/src/areas/gathering.dart' ||
+    file == 'lib/src/areas/location_walk.dart' ||
     file == 'lib/src/shell/create_dialog.dart' ||
     file == 'lib/src/shell/welcome_pane.dart' ||
     file == 'lib/src/lifecycle/recent_documents.dart' ||
@@ -47,7 +49,19 @@ bool migrated(String file) =>
 
 void main() {
   test('texts and code agree', () {
-    final report = checkWebworkTextCoverage('tom_webwork_ui');
+    final report = checkWebworkTextCoverage(
+      'tom_webwork_ui',
+      allowedLiterals: const [
+        AllowedLiteral(
+          file: 'lib/src/areas/gathering.dart',
+          text: 'webwork: update a todo file',
+          reason:
+              'the commit message of a todo file written back to its '
+              'repository, in the repository\'s history like the document '
+              'store\'s "webwork: save" messages',
+        ),
+      ],
+    );
     final findings = [
       for (final finding in report.findings)
         if (migrated(finding.file)) finding,

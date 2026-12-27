@@ -471,14 +471,18 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
       final items = <TomStoredItem>[];
       await for (final item in indexed.store.readAll()) {
         final stored = await indexed.store.read(item.id);
-        if (stored != null && _isTodo(stored)) items.add(stored);
+        if (stored != null && _isTodo(stored, indexed)) items.add(stored);
       }
       _stored[indexed] = items;
     }
     _changes.add(null);
   }
 
-  bool _isTodo(TomStoredItem stored) =>
+  /// Whether a further store's item is an entry: a todo — or anything the
+  /// device index holds, which kept only what this index would show of its
+  /// document (a list's items among them).
+  bool _isTodo(TomStoredItem stored, WebworkIndexedStore indexed) =>
+      indexed.origin == WebworkIndexSource.deviceIndex ||
       stored.item.hasStoredType(TomItemType.todo);
 
   void _followStores() {
@@ -493,12 +497,15 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
     WebworkIndexedStore indexed,
     TomItemChange change,
   ) async {
-    final items = _stored[indexed] ??= [];
-    final at = items.indexWhere((s) => s.item.id == change.id);
     final stored = change.kind == TomItemChangeKind.removed
         ? null
         : await indexed.store.read(change.id);
-    if (stored == null || !_isTodo(stored)) {
+    // The read may finish after [dispose]: a disposed index takes nothing.
+    if (_changes.isClosed) return;
+    // Looked up after the read: another change may have moved the list.
+    final items = _stored[indexed] ??= [];
+    final at = items.indexWhere((s) => s.item.id == change.id);
+    if (stored == null || !_isTodo(stored, indexed)) {
       if (at < 0) return;
       items.removeAt(at);
     } else if (at < 0) {
@@ -556,6 +563,12 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
       ),
       WebworkIndexSource.todoFile ||
       WebworkIndexSource.mail => _writeStore(entry, mutate, label),
+      // Read-only: the item is edited in its document, which opening it
+      // loads (D4 §2.1).
+      WebworkIndexSource.deviceIndex => throw StateError(
+        'Todo "$todoId" comes from the device index, which is read-only: '
+        'open its document to change it',
+      ),
     };
   }
 

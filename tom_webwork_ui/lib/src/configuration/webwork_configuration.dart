@@ -73,6 +73,7 @@ IconData? webworkConfigurationIcon(ForgeIconRef icon) {
     Icons.vpn_key_outlined,
     Icons.notifications_outlined,
     Icons.inventory_2_outlined,
+    Icons.manage_search,
   ]) {
     if (candidate.codePoint == icon.codePoint) return candidate;
   }
@@ -198,6 +199,22 @@ class WebworkConfiguration {
         },
         changes: groups.outcomes,
       ),
+      WebworkDeviceDocuments.areaGathering: WebworkSettingsGroupAdapter(
+        read: () => {
+          for (final area in webworkItemAreaIds)
+            area: app.gathering.modeOf(area).name,
+        },
+        write: (document) async {
+          final landed = await app.gathering.applyModes({
+            for (final area in webworkItemAreaIds)
+              area:
+                  WebworkGatheringMode.parse(document?[area]) ??
+                  WebworkGatheringMode.loaded,
+          });
+          groups.recordSaved(WebworkDeviceDocuments.areaGathering, landed);
+        },
+        changes: Listenable.merge([app.gathering, groups.outcomes]),
+      ),
       ...groups.deviceAdapters,
     },
   );
@@ -247,6 +264,13 @@ class WebworkConfiguration {
     )
     ..addStatus(
       groups.followedStatus(
+        'webwork.areaGathering.state',
+        Listenable.merge([app.gathering, groups.outcomes]),
+        _gatheringState,
+      ),
+    )
+    ..addStatus(
+      groups.followedStatus(
         'webwork.formula.state',
         groups.outcomes,
         _formulaState,
@@ -276,6 +300,59 @@ class WebworkConfiguration {
             level: ForgeStatusLevel.warning,
             text: textScope.text(
               'configuration.webworkAppearancePanel.unsavedMessage.text',
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// The device index's size and the documents it holds, the reading while
+  /// it runs, the locked documents it could not read; and a write that did
+  /// not land.
+  ForgeStatusInfo _gatheringState() {
+    final textScope = webworkConfigurationTextScope();
+    final gathering = app.gathering;
+    final documents = gathering.index.documents.length;
+    final locked = gathering.index.locked.length;
+    final unsaved = groups.isUnsaved(WebworkDeviceDocuments.areaGathering);
+    return ForgeStatusInfo(
+      level: unsaved ? ForgeStatusLevel.warning : ForgeStatusLevel.info,
+      items: [
+        ForgeStatusItem(
+          level: ForgeStatusLevel.info,
+          text: textScope.texts.count(
+            'gathering.indexSizeMessage',
+            documents,
+            params: {
+              'count': documents,
+              'size': textScope.text(
+                'gathering.kilobytesText.label',
+                params: {
+                  'count': (gathering.indexSize / 1024).toStringAsFixed(1),
+                },
+              ),
+            },
+          ),
+        ),
+        if (gathering.reading)
+          ForgeStatusItem(
+            level: ForgeStatusLevel.info,
+            text: textScope.text('gathering.readingText.label'),
+          ),
+        if (locked > 0)
+          ForgeStatusItem(
+            level: ForgeStatusLevel.info,
+            text: textScope.texts.count(
+              'gathering.lockedMessage',
+              locked,
+              params: {'count': locked},
+            ),
+          ),
+        if (unsaved)
+          ForgeStatusItem(
+            level: ForgeStatusLevel.warning,
+            text: textScope.text(
+              'configuration.webworkAreaGatheringPanel.unsavedMessage.text',
             ),
           ),
       ],

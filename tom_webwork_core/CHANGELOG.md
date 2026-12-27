@@ -2,6 +2,8 @@
 
 ## 0.1.0
 
+- `WebworkItemIndex` drops a further store's read that finishes after `dispose` instead of emitting on its closed stream, and places it by the list as it is after the read (webwork 07_woneb4).
+- The device index of the item areas (webwork 07_woneb4, D4 §2.1, DPAREAS-6): `WebworkDeviceItemRecords` (per document the headlines of the sections holding items and the items' base fields, never a password section's content; an encrypted document's entries kept in memory only), `WebworkDeviceIndexFile` (its file, `device-index.webwork.json`), `WebworkDeviceIndexItemStore` (read-only, origin `WebworkIndexSource.deviceIndex`; the item index refuses a write through it). The device key `areaGathering` (`WebworkGatheringMode`, `webworkItemAreaIds`, D3 §1.1).
 - The roaming `areaDocuments` settings group (webwork 07_woneb3, D4 §2.1): each shortcut area's document by locator (`WebworkAreaDocuments`, `WebworkAreaDocumentKind` with its well-known name and section type, `WebworkSettingsGroups.areaDocuments`); `webworkPlanContactsImport` / `WebworkContactsImport`, a `.vcf` imported into a contacts section as one undoable step.
 - `WebworkChild.slot`: a plain reference slot naming a section of the same document, the factory a consumer builds a slot with (seam S2; webwork 07_woneb2).
 - The device key `recentDocuments` (webwork 07_woneb2, D4 §2.1): the documents opened most recently on this device, newest first, at most `recentDocumentsLimit` (10).

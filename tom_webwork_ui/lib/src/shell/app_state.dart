@@ -88,6 +88,7 @@ import '../tabs/tab_editor.dart' show WebworkTabHistory;
 import '../tabs/tabs.dart';
 import '../area_documents/area_documents.dart'
     show WebworkAreaDocumentsController;
+import '../areas/gathering.dart' show WebworkAreaGathering;
 import '../items/item_views.dart' show WebworkAreaItemViews;
 import '../lifecycle/recent_documents.dart';
 
@@ -601,6 +602,18 @@ class WebworkAppState extends ChangeNotifier
   /// synced `areaDocuments` group into it and binds its persist.
   final WebworkAreaDocumentsController areaDocuments =
       WebworkAreaDocumentsController();
+
+  /// D4 §2.1: what the item areas gather — each area's mode (the device key
+  /// `areaGathering`, adopted and persisted by a root), the device index and
+  /// its background reading, the registered locations' todo files.
+  late final WebworkAreaGathering gathering = _makeGathering();
+  bool _gatheringMade = false;
+
+  WebworkAreaGathering _makeGathering() {
+    _gatheringMade = true;
+    return WebworkAreaGathering(this);
+  }
+
   Set<String> _seenOpen = const {};
 
   /// D4 §2.2: the Documents area's tabs — kit editors in [areaLayout]'s
@@ -667,7 +680,10 @@ class WebworkAppState extends ChangeNotifier
   /// Says that the host's registered locations changed — a D3 §6 forget —
   /// so the Explorer's LOCATIONS rows, which read them on every build, are
   /// drawn again at once rather than at the next unrelated change.
-  void locationsChanged() => notifyListeners();
+  void locationsChanged() {
+    notifyListeners();
+    if (_gatheringMade) gathering.locationsChanged();
+  }
 
   /// The open document that holds [sectionId], preferring [locator]: what a
   /// row of [locator]'s tree opens. A row may stand for a section held by
@@ -1833,6 +1849,7 @@ class WebworkAppState extends ChangeNotifier
     itemViews.dispose();
     recentDocuments.dispose();
     areaDocuments.dispose();
+    if (_gatheringMade) gathering.dispose();
     // A protected value must not outlive the window that copied it.
     unawaited(protectedClipboard.clearNow());
     referenced.removeListener(notifyListeners);

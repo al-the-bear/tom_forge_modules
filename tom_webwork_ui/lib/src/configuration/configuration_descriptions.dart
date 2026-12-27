@@ -44,12 +44,14 @@ abstract final class WebworkConfigurationIds {
   static const aiTrail = 'webwork.aiTrail';
   static const logs = 'webwork.logs';
   static const areaDocuments = 'webwork.areaDocuments';
+  static const areaGathering = 'webwork.areaGathering';
 }
 
 /// The device-binding documents: the device theme and the formula backend.
 abstract final class WebworkDeviceDocuments {
   static const appearance = 'appearance';
   static const formula = 'formula';
+  static const areaGathering = 'areaGathering';
 }
 
 ForgeSettingStorage _user(String group, List<String> path) =>
@@ -367,6 +369,126 @@ final webworkFormulaDescription = ForgeConfigurationDescription(
   ],
 );
 
+/// The device setting of what each item area gathers (D4 §2.1, the device
+/// key `areaGathering`): the loaded stores, or every document of the
+/// registered locations through the device index, whose size the state line
+/// shows.
+final webworkAreaGatheringDescription = ForgeConfigurationDescription(
+  id: WebworkConfigurationIds.areaGathering,
+  title: const ForgeText.id('configuration.webworkAreaGatheringPanel.title'),
+  sections: [
+    ForgeSettingsSection(
+      id: 'areaGathering',
+      title: const ForgeText.id(
+        'configuration.webworkAreaGatheringPanel.areaGatheringSection.title',
+      ),
+      icon: ForgeIconRef(Icons.manage_search.codePoint),
+      order: 107,
+      settings: [
+        ForgeStatusSetting(
+          id: 'state',
+          label: const ForgeText.id(
+            'configuration.webworkAreaGatheringPanel.stateField.label',
+          ),
+          status: 'webwork.areaGathering.state',
+        ),
+        ForgeChoiceSetting(
+          id: 'todos',
+          storage: _device(WebworkDeviceDocuments.areaGathering, ['todos']),
+          label: const ForgeText.id(
+            'configuration.webworkAreaGatheringPanel.todosSelect.label',
+          ),
+          defaultValue: WebworkGatheringMode.loaded.name,
+          choices: const [
+            ForgeSettingChoice(
+              'loaded',
+              ForgeText.id(
+                'configuration.webworkAreaGatheringPanel.loadedOption.label',
+              ),
+            ),
+            ForgeSettingChoice(
+              'everyDocument',
+              ForgeText.id(
+                'configuration.webworkAreaGatheringPanel.everyDocumentOption.label',
+              ),
+            ),
+          ],
+          display: ForgeChoiceDisplay.dropdown,
+        ),
+        ForgeChoiceSetting(
+          id: 'reminders',
+          storage: _device(WebworkDeviceDocuments.areaGathering, ['reminders']),
+          label: const ForgeText.id(
+            'configuration.webworkAreaGatheringPanel.remindersSelect.label',
+          ),
+          defaultValue: WebworkGatheringMode.loaded.name,
+          choices: const [
+            ForgeSettingChoice(
+              'loaded',
+              ForgeText.id(
+                'configuration.webworkAreaGatheringPanel.loadedOption.label',
+              ),
+            ),
+            ForgeSettingChoice(
+              'everyDocument',
+              ForgeText.id(
+                'configuration.webworkAreaGatheringPanel.everyDocumentOption.label',
+              ),
+            ),
+          ],
+          display: ForgeChoiceDisplay.dropdown,
+        ),
+        ForgeChoiceSetting(
+          id: 'calendar',
+          storage: _device(WebworkDeviceDocuments.areaGathering, ['calendar']),
+          label: const ForgeText.id(
+            'configuration.webworkAreaGatheringPanel.calendarSelect.label',
+          ),
+          defaultValue: WebworkGatheringMode.loaded.name,
+          choices: const [
+            ForgeSettingChoice(
+              'loaded',
+              ForgeText.id(
+                'configuration.webworkAreaGatheringPanel.loadedOption.label',
+              ),
+            ),
+            ForgeSettingChoice(
+              'everyDocument',
+              ForgeText.id(
+                'configuration.webworkAreaGatheringPanel.everyDocumentOption.label',
+              ),
+            ),
+          ],
+          display: ForgeChoiceDisplay.dropdown,
+        ),
+        ForgeChoiceSetting(
+          id: 'boards',
+          storage: _device(WebworkDeviceDocuments.areaGathering, ['boards']),
+          label: const ForgeText.id(
+            'configuration.webworkAreaGatheringPanel.boardsSelect.label',
+          ),
+          defaultValue: WebworkGatheringMode.loaded.name,
+          choices: const [
+            ForgeSettingChoice(
+              'loaded',
+              ForgeText.id(
+                'configuration.webworkAreaGatheringPanel.loadedOption.label',
+              ),
+            ),
+            ForgeSettingChoice(
+              'everyDocument',
+              ForgeText.id(
+                'configuration.webworkAreaGatheringPanel.everyDocumentOption.label',
+              ),
+            ),
+          ],
+          display: ForgeChoiceDisplay.dropdown,
+        ),
+      ],
+    ),
+  ],
+);
+
 /// The groups drawn by their own panels, by id.
 final List<ForgeConfigurationDescription> webworkPanelDescriptions = [
   _panel(
@@ -458,6 +580,7 @@ List<ForgeConfigurationDescription> get webworkConfigurationDescriptions => [
   webworkIdentityDescription,
   webworkAppearanceDescription,
   webworkFormulaDescription,
+  webworkAreaGatheringDescription,
   webworkSyncDescription,
   webworkAiDescription,
   webworkScriptingDescription,
@@ -486,6 +609,7 @@ const webworkSyncedConfigurationIds = [
 const webworkDeviceConfigurationIds = [
   WebworkConfigurationIds.appearance,
   WebworkConfigurationIds.formula,
+  WebworkConfigurationIds.areaGathering,
   WebworkConfigurationIds.cache,
   WebworkConfigurationIds.deviceLocations,
   WebworkConfigurationIds.layout,

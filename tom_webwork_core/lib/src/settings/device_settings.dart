@@ -129,6 +129,13 @@ extension WebworkDeviceKeys on TomDeviceSettings {
     aiTrailPanelKey,
   };
 
+  /// D4 §2.1, D3 §1.1: per item area, what it gathers — the loaded stores
+  /// (the default, absent) or every document of the registered locations
+  /// through the device index ([WebworkGatheringMode]); a map of area id to
+  /// mode name. Device-scoped: the index it reads is this device's.
+  @visibleForTesting
+  static const areaGatheringKey = 'areaGathering';
+
   /// D4 §2.1: the documents opened most recently on this device, newest
   /// first, as locators — the Documents area's empty state lists them.
   /// Device-scoped like the layout: a locator is a place on this machine.
@@ -330,6 +337,30 @@ extension WebworkDeviceKeys on TomDeviceSettings {
       ? null
       : locators.take(recentDocumentsLimit).toList();
 
+  /// Per item area, what it gathers; an area not named gathers the loaded
+  /// stores. A value naming no mode states nothing.
+  Map<String, WebworkGatheringMode> get areaGathering {
+    final value = this[areaGatheringKey];
+    if (value is! Map) return const {};
+    final out = <String, WebworkGatheringMode>{};
+    for (final MapEntry(:key, :value) in value.entries) {
+      final mode = WebworkGatheringMode.parse(value);
+      if (key is String && mode != null && mode != WebworkGatheringMode.loaded) {
+        out[key] = mode;
+      }
+    }
+    return out;
+  }
+
+  /// Writes only the areas that differ from the default; none: the key goes.
+  set areaGathering(Map<String, WebworkGatheringMode> modes) {
+    final written = {
+      for (final MapEntry(:key, :value) in modes.entries)
+        if (value != WebworkGatheringMode.loaded) key: value.name,
+    };
+    this[areaGatheringKey] = written.isEmpty ? null : written;
+  }
+
   /// D4 §3.2: the overlay cluster's corner, or null when this device states
   /// none and the default (lower right) applies. A value that names no corner
   /// states nothing.
@@ -475,3 +506,26 @@ class WebworkOutputBound {
   @override
   int get hashCode => Object.hash(lines, bytes);
 }
+
+/// What an item area gathers (D4 §2.1, DPAREAS-6).
+enum WebworkGatheringMode {
+  /// The loaded stores: the open documents, the registered locations' todo
+  /// files, the folders' sidecars.
+  loaded,
+
+  /// Every document of the registered locations, through the device index.
+  everyDocument;
+
+  /// The mode [value] names, or null.
+  static WebworkGatheringMode? parse(Object? value) {
+    for (final mode in values) {
+      if (mode.name == value) return mode;
+    }
+    return null;
+  }
+}
+
+/// The item areas whose gathering is a device setting, by the ids the area
+/// layout knows them by (D4 §2.1's table): Todos, Reminders, Calendar,
+/// Boards.
+const webworkItemAreaIds = ['todos', 'reminders', 'calendar', 'boards'];

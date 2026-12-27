@@ -53,6 +53,7 @@ class WebworkDesktopDeviceBinding {
   Future<void> bind(TomDeviceSettings? device) async {
     _bindTheme(device);
     _bindRecentDocuments(device);
+    _bindAreaGathering(device);
     _bindAiTrail(device);
     await _bindWorkspace(device);
     await _restoreLayout(device);
@@ -83,6 +84,17 @@ class WebworkDesktopDeviceBinding {
       ..persist = (locators) {
         device.recentDocuments = locators;
         return _save(device, 'Record the recent Webwork documents');
+      };
+  }
+
+  /// D4 §2.1: what each item area gathers (the device key `areaGathering`).
+  void _bindAreaGathering(TomDeviceSettings? device) {
+    if (device == null) return;
+    app.gathering
+      ..adoptModes(device.areaGathering)
+      ..persistModes = (modes) {
+        device.areaGathering = modes;
+        return _save(device, 'Record what the Webwork areas gather');
       };
   }
 

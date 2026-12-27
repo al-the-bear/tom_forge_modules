@@ -1007,6 +1007,37 @@ documents.
   `WebworkAreaDocumentNotice`): the area says so and offers Create it again
   and Choose another; a storage that cannot be asked is not called missing.
 
+## What the item areas gather (D4 §2.1)
+
+An item area (Todos, Reminders, Calendar, Boards) gathers its items through
+`webworkGather(app, areaId)` (`lib/src/areas/gathering.dart`), in one of two
+modes per area, the device key `areaGathering`:
+
+- **The loaded stores** (the default): the open documents with their folders'
+  sidecars (each document's item index) and the registered locations' todo
+  files (`TomTodoFileStore` over the storage holding each, written back with
+  a commit). The documents of the registered locations that are not open are
+  counted, the encrypted ones among them, and `WebworkGatheringNotice` says
+  so instead of leaving an empty list, with *Gather from every document*.
+- **Every document of the registered locations**: the device index
+  (`WebworkAreaGathering.index`, core's `WebworkDeviceItemRecords`) holds per
+  document the headlines of the sections holding items and the items' base
+  fields, never a password section's content. It is read in the background by
+  `WebworkAreaGathering.refresh` — the locations walked (`webworkWalkLocation`),
+  each document that is not open read through the store one at a time,
+  yielding between them, a KDBX document without its key recorded as locked
+  and read once unlocked — and refreshed when the locations change and when a
+  sync lands. It feeds the item index read-only
+  (`WebworkDeviceIndexItemStore`, origin `deviceIndex`); opening such an item
+  loads its document (`webworkOpenGatheredItem`). The index is kept in
+  `device-index.webwork.json` beside the device file; an encrypted document's
+  entries stay in memory and never reach the file.
+
+Configuration's device group *What the areas gather*
+(`WebworkConfigurationIds.areaGathering`) sets each area's mode; its state
+line shows the index's size and documents, the reading while it runs and the
+locked documents.
+
 ## The Configuration and Account areas (D4 §2.1, §5, W15)
 
 The settings are the left panels of the two pinned areas at the bottom of the

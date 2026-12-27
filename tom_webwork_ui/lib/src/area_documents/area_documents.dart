@@ -21,11 +21,11 @@ import 'package:tom_core_storage/settings.dart' show TomStorageLocation;
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
-import 'package:tom_storage_ui/tom_storage_ui.dart' show tomGitJoin;
 import 'package:tom_ui_support/tom_ui_support.dart' show tomShowNotice;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:uuid/uuid.dart';
 
+import '../areas/location_walk.dart';
 import '../content/attachment.dart' show webworkUiScope;
 import '../lifecycle/open_flow.dart';
 import '../notifications/notification_sources.dart' show webworkPlaceName;
@@ -138,14 +138,6 @@ Future<WebworkAreaDocumentState> webworkAreaDocumentState(
   } on Object {
     return WebworkAreaDocumentState.unreachable;
   }
-}
-
-/// [name] inside the folder [folder] names.
-String webworkLocatorWithin(String folder, String name) {
-  if (folder.startsWith(TomGitLocator.scheme)) return tomGitJoin(folder, name);
-  return folder.endsWith('/') || folder.endsWith(':')
-      ? '$folder$name'
-      : '$folder/$name';
 }
 
 /// The format a new area document is created in: KDBX where this build
@@ -296,48 +288,21 @@ class WebworkRepositoryScan {
   bool get isEmpty => candidates.isEmpty && vcards.isEmpty;
 }
 
-/// How deep a scan looks below the place: the place's own entries and two
-/// levels of folders.
-const _scanDepth = 3;
-
 /// Lists [folder] for the areas' well-known names in every container form
-/// and for `.vcf` files. A Webwork bundle, a dot folder and `.history/` are
-/// not looked into; a folder that cannot be listed is passed.
+/// and for `.vcf` files ([webworkWalkLocation]).
 Future<WebworkRepositoryScan> webworkListAreaDocuments(
   TomStorage storage,
   String folder,
 ) async {
+  final contents = await webworkWalkLocation(storage, folder);
   final candidates = <WebworkAreaDocumentKind, List<String>>{};
-  final vcards = <String>[];
-  Future<void> walk(String place, int depth) async {
-    final List<TomStorageEntry> entries;
-    try {
-      entries = await storage.list(place);
-    } on Object {
-      return;
-    }
-    for (final entry in entries) {
-      final locator = webworkLocatorWithin(place, entry.name);
-      final kind = _kindNamed(entry.name);
-      if (kind != null) {
-        (candidates[kind] ??= []).add(locator);
-        continue;
-      }
-      if (entry.isFile && entry.name.toLowerCase().endsWith('.vcf')) {
-        vcards.add(locator);
-        continue;
-      }
-      if (entry.isDirectory &&
-          depth + 1 < _scanDepth &&
-          !entry.name.startsWith('.') &&
-          !entry.name.toLowerCase().endsWith('.webwork')) {
-        await walk(locator, depth + 1);
-      }
+  for (final locator in contents.documents) {
+    final name = locator.substring(locator.lastIndexOf(RegExp('[/:]')) + 1);
+    if (_kindNamed(name) case final kind?) {
+      (candidates[kind] ??= []).add(locator);
     }
   }
-
-  await walk(folder, 0);
-  return WebworkRepositoryScan(candidates: candidates, vcards: vcards);
+  return WebworkRepositoryScan(candidates: candidates, vcards: contents.vcards);
 }
 
 WebworkAreaDocumentKind? _kindNamed(String name) {
