@@ -30,6 +30,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../../contacts/contacts_state.dart' show webworkContactOffers;
 import '../../content/attachment.dart' show webworkUiScope;
 import '../../items/item_views.dart';
 import '../../items/links_panel.dart';
@@ -1044,6 +1045,11 @@ class _WebworkTodoItemRowState extends State<WebworkTodoItemRow> {
           readOnly: false,
         ),
         typeContext: const TomItemTypeContext(),
+        // D41 §5: references relative to the todo file.
+        peopleOffers: webworkContactOffers(
+          _app,
+          itemLocator: _item.todoFile ?? '',
+        ),
       ),
     );
     if (edited == null) return;

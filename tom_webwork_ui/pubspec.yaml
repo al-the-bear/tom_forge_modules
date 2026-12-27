@@ -73,6 +73,13 @@ dependencies:
   # the type the section editor host answers them in.
   tom_todo_ui:
     path: ../../modules/tom_todo_ui
+  # The contact record and its codec, and the contact view, editor, list
+  # and .vcf import review the Contacts area and the contacts section show
+  # (D41 §7).
+  tom_contacts_model:
+    path: ../../modules/tom_contacts_model
+  tom_contacts_ui:
+    path: ../../modules/tom_contacts_ui
   # Copy with formatting, the protected-clipboard binding, printing.
   tom_host_ui:
     path: ../../modules/tom_host_ui

@@ -190,6 +190,8 @@ void main() {
       WebworkBodyKind.script,
       WebworkBodyKind.password,
       WebworkBodyKind.container,
+      // D41 §7 (07_woneb10).
+      WebworkBodyKind.contacts,
     };
     for (final kind in WebworkBodyKind.values) {
       if (kind == WebworkBodyKind.foreign) continue;

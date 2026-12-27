@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Contacts writes and references (webwork 07_woneb10, D41 §5, §7): `webworkPutContact` and `webworkRemoveContact` (one undoable write each, records that do not read kept as written), `webworkContactsOf` exported, `WebworkContactsImport.plan` (for the review), `webworkContactRef` and `webworkResolveContactRef` (`[<contacts document>]#<UID>`, the document relative to the item's and left out within one).
 - A smart list's evaluation in parts the areas share (webwork 07_woneb7, D1 §7.11): `webworkSmartListCondition` (its `match` lowered), `webworkSmartListFiltersAdmit` (its filters over an entry, its computed properties read from the index it is in) and `webworkSmartListSorted` (its `sort`); `webworkSmartListItems` is built from them.
 - `WebworkItemIndex` drops a further store's read that finishes after `dispose` instead of emitting on its closed stream, and places it by the list as it is after the read (webwork 07_woneb4).
 - The device index of the item areas (webwork 07_woneb4, D4 §2.1, DPAREAS-6): `WebworkDeviceItemRecords` (per document the headlines of the sections holding items and the items' base fields, never a password section's content; an encrypted document's entries kept in memory only), `WebworkDeviceIndexFile` (its file, `device-index.webwork.json`), `WebworkDeviceIndexItemStore` (read-only, origin `WebworkIndexSource.deviceIndex`; the item index refuses a write through it). The device key `areaGathering` (`WebworkGatheringMode`, `webworkItemAreaIds`, D3 §1.1).

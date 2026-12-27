@@ -91,6 +91,7 @@ import '../area_documents/area_documents.dart'
 import '../areas/gathering.dart'
     show WebworkAreaGathering, WebworkTodoFileStores;
 import '../areas/calendar/calendar_area.dart' show WebworkCalendarAreaState;
+import '../areas/contacts/contacts_area.dart' show WebworkContactsAreaState;
 import '../areas/journal/journal_area.dart' show WebworkJournalState;
 import '../areas/section_areas.dart' show WebworkSectionAreaState;
 import '../areas/reminders/reminders_area.dart'
@@ -634,6 +635,9 @@ class WebworkAppState extends ChangeNotifier
 
   /// D4 §2.1: the Calendar area's day, hidden calendars and search words.
   final WebworkCalendarAreaState calendarArea = WebworkCalendarAreaState();
+
+  /// D41 §7: the Contacts area's section and what it shows.
+  final WebworkContactsAreaState contactsArea = WebworkContactsAreaState();
 
   /// D4 §2.1: the Boards, Passwords and Scripting areas' choice and search.
   final WebworkSectionAreaState boardsArea = WebworkSectionAreaState();
@@ -1505,6 +1509,12 @@ class WebworkAppState extends ChangeNotifier
   };
 
   @override
+  WebworkFilePickActions? get filePick => switch (actions) {
+    final WebworkFilePickActions a => a,
+    _ => null,
+  };
+
+  @override
   void sectionCreated(
     BuildContext context,
     WebworkSection section, {
@@ -1916,6 +1926,7 @@ class WebworkAppState extends ChangeNotifier
     reminders.dispose();
     journal.dispose();
     calendarArea.dispose();
+    contactsArea.dispose();
     boardsArea.dispose();
     passwordsArea.dispose();
     scriptingArea.dispose();

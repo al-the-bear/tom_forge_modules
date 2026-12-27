@@ -329,15 +329,25 @@ Map<String, Object?> delta(String text) => {
     // fields are.
     embedMarker: 'its fields are shown in its own tab',
   ),
-  // The wave-1b bodies have no editor yet: each draws the fallback.
+  // The wave-1b bodies without an editor yet: each draws the fallback.
   WebworkBodyKind.md ||
   WebworkBodyKind.journal ||
   WebworkBodyKind.mindmap ||
-  WebworkBodyKind.smartlist ||
-  WebworkBodyKind.contacts => (
+  WebworkBodyKind.smartlist => (
     content: const {},
     tabMarker: 'No editor registered for "${type.name}" sections.',
     embedMarker: 'No editor registered for "${type.name}" sections.',
+  ),
+  // D41 §7 (07_woneb10): the list beside a contact in a tab, the contacts
+  // by name in an embed.
+  WebworkBodyKind.contacts => (
+    content: const {
+      'contacts': [
+        {'uid': 'urn:uuid:ada', 'fn': 'Ada Lovelace'},
+      ],
+    },
+    tabMarker: 'Ada Lovelace',
+    embedMarker: 'Ada Lovelace',
   ),
   // An opaque section (D6 §1) opens in the attachment view (D2 §2.5),
   // in a tab and in an embed alike.

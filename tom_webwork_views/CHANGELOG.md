@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Registers the contacts section's body (webwork 07_woneb10, D41 §7): `WebworkContactsSectionBody` from `tom_webwork_ui` under `application/vnd.tom.webwork.contacts+yaml`.
 - Registers the Calendar area's view (webwork 07_woneb9): `tom_calendar_ui`'s `TomCalendarBrowser` over the area's entries (`WebworkContentViewRegistry.calendarArea`).
 - The analyzer pin moves from 14.7.0 to 14.8.0, the version the summary bundler and the rest of the editor stack (`tom_specs_editor`, `tom_dart_analysis`) resolve, so the roots' script-editor bundles can be built again (webwork wwbundles1).
 - Takes `tom_todo_model ^8.0.0`, so the Webwork applications resolve on todo model 8 again (webwork todomodel8). No code named the retired `TomTodoScope.project`.

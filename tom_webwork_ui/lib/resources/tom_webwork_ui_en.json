@@ -285,6 +285,23 @@
           "text": "Links"
         }
       },
+      "contactsView": {
+        "title": "Contacts"
+      },
+      "contacts": {
+        "contactsTab": {
+          "text": "Contacts"
+        },
+        "groupsTab": {
+          "text": "Groups"
+        },
+        "searchTab": {
+          "text": "Search"
+        },
+        "linksTab": {
+          "text": "Links"
+        }
+      },
       "passwordsView": {
         "title": "Passwords"
       },
@@ -554,6 +571,21 @@
       },
       "runScriptSectionAction": {
         "label": "Run"
+      },
+      "importVcfAction": {
+        "label": "Import .vcf…"
+      },
+      "exportVcfAction": {
+        "label": "Export as .vcf…"
+      },
+      "linkToContactAction": {
+        "label": "Link to contact"
+      },
+      "addToContactsAction": {
+        "label": "Add to contacts"
+      },
+      "deleteContactAction": {
+        "label": "Delete contact"
       }
     },
     "tabs": {
@@ -1927,6 +1959,9 @@
         },
         "contactsText": {
           "label": "Contacts"
+        },
+        "unresolvedContactText": {
+          "label": "Not resolved: its contact is not in an open document"
         }
       }
     },
@@ -2377,6 +2412,77 @@
       },
       "runStartedText": {
         "label": "Started at ${time}"
+      }
+    },
+    "contacts": {
+      "chooseContactText": {
+        "label": "Choose a contact, or add one."
+      },
+      "searchField": {
+        "label": "Search names, organisation, email, phone, notes"
+      },
+      "backIconButton": {
+        "tooltip": "Back to the list"
+      },
+      "vcfFilesText": {
+        "label": "vCard files"
+      },
+      "pasteDialog": {
+        "title": "Import vCard text"
+      },
+      "pasteField": {
+        "label": "Paste the .vcf text"
+      },
+      "importButton": {
+        "label": "Import"
+      },
+      "cancelButton": {
+        "label": "Cancel"
+      },
+      "importedMessage": {
+        "text": "Contacts imported: ${added} added, ${updated} updated, ${problems} not readable."
+      },
+      "exportedMessage": {
+        "text": "Contacts exported to ${where}."
+      },
+      "copiedMessage": {
+        "text": "The contacts are on the clipboard as .vcf text."
+      },
+      "deleteDialog": {
+        "title": "Delete ${name}?"
+      },
+      "deleteDialogText": {
+        "label": "The contact is removed from this section; Undo brings it back."
+      },
+      "deleteButton": {
+        "label": "Delete"
+      },
+      "allGroupsText": {
+        "label": "All contacts"
+      },
+      "noGroupsText": {
+        "label": "No groups in this section."
+      },
+      "linksEmptyText": {
+        "label": "Choose a contact to see the items that name it."
+      },
+      "noLinksText": {
+        "label": "No item names this contact."
+      },
+      "personMentionText": {
+        "label": "people field"
+      },
+      "relatedMentionText": {
+        "label": "related"
+      },
+      "inTextMentionText": {
+        "label": "linked in its text"
+      },
+      "unlinkedMentionText": {
+        "label": "its address, not linked"
+      },
+      "noSectionText": {
+        "label": "No contacts section is open."
       }
     }
   }

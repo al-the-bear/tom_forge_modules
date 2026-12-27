@@ -16,6 +16,7 @@ library;
 import 'dart:async';
 
 import '../areas/calendar/calendar_area.dart';
+import '../areas/contacts/contacts_area.dart';
 import '../areas/journal/journal_area.dart';
 import '../areas/reminders/reminders_area.dart';
 import '../areas/section_areas.dart';
@@ -187,6 +188,8 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
       webworkCalendarArea(app),
       // D8 §7, §11.6: every board of the loaded stores.
       webworkBoardsArea(app),
+      // D41 §7: the contacts document and the other contacts sections.
+      webworkContactsArea(app),
       // D10: the KDBX documents' password entries, read-only.
       webworkPasswordsArea(app),
       // D32, D33: the script sections and the run history.

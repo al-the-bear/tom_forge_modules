@@ -39,6 +39,20 @@ class WebworkAttachmentFile {
   final Uint8List bytes;
 }
 
+/// What a host offers to read a file the user picks — a host capability,
+/// like [WebworkAttachmentActions]: the shell cannot reach the platform's
+/// file dialogs on its own. A `.vcf` import (D41 §4) takes the file through
+/// it; a host without it is offered pasted text instead.
+abstract interface class WebworkFilePickActions {
+  /// Asks the user for a file of [extensions] (without dot), described as
+  /// [label]; answers its name, type and bytes, or null when the user
+  /// cancelled.
+  Future<WebworkAttachmentFile?> pickFile({
+    required String label,
+    required List<String> extensions,
+  });
+}
+
 /// What a host does with an attachment (D2 §2.5) — a host capability, by
 /// `WebworkShellActions`' membership rule: the shell cannot reach the
 /// platform's handlers or a save location on its own. A host that cannot do

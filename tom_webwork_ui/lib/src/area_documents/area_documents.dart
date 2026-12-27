@@ -18,6 +18,8 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_core_storage/settings.dart' show TomStorageLocation;
+import 'package:tom_contacts_ui/tom_contacts_ui.dart'
+    show showTomVcfImportReview;
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
@@ -31,6 +33,7 @@ import '../lifecycle/open_flow.dart';
 import '../notifications/notification_sources.dart' show webworkPlaceName;
 import '../shell/app_state.dart';
 import '../shell/shell_actions.dart';
+import '../texts/package_scope.dart';
 
 const _uuid = Uuid();
 
@@ -395,6 +398,13 @@ Future<bool> webworkOfferContactsImport(
   final section = _contactsSectionOf(document);
   if (section == null) return false;
   final import = webworkPlanContactsImport(section, text);
+  // D41 §4: the review (new, updated, unchanged, not readable) first.
+  if (!context.mounted) return false;
+  final apply = await webworkInPackageScope(
+    'tom_contacts_ui',
+    () => showTomVcfImportReview(context, plan: import.plan),
+  );
+  if (!apply) return false;
   import.apply();
   if (context.mounted) {
     tomShowNotice(

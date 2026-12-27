@@ -17,6 +17,7 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:tom_todo_ui/tom_todo_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../contacts/contacts_state.dart' show webworkContactOffers;
 import '../content/attachment.dart' show webworkUiScope;
 import '../shell/app_state.dart';
 
@@ -217,6 +218,8 @@ Future<bool> webworkShowAllFields(
     home: view.home,
     typeContext: view.typeContext,
     concealValues: view.concealValues,
+    // D41 §5: the contacts the item's people fields are offered.
+    peopleOffers: webworkContactOffers(app, itemLocator: ref.locator),
   );
   if (edited == null) return false;
   final document = app.workspace.documents[ref.locator];

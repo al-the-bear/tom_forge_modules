@@ -1,7 +1,7 @@
 // `flutter test` runs `testExecutable` before every suite of this package.
 //
-// The board (tom_board_ui), the calendar (tom_calendar_ui), the checklist
-// (tom_todo_ui), the editor (tom_rich_text_editor) and the grid (tom_sheet_ui),
+// The board (tom_board_ui), the calendar (tom_calendar_ui), the contacts
+// (tom_contacts_ui), the checklist (tom_todo_ui), the editor (tom_rich_text_editor) and the grid (tom_sheet_ui),
 // with the Webwork bindings that carry texts of their own, read their texts
 // by id under the scope they are constructed in, their package names, where
 // the roots mount them. Their texts are installed before each test, as an
@@ -17,6 +17,8 @@ import 'package:tom_test_support/licence_audit.dart' show tomResolvedPackages;
 const _modules = [
   'tom_board_ui',
   'tom_calendar_ui',
+  // The contacts section's list, view and editor (D41 §7).
+  'tom_contacts_ui',
   'tom_todo_ui',
   'tom_rich_text_editor',
   'tom_webwork_documents',

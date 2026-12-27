@@ -46,6 +46,9 @@ import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 ///   anchored D11 todos alike;
 /// * `script` → [WebworkScriptSectionBody], the D33 §3.7 editor, which comes
 ///   from the shell rather than a content package because C9 has none;
+/// * `contacts` → [WebworkContactsSectionBody], the D41 §7 list and contact
+///   over `tom_contacts_ui`, also from the shell: contacts have no content
+///   package either;
 /// * `password` → [WebworkPasswordSectionBody], the D10 body — read-only in
 ///   wave 1 — over the shell's protected clipboard, so a copy of a
 ///   field clears itself and the status line counts it down (D3 §6). It is
@@ -212,6 +215,16 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
       WebworkBodyKind.script.bodyType,
       (context, data) =>
           WebworkScriptSectionBody(key: ValueKey(data.section.id), data: data),
+    )
+    // D41 §7: the contacts section — tom_contacts_ui's list beside a contact,
+    // its view or its editor. From `tom_webwork_ui`, which may compose the
+    // shared modules: contacts have no Webwork content-type package.
+    ..register(
+      WebworkBodyKind.contacts.bodyType,
+      (context, data) => WebworkContactsSectionBody(
+        key: ValueKey(data.section.id),
+        data: data,
+      ),
     )
     // C8. The D10 body, read-only in wave 1. The shell's protected clipboard
     // is what every copy goes through — handed in here rather than looked up

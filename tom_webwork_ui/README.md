@@ -1088,6 +1088,44 @@ write half is `wtwoprp32`), and the search reads headlines only. Scripting
 adds the run history and carries the bottom panel's Scripts and Output
 tabs.
 
+## The Contacts area and the contacts section (D41 §4, §5, §7)
+
+**Contacts** (`webworkContactsArea`) is a shortcut to the contacts document
+(an area document, 07_woneb3; its first-use and missing notices are the
+area documents' gate) and lists the contacts sections of the other open
+documents after it (`webworkContactsSources`). Its left tabs: *Contacts*
+(each section under its heading with its contacts; a contact of another
+document offers *Add to contacts*, `webworkAddToContacts`), *Groups* (the
+`CATEGORIES` values of the section shown with their counts), *Search* (names,
+organisation, email, phone and notes of every section) and *Links* (the
+items that name the contact shown — a people field, a `related` entry, a
+link in their text — and those holding one of its addresses without a
+reference, with *Link to contact*: `webworkContactMentions`,
+`webworkLinkToContact`). The middle panel draws the section shown with its
+frame (`WebworkHostedSection`), driven by the area's selection
+(`WebworkAppState.contactsArea`, `WebworkContactsSelectionScope`).
+
+The **contacts section's body** (`WebworkContactsSectionBody`, registered
+by `tom_webwork_views`) is `tom_contacts_ui`'s contact list beside a contact,
+its view or its editor; narrow, one at a time with Back. A save, a delete
+(after asking) and an import are each one undoable write (core's
+`webworkPutContact`, `webworkRemoveContact`, `WebworkContactsImport.apply`),
+records that do not read kept. Import reads a `.vcf` the host lets the user
+pick (`WebworkFilePickActions`, `WebworkSectionEditorHost.filePick`; pasted
+text where there is none) and shows the review first; export writes a
+contact, the list shown or a group through the host's Save as (the clipboard
+where there is none). Read-only, nothing is edited. The actions are also the
+frame's commands: `actions.importVcfAction`, `exportVcfAction`,
+`deleteContactAction` (destructive), with `linkToContactAction` and
+`addToContactsAction` in the left tabs.
+
+**References** (D41 §5): an item's people fields offer the open contacts in
+*All fields* (`webworkContactOffers`, the reference `[<contacts
+document>]#<UID>` relative to the item's document or todo file); an item's
+Links tab resolves its contacts (`webworkResolveContact`) and opens them in
+the Contacts area (`webworkShowContact`), an unresolved one marked as such.
+The repository scan's `.vcf` offer shows the same review before it imports.
+
 ## What the item areas gather (D4 §2.1)
 
 An item area (Todos, Reminders, Calendar, Boards) gathers its items through

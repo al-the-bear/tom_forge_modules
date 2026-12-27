@@ -126,14 +126,22 @@ final DateTime noon = () {
     // The D10 projection (woneqr49): the headline, and where the fields are.
     marker: 'its fields are shown in its own tab',
   ),
-  // The wave-1b bodies have no editor yet: each embeds as the fallback.
+  // The wave-1b bodies without an editor yet: each embeds as the fallback.
   WebworkBodyKind.md ||
   WebworkBodyKind.journal ||
   WebworkBodyKind.mindmap ||
-  WebworkBodyKind.smartlist ||
-  WebworkBodyKind.contacts => (
+  WebworkBodyKind.smartlist => (
     content: const {},
     marker: 'No editor registered for "${type.name}" sections.',
+  ),
+  // D41 §7 (07_woneb10): the contacts by name.
+  WebworkBodyKind.contacts => (
+    content: const {
+      'contacts': [
+        {'uid': 'urn:uuid:ada', 'fn': 'Ada Lovelace'},
+      ],
+    },
+    marker: 'Ada Lovelace',
   ),
   // An opaque section (D6 §1) embeds as the attachment view (D2 §2.5).
   WebworkBodyKind.foreign => (

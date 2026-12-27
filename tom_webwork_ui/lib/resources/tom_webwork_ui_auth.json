@@ -151,6 +151,13 @@
         "boardsTab": {},
         "linksTab": {}
       },
+      "contactsView": {},
+      "contacts": {
+        "contactsTab": {},
+        "groupsTab": {},
+        "searchTab": {},
+        "linksTab": {}
+      },
       "passwordsView": {},
       "passwords": {
         "entriesTab": {}
@@ -402,7 +409,33 @@
       "openLogFileAction": {},
       "cancelScriptRunAction": {},
       "showScriptResultAction": {},
-      "runScriptSectionAction": {}
+      "runScriptSectionAction": {},
+      "importVcfAction": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "exportVcfAction": {
+        "tags": [
+          "export"
+        ]
+      },
+      "linkToContactAction": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "addToContactsAction": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "deleteContactAction": {
+        "tags": [
+          "edit",
+          "destructive"
+        ]
+      }
     },
     "tabs": {
       "locateButton": {},
@@ -786,6 +819,29 @@
     },
     "sectionAreas": {
       "searchField": {}
+    },
+    "contacts": {
+      "searchField": {},
+      "backIconButton": {},
+      "pasteDialog": {},
+      "pasteField": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "importButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "cancelButton": {},
+      "deleteDialog": {},
+      "deleteButton": {
+        "tags": [
+          "edit",
+          "destructive"
+        ]
+      }
     }
   }
 }

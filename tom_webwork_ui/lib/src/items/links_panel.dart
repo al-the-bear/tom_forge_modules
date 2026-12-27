@@ -14,6 +14,8 @@ import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
 
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
+import '../areas/contacts/contacts_area.dart' show webworkShowContact;
+import '../contacts/contacts_state.dart' show webworkResolveContact;
 import '../content/attachment.dart' show webworkUiScope;
 import '../shell/app_state.dart';
 import '../shell/status_line.dart' show webworkDocumentDisplayName;
@@ -167,9 +169,25 @@ class _PlaceTile extends StatelessWidget {
     final textScope = ForgeTextScope(webworkUiScope());
     final target = place.target;
     final where = place.where;
+    if (place.kind == WebworkItemPlaceKind.contact && where != null) {
+      // D41 §5: a contact opens in the Contacts area; one that does not
+      // resolve shows the stored name or address, marked as not resolved.
+      final found = webworkResolveContact(app, where, itemLocator: ref.locator);
+      return ListTile(
+        key: ValueKey('links-place-${place.kind.name}-${place.label}'),
+        dense: true,
+        title: Text(found?.contact.displayName ?? place.label),
+        subtitle: found == null
+            ? Text(textScope.text('items.links.unresolvedContactText.label'))
+            : null,
+        onTap: found == null
+            ? null
+            : () => webworkShowContact(app, where, itemLocator: ref.locator),
+      );
+    }
     final subtitle = place.missing
         ? textScope.text('items.links.missingText.label')
-        : place.kind == WebworkItemPlaceKind.contact || where == null
+        : where == null
         ? null
         : webworkDocumentDisplayName(where);
     return ListTile(

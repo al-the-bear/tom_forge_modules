@@ -221,6 +221,11 @@ abstract interface class WebworkSectionEditorHost implements Listenable {
   /// do neither, and the attachment view then offers no action.
   WebworkAttachmentActions? get attachmentActions;
 
+  /// What reads a file the user picks (a `.vcf` import, D41 §4); null where
+  /// the application has no file dialog, and an import then takes pasted
+  /// text.
+  WebworkFilePickActions? get filePick;
+
   /// What receives files dragged in from the operating system (D2 §2.5);
   /// null where the application has no drop target, and a tab then takes no
   /// drop.

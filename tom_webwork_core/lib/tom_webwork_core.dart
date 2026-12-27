@@ -49,7 +49,14 @@ export 'src/model/asset.dart';
 export 'src/model/appointment.dart';
 export 'src/model/board.dart';
 export 'src/model/contacts.dart'
-    show WebworkContactsImport, webworkPlanContactsImport;
+    show
+        WebworkContactsImport,
+        webworkContactRef,
+        webworkContactsOf,
+        webworkPlanContactsImport,
+        webworkPutContact,
+        webworkRemoveContact,
+        webworkResolveContactRef;
 export 'src/model/board_projection.dart';
 export 'src/model/boards_overview.dart';
 export 'src/model/change_event.dart';

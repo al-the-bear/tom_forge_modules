@@ -133,6 +133,8 @@ class _Host extends ChangeNotifier implements WebworkSectionEditorHost {
   @override
   WebworkAttachmentActions? get attachmentActions => null;
   @override
+  WebworkFilePickActions? get filePick => null;
+  @override
   WebworkFileDropSource? get fileDrop => null;
 
   @override

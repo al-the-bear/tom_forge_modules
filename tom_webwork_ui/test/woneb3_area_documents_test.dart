@@ -526,6 +526,11 @@ void main() {
       find.byKey(WebworkAreaDocumentKeys.createAtDefault),
       until: () => h.app.workspace.documents.containsKey(locator),
     );
+    // D41 §4: the review comes first, and Import applies it.
+    await _settleReal(tester);
+    expect(find.text('2 new contacts'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tom-vcf-import-apply')));
+    await _settleReal(tester);
     await tester.runAsync(() => scanning);
     await tester.pumpAndSettle();
     final document = h.app.workspace.documents[locator]!;
