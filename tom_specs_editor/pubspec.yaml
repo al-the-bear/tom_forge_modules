@@ -82,20 +82,11 @@ dependencies:
   tom_specs_document_editor:
     path: ../tom_specs_document_editor
 
-  # NOT YET A DEPENDENCY, AND NOTHING PREVENTS IT
-  # (`tom_specs_editor_specification.md` §13 k). Live Flutter-layout rendering
-  # wants `tom_d4rt_flutter` (`SourceFlutterD4rt().build<Widget>(source,
-  # context)`). The layout seam (`_LayoutField`) still renders a read-only
-  # source preview, but only because the render is unwritten — **not** because
-  # the dependency is un-takeable: `tom_d4rt_flutter` (tom_d4rt ^1.230),
-  # `tom_d4rt` and `tom_dart_analysis` are all on the analyzer-14 line.
-  #
-  # What remains, if you are here to do it: add `tom_d4rt_flutter`, fill the
-  # single marked drop-in point in `_LayoutField` (now in the document editor
-  # package: `../tom_specs_document_editor/lib/src/document/
-  # spec_document_tree.dart`, which takes the dependency), and check the render is
-  # sandboxed to the same degree as the editor's other d4rt use. Tracked as
-  # `OE-3a` in `tom_specs_editor_specification.md` §22.
+  # The live render of Flutter-layout content (`tom_specs_editor_specification.md`
+  # §13 k) is tom_specs_document_editor's `SpecLayoutPreview`, which depends on
+  # `tom_d4rt_flutter` (FlutterD4rt, material_ui bridges). Release builds of
+  # this app therefore pass `--no-tree-shake-icons`: a layout makes IconData at
+  # run time.
 
   # Non-UI agent layer: provider/model API, models, placeholder engine.
   tom_core_agentic: ^5.0.0

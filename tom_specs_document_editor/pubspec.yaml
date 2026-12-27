@@ -17,6 +17,12 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.14.0
+  # The live render of Flutter-layout content (`tom_specs_editor_specification.md`
+  # §13 k, OE-3a): FlutterD4rt interprets the layout source; its Material and
+  # Cupertino bridges are material_ui's, so the render's host is material_ui
+  # too. An application that embeds it builds releases with
+  # `--no-tree-shake-icons` (a layout makes IconData at run time).
+  tom_d4rt_flutter: ^3.0.0
 
   # The TomSpecs Specification Object Model runtime: the path-keyed document,
   # the model ("reflection") classes, the validator, the query engine.

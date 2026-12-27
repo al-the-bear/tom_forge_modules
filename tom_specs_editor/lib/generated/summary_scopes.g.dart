@@ -20,7 +20,7 @@ abstract final class SummaryScopes {
         name: d4rtFlutter,
         sdkSummaryAsset: 'assets/summaries/sdk_summary.sum',
         packageSummaryAsset: 'assets/summaries/d4rt-flutter/packages.sum',
-        implicitImports: ['package:flutter/material.dart'],
+        implicitImports: ['package:material_ui/material_ui.dart'],
       ),
     );
   }

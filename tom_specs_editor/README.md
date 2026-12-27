@@ -84,8 +84,12 @@ so nothing in the released chain may depend on it.
 flutter pub get
 flutter analyze
 flutter test
-flutter build linux   # or: windows | macos
+flutter build linux --no-tree-shake-icons   # or: windows | macos
 ```
+
+`--no-tree-shake-icons`: the live preview of Flutter-layout content
+(`SpecLayoutPreview`) interprets layouts with tom_d4rt_flutter, which makes
+`IconData` at run time, so the icon fonts must stay whole.
 
 The suite also runs as the `editor` step of the SOM conformance driver
 ([`tom_som_conformance/tool/run_all_suites.sh`](../../ai_build/tom_som_conformance/tool/run_all_suites.sh)),

@@ -34,10 +34,12 @@ dart-editor-bundler:
       sdk-only: true
       implicit-imports: [dart:async, dart:collection, dart:math]
 
-    # Live Flutter-layout snippets (`@ContentType('code-d4rt-flutter')`) rendered
-    # via SourceFlutterD4rt: the closure of `tom_d4rt_flutter` (which pulls in
-    # Flutter + the d4rt-flutter runtime). `package:flutter/material.dart` is the
-    # default surface authors write against.
+    # Flutter-layout snippets (`@ContentType('code-d4rt-flutter')`), the source
+    # FlutterD4rt interprets: the closure of `tom_d4rt_flutter` (which pulls in
+    # Flutter + the d4rt-flutter runtime). `package:material_ui/material_ui.dart`
+    # is the default surface authors write against: tom_d4rt_flutter's Material
+    # bridges are material_ui's (the old `package:flutter/material.dart` still
+    # resolves there, with a warning).
     #
     # `tom_flutter_ui` joins the same scope rather than getting one of its own
     # (OE-25): its widgets are what the CodeSpecs phase's Flutter code fields
@@ -51,17 +53,14 @@ dart-editor-bundler:
     # scope's packages to the pubspec would grow the app's resolution for zero
     # call sites, so the separation holds on its own merits.
     #
-    # It therefore says nothing about whether `tom_d4rt_flutter` is *takeable*
-    # as a dependency — it is (OE-3a; `tom_d4rt_flutter`, `tom_d4rt` and
-    # `tom_dart_editor` are all on the analyzer-14 line). If the live layout
-    # render is implemented, the package
-    # becomes a real dependency *and* stays a scope package here. The two roles
-    # are independent.
+    # The live layout render (`SpecLayoutPreview` in tom_specs_document_editor)
+    # takes `tom_d4rt_flutter` as a real dependency as well; the two roles are
+    # independent.
     - name: d4rt-flutter
       packages:
         - ../../d4rt/tom_d4rt_flutter
         - ../../core/tom_flutter_ui
-      implicit-imports: [package:flutter/material.dart]
+      implicit-imports: [package:material_ui/material_ui.dart]
 
 # `tom-resources` assembles the application's text resources
 # (assets/resources/tom_specs_editor_en.json) and its authorization file

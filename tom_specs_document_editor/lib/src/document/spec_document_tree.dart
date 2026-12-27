@@ -27,6 +27,7 @@ import 'spec_diagnostics.dart';
 import 'spec_markdown.dart';
 import 'spec_notation_view.dart';
 import 'spec_document_collapse.dart';
+import 'spec_layout_preview.dart';
 import '../review/spec_editor_session.dart';
 import '../review/spec_markdown_window.dart';
 import '../review/spec_reading_view.dart';
@@ -2039,7 +2040,7 @@ bool isDartCodeContentType(String? contentType) =>
 
 /// Whether a `@ContentType` value denotes a live Flutter layout — content that
 /// is d4rt-flutter source meant to be *rendered* (not edited as text) via
-/// `SourceFlutterD4rt().build<Widget>(source, context)`
+/// `FlutterD4rt().build<Widget>(source, context)` ([SpecLayoutPreview])
 /// (`tom_specs_editor_specification.md` §13 k). No such content type exists in
 /// the model yet; this predicate fixes the convention so the routing and a
 /// future model-side layout section line up. Public for unit testing the
@@ -2150,20 +2151,10 @@ class SpecDocumentFieldHistory implements DartCodeHistoryHost {
   Listenable get changed => controller;
 }
 
-/// A Flutter-layout content field (`tom_specs_editor_specification.md` §13 k).
-/// The `tom_specs_editor_specification.md` §13 target is a *live* preview rendered by
-/// `SourceFlutterD4rt().build<Widget>(source, context)` from
-/// `tom_d4rt_flutter`. This seam renders the layout source read-only beneath a
-/// note instead, because the live render is **unwritten** — not because it is
-/// blocked. `tom_d4rt_flutter` is takeable today: it, `tom_d4rt` and
-/// `tom_dart_editor` are all on the analyzer-14 line, so no version split
-/// rules the dependency out.
-///
-/// What the live render needs: the dependency added, the single drop-in point
-/// marked below filled, and a check that the render is sandboxed to the same
-/// degree as the editor's other d4rt use — it evaluates document content, which
-/// is untrusted in exactly the way script content is. Tracked as `OE-3a`
-/// (`tom_specs_editor_specification.md` §22).
+/// A Flutter-layout content field (`tom_specs_editor_specification.md` §13 k):
+/// the layout rendered live by `FlutterD4rt` under a material_ui host, with
+/// its source read-only below ([SpecLayoutPreview], which says how it is
+/// sandboxed and how a failing layout is shown).
 class _LayoutField extends StatelessWidget {
   const _LayoutField({
     super.key,
@@ -2177,63 +2168,15 @@ class _LayoutField extends StatelessWidget {
 
   final String value;
 
-  /// Kept so the field signature matches the other content fields and the live
-  /// drop-in (an editable source + preview split) stays trivial. The read-only
-  /// preview does not yet emit edits.
+  /// Kept so the field signature matches the other content fields: the
+  /// preview is read-only and emits no edits (a layout's source is edited
+  /// where the document is edited as text).
   // ignore: unused_field
   final ValueChanged<String> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    // ── `tom_specs_editor_specification.md` §13 k drop-in point ──────────────
-    // Add `tom_d4rt_flutter` to the pubspec (nothing blocks it — OE-3a) and
-    // replace the read-only preview below with a guarded live render:
-    //   try {
-    //     return SourceFlutterD4rt().build<Widget>(value, context);
-    //   } catch (_) { /* fall through to the source preview */ }
-    // The catch is not optional: `value` is document content, so a malformed
-    // layout must degrade to the source preview rather than take down the
-    // field.
-    // ──────────────────────────────────────────────────────────────────────
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: theme.dividerColor),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.dashboard_customize_outlined,
-                size: 14,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  texts.text('tree.layoutPreviewMessage.text'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          SelectableText(
-            value.isEmpty ? texts.text('tree.emptyValueText.label') : value,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      SpecLayoutPreview(texts: texts, source: value);
 }
 
 /// A plain value field — content without a code scope, a form field — on the

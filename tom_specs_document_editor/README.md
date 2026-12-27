@@ -78,6 +78,19 @@ final page = await SpecDocumentSearch(controller).search(
 - **Code fields** (`@ContentType('code*')`) use `tom_dart_editor` with
   summary-backed analysis once the host has registered its summary scopes
   (`tom_dart_analysis`), else a plain text field.
+- **Flutter-layout fields** (`@ContentType('layout' | 'flutter' |
+  'flutter-layout' | 'd4rt-flutter')`) are rendered live by
+  `SpecLayoutPreview`. Its source is interpreted by `FlutterD4rt`
+  (`tom_d4rt_flutter` 3), with the source read-only below:
+  - the host is material_ui, as the interpreter's bridges are;
+  - the interpreter has no permission, so a layout that reaches for `dart:io`
+    is refused and the refusal is shown;
+  - a layout that fails shows why;
+  - on the web only the source is shown, because the bridges do not compile
+    with dart2js.
+
+  An application embedding the package builds releases with
+  `--no-tree-shake-icons`.
 - **Rich Markdown** in labels and values (tables, math, mermaid, images) is
   rendered by the MD Browser component (`tom_md_browser_editor`), constructed
   under the scope `tom_md_browser_editor`; a host mounts that package's texts

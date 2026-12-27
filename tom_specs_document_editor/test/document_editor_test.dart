@@ -300,10 +300,9 @@ void main() {
 
   group('layout content routing (tom_specs_editor_specification.md §13 k / '
       'OE-3)', () {
-    // The live d4rt-flutter render is deferred for want of the work, not for
-    // want of a takeable dependency (OE-3a). Routing is pinned here regardless,
-    // because it is what the render will be reached through: the seam has to
-    // receive exactly the layout flavours before it is worth filling.
+    // The routing the live d4rt-flutter render is reached through: exactly the
+    // layout flavours reach `SpecLayoutPreview` (test/layout_preview_test.dart
+    // covers the render itself).
     test('isFlutterLayoutContentType matches layout flavours only', () {
       expect(isFlutterLayoutContentType('layout'), isTrue);
       expect(isFlutterLayoutContentType('flutter'), isTrue);
