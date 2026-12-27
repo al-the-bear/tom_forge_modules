@@ -47,22 +47,54 @@ List<TomIndexEntry<TomItem>> webworkSmartListItems(
       : const <String, Object?>{};
   final selected = [
     for (final entry in index.query(condition))
-      if (_passes(index, entry, filters)) entry,
+      if (webworkSmartListFiltersAdmit(
+        filters,
+        entry,
+        (key) => index.valueOf(entry, key),
+      ))
+        entry,
   ];
-  final sort = body['sort'];
-  if (sort is! String) return selected;
+  return webworkSmartListSorted(selected, body['sort']);
+}
+
+/// The smart list's condition, lowered for [today]: the `match` of a
+/// smart list's [body] (D1 §7.11). A body without one, or a malformed
+/// condition, is a [FormatException].
+TomPropertyQuery webworkSmartListCondition(
+  Map<String, Object?> body, {
+  required DateTime today,
+}) {
+  final rawMatch = body['match'];
+  if (rawMatch is! Map) {
+    throw const FormatException('A smart list needs a "match" condition');
+  }
+  final day = DateTime.utc(today.year, today.month, today.day);
+  return webworkMatchGrammar.parse(rawMatch).lower(today: day);
+}
+
+/// [entries] in the order of the D8 §5.3 sort key [sort] (a smart list's
+/// `sort`); as they are without one.
+List<TomIndexEntry<TomItem>> webworkSmartListSorted(
+  List<TomIndexEntry<TomItem>> entries,
+  Object? sort,
+) {
+  if (sort is! String) return entries;
   return WebworkBoardSortKeys.parse(sort)
       .sorter<TomIndexEntry<TomItem>>(
         value: (entry) => _sortValue(entry.payload, sort),
         tieBreak: (entry) => [entry.ownerId, entry.id],
       )
-      .sorted(selected);
+      .sorted(entries);
 }
 
-bool _passes(
-  WebworkItemIndex index,
-  TomIndexEntry<TomItem> entry,
+/// Whether a smart list's [filters] (D1 §7.11) let [entry] through, its
+/// computed properties (`type`, `category`) read with [valueOf] from the
+/// index it is in — the one evaluation of the filters, for a smart list
+/// section and for the areas' built-in lists alike.
+bool webworkSmartListFiltersAdmit(
   Map<dynamic, dynamic> filters,
+  TomIndexEntry<TomItem> entry,
+  Object? Function(String key) valueOf,
 ) {
   final item = entry.payload;
   List<String> listOf(String key) => [
@@ -73,7 +105,7 @@ bool _passes(
     return wanted.isEmpty || values.any(wanted.contains);
   }
 
-  final types = (index.valueOf(entry, WebworkMatchKey.type) as List?) ?? [];
+  final types = (valueOf(WebworkMatchKey.type) as List?) ?? [];
   if (!anyOf('types', types.map((t) => '$t'))) return false;
   final lists = listOf(
     'lists',
@@ -91,8 +123,7 @@ bool _passes(
   }
   final categories = listOf('categories');
   if (categories.isNotEmpty) {
-    final has =
-        (index.valueOf(entry, WebworkMatchKey.category) as Iterable?) ?? [];
+    final has = (valueOf(WebworkMatchKey.category) as Iterable?) ?? [];
     final hit = has.any(
       (c) => categories.any((f) => c == f || '$c'.startsWith('$f/')),
     );

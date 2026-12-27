@@ -158,7 +158,10 @@ folder's collaboration todos through `WebworkSidecarItemStore` and the todos
 of further `TomItemStore`s (`WebworkIndexedStore`: a todo file, the mail
 store), and answers `type` as the item types in context; the boards' item
 cards and smart lists (`webworkSmartListItems`, also the smart list's print
-projection) are evaluated over it. `WebworkEventIndex` aggregates §5.3 calendar bodies and §6.1
+projection) are evaluated over it. A smart list's filters have one
+evaluation, `webworkSmartListFiltersAdmit`, which the Reminders and Todos
+areas also run over the items they gather, with `webworkSmartListCondition`
+and `webworkSmartListSorted`. `WebworkEventIndex` aggregates §5.3 calendar bodies and §6.1
 sidecar appointments and expands recurrences live (§4.2). The consumers that
 settle the question have no widget tree: the D9 §6.2 iCalendar export is driven
 from `tom_webwork_ui`, which may not name a content-type package, and the

@@ -240,6 +240,20 @@
         "linksTab": {
           "text": "Links"
         }
+      },
+      "remindersView": {
+        "title": "Reminders"
+      },
+      "reminders": {
+        "listsTab": {
+          "text": "Lists"
+        },
+        "searchTab": {
+          "text": "Search"
+        },
+        "linksTab": {
+          "text": "Links"
+        }
       }
     },
     "actions": {
@@ -2150,6 +2164,80 @@
       },
       "editTodoText": {
         "label": "Edit the todo"
+      },
+      "smartListsHeadingText": {
+        "label": "Smart lists"
+      }
+    },
+    "reminders": {
+      "smartListsHeadingText": {
+        "label": "Smart lists"
+      },
+      "listsHeadingText": {
+        "label": "My lists"
+      },
+      "noListsText": {
+        "label": "No list holds a reminder yet."
+      },
+      "searchField": {
+        "label": "Search reminders"
+      },
+      "chipText": {
+        "label": "${filter}: ${value}"
+      },
+      "typeFilterText": {
+        "label": "Type"
+      },
+      "listFilterText": {
+        "label": "List"
+      },
+      "storeFilterText": {
+        "label": "Store"
+      },
+      "categoryFilterText": {
+        "label": "Category"
+      },
+      "tagFilterText": {
+        "label": "Tag"
+      },
+      "priorityFilterText": {
+        "label": "Priority"
+      },
+      "flaggedFilterText": {
+        "label": "Flagged"
+      },
+      "duplicateText": {
+        "label": "Duplicate smart list"
+      },
+      "copyHeadlineText": {
+        "label": "${title} (copy)"
+      },
+      "noDocumentText": {
+        "label": "Open a document you can edit to keep a new smart list in it."
+      },
+      "filtersText": {
+        "label": "Change smart list filters"
+      },
+      "completeText": {
+        "label": "Complete reminder"
+      },
+      "reopenText": {
+        "label": "Reopen reminder"
+      },
+      "editText": {
+        "label": "Edit reminder"
+      },
+      "moveToTodosText": {
+        "label": "Move to Todos"
+      },
+      "rowMenuIconButton": {
+        "tooltip": "Reminder options"
+      },
+      "moveToTodosButton": {
+        "label": "Move to Todos"
+      },
+      "allFieldsButton": {
+        "label": "All fields…"
       }
     }
   }

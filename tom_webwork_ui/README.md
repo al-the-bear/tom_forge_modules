@@ -1031,6 +1031,36 @@ the area gathers (`webworkGather(app, 'todos')`) as todo lists; its state is
   (`webworkTodosItemView`, registered before Documents'), so *Show in its
   area* opens its list with it selected.
 
+## The Reminders area and smart lists (D8 §11.1–§11.3)
+
+`webworkRemindersArea` shows what the area gathers the way Apple's
+Reminders does. Its **Lists** tab holds the smart lists — Today, Scheduled,
+Flagged, All, Completed (`tom_todo_ui`'s `TomBuiltInSmartList`) and the
+user's `smartlist` sections of the open documents — each with its count,
+then the lists holding reminders (a `list` section with a reminder at home in
+it), drawn with their `presentation` colour and icon. **Search** narrows the
+rows, **Links** is the shared tab. The area's icon carries the number of open
+items in Today (`WebworkDueRemindersBadge`).
+
+A smart list collects everything that rings or is due over every loaded
+store (`webworkSmartListItemsOf`): reminders, todos, journal entries,
+sections with a reminder and the todo files' dated todos. A built-in list
+selects by its rule; a user's by its `match:` condition; both pass core's
+`webworkSmartListFiltersAdmit`, the evaluation a smart list section prints
+with. The filters are chips above the list (`tom_todo_ui`'s
+`TomSmartListView`): a built-in list's are kept by the session
+(`WebworkAppState.reminders`), a user list's are written into its section as
+one undo step. *Duplicate as new smart list* makes a `smartlist` section with
+the list's condition and filters in the document worked in.
+
+A row (`TomReminderRow`) writes to the item's home store: its checkbox
+completes the item with its repetition (`tomComplete`, asking about open
+subtasks), a tap opens the reminder editor (`showTomReminderEditor`), whose
+answer replaces the fields it edits, and its menu has *Move to Todos* (the
+`reminder` type replaced by `todo`) and *All fields*. The Todos area lists
+the same smart lists and shows one in its middle panel
+(`WebworkTodosView.smartList`).
+
 ## What the item areas gather (D4 §2.1)
 
 An item area (Todos, Reminders, Calendar, Boards) gathers its items through

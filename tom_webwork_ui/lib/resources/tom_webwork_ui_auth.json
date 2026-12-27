@@ -130,6 +130,12 @@
         "tagsTab": {},
         "searchTab": {},
         "linksTab": {}
+      },
+      "remindersView": {},
+      "reminders": {
+        "listsTab": {},
+        "searchTab": {},
+        "linksTab": {}
       }
     },
     "actions": {
@@ -719,6 +725,21 @@
       },
       "allFieldsButton": {},
       "openInListButton": {}
+    },
+    "reminders": {
+      "searchField": {},
+      "duplicateButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "rowMenuIconButton": {},
+      "moveToTodosButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "allFieldsButton": {}
     }
   }
 }

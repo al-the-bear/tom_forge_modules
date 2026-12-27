@@ -351,6 +351,11 @@ class WebworkAreaGathering extends ChangeNotifier {
   }
 
   /// The item types of a further store's entry, computed in its context.
+  /// [entry]'s property [key] as the store index computes it (a todo
+  /// file's or the device index's item).
+  Object? storeValueOf(TomIndexEntry<TomItem> entry, String key) =>
+      _stores?.valueOf(entry, key);
+
   List<String> storeTypesOf(TomIndexEntry<TomItem> entry) => [
     for (final t
         in (_stores?.valueOf(entry, WebworkMatchKey.type) as List?) ?? const [])
@@ -459,6 +464,21 @@ List<String> webworkGatheredTypes(
     return [for (final t in (types as List?) ?? const []) '$t'];
   }
   return app.gathering.storeTypesOf(item.entry);
+}
+
+/// [item]'s property [key] (a `match:` facet) as the index it is in
+/// computes it: a document item's by its document's item index, another
+/// store's by the gathering's.
+Object? webworkGatheredValueOf(
+  WebworkAppState app,
+  WebworkGatheredItem item,
+  String key,
+) {
+  final locator = item.locator;
+  if (locator != null && !item.fromDeviceIndex) {
+    return app.itemIndexFor(locator)?.valueOf(item.entry, key);
+  }
+  return app.gathering.storeValueOf(item.entry, key);
 }
 
 /// Opens [item]: its document loaded first when it is not open (an item of

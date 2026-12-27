@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- A smart list's evaluation in parts the areas share (webwork 07_woneb7, D1 §7.11): `webworkSmartListCondition` (its `match` lowered), `webworkSmartListFiltersAdmit` (its filters over an entry, its computed properties read from the index it is in) and `webworkSmartListSorted` (its `sort`); `webworkSmartListItems` is built from them.
 - `WebworkItemIndex` drops a further store's read that finishes after `dispose` instead of emitting on its closed stream, and places it by the list as it is after the read (webwork 07_woneb4).
 - The device index of the item areas (webwork 07_woneb4, D4 §2.1, DPAREAS-6): `WebworkDeviceItemRecords` (per document the headlines of the sections holding items and the items' base fields, never a password section's content; an encrypted document's entries kept in memory only), `WebworkDeviceIndexFile` (its file, `device-index.webwork.json`), `WebworkDeviceIndexItemStore` (read-only, origin `WebworkIndexSource.deviceIndex`; the item index refuses a write through it). The device key `areaGathering` (`WebworkGatheringMode`, `webworkItemAreaIds`, D3 §1.1).
 - The roaming `areaDocuments` settings group (webwork 07_woneb3, D4 §2.1): each shortcut area's document by locator (`WebworkAreaDocuments`, `WebworkAreaDocumentKind` with its well-known name and section type, `WebworkSettingsGroups.areaDocuments`); `webworkPlanContactsImport` / `WebworkContactsImport`, a `.vcf` imported into a contacts section as one undoable step.

@@ -90,6 +90,8 @@ import '../area_documents/area_documents.dart'
     show WebworkAreaDocumentsController;
 import '../areas/gathering.dart'
     show WebworkAreaGathering, WebworkTodoFileStores;
+import '../areas/reminders/reminders_area.dart'
+    show WebworkDueRemindersBadge, WebworkRemindersState;
 import '../areas/todos/todos_area.dart' show WebworkTodosState;
 import '../notifications/reminder_clock.dart' show WebworkReminderClock;
 import '../items/item_views.dart' show WebworkAreaItemViews;
@@ -618,6 +620,21 @@ class WebworkAppState extends ChangeNotifier
 
   /// D8 §11.6: the Todos area's view, list, filters and selection.
   final WebworkTodosState todos = WebworkTodosState();
+
+  /// D8 §11.3: the Reminders area's smart list or list, its Search words
+  /// and the built-in smart lists' filters (the Todos area's smart lists
+  /// share them).
+  final WebworkRemindersState reminders = WebworkRemindersState();
+
+  /// D4 §2.1: the Reminders area's badge, the open items in Today.
+  late final WebworkDueRemindersBadge dueRemindersBadge = _makeBadge();
+  bool _badgeMade = false;
+
+  WebworkDueRemindersBadge _makeBadge() {
+    _badgeMade = true;
+    return WebworkDueRemindersBadge(this);
+  }
+
   bool _gatheringMade = false;
 
   WebworkAreaGathering _makeGathering() {
@@ -1874,10 +1891,12 @@ class WebworkAppState extends ChangeNotifier
     itemViews.dispose();
     recentDocuments.dispose();
     areaDocuments.dispose();
+    if (_badgeMade) dueRemindersBadge.dispose();
     if (_gatheringMade) gathering.dispose();
     reminderClock?.dispose();
     todoFileStores.dispose();
     todos.dispose();
+    reminders.dispose();
     // A protected value must not outlive the window that copied it.
     unawaited(protectedClipboard.clearNow());
     referenced.removeListener(notifyListeners);

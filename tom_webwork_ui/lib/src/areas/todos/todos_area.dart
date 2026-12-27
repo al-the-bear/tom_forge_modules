@@ -36,6 +36,9 @@ import '../../items/links_panel.dart';
 import '../../shell/app_state.dart';
 import '../../texts/package_scope.dart';
 import '../gathering.dart';
+import '../reminders/reminders_area.dart' show WebworkSmartListEntries;
+import '../reminders/smart_list_pane.dart'
+    show WebworkSmartListPane, WebworkSmartListRef;
 
 /// The ids of the Todos area and its left tabs.
 abstract final class WebworkTodosIds {
@@ -57,6 +60,10 @@ enum WebworkTodosView {
 
   /// The type tree: the item type as the first level, the list below.
   typeTree,
+
+  /// A smart list (D8 §11.3: the built-in ones and the user's appear in
+  /// Todos as in Reminders).
+  smartList,
 }
 
 /// One list of the Todos area: a `list` section of a document, or a todo
@@ -95,8 +102,18 @@ class WebworkTodosState extends ChangeNotifier {
   final Set<String> _categories = {};
   String _query = '';
   String? _selectedId;
+  WebworkSmartListRef? _smartList;
 
   WebworkTodosView get view => _view;
+
+  /// The smart list shown in the [WebworkTodosView.smartList] view.
+  WebworkSmartListRef? get smartList => _smartList;
+
+  void showSmartList(WebworkSmartListRef ref) => _set(() {
+    _view = WebworkTodosView.smartList;
+    _smartList = ref;
+    _listKey = null;
+  });
   String? get listKey => _listKey;
   Set<String> get hiddenTypes => Set.unmodifiable(_hiddenTypes);
   Set<String> get tags => Set.unmodifiable(_tags);
@@ -518,6 +535,22 @@ class WebworkTodosListsPanel extends StatelessWidget {
                   state.listKey == list.key,
               onTap: () => state.showList(list.key),
             ),
+          // D8 §11.3: the smart lists, as in Reminders.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
+            child: Text(
+              textScope.text('todos.smartListsHeadingText.label'),
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+          ),
+          WebworkSmartListEntries(
+            app: app,
+            areaId: WebworkTodosIds.area,
+            selected: state.view == WebworkTodosView.smartList
+                ? state.smartList
+                : null,
+            onSelect: state.showSmartList,
+          ),
         ],
       );
     },
@@ -746,8 +779,16 @@ class WebworkTodosPanel extends StatelessWidget {
     ]),
     builder: (context, _) {
       final textScope = ForgeTextScope(webworkUiScope());
-      final rows = WebworkTodosRows.of(app);
       final state = app.todos;
+      if (state.view == WebworkTodosView.smartList && state.smartList != null) {
+        return WebworkSmartListPane(
+          app: app,
+          areaId: WebworkTodosIds.area,
+          smartList: state.smartList!,
+          query: state.query,
+        );
+      }
+      final rows = WebworkTodosRows.of(app);
       final items = rows.filtered(state);
       final groups = <String, List<WebworkGatheredItem>>{};
       final titles = <String, String>{};
@@ -783,6 +824,9 @@ class WebworkTodosPanel extends StatelessWidget {
                 '${webworkTodoTypeName(type)} · '
                 '${rows.listOf(listKey)?.label ?? listKey}';
           }
+        case WebworkTodosView.smartList:
+          // Without a smart list chosen, nothing is shown.
+          break;
       }
       final ordered = groups.keys.toList()
         ..sort(
