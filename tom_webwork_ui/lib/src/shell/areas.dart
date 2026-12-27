@@ -15,6 +15,8 @@ library;
 
 import 'dart:async';
 
+import '../areas/todos/todos_area.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_area_layout/tom_area_layout.dart';
@@ -180,6 +182,8 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
           webworkAiTab(app),
         ],
       ),
+      // D8 §11.6: the Todos area over the items the area gathers.
+      webworkTodosArea(app),
     ],
     // D4 §2.10: the global right panel, its one tab Activity (Annotations
     // and Notifications) in a wave-1b1 build.
@@ -227,6 +231,10 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
       ],
     ),
   );
+  // D2 §2.6: the item areas' views in the area view contract, before
+  // Documents', which claims every item of an open document the item areas
+  // leave: a todo is at home in Todos.
+  app.itemViews.register(webworkTodosItemView(app));
   // D2 §2.6: Documents' view of an item in the area view contract.
   app.itemViews.register(
     webworkDocumentsItemView(app, areaId: WebworkAreaIds.documents),

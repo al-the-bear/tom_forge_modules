@@ -160,7 +160,7 @@ void main() {
           ['Converged']);
     });
 
-    testWidgets('WONEPRPC95-11: the Boards panel shows an edit with no reopen '
+    testWidgets('WONEPRPC95-11: the Todos area shows an edit with no reopen '
         '[0922]', (tester) async {
       final state = buildState();
       addTearDown(state.dispose);
@@ -170,7 +170,8 @@ void main() {
       state.workspace.openDocument(
           WebworkOpenDocument(locator: 'a.webwork', document: document));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(TomAreaLayout.leftTabKey(WebworkAreaIds.boardsTab)));
+      // The Boards panel's todo list is the Todos area's (07_woneb5).
+      state.areaLayout.selectArea(WebworkTodosIds.area);
       await tester.pumpAndSettle();
       expect(find.text('Alpha'), findsOneWidget);
 

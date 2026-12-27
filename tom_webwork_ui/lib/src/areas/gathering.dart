@@ -109,12 +109,38 @@ class _StorageTodoFileText implements TomTodoFileText {
   }
 }
 
+/// The todo files open in an editor (the Documents area's file tabs, D36
+/// §7.2), each as the store its editor writes through: the item areas read
+/// and write the same store, so an edit in the file tab and one in Todos are
+/// one edit of the file's session. By absolute path.
+class WebworkTodoFileStores extends ChangeNotifier {
+  final Map<String, TomItemStore> _stores = {};
+
+  /// The stores, by path.
+  Map<String, TomItemStore> get stores => Map.unmodifiable(_stores);
+
+  /// Registers [path]'s store; null takes it away (the tab closed).
+  void set(String path, TomItemStore? store) {
+    if (store == null) {
+      if (_stores.remove(path) != null) notifyListeners();
+      return;
+    }
+    if (identical(_stores[path], store)) return;
+    _stores[path] = store;
+    notifyListeners();
+  }
+}
+
 /// The session's gathering: each area's mode, the device index and its
 /// background reading, the registered locations' todo files.
 class WebworkAreaGathering extends ChangeNotifier {
   WebworkAreaGathering(this._app) {
     _app.workspace.addListener(_onWorkspace);
     _app.sync.addListener(_onSync);
+    _app.todoFileStores.addListener(_onTodoFileStores);
+    // A file tab may have registered its store before the gathering was
+    // first asked for.
+    if (_app.todoFileStores.stores.isNotEmpty) _onTodoFileStores();
     _indexChanges = index.changes.listen((_) => notifyListeners());
   }
 
@@ -276,6 +302,9 @@ class WebworkAreaGathering extends ChangeNotifier {
     unawaited(_storesChanges?.cancel());
     await _stores?.dispose();
     final stores = <WebworkIndexedStore>[
+      // The todo files open in an editor: their editors' own stores.
+      for (final store in _app.todoFileStores.stores.values)
+        WebworkIndexedStore(store, WebworkIndexSource.todoFile),
       for (final locator in _todoFiles)
         if (_todoFileStore(locator) case final store?)
           WebworkIndexedStore(store, WebworkIndexSource.todoFile),
@@ -307,6 +336,31 @@ class WebworkAreaGathering extends ChangeNotifier {
 
   /// The items of the further stores (todo files, the device index).
   List<TomIndexEntry<TomItem>> get storeEntries => _stores?.entries ?? const [];
+
+  /// A further store's item written through its store (D8 §3.3): a todo
+  /// file's through the file's store — the open editor's when it is open. A
+  /// device-index item is refused (read-only).
+  Future<WebworkTodoEdit?> applyToStoreItem(
+    String id,
+    void Function(TomItem draft) mutate, {
+    required ForgeText label,
+  }) async {
+    final stores = _stores;
+    if (stores == null) return null;
+    return stores.apply(id, mutate, label: label);
+  }
+
+  /// The item types of a further store's entry, computed in its context.
+  List<String> storeTypesOf(TomIndexEntry<TomItem> entry) => [
+    for (final t
+        in (_stores?.valueOf(entry, WebworkMatchKey.type) as List?) ?? const [])
+      '$t',
+  ];
+
+  void _onTodoFileStores() {
+    _active = true;
+    unawaited(_rebuildStores().then((_) => _notify()));
+  }
 
   /// Called when the registered locations change.
   void locationsChanged() {
@@ -340,6 +394,7 @@ class WebworkAreaGathering extends ChangeNotifier {
     _disposed = true;
     _app.workspace.removeListener(_onWorkspace);
     _app.sync.removeListener(_onSync);
+    _app.todoFileStores.removeListener(_onTodoFileStores);
     unawaited(_indexChanges?.cancel());
     unawaited(_storesChanges?.cancel());
     unawaited(_stores?.dispose());
@@ -388,6 +443,22 @@ WebworkGathered webworkGather(WebworkAppState app, String areaId) {
     locked: locked,
     reading: gathering.reading,
   );
+}
+
+/// The item types of [item], computed in their context: a document item's
+/// by its document's item index, another store's by the gathering's.
+List<String> webworkGatheredTypes(
+  WebworkAppState app,
+  WebworkGatheredItem item,
+) {
+  final locator = item.locator;
+  if (locator != null && !item.fromDeviceIndex) {
+    final types = app
+        .itemIndexFor(locator)
+        ?.valueOf(item.entry, WebworkMatchKey.type);
+    return [for (final t in (types as List?) ?? const []) '$t'];
+  }
+  return app.gathering.storeTypesOf(item.entry);
 }
 
 /// Opens [item]: its document loaded first when it is not open (an item of

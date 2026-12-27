@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A todo file open in a tab registers its editor's store with the session (`WebworkAppState.todoFileStores`, from `TomTodoFileEditor.onControllerChanged`): the Todos area reads and writes the file through it, so an edit there is an edit of the tab's session (webwork 07_woneb5, D36 §7.2).
 - `WebworkReportingTodoFileValidator`: a todo file's schema findings also reach the Problems list while its tab is open; `openTodo` implements the Workspace seam's (webwork 06_woneb7, D4 §2.11).
 
 - File tabs, the quest view and the Markdown view open and change through `WebworkAppState.tabs` (webwork 06_woneb13); a remembered file tab comes back through the area layout (`webworkTabEditorFor`).

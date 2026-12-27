@@ -56,14 +56,14 @@ void main() {
     final index =
         c.file!.entries.indexWhere((e) => e.item?.id == 'gx1_ajka-plant');
 
-    c.toggleDone(index);
+    await c.toggleDone(index);
     final done = _todo(c, 'gx1_ajka-plant');
     expect(done.status, TomTodoStatus.completed);
     expect(done.completedBy, 'alexis');
     expect(done.completedDate, DateTime.utc(2026, 10, 13));
     expect(c.session.text, contains('completed_by: alexis'));
 
-    c.toggleDone(index);
+    await c.toggleDone(index);
     final reopened = _todo(c, 'gx1_ajka-plant');
     expect(reopened.completedBy, isNull);
     expect(reopened.completedDate, isNull);
@@ -73,11 +73,11 @@ void main() {
   test('WONETESTB6-F2: an added todo is created today by the author; one '
       'that says otherwise keeps it [1013]', () async {
     final c = await _controller(author: 'alexis');
-    c.add(TomItem(id: 'gx9_ajkn-new', headline: 'New', description: 'd'));
+    await c.add(TomItem(id: 'gx9_ajkn-new', headline: 'New', description: 'd'));
     expect(_todo(c, 'gx9_ajkn-new').author, 'alexis');
     expect(_todo(c, 'gx9_ajkn-new').created, DateTime.utc(2026, 10, 13));
 
-    c.add(TomItem(
+    await c.add(TomItem(
       id: 'gx8_ajkn-moved',
       headline: 'Moved',
       description: 'd',
@@ -93,7 +93,7 @@ void main() {
     final c = await _controller();
     final index =
         c.file!.entries.indexWhere((e) => e.item?.id == 'gx1_ajka-plant');
-    c.toggleDone(index);
+    await c.toggleDone(index);
     expect(_todo(c, 'gx1_ajka-plant').completedBy, isNull);
     expect(_todo(c, 'gx1_ajka-plant').completedDate,
         DateTime.utc(2026, 10, 13));

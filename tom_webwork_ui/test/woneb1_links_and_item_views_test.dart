@@ -253,8 +253,18 @@ void main() {
   testWidgets('L3: the area view contract, Show in its area, and the '
       'layout\'s move-to-area hook [1226]', (tester) async {
     final app = await _shell(tester);
-    expect(app.itemViews.areas, [WebworkAreaIds.documents]);
-    expect(app.itemViews.homeAreaOf(_a), WebworkAreaIds.documents);
+    expect(app.itemViews.areas, [
+      WebworkTodosIds.area,
+      WebworkAreaIds.documents,
+    ]);
+    // A todo is at home in Todos (07_woneb5); the list section in Documents.
+    expect(app.itemViews.homeAreaOf(_a), WebworkTodosIds.area);
+    expect(
+      app.itemViews.homeAreaOf(
+        const WebworkItemRef(locator: _locator, itemId: _idList),
+      ),
+      WebworkAreaIds.documents,
+    );
 
     final tab = app.tabs.openSection(locator: _locator, sectionId: _idList);
     await tester.pumpAndSettle();
@@ -269,7 +279,7 @@ void main() {
     final opened = <WebworkItemRef>[];
     app.itemViews.register(
       WebworkAreaItemView(
-        areaId: WebworkAreaIds.documents,
+        areaId: WebworkTodosIds.area,
         isHome: (ref) => ref.itemId == 'a',
         row: (_, ref) => Text('row $ref'),
         open: opened.add,
@@ -280,7 +290,7 @@ void main() {
     expect(
       webworkShowInItsArea(
         app,
-        const WebworkItemRef(locator: _locator, itemId: 'b'),
+        const WebworkItemRef(locator: _locator, itemId: 'not-there'),
       ),
       isFalse,
       reason: 'no area claims it',

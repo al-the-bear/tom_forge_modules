@@ -88,7 +88,9 @@ import '../tabs/tab_editor.dart' show WebworkTabHistory;
 import '../tabs/tabs.dart';
 import '../area_documents/area_documents.dart'
     show WebworkAreaDocumentsController;
-import '../areas/gathering.dart' show WebworkAreaGathering;
+import '../areas/gathering.dart'
+    show WebworkAreaGathering, WebworkTodoFileStores;
+import '../areas/todos/todos_area.dart' show WebworkTodosState;
 import '../items/item_views.dart' show WebworkAreaItemViews;
 import '../lifecycle/recent_documents.dart';
 
@@ -607,6 +609,14 @@ class WebworkAppState extends ChangeNotifier
   /// `areaGathering`, adopted and persisted by a root), the device index and
   /// its background reading, the registered locations' todo files.
   late final WebworkAreaGathering gathering = _makeGathering();
+
+  /// D36 §7.2: the todo files open in an editor, each as the store its
+  /// editor writes through — registered by the Workspace's file tabs, read
+  /// and written by the item areas.
+  final WebworkTodoFileStores todoFileStores = WebworkTodoFileStores();
+
+  /// D8 §11.6: the Todos area's view, list, filters and selection.
+  final WebworkTodosState todos = WebworkTodosState();
   bool _gatheringMade = false;
 
   WebworkAreaGathering _makeGathering() {
@@ -1850,6 +1860,8 @@ class WebworkAppState extends ChangeNotifier
     recentDocuments.dispose();
     areaDocuments.dispose();
     if (_gatheringMade) gathering.dispose();
+    todoFileStores.dispose();
+    todos.dispose();
     // A protected value must not outlive the window that copied it.
     unawaited(protectedClipboard.clearNow());
     referenced.removeListener(notifyListeners);

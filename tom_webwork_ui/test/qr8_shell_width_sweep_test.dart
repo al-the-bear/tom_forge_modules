@@ -1089,20 +1089,22 @@ void main() {
       );
     });
 
-    sweep('QR8-23', 'the Boards area, to its last todo', (tester, size) async {
+    sweep('QR8-23', 'the Todos area, to its last todo', (tester, size) async {
       final state = buildState();
       addTearDown(state.dispose);
       await tester.pumpWidget(
-        panelHost(state, size, const WebworkBoardsPanel()),
+        panelHost(state, size, WebworkTodosPanel(app: state)),
       );
       state.workspace.openDocument(opened(longLocator, taskDocument()));
       await tester.pump();
 
       await driveToEnd(
         tester,
-        find.byKey(const Key('webwork-boards-list')),
-        reaches: find.byKey(
-          const Key('webwork-boards-todo-task-${tallCount - 1}'),
+        find.byType(WebworkTodosPanel),
+        reaches: find.byWidgetPredicate(
+          (w) =>
+              w is WebworkTodoItemRow &&
+              w.item.entry.id == 'task-${tallCount - 1}',
         ),
         at: '$size',
       );

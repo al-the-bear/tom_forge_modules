@@ -4,9 +4,9 @@
 ///      with its three actions beside it, and says what a new annotation
 ///      anchors on in a line of its own — neither cut at the default
 ///      side-panel width.
-///  (2) The D8 §9 Boards filters keep every label on one line: each control
-///      is as wide as its longest choice and moves to the next line when it
-///      does not fit.
+///
+/// The Boards filters it held went with the Boards panel's todo list, which
+/// is the Todos area's (D8 §9 as amended by 03a_woneb11).
 ///
 /// What is asserted here is the structure. Whether a label is drawn whole is
 /// measured with the real fonts by the golden harness
@@ -137,19 +137,6 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-/// Every [Text] under [finder] is laid out on one line.
-void _expectOneLine(WidgetTester tester, Finder finder) {
-  final texts = tester
-      .widgetList<Text>(
-        find.descendant(of: finder, matching: find.byType(Text)),
-      )
-      .toList();
-  expect(texts, isNotEmpty, reason: '$finder draws no text');
-  for (final text in texts) {
-    expect(text.maxLines, 1, reason: '"${text.data}" may wrap');
-  }
-}
-
 void main() {
   const width = ForgeDimensions.leftPanelDefaultWidth;
 
@@ -209,32 +196,4 @@ void main() {
     );
   });
 
-  testWidgets('B13-3: the Boards filters wrap, each choice on one line, '
-      'and still filter [1013]', (tester) async {
-    final app = _app();
-    addTearDown(app.dispose);
-    await _pump(tester, app, width, const WebworkBoardsPanel());
-
-    final filters = find.byKey(const Key('webwork-boards-filters'));
-    expect(tester.widget(filters), isA<Wrap>());
-    for (final key in [
-      'webwork-boards-status',
-      'webwork-boards-priority',
-      'webwork-boards-due',
-    ]) {
-      expect(
-        find.descendant(of: filters, matching: find.byKey(Key(key))),
-        findsOneWidget,
-      );
-      _expectOneLine(tester, find.byKey(Key(key)));
-    }
-    _expectOneLine(tester, find.byKey(const Key('webwork-boards-category')));
-
-    await tester.tap(find.byKey(const Key('webwork-boards-status')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('decision-needed').last);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('webwork-boards-todo-t-2')), findsOneWidget);
-    expect(find.byKey(const Key('webwork-boards-todo-t-1')), findsNothing);
-  });
 }

@@ -388,6 +388,10 @@ WebworkLocalWorkspaceHost registerWebworkWorkspace(
           ),
           null => null,
         },
+        // D36 §7.2: the editor's store is the file's store for the item
+        // areas too, so an edit in Todos is an edit of this tab's session.
+        onControllerChanged: (controller) =>
+            app.todoFileStores.set(host.absolutePath(tab), controller?.store),
       ),
     )
     ..register(

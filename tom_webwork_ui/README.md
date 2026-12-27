@@ -530,13 +530,11 @@ more than one document at once:
   (`test/woneqrb12_one_history_shell_test.dart`;
   `tom_webwork_forge/test/woneqrb12_forge_one_history_test.dart`).
 - **Boards area (D8 §9)** — `WebworkBoardsPanel`, the cross-cutting view: every
-  `kanban` section and every todo in the **open set**, not the active document's.
-  Grouped by document, filterable through the §5.2 facet vocabulary (status —
-  all six, `decision-needed` included — priority, due keyword and category),
-  and **read-only** — selecting a row opens its section
-  in the active pane and editing stays in the editors that own it. The
-  aggregation is `WebworkBoardsOverview` in `tom_webwork_core`, so this file is
-  rendering and nothing else. It also hosts the **D9 §5 workspace-level
+  `kanban` section in the **open set**, not the active document's; selecting
+  one opens it in the active pane. Its todo list is the Todos area's (D8 §9 as
+  amended by 03a_woneb11, see below). The aggregation is
+  `WebworkBoardsOverview` in `tom_webwork_core`, so this file is rendering and
+  nothing else. It also hosts the **D9 §5 workspace-level
   calendar view** — every open document's appointments plus the folders' §6.1
   sidecar ones — because §5 assigns that view to a D4 activity area and D8 §9.3
   is the one it lands in. A calendar *section's* editor is deliberately narrower
@@ -1006,6 +1004,32 @@ documents.
 - **A missing document** (`WebworkAreaDocumentGate`,
   `WebworkAreaDocumentNotice`): the area says so and offers Create it again
   and Choose another; a storage that cannot be asked is not called missing.
+
+## The Todos area (D8 §11.6)
+
+`webworkTodosArea` (`lib/src/areas/todos/todos_area.dart`) shows the items
+the area gathers (`webworkGather(app, 'todos')`) as todo lists; its state is
+`WebworkAppState.todos` (`WebworkTodosState`).
+
+- **Left tabs:** Lists (*All lists*, every `list` section and every
+  `*.todo.yaml` file holding items), Types (the item types shown, and *The
+  type as the first level*), Tags and categories, Search, Links.
+- **Middle panel** (`WebworkTodosPanel`): one list — its home items and its
+  members, each marked — the aggregate over every list, or the type tree.
+  Reminders and journal entries without a category are in their own type
+  group. A row (`WebworkTodoItemRow`) is `tom_todo_ui`'s `TomTodoRow` over the
+  item; its menu holds the statuses, *Make todo*, *Move to Reminders*, *All
+  fields* (the generic item view) and *Open in its list*.
+- **Writes** (`webworkWriteTodoItem`) go to the item's home store: a document
+  item through its document's item index, one undo step in the document; a
+  todo file's through the file's store — the open file tab's own when the
+  file is open in Documents (`WebworkAppState.todoFileStores`, registered by
+  the Workspace's todo-file tabs from `TomTodoFileEditor.onControllerChanged`),
+  so the tab shows the edit at once. An item of the device index is
+  read-only; *All fields* and *Open in its list* load its document.
+- **At home:** a todo (the stored `todo` type) is at home in Todos
+  (`webworkTodosItemView`, registered before Documents'), so *Show in its
+  area* opens its list with it selected.
 
 ## What the item areas gather (D4 §2.1)
 
