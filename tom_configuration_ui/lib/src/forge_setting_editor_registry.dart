@@ -11,6 +11,13 @@ import 'forge_configuration_tile_style.dart';
 typedef ForgePathPicker =
     Future<String?> Function(ForgePathSetting setting, String current);
 
+/// Whether the application's [ForgePathPicker] picks for [setting]: a host
+/// that can pick an executable but not a folder answers false for its folder
+/// paths, and their editors then show no *Browse* button. A tool path is
+/// asked as the `ForgePathSetting` its picker is called with (its id,
+/// storage, label, `pathKind` and hint).
+typedef ForgePathPickerAvailability = bool Function(ForgePathSetting setting);
+
 /// Builds the panel [panelId] names (a tool path's `helpPanel`: how to
 /// install the tool), shown under the setting while its value is not usable;
 /// null when the application has no such panel. [recheck] asks the setting's
@@ -41,6 +48,7 @@ class ForgeSettingEditorRequest {
     this.enabled = true,
     this.errorText,
     this.pickPath,
+    this.canPickPath,
     this.values,
     this.refresh,
     this.requestRefresh,
@@ -74,6 +82,14 @@ class ForgeSettingEditorRequest {
 
   /// The application's path picker, or null when it has none.
   final ForgePathPicker? pickPath;
+
+  /// Which path settings [pickPath] picks for; null: every one.
+  final ForgePathPickerAvailability? canPickPath;
+
+  /// Whether the editor of [setting] offers *Browse*: there is a picker and
+  /// [canPickPath] (when given) accepts the setting.
+  bool canPick(ForgePathSetting setting) =>
+      pickPath != null && (canPickPath?.call(setting) ?? true);
 
   /// The values service the tile writes through: the editors of the kinds
   /// with behaviour run the setting's hooks with it (`runAction`,

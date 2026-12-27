@@ -46,6 +46,7 @@ class ForgeConfigurationScope extends InheritedWidget {
     this.registry,
     this.style = const ForgeConfigurationTileStyle(),
     this.pickPath,
+    this.canPickPath,
     this.iconResolver,
     this.buildHelpPanel,
   });
@@ -61,6 +62,10 @@ class ForgeConfigurationScope extends InheritedWidget {
 
   /// The application's path picker, or null.
   final ForgePathPicker? pickPath;
+
+  /// Which path settings [pickPath] picks for (a host without a folder
+  /// dialog declines the folder paths); null: every one.
+  final ForgePathPickerAvailability? canPickPath;
 
   /// Makes a section's icon (default: [forgeMaterialIconFor]).
   final ForgeConfigurationIconResolver? iconResolver;
@@ -78,6 +83,7 @@ class ForgeConfigurationScope extends InheritedWidget {
       registry != oldWidget.registry ||
       style != oldWidget.style ||
       pickPath != oldWidget.pickPath ||
+      canPickPath != oldWidget.canPickPath ||
       iconResolver != oldWidget.iconResolver ||
       buildHelpPanel != oldWidget.buildHelpPanel;
 }
@@ -106,6 +112,7 @@ class ForgeConfigurationTile extends StatefulWidget {
     this.registry,
     this.style,
     this.pickPath,
+    this.canPickPath,
     this.iconResolver,
     this.buildHelpPanel,
     this.descriptionId,
@@ -120,6 +127,7 @@ class ForgeConfigurationTile extends StatefulWidget {
     ForgeSettingEditorRegistry? registry,
     ForgeConfigurationTileStyle? style,
     ForgePathPicker? pickPath,
+    ForgePathPickerAvailability? canPickPath,
     ForgeConfigurationIconResolver? iconResolver,
     ForgeHelpPanelBuilder? buildHelpPanel,
     ForgeTextScope? textScope,
@@ -130,6 +138,7 @@ class ForgeConfigurationTile extends StatefulWidget {
          registry: registry,
          style: style,
          pickPath: pickPath,
+         canPickPath: canPickPath,
          iconResolver: iconResolver,
          buildHelpPanel: buildHelpPanel,
          descriptionId: ref.description.id,
@@ -160,6 +169,11 @@ class ForgeConfigurationTile extends StatefulWidget {
 
   /// The path picker (default: the scope's).
   final ForgePathPicker? pickPath;
+
+  /// Which path settings [pickPath] picks for; goes with the picker: with
+  /// the tile's own [pickPath] this one (null: every setting), else the
+  /// scope's.
+  final ForgePathPickerAvailability? canPickPath;
 
   /// The icon resolver (default: the scope's, else [forgeMaterialIconFor]).
   final ForgeConfigurationIconResolver? iconResolver;
@@ -415,6 +429,10 @@ class _ForgeConfigurationTileState extends State<ForgeConfigurationTile> {
         widget.style ?? scope?.style ?? const ForgeConfigurationTileStyle();
     final registry = widget.registry ?? scope?.registry ?? _standardRegistry;
     final pickPath = widget.pickPath ?? scope?.pickPath;
+    // The availability goes with the picker it belongs to.
+    final canPickPath = widget.pickPath != null
+        ? widget.canPickPath
+        : scope?.canPickPath;
     final iconResolver =
         widget.iconResolver ?? scope?.iconResolver ?? forgeMaterialIconFor;
     final buildHelpPanel = widget.buildHelpPanel ?? scope?.buildHelpPanel;
@@ -460,6 +478,7 @@ class _ForgeConfigurationTileState extends State<ForgeConfigurationTile> {
               registry,
               style,
               pickPath,
+              canPickPath,
               buildHelpPanel,
             ),
           ),
@@ -619,6 +638,7 @@ class _ForgeConfigurationTileState extends State<ForgeConfigurationTile> {
     ForgeSettingEditorRegistry registry,
     ForgeConfigurationTileStyle style,
     ForgePathPicker? pickPath,
+    ForgePathPickerAvailability? canPickPath,
     ForgeHelpPanelBuilder? buildHelpPanel,
   ) {
     final theme = Theme.of(context);
@@ -639,6 +659,7 @@ class _ForgeConfigurationTileState extends State<ForgeConfigurationTile> {
       enabled: enabled,
       errorText: ForgeConfigurationLabels.resolveOrNullIn(context, error),
       pickPath: pickPath,
+      canPickPath: canPickPath,
       values: values,
       refresh: refresh,
       requestRefresh: () {
@@ -815,6 +836,7 @@ List<Widget> forgeConfigurationTiles(
   ForgeSettingEditorRegistry? registry,
   ForgeConfigurationTileStyle? style,
   ForgePathPicker? pickPath,
+  ForgePathPickerAvailability? canPickPath,
   ForgeConfigurationIconResolver? iconResolver,
   ForgeHelpPanelBuilder? buildHelpPanel,
 }) => [
@@ -825,6 +847,7 @@ List<Widget> forgeConfigurationTiles(
       registry: registry,
       style: style,
       pickPath: pickPath,
+      canPickPath: canPickPath,
       iconResolver: iconResolver,
       buildHelpPanel: buildHelpPanel,
     ),

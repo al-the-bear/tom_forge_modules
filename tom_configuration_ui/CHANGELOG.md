@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
+- **A path picker that declines some settings** (tom_forge cfgpathpick1):
+  `ForgePathPickerAvailability` (`canPickPath` on `ForgeConfigurationScope`,
+  `ForgeConfigurationTile`, `forgeConfigurationTiles` and
+  `ForgeSettingEditorRequest`, with `ForgeSettingEditorRequest.canPick`)
+  says per path setting whether the application's `ForgePathPicker` picks
+  for it. The path and tool-path editors show **Browse…** only where it does
+  (a tool path is asked as the `ForgePathSetting` its picker gets). It goes
+  with its picker: a tile's own `pickPath` takes the tile's `canPickPath`,
+  the scope's picker the scope's. Without it every path setting can be
+  browsed, as before (`test/path_picker_availability_test.dart`).
 - The tile follows a `visibleWhen` / `enabledWhen` the application answers
   (`ForgeSettingCondition.hook`, tom_forge_core 3.1.0): it shows, hides,
   enables and disables the setting when the condition provider's `changes`

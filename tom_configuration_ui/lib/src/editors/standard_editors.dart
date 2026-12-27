@@ -281,7 +281,7 @@ Widget _stringList(BuildContext context, ForgeSettingEditorRequest r) {
 
 Widget _path(BuildContext context, ForgeSettingEditorRequest r) {
   final setting = r.setting as ForgePathSetting;
-  final pick = r.pickPath;
+  final pick = r.canPick(setting) ? r.pickPath : null;
   return ForgeSettingTextField(
     request: r,
     hint: ForgeConfigurationLabels.resolveOrNullIn(context, setting.hint),

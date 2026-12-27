@@ -209,20 +209,23 @@ class _ForgeToolPathEditorState extends State<ForgeToolPathEditor>
     widget.request.onChanged(path);
   }
 
+  /// The tool path as the `ForgePathSetting` the application's picker (and
+  /// its `canPickPath`) is asked about.
+  ForgePathSetting get _asPath {
+    final setting = _setting;
+    return ForgePathSetting(
+      id: setting.id,
+      storage: setting.storage,
+      label: setting.label,
+      pathKind: setting.pathKind,
+      hint: setting.hint,
+    );
+  }
+
   Future<void> _browse() async {
     final pick = widget.request.pickPath;
     if (pick == null) return;
-    final setting = _setting;
-    final chosen = await pick(
-      ForgePathSetting(
-        id: setting.id,
-        storage: setting.storage,
-        label: setting.label,
-        pathKind: setting.pathKind,
-        hint: setting.hint,
-      ),
-      _controller.text,
-    );
+    final chosen = await pick(_asPath, _controller.text);
     if (chosen != null && mounted) _use(chosen);
   }
 
@@ -398,7 +401,7 @@ class _ForgeToolPathEditorState extends State<ForgeToolPathEditor>
                   onChanged: r.onChanged,
                 ),
               ),
-              if (r.pickPath != null) ...[
+              if (r.canPick(_asPath)) ...[
                 const SizedBox(width: 8),
                 TextButton(
                   onPressed: r.enabled ? _browse : null,

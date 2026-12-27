@@ -42,7 +42,10 @@ Wrap(
 values' descriptions, ordered by `ForgeSettingsSection.order`. What a tile is
 not given it takes from the nearest `ForgeConfigurationScope`: the values,
 the editor registry, the style, the application's path picker
-(`ForgePathPicker`), the icon resolver and the application's help panels
+(`ForgePathPicker`, with `canPickPath`, a `ForgePathPickerAvailability`
+that says per setting whether it picks: a host without a folder dialog
+declines the folder paths, which then show no **Browse…**), the icon
+resolver and the application's help panels
 (`ForgeHelpPanelBuilder`).
 
 Give the values service the hooks the settings name (actions, flows,
@@ -103,14 +106,14 @@ width there). `ForgeSettingEditorRegistry.standard()` holds:
 | `string` | a text field (`stringInput`); several lines for a multiline setting |
 | `choice` | the choices side by side (`stringSegmented`, up to three) or a list (`stringPicker`), **None** first when allowed; with a choices provider a list read at run time (*Loading…* while it reads) |
 | `stringList` | with choices, chips to pick (`stringMultiSelect`); else the items as chips with a field to add one |
-| `path` | a text field with **Browse…**, which opens the application's picker |
+| `path` | a text field with **Browse…** (where the picker picks for the setting), which opens the application's picker |
 | `color` | a swatch with the hex value (`#RRGGBB`, `#AARRGGBB`) and a colour picker (area, hue, opacity, swatches), beside the label |
 | `stringMap` | one row per entry (key, value free, chosen, or read per key from a provider), the default key first with its label, with a row to add one (keys normalised) |
 | `fontFamily` | the name with a searchable font picker: suggestions, the provider's fonts in their own font, generic families, *Default font*, *Fixed-width fonts only* for a code font |
 | `keyBinding` | a key capture field: click, press a combination; *Escape* cancels, *Clear* unbinds |
 | `keyChord` | the same, strokes one after the other, ended by *Done* or the most strokes |
 | `keyBindingTable` | the catalogue's actions with their bindings, grouped, a search box, conflicts marked, per-row capture, reset, removal and *Bind for every editor*, **Reset all** |
-| `toolPath` | the path with **Browse…**, **Check again**, its state line (the detector's check), **Detect** (progress, *Stop*, candidates with state, version and source to **Use**) and the application's help panel while the tool is not usable |
+| `toolPath` | the path with **Browse…** (where the picker picks for it), **Check again**, its state line (the detector's check), **Detect** (progress, *Stop*, candidates with state, version and source to **Use**) and the application's help panel while the tool is not usable |
 | `action` | the button of its action (progress, *Stop*, result) or its flow (a dialog) |
 | `status` | the status line its provider answers, followed while it streams, items capped |
 | `date`, `time`, `dateTime` | the value with Material's date and time pickers within the bounds, **Clear** when none is a value |
@@ -120,7 +123,8 @@ an editor registered under it (`registry.copy()..register(kind, editor)`); an
 application may register another editor for a standard kind the same way. An
 editor gets a `ForgeSettingEditorRequest` (the setting, the value in effect,
 `onChanged`, the resolved label, a field id, the style, whether it is
-enabled, the error text, the path picker, the values service, the refresh
+enabled, the error text, the path picker and `canPick(setting)`, the values
+service, the refresh
 signal and the help panels); `ForgeSettingTomField` makes an editor of any
 `tom_flutter_ui_forms` field, and the behaviour widgets below make the rest. A
 setting whose kind has no editor is shown with a message saying so.
