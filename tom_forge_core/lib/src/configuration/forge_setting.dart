@@ -62,24 +62,40 @@ class ForgeSettingStorage {
   String toString() => 'ForgeSettingStorage($location)';
 }
 
-/// A condition on another setting of the same description: a setting is
-/// shown (`visibleWhen`) or editable (`enabledWhen`) only while it holds.
+/// When a setting is shown (`visibleWhen`) or editable (`enabledWhen`): a
+/// condition on another setting of the same description, or a fact the
+/// application answers ([ForgeSettingCondition.hook]).
+///
+/// A fact that is no setting (a script host is there, a write did not land)
+/// is answered by a `ForgeSettingConditionProvider` of the hooks registry,
+/// named by [hookId]; the values service asks it and follows its `changes`.
 class ForgeSettingCondition {
   /// Holds while the setting [settingId] has one of [values].
   const ForgeSettingCondition.oneOf(this.settingId, this.values)
-    : _single = null;
+    : _single = null,
+      hookId = null;
 
   /// Holds while the setting [settingId] equals [value].
   const ForgeSettingCondition.equals(this.settingId, Object value)
     : values = const [],
-      _single = value;
+      _single = value,
+      hookId = null;
 
   /// Holds while the bool setting [settingId] is true.
   const ForgeSettingCondition.isTrue(this.settingId)
     : values = const [],
-      _single = true;
+      _single = true,
+      hookId = null;
 
-  /// The setting the condition reads, by id.
+  /// Holds while the condition provider [hookId] (a
+  /// `ForgeSettingConditionProvider` of the hooks registry) answers true; a
+  /// missing provider does not hold.
+  const ForgeSettingCondition.hook(String this.hookId)
+    : settingId = '',
+      values = const [],
+      _single = null;
+
+  /// The setting the condition reads, by id; empty for a [hook] condition.
   final String settingId;
 
   /// The values it holds for (with [ForgeSettingCondition.oneOf]).
@@ -87,7 +103,15 @@ class ForgeSettingCondition {
 
   final Object? _single;
 
-  /// Whether the condition holds for [value] of [settingId].
+  /// The condition provider that answers it, by id; null for a condition on
+  /// a setting.
+  final String? hookId;
+
+  /// Whether the application answers it ([ForgeSettingCondition.hook]).
+  bool get isHook => hookId != null;
+
+  /// Whether the condition holds for [value] of [settingId] (a condition on
+  /// a setting; a [hook] condition is answered by its provider).
   bool holds(Object? value) =>
       _single != null ? value == _single : values.contains(value);
 }

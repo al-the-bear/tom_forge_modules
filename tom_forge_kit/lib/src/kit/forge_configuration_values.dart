@@ -62,7 +62,8 @@ class ForgeSettingChange {
 ///   writes the whole document of its key with the value changed at the
 ///   path (several settings share one document so).
 /// - **Listen:** [listenable] per setting, the [changes] stream, or this
-///   [ChangeNotifier] for any change.
+///   [ChangeNotifier] for any change (a change of a condition provider a
+///   `visibleWhen` / `enabledWhen` names included).
 /// - **Bindings:** a setting whose storage names a binding
 ///   (`ForgeSettingStorage(key, binding: id)`) is read from and written to
 ///   that binding ([bindings], [addBinding]) instead of [store], coalesced
@@ -140,6 +141,14 @@ class ForgeConfigurationValues extends ChangeNotifier {
   final Map<String, ValueNotifier<Object>> _notifiers = {};
   final Map<String, Object> _values = {};
   final Map<String, ForgeSettingProblem> _problems = {};
+  final Map<
+    String,
+    ({
+      ForgeSettingConditionProvider provider,
+      StreamSubscription<void>? subscription,
+    })
+  >
+  _conditionSubscriptions = {};
   final StreamController<ForgeSettingChange> _changes =
       StreamController<ForgeSettingChange>.broadcast();
   bool _loaded = false;
@@ -309,6 +318,10 @@ class ForgeConfigurationValues extends ChangeNotifier {
   }
 
   /// Whether [setting] is shown: its `visibleWhen` holds (or it has none).
+  /// A condition on another setting holds by that setting's value; one
+  /// answered by a hook (`ForgeSettingCondition.hook`) holds while its
+  /// `ForgeSettingConditionProvider` in [hooks] answers true (a missing one
+  /// does not), and a change of the provider notifies the listeners.
   bool isVisible(ForgeSetting<Object> setting) =>
       _holds(setting, setting.visibleWhen);
 
@@ -319,9 +332,46 @@ class ForgeConfigurationValues extends ChangeNotifier {
 
   bool _holds(ForgeSetting<Object> setting, ForgeSettingCondition? condition) {
     if (condition == null) return true;
+    final hookId = condition.hookId;
+    if (hookId != null) return _providerHolds(setting, hookId);
     final other = descriptionOf(setting)?.settingById(condition.settingId);
     if (other == null) return true;
     return condition.holds(valueOf<Object>(other));
+  }
+
+  /// What the condition provider [hookId] answers for [setting]: false when
+  /// no provider has that id or it throws (a fact nobody answers is not
+  /// there). Its `changes` are followed from the first question on, so a
+  /// change of the fact notifies this service's listeners.
+  bool _providerHolds(ForgeSetting<Object> setting, String hookId) {
+    final provider = hooks.condition(hookId);
+    if (provider == null) {
+      configurationValuesTrail('condition $hookId: no provider');
+      return false;
+    }
+    _followCondition(provider);
+    try {
+      return provider.holds(contextFor(setting));
+    } on Object catch (error) {
+      configurationValuesTrail('condition $hookId failed: $error');
+      return false;
+    }
+  }
+
+  void _followCondition(ForgeSettingConditionProvider provider) {
+    if (_disposed) return;
+    final followed = _conditionSubscriptions[provider.id];
+    if (followed != null && identical(followed.provider, provider)) return;
+    unawaited(followed?.subscription?.cancel());
+    final subscription = provider.changes?.listen((_) {
+      if (_disposed) return;
+      configurationValuesTrail('condition ${provider.id} changed');
+      notifyListeners();
+    });
+    _conditionSubscriptions[provider.id] = (
+      provider: provider,
+      subscription: subscription,
+    );
   }
 
   /// Why [value] is not a valid value of [setting], or null when it is.
@@ -762,6 +812,9 @@ class ForgeConfigurationValues extends ChangeNotifier {
     }
     for (final notifier in _notifiers.values) {
       notifier.dispose();
+    }
+    for (final followed in _conditionSubscriptions.values) {
+      unawaited(followed.subscription?.cancel());
     }
     _changes.close();
     super.dispose();

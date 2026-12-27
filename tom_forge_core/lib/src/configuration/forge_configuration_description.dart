@@ -165,8 +165,8 @@ class ForgeConfigurationDescription {
   /// for users): empty ids, an id twice, two settings at one storage
   /// location, a default that breaks its own constraints, a condition on a
   /// setting the description lacks, a group inside a group. With [hooks],
-  /// also every hook a setting names that the registry lacks. Empty when it
-  /// is sound.
+  /// also every hook a setting names that the registry lacks, condition
+  /// providers included. Empty when it is sound.
   List<String> problems({ForgeSettingHooks? hooks}) {
     final out = <String>[];
     if (id.isEmpty) out.add('the description has no id');
@@ -247,7 +247,16 @@ class ForgeConfigurationDescription {
         out.add('${setting.id} has no storage key');
       }
       for (final condition in [setting.visibleWhen, setting.enabledWhen]) {
-        if (condition != null && !settingIds.contains(condition.settingId)) {
+        if (condition == null) continue;
+        final hookId = condition.hookId;
+        if (hookId != null) {
+          if (hooks != null && hooks.condition(hookId) == null) {
+            out.add(
+              '${setting.id} has a condition on the hook "$hookId", which is '
+              'missing',
+            );
+          }
+        } else if (!settingIds.contains(condition.settingId)) {
           out.add(
             '${setting.id} has a condition on "${condition.settingId}", '
             'which $id lacks',

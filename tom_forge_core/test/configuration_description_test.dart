@@ -242,6 +242,28 @@ void main() {
         isFalse,
       );
     });
+
+    test('a hook condition names its provider, not a setting', () {
+      const condition = ForgeSettingCondition.hook('demo.hasScriptHost');
+      expect(condition.isHook, isTrue);
+      expect(condition.hookId, 'demo.hasScriptHost');
+      expect(condition.settingId, isEmpty);
+      expect(const ForgeSettingCondition.isTrue('a').isHook, isFalse);
+      expect(const ForgeSettingCondition.isTrue('a').hookId, isNull);
+    });
+
+    test('a condition provider is a hook of the registry', () {
+      final provider = ForgeCallbackConditionProvider(
+        id: 'demo.hasScriptHost',
+        onHolds: (_) => true,
+      );
+      final hooks = ForgeSettingHooks(conditions: [provider]);
+      expect(hooks.condition('demo.hasScriptHost'), same(provider));
+      expect(hooks.has('demo.hasScriptHost'), isTrue);
+      expect(hooks.ids, contains('demo.hasScriptHost'));
+      final merged = ForgeSettingHooks.merged([ForgeSettingHooks(), hooks]);
+      expect(merged.condition('demo.hasScriptHost'), same(provider));
+    });
   });
 
   group('ForgeConfigurationDescription', () {
@@ -317,6 +339,43 @@ void main() {
       );
       expect(problems, contains(contains('the default of maxRecent')));
       expect(problems, contains(contains('condition on "custom"')));
+    });
+
+    test('problems: a hook condition is checked against the hooks, not the '
+        'settings', () {
+      const shown = ForgeBoolSetting(
+        id: 'budget',
+        storage: ForgeSettingStorage('demo.budget'),
+        label: ForgeText('demo.budget', 'Budget'),
+        visibleWhen: ForgeSettingCondition.hook('demo.hasScriptHost'),
+        enabledWhen: ForgeSettingCondition.hook('demo.canEdit'),
+      );
+      const described = ForgeConfigurationDescription(
+        id: 'demo',
+        title: ForgeText('demo', 'Demo'),
+        sections: [
+          ForgeSettingsSection(
+            id: 's',
+            title: ForgeText('s', 'S'),
+            settings: [shown],
+          ),
+        ],
+      );
+      // Without a registry: no complaint about a setting the condition lacks.
+      expect(described.problems(), isEmpty);
+      final missing = described.problems(
+        hooks: ForgeSettingHooks(
+          conditions: [
+            ForgeCallbackConditionProvider(
+              id: 'demo.hasScriptHost',
+              onHolds: (_) => true,
+            ),
+          ],
+        ),
+      );
+      expect(missing, [
+        'budget has a condition on the hook "demo.canEdit", which is missing',
+      ]);
     });
 
     test('storage locations', () {

@@ -46,7 +46,8 @@ the editor registry, the style, the application's path picker
 (`ForgeHelpPanelBuilder`).
 
 Give the values service the hooks the settings name (actions, flows,
-detectors, choices providers, status providers, action catalogues: the
+detectors, choices providers, status providers, action catalogues, condition
+providers: the
 kit's `forgeConfigurationHooksOf(api)`, or a `ForgeSettingHooks` of the
 application's own); the editors run them through it:
 
@@ -72,7 +73,10 @@ in effect). A group (`ForgeSettingsGroup`) is a header with its help that
 folds the settings below it (`collapsed`: folded at first). An action whose
 result asks for a refresh makes the setting's editors read their state,
 choices and status again. A setting whose `enabledWhen` does not hold is
-shown disabled. Every value the user makes is validated at once and written
+shown disabled. A condition the application answers
+(`ForgeSettingCondition.hook`) is asked again whenever its provider's
+`changes` fire, so the tile shows, hides, enables or disables the setting as
+the fact changes. Every value the user makes is validated at once and written
 through the values service; a value changed elsewhere (another window, a
 reset) is shown.
 

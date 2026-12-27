@@ -2,6 +2,8 @@
 // collects them from every registered module, and the values service keeps
 // their values through the state-store port.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_forge_core/tom_forge_core.dart';
@@ -338,6 +340,98 @@ void main() {
       await values.set(_size, 20);
       expect(values.isVisible(_fontFamily), isTrue);
       expect(values.isVisible(_wrap), isTrue);
+    });
+
+    test('conditions answered by a hook: visibleWhen and enabledWhen follow '
+        'the provider and its changes', () async {
+      const budget = ForgeIntSetting(
+        id: 'budget',
+        storage: ForgeSettingStorage('demo.budget'),
+        label: ForgeText('demo.budget', 'Budget'),
+        defaultValue: 5,
+        visibleWhen: ForgeSettingCondition.hook('demo.hasScriptHost'),
+        enabledWhen: ForgeSettingCondition.hook('demo.canEdit'),
+      );
+      const orphan = ForgeBoolSetting(
+        id: 'orphan',
+        storage: ForgeSettingStorage('demo.orphan'),
+        label: ForgeText('demo.orphan', 'Orphan'),
+        visibleWhen: ForgeSettingCondition.hook('demo.nobodyAnswers'),
+      );
+      const broken = ForgeBoolSetting(
+        id: 'broken',
+        storage: ForgeSettingStorage('demo.broken'),
+        label: ForgeText('demo.broken', 'Broken'),
+        visibleWhen: ForgeSettingCondition.hook('demo.throws'),
+      );
+      const description = ForgeConfigurationDescription(
+        id: 'demo.hooked',
+        title: ForgeText('demo.hooked', 'Hooked'),
+        sections: [
+          ForgeSettingsSection(
+            id: 'main',
+            title: ForgeText('demo.hooked.main', 'Main'),
+            settings: [budget, orphan, broken],
+          ),
+        ],
+      );
+      var hasScriptHost = false;
+      final scriptHostChanged = StreamController<void>.broadcast();
+      addTearDown(scriptHostChanged.close);
+      ForgeSettingContext? asked;
+      final hooked = ForgeConfigurationValues(
+        ForgeMemoryStateStore(),
+        descriptions: [description],
+        hooks: ForgeSettingHooks(
+          conditions: [
+            ForgeCallbackConditionProvider(
+              id: 'demo.hasScriptHost',
+              onHolds: (context) {
+                asked = context;
+                return hasScriptHost;
+              },
+              changes: scriptHostChanged.stream,
+            ),
+            ForgeCallbackConditionProvider(
+              id: 'demo.canEdit',
+              onHolds: (_) => true,
+            ),
+            ForgeCallbackConditionProvider(
+              id: 'demo.throws',
+              onHolds: (_) => throw StateError('no answer'),
+            ),
+          ],
+        ),
+      );
+      addTearDown(hooked.dispose);
+      await hooked.load();
+
+      expect(hooked.isVisible(budget), isFalse);
+      expect(asked?.setting, same(budget));
+      expect(asked?.value, 5);
+      expect(hooked.isEnabled(budget), isTrue);
+      // A provider nobody registered, or one that throws, does not hold.
+      expect(hooked.isVisible(orphan), isFalse);
+      expect(hooked.isVisible(broken), isFalse);
+
+      // A change of the provider is a change of the service: the tiles,
+      // which listen to it, ask again.
+      var notified = 0;
+      hooked.addListener(() => notified++);
+      hasScriptHost = true;
+      scriptHostChanged.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(notified, 1);
+      expect(hooked.isVisible(budget), isTrue);
+
+      // A provider registered later is asked from then on.
+      hooked.hooks.addCondition(
+        ForgeCallbackConditionProvider(
+          id: 'demo.nobodyAnswers',
+          onHolds: (_) => true,
+        ),
+      );
+      expect(hooked.isVisible(orphan), isTrue);
     });
 
     test('a description added after load is read at once', () async {

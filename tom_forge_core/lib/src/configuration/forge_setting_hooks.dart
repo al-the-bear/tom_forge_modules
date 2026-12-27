@@ -423,6 +423,49 @@ class ForgeCallbackChoicesProvider extends ForgeChoicesProvider {
       onChoices(context);
 }
 
+/// A fact the application answers for a setting's `visibleWhen` or
+/// `enabledWhen` (`ForgeSettingCondition.hook`): something that is no
+/// setting, such as whether a script host is there or whether the last
+/// write of a group landed.
+///
+/// [holds] answers at once (the tiles ask while they build); [changes]
+/// fires when the answer may have changed, and the values service then
+/// tells its listeners, so the tiles show, hide, enable or disable the
+/// setting again.
+abstract class ForgeSettingConditionProvider {
+  const ForgeSettingConditionProvider();
+
+  /// The id conditions name it by.
+  String get id;
+
+  /// Whether the condition holds for [context]'s setting now.
+  bool holds(ForgeSettingContext context);
+
+  /// Fires when [holds] may answer otherwise; null when its answer does not
+  /// change while the application runs.
+  Stream<void>? get changes => null;
+}
+
+/// A [ForgeSettingConditionProvider] made of a function.
+class ForgeCallbackConditionProvider extends ForgeSettingConditionProvider {
+  const ForgeCallbackConditionProvider({
+    required this.id,
+    required this.onHolds,
+    this.changes,
+  });
+
+  @override
+  final String id;
+
+  final bool Function(ForgeSettingContext context) onHolds;
+
+  @override
+  final Stream<void>? changes;
+
+  @override
+  bool holds(ForgeSettingContext context) => onHolds(context);
+}
+
 /// Where an auto-detection looks: the hints a description gives a detector
 /// (a tool path's `hints`). Every list may be empty; the detector decides
 /// how to use them and may know more places itself.
@@ -875,7 +918,8 @@ class ForgeCallbackActionCatalogue extends ForgeActionCatalogue {
 // ── The registry ──
 
 /// The behaviour the settings name, by id: actions, flows, detectors,
-/// choices providers, status providers and action catalogues, supplied by
+/// choices providers, status providers, action catalogues and condition
+/// providers, supplied by
 /// the application and its modules at run time.
 ///
 /// A module hands its hooks over with the kit's
@@ -891,6 +935,7 @@ class ForgeSettingHooks {
     Iterable<ForgeChoicesProvider> choices = const [],
     Iterable<ForgeSettingStatusProvider> statuses = const [],
     Iterable<ForgeActionCatalogue> catalogues = const [],
+    Iterable<ForgeSettingConditionProvider> conditions = const [],
   }) {
     actions.forEach(addAction);
     flows.forEach(addFlow);
@@ -898,6 +943,7 @@ class ForgeSettingHooks {
     choices.forEach(addChoices);
     statuses.forEach(addStatus);
     catalogues.forEach(addCatalogue);
+    conditions.forEach(addCondition);
   }
 
   final Map<String, ForgeSettingAction> _actions = {};
@@ -906,6 +952,7 @@ class ForgeSettingHooks {
   final Map<String, ForgeChoicesProvider> _choices = {};
   final Map<String, ForgeSettingStatusProvider> _statuses = {};
   final Map<String, ForgeActionCatalogue> _catalogues = {};
+  final Map<String, ForgeSettingConditionProvider> _conditions = {};
 
   void addAction(ForgeSettingAction action) => _actions[action.id] = action;
   void addFlow(ForgeSettingFlow flow) => _flows[flow.id] = flow;
@@ -917,6 +964,8 @@ class ForgeSettingHooks {
       _statuses[provider.id] = provider;
   void addCatalogue(ForgeActionCatalogue catalogue) =>
       _catalogues[catalogue.id] = catalogue;
+  void addCondition(ForgeSettingConditionProvider provider) =>
+      _conditions[provider.id] = provider;
 
   ForgeSettingAction? action(String id) => _actions[id];
   ForgeSettingFlow? flow(String id) => _flows[id];
@@ -924,6 +973,7 @@ class ForgeSettingHooks {
   ForgeChoicesProvider? choices(String id) => _choices[id];
   ForgeSettingStatusProvider? status(String id) => _statuses[id];
   ForgeActionCatalogue? catalogue(String id) => _catalogues[id];
+  ForgeSettingConditionProvider? condition(String id) => _conditions[id];
 
   /// Whether a hook of any type has [id].
   bool has(String id) =>
@@ -932,7 +982,8 @@ class ForgeSettingHooks {
       _detectors.containsKey(id) ||
       _choices.containsKey(id) ||
       _statuses.containsKey(id) ||
-      _catalogues.containsKey(id);
+      _catalogues.containsKey(id) ||
+      _conditions.containsKey(id);
 
   /// Every id registered.
   Set<String> get ids => {
@@ -942,6 +993,7 @@ class ForgeSettingHooks {
     ..._choices.keys,
     ..._statuses.keys,
     ..._catalogues.keys,
+    ..._conditions.keys,
   };
 
   /// Adds every hook of [other] (its ids replace these).
@@ -952,6 +1004,7 @@ class ForgeSettingHooks {
     _choices.addAll(other._choices);
     _statuses.addAll(other._statuses);
     _catalogues.addAll(other._catalogues);
+    _conditions.addAll(other._conditions);
   }
 
   /// A registry of every hook of [registries], later ones replacing earlier

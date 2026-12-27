@@ -1,3 +1,15 @@
+## 3.1.0
+
+- **A condition the application answers** (tom_forge cfgcondhook1):
+  `ForgeSettingCondition.hook(id)` makes a setting's `visibleWhen` /
+  `enabledWhen` a fact that is no setting (a script host is there, a write
+  did not land), answered by a `ForgeSettingConditionProvider` (`holds`, at
+  once; `changes`, when the answer may differ; `ForgeCallbackConditionProvider`)
+  registered in `ForgeSettingHooks` (`conditions:`, `addCondition`,
+  `condition(id)`). `isHook` / `hookId` tell the two kinds apart;
+  `ForgeConfigurationDescription.problems(hooks:)` names a missing provider
+  and no longer asks a hook condition for a setting of the description.
+
 ## 3.0.0
 
 - **Texts in the package's resource file** (webwork 05d_woneb4): the

@@ -239,7 +239,11 @@ the application and by modules (`ForgeConfigurationHooksExtra`,
 `forgeConfigurationHooksOf(api)`): `runAction`, `startFlow`,
 `checkToolPath` / `detectToolPath`, `choicesFor`, `statusOf` /
 `watchStatus`, `catalogueOf` and `keyBindingRows` run them with the setting's
-context and answer a missing or failing hook as a failure. Set
+context and answer a missing or failing hook as a failure. A `visibleWhen` /
+`enabledWhen` answered by a hook (`ForgeSettingCondition.hook`) is asked of
+its `ForgeSettingConditionProvider` by `isVisible` / `isEnabled` (a missing
+or throwing provider does not hold); the service follows the provider's
+`changes` and notifies its listeners, so the tiles follow the fact. Set
 `kConfigurationValuesDebug` for the `[CV …]` trail of reads, writes, binding
 changes and hook runs.
 

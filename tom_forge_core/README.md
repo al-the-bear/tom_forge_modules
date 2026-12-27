@@ -118,7 +118,10 @@ application only decides how they are shown:
   (`ForgeSettingStorage`: a document key and a path of map keys inside the
   document, so several settings share one document; the state store, or the
   `ForgeSettingBinding` it names; `none()` for an entry without a value),
-  its label, help, default, `visibleWhen` / `enabledWhen`, `actions`, and
+  its label, help, default, `visibleWhen` / `enabledWhen` (a
+  `ForgeSettingCondition` on another setting's value, or
+  `ForgeSettingCondition.hook(id)`: a fact the application answers),
+  `actions`, and
   `decode`, `encode`, `validate`, `check` and `read` (a stored value it
   refuses leaves the default in effect, with the reason). A new kind is a
   subclass with a kind id of its own and an editor registered under it.
@@ -131,7 +134,7 @@ application only decides how they are shown:
 ### The kinds and their stored form
 
 | Kind | Class | Stored as |
-| ---- | ----- | --------- |
+| --- | --- | --- |
 | `bool`, `int`, `double` | `ForgeBoolSetting`, `ForgeIntSetting`, `ForgeDoubleSetting` | the value; numbers may be shown scaled (`scale`, `unit`) |
 | `string`, `path`, `fontFamily` | `ForgeStringSetting`, `ForgePathSetting`, `ForgeFontFamilySetting` | the text; fonts offered by a choices provider |
 | `choice` | `ForgeChoiceSetting` | the value; fixed choices and a `choicesProvider`, *none* as `""` |
@@ -160,8 +163,12 @@ id, and the application or a module supplies it at run time in a
 sign-in or a one-time code: `ForgeFlowSession` answers `ForgeFlowStep`s the
 UI draws), `ForgeSettingDetector` (`check` / `detect` a tool with
 `ForgeDetectionHints`), `ForgeChoicesProvider`, `ForgeSettingStatusProvider`
-(`current`, `watch`) and `ForgeActionCatalogue`. Each has a `ForgeCallback…`
-form. A hook runs with a `ForgeSettingContext` and answers data; nothing
+(`current`, `watch`), `ForgeActionCatalogue` and
+`ForgeSettingConditionProvider` (answers a `ForgeSettingCondition.hook` at
+once, `holds`, and tells when the answer may have changed, `changes`: a fact
+that is no setting, such as whether a script host is there). Each has a
+`ForgeCallback…` form; `problems(hooks:)` names every hook a description
+names that the registry lacks. A hook runs with a `ForgeSettingContext` and answers data; nothing
 here depends on Flutter.
 
 `tom_forge_kit` collects the descriptions and hooks of the registered modules

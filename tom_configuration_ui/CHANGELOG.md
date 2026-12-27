@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The tile follows a `visibleWhen` / `enabledWhen` the application answers
+  (`ForgeSettingCondition.hook`, tom_forge_core 3.1.0): it shows, hides,
+  enables and disables the setting when the condition provider's `changes`
+  fire (`test/hook_condition_test.dart`; tom_forge cfgcondhook1).
+
 ## 0.3.0
 
 - A setting whose `enabledWhen` does not hold has its label under `Semantics(enabled: false)`: an inactive control to assistive technology, and so exempt from the contrast minimum as WCAG 1.4.3 exempts inactive controls (webwork 06_woneb17).
