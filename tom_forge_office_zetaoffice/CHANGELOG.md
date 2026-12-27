@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The routes' evaluation harness (`tool/evaluation/`) is archived with the
+  finished office/PDF prototype (`tom_archived`,
+  `code/261227_05g_wst1-evaluation-harnesses`).
+
 ## 0.3.0
 
 - The editor gets its file through the storage hook (`TomDocumentStorage`,

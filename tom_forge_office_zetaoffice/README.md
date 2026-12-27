@@ -123,12 +123,11 @@ default naming ZetaOffice; the missing-LibreOffice panel opening ZetaOffice,
 and not offline; it takes `tom_forge_office_lok_testing` as test support) and
 `test/undo_conformance_test.dart`.
 
-## The routes' evaluation harness
+## The routes' evaluation
 
-`tool/evaluation/` is the office routes' evaluation (a macOS Flutter app,
-`tom_forge_office_route_evaluation`, with its integration test and Python
-runner): it drives both components, `tom_office_editor` and
-`tom_office_zetaoffice`, the same way and compares them. It is a package of
-its own that no adapter depends on; it lives here because this adapter's
-dependencies already hold both components, while the LibreOfficeKit adapter
-stays free of any webview reference. See its `README.md`.
+The office routes' evaluation harness (a macOS Flutter app that drove
+`tom_office_editor` and `tom_office_zetaoffice` the same way and compared
+them) is archived with the finished office/PDF prototype in the private
+repository `tom_archived`, folder `code/261227_05g_wst1-evaluation-harnesses`;
+its results are in the prototype's `evaluation/` folder in the tom_forge
+quest.

@@ -128,8 +128,8 @@ editor shown again), `test/find_state_test.dart`, `test/narrow_test.dart`,
 
 ## The routes' evaluation
 
-`tool/evaluation/` is the evaluation harness that compares the two PDF
-routes (PDFium, and pdf.js in its three modes) on macOS: a Flutter app of
-its own (`tom_forge_pdf_route_evaluation`) over `tom_pdf_editor`,
-`tom_pdf_pdfium` and `tom_pdf_pdfjs`. It is a development tool, not part of
-this package's dependencies; see its README.
+The evaluation harness that compared the two PDF routes (PDFium, and pdf.js
+in its three modes) on macOS is archived with the finished office/PDF
+prototype in the private repository `tom_archived`, folder
+`code/261227_05g_wst1-evaluation-harnesses`; its results are in the
+prototype's `evaluation/` folder in the tom_forge quest.

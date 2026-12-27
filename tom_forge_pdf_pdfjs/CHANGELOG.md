@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The routes' evaluation harness (`tool/evaluation/`) is archived with the
+  finished office/PDF prototype (`tom_archived`,
+  `code/261227_05g_wst1-evaluation-harnesses`).
 - The editor gets its file through the storage hook (`TomDocumentStorage`):
   `ForgePdfJsModule(storageOf:)` replaces `fileSystemFiles`;
   `ForgePdfJsEditor(storage:)`. Its controller takes a
