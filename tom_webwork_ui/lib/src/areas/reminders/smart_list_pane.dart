@@ -276,6 +276,7 @@ class WebworkSmartListPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([
+      app,
       app.reminders,
       app.gathering,
       app.workspace,

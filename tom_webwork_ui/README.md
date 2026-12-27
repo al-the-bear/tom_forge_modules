@@ -1061,6 +1061,26 @@ answer replaces the fields it edits, and its menu has *Move to Todos* (the
 the same smart lists and shows one in its middle panel
 (`WebworkTodosView.smartList`).
 
+## The Journal area (D8 §11.4)
+
+`webworkJournalArea` is a view on the personal journal document (an area
+document, 07_woneb3) and on the journal sections of the other loaded
+documents, listed after it. A journal is a `journal` section (headline,
+description, sort order, icon); *New journal* makes one in the personal
+document. Its entries are the items whose memberships name it — the
+membership's order key is the entry date — and the todos its body records in
+`members` (a todo file's, which hold no memberships)
+(`webworkJournalRows`). They are shown by `tom_todo_ui`'s journal view.
+Quick add writes an entry into the journal document's home list "Journal
+entries", made with the first entry (`webworkAddJournalEntry`, one undo
+step). The entry editor edits the title, the text (a plain Markdown field)
+and the date. *Move to todo* is one way. A migrated entry shows read-only
+with *Remove from journal*, *Open as todo* (the todo editor) and *Open in
+Todo View*; *Edit as todo* opens the generic item view. An entry of a
+document that is not loaded shows as such, with Open. Deleting a journal
+removes the memberships naming it in every open document
+(`webworkDeleteJournal`); its entries stay in their lists.
+
 ## What the item areas gather (D4 §2.1)
 
 An item area (Todos, Reminders, Calendar, Boards) gathers its items through

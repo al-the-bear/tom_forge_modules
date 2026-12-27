@@ -90,6 +90,7 @@ import '../area_documents/area_documents.dart'
     show WebworkAreaDocumentsController;
 import '../areas/gathering.dart'
     show WebworkAreaGathering, WebworkTodoFileStores;
+import '../areas/journal/journal_area.dart' show WebworkJournalState;
 import '../areas/reminders/reminders_area.dart'
     show WebworkDueRemindersBadge, WebworkRemindersState;
 import '../areas/todos/todos_area.dart' show WebworkTodosState;
@@ -625,6 +626,9 @@ class WebworkAppState extends ChangeNotifier
   /// and the built-in smart lists' filters (the Todos area's smart lists
   /// share them).
   final WebworkRemindersState reminders = WebworkRemindersState();
+
+  /// D8 §11.4: the Journal area's chosen journal.
+  final WebworkJournalState journal = WebworkJournalState();
 
   /// D4 §2.1: the Reminders area's badge, the open items in Today.
   late final WebworkDueRemindersBadge dueRemindersBadge = _makeBadge();
@@ -1897,6 +1901,7 @@ class WebworkAppState extends ChangeNotifier
     todoFileStores.dispose();
     todos.dispose();
     reminders.dispose();
+    journal.dispose();
     // A protected value must not outlive the window that copied it.
     unawaited(protectedClipboard.clearNow());
     referenced.removeListener(notifyListeners);

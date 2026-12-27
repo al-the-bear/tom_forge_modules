@@ -136,6 +136,11 @@
         "listsTab": {},
         "searchTab": {},
         "linksTab": {}
+      },
+      "journalView": {},
+      "journal": {
+        "journalsTab": {},
+        "linksTab": {}
       }
     },
     "actions": {
@@ -740,6 +745,23 @@
         ]
       },
       "allFieldsButton": {}
+    },
+    "journal": {
+      "newJournalButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "journalOptionsIconButton": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "deleteJournalMenuItem": {
+        "tags": [
+          "edit"
+        ]
+      }
     }
   }
 }

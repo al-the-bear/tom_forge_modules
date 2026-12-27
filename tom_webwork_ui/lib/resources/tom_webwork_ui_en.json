@@ -254,6 +254,17 @@
         "linksTab": {
           "text": "Links"
         }
+      },
+      "journalView": {
+        "title": "Journal"
+      },
+      "journal": {
+        "journalsTab": {
+          "text": "Journals"
+        },
+        "linksTab": {
+          "text": "Links"
+        }
       }
     },
     "actions": {
@@ -2238,6 +2249,56 @@
       },
       "allFieldsButton": {
         "label": "All fields…"
+      }
+    },
+    "journal": {
+      "personalHeadingText": {
+        "label": "My journals"
+      },
+      "otherHeadingText": {
+        "label": "Other journals"
+      },
+      "noJournalsText": {
+        "label": "No journal yet."
+      },
+      "noJournalSelectedText": {
+        "label": "Choose or create a journal."
+      },
+      "newJournalButton": {
+        "label": "New journal"
+      },
+      "newJournalNameText": {
+        "label": "Journal"
+      },
+      "newJournalText": {
+        "label": "New journal"
+      },
+      "journalOptionsIconButton": {
+        "tooltip": "Journal options"
+      },
+      "deleteJournalMenuItem": {
+        "label": "Delete journal"
+      },
+      "deleteJournalText": {
+        "label": "Delete journal"
+      },
+      "entriesListNameText": {
+        "label": "Journal entries"
+      },
+      "quickAddText": {
+        "label": "Add journal entry"
+      },
+      "editEntryText": {
+        "label": "Edit journal entry"
+      },
+      "moveToTodoText": {
+        "label": "Move to todo"
+      },
+      "removeText": {
+        "label": "Remove from journal"
+      },
+      "todoDetailsText": {
+        "label": "Edit todo"
       }
     }
   }

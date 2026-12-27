@@ -126,6 +126,7 @@ export 'src/output/session_log.dart';
 export 'src/area_documents/area_documents.dart';
 export 'src/areas/gathering.dart';
 export 'src/areas/location_walk.dart';
+export 'src/areas/journal/journal_area.dart';
 export 'src/areas/reminders/reminders_area.dart';
 export 'src/areas/reminders/smart_list_pane.dart';
 export 'src/areas/todos/todos_area.dart';

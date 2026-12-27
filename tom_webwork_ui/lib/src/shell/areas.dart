@@ -15,6 +15,7 @@ library;
 
 import 'dart:async';
 
+import '../areas/journal/journal_area.dart';
 import '../areas/reminders/reminders_area.dart';
 import '../areas/todos/todos_area.dart';
 
@@ -187,6 +188,8 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
       webworkTodosArea(app),
       // D8 §11.1–§11.3: the Reminders area and its smart lists.
       webworkRemindersArea(app),
+      // D8 §11.4: the Journal area.
+      webworkJournalArea(app),
     ],
     // D4 §2.10: the global right panel, its one tab Activity (Annotations
     // and Notifications) in a wave-1b1 build.
