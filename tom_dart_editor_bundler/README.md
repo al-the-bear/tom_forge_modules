@@ -84,11 +84,13 @@ dart-editor-bundler:
       implicit-imports: [dart:async, dart:collection, dart:math]
 
     # Live Flutter-layout snippets (`@ContentType('code-d4rt-flutter')`): the
-    # closure of `tom_d4rt_flutter` (Flutter + the d4rt-flutter runtime).
+    # closure of `tom_d4rt_flutter` (Flutter + the d4rt-flutter runtime), and
+    # tom_flutter_ui, whose widgets the CodeSpecs code fields reference.
     - name: d4rt-flutter
       packages:
         - ../../d4rt/tom_d4rt_flutter
-      implicit-imports: [package:flutter/material.dart]
+        - ../../core/tom_flutter_ui
+      implicit-imports: [package:material_ui/material_ui.dart]
 ```
 
 ---
@@ -139,7 +141,7 @@ bundles and the helper.
 
 Given the worked example above, the bundler writes:
 
-```
+```text
 assets/summaries/
   sdk_summary.sum            # shared SDK summary (one per app)
   d4rt-flutter/
@@ -176,7 +178,7 @@ abstract final class SummaryScopes {
       name: d4rtFlutter,
       sdkSummaryAsset: 'assets/summaries/sdk_summary.sum',
       packageSummaryAsset: 'assets/summaries/d4rt-flutter/packages.sum',
-      implicitImports: ['package:flutter/material.dart'],
+      implicitImports: ['package:material_ui/material_ui.dart'],
     ));
   }
 }
@@ -248,13 +250,16 @@ flutter:
 ## Why d4rt-flutter
 
 Live Flutter-layout snippets (`@ContentType('code-d4rt-flutter')`) are rendered
-through the d4rt-flutter runtime (`SourceFlutterD4rt`). To give the author
+through the d4rt-flutter runtime (`FlutterD4rt` of `tom_d4rt_flutter`). To give the author
 correct analysis and completions, the editor must analyse the snippet against
 the **same surface the runtime executes** — Flutter plus the d4rt-flutter
 runtime. That surface is exactly the transitive closure of the
 `tom_d4rt_flutter` package, which is why the `d4rt-flutter` scope bundles that
-one package directory. `package:flutter/material.dart` is the default implicit
-import because that is what layout authors write against.
+package directory (the TomSpecs editor adds `tom_flutter_ui`, whose widgets its
+CodeSpecs code fields reference). Its implicit import is set per scope
+(`implicit-imports`); the TomSpecs editor's `d4rt-flutter` scope
+imports `package:material_ui/material_ui.dart`, because the runtime's Material
+bridges are `material_ui`'s and that is what layout authors write against.
 
 Plain `code`/`code-dart` snippets carry no such runtime, so the `dart-plain`
 scope is SDK-only — smaller bundle, no spurious Flutter completions.
