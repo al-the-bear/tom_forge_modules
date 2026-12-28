@@ -471,22 +471,37 @@ class DefaultLayoutController implements ForgeLayoutController {
     return await _fileSystem.readText(uri);
   }
 
+  /// Opens [editor] as an open editor of the active application and makes it
+  /// the active editor.
+  ///
+  /// In a panel application it becomes a tab of the middle panel
+  /// [middlePanelIndex] (else the active one). While a full-screen
+  /// application is in front it is that application's open editor only: the
+  /// middle panels belong to the panel application shown last
+  /// ([_followActiveApplication]), so it is placed in none of them, and the
+  /// full-screen application's own view draws it (`FullScreenLayout`).
   @override
   void openEditor(ForgeEditor editor, Uri uri, {int? middlePanelIndex}) {
     // An editor on a file the user may only read is told so.
     editor.authorizationReadOnly.value = opensReadOnly(editor.uri);
+    final fullScreen = _systemState.active?.isFullScreen ?? false;
     if (_systemState.openEditors.contains(editor)) {
       _systemState.setActiveEditor(editor);
       _editorLastFocused[editor] = DateTime.now();
-      // An open editor must always live in a middle panel. If it lost its
-      // placement (e.g. a layout restore re-added it to the open set without
-      // a panel), repair that here so re-opening makes it visible again.
-      _ensureEditorPlaced(editor, middlePanelIndex);
+      // An open editor of a panel application must always live in a middle
+      // panel. If it lost its placement (e.g. a layout restore re-added it
+      // to the open set without a panel), repair that here so re-opening
+      // makes it visible again.
+      if (!fullScreen) _ensureEditorPlaced(editor, middlePanelIndex);
       return;
     }
     _systemState.addOpenEditor(editor);
     _systemState.setActiveEditor(editor);
     _editorLastFocused[editor] = DateTime.now();
+    if (fullScreen) {
+      _evictLruEditors();
+      return;
+    }
 
     final panelIdx = middlePanelIndex ?? _activeMiddlePanelIndex.value;
     final panels = List<List<ForgeEditor>>.from(_middlePanels.value);
@@ -864,6 +879,12 @@ class DefaultLayoutController implements ForgeLayoutController {
   void closeEditor(ForgeEditor editor) {
     _systemState.removeOpenEditor(editor);
     _editorLastFocused.remove(editor);
+    if (!_middlePanels.value.any((group) => group.contains(editor))) {
+      // A full-screen application's editor has no tab: the middle panels,
+      // which belong to a panel application, stay as they are.
+      _systemState.updateDirtyEditors();
+      return;
+    }
     final panels = List<List<ForgeEditor>>.from(_middlePanels.value);
     for (var i = 0; i < panels.length; i++) {
       panels[i] = panels[i].where((e) => e != editor).toList();

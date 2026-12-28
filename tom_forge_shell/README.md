@@ -107,6 +107,36 @@ from the placement a terminal module contributes (a kit
 `ForgeTerminalSectionsExtra`; `tom_forge_terminal`'s `forgeTerminalModule()`),
 null when none does.
 
+## Applications and their editors
+
+An application (`ForgeApplication`, in `ForgeShellApi.applications`) has open
+editors of its own: on a switch the shell keeps the open editors of the
+application left, the instances themselves, and puts back those of the one
+shown (`DefaultSystemState`). A panel application (`PanelLayout`) shows them
+as tabs of its middle panels, which the layout controller keeps per panel
+application.
+
+A full-screen application (`FullScreenLayout`) has no panels; its view fills
+the content area. An editor shown while it is in front
+(`ForgeEditorHost.showEditor`, for instance an office or PDF editor a module
+opens for it, as Webforge's Webwork application asks) is still its open
+editor, and the shell holds to this:
+
+- it is one of the application's open editors and the active editor;
+- it is kept across switches with the application's other editors, and an
+  application holding an editor with unsaved changes never has its kept
+  editors evicted;
+- it is never drawn by the shell's panels: the middle panels belong to the
+  panel application shown last and get no tab for it, so the application's
+  own view draws it;
+- it is closed through the editor host (`ForgeEditorHost.closeEditor`),
+  which leaves the panel application's editor groups as they are;
+- quitting asks about it while it holds unsaved changes, named under its
+  application (`ForgeQuitObjection.unsavedEditors`), also when another
+  application is in front.
+
+`test/full_screen_editors_test.dart` holds the shell to each point.
+
 ## Placing editors
 
 `ForgeTabEditorHost` reads the kit's placement hint

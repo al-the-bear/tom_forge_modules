@@ -2,6 +2,7 @@ import 'package:tom_forge_kit/tom_forge_kit.dart';
 
 import '../defaults/default_layout_controller.dart';
 import '../defaults/default_system_state.dart';
+import '../model/forge_application.dart' show FullScreenLayout;
 import 'forge_layout_controller.dart';
 import 'forge_system_state.dart';
 
@@ -14,15 +15,21 @@ import 'forge_system_state.dart';
 /// and [openEditorFor] lets the layout controller choose the editor for a
 /// resource as **Open** does and shows it where the hint says.
 ///
+/// **Editors of a full-screen application.** While a [FullScreenLayout]
+/// application is in front, [showEditor] makes the editor that application's
+/// open editor and gives it no tab: the middle panels belong to the panel
+/// application shown last, and the full-screen application's own view draws
+/// the editor. The application keeps it across switches with its other open
+/// editors, [closeEditor] closes it without touching the middle panels, and
+/// the quit question names it among the application's unsaved editors
+/// (`FullScreenLayout`, *Its editors*).
+///
 /// **The placement hint** is the index of a middle panel (an `int`, 0 the
 /// first), as the shell records it in a [ForgeNavigationLocation.placement];
 /// a hint that is no index of an existing middle panel places the editor in
 /// the active one ([middlePanelIndexOf]).
 class ForgeTabEditorHost implements ForgeEditorHost {
-  ForgeTabEditorHost({
-    required this._layout,
-    required this._systemState,
-  });
+  ForgeTabEditorHost({required this._layout, required this._systemState});
 
   final ForgeLayoutController _layout;
   final ForgeSystemState _systemState;
@@ -46,6 +53,10 @@ class ForgeTabEditorHost implements ForgeEditorHost {
     );
   }
 
+  /// Shows [editor] as an open editor of the active application: a tab of the
+  /// middle panel [placement] names (else the active one) in a panel
+  /// application; in a full-screen application its open editor without a tab,
+  /// drawn by the application's own view. A placement hint is not read then.
   @override
   Future<void> showEditor(
     ForgeEditor editor, {

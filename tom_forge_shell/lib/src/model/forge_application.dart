@@ -100,6 +100,21 @@ class PanelLayout extends ApplicationLayout {
 ///   .statusBarItems], shown in Forge's one status bar while it is shown.
 /// - **Its notifications** go to the shell's `ForgeNotificationManager`
 ///   (`ForgeKitApi.notifications`), when it hands them over.
+/// - **Its editors.** An editor shown while the application is in front
+///   (`ForgeEditorHost.showEditor`, e.g. a module's office or PDF editor the
+///   application asked for) is that application's open editor
+///   (`ForgeSystemState.openEditors`, the active editor):
+///   - it is kept with the application's other open editors across switches
+///     to other applications and back, the instances themselves, and is
+///     never dropped while it holds unsaved changes;
+///   - it is never drawn by the shell's panels: the middle panels belong to
+///     the panel application shown last, so the editor gets no tab there, and
+///     the application's own [view] draws it;
+///   - it is closed through the editor host (`ForgeEditorHost.closeEditor`),
+///     which leaves the panel application's editor groups as they are;
+///   - at quit, while it holds unsaved changes, it is named among the
+///     application's unsaved editors (`ForgeQuitObjection.unsavedEditors`),
+///     also when another application is in front.
 class FullScreenLayout extends ApplicationLayout {
   /// The view filling the content area.
   final ForgeView view;
@@ -267,8 +282,10 @@ class _Fixed<T> implements ValueListenable<T> {
 
 /// Asks the user whether to close [application] although its lifecycle
 /// vetoed with [reason]; true closes it.
-typedef ForgeCloseConfirmer =
-    Future<bool> Function(ForgeApplication application, String reason);
+typedef ForgeCloseConfirmer = Future<bool> Function(
+  ForgeApplication application,
+  String reason,
+);
 
 /// What one open application has against quitting now: its lifecycle's
 /// [ForgeApplicationLifecycle.closing] veto, its editors with unsaved
@@ -294,8 +311,9 @@ class ForgeQuitObjection {
 
 /// Asks the user whether to quit although [objections] (never empty) stand;
 /// true quits.
-typedef ForgeQuitConfirmer =
-    Future<bool> Function(List<ForgeQuitObjection> objections);
+typedef ForgeQuitConfirmer = Future<bool> Function(
+  List<ForgeQuitObjection> objections,
+);
 
 /// What an application adds to the shell while it is the active one.
 ///

@@ -681,8 +681,9 @@ class DefaultSystemState
 
   /// Evicts the least-recently-active application state entries when
   /// the stored count exceeds [maxApplicationStates]. Neither the active
-  /// application nor one with background work is ever evicted, so the limit
-  /// may be exceeded while they fill it.
+  /// application, nor one with background work, nor one with an open editor
+  /// holding unsaved changes is ever evicted (its editors would be dropped
+  /// unasked), so the limit may be exceeded while they fill it.
   void _evictStaleApplicationStates() {
     while (_applicationStates.length > maxApplicationStates) {
       // Find the oldest non-active application.
@@ -691,6 +692,8 @@ class DefaultSystemState
       for (final id in _applicationStates.keys) {
         if (id == _activeApplication?.id) continue;
         if (byId(id)?.lifecycle.hasBackgroundWork.value ?? false) continue;
+        final kept = _liveEditorStates[id]?.editors ?? const <ForgeEditor>[];
+        if (kept.any((editor) => editor.isDirty.value)) continue;
         final lastActive = _applicationLastActive[id] ?? DateTime(2000);
         if (oldestTime == null || lastActive.isBefore(oldestTime)) {
           oldestTime = lastActive;
