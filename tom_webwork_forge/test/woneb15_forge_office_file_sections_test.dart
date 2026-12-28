@@ -11,8 +11,10 @@
 /// `github:` repository on the fake server.
 ///
 /// - OFFICE-1: a `.docx` file section's editors are Forge's, LibreOfficeKit
-///   the default; *Open* places the editor in Forge's application, which
-///   comes to the front, on the section's URI;
+///   the default; *Open* from the Webwork application shows the editor
+///   inside it, in a Webwork Documents pane (07_woneb21), the application
+///   staying in front; closing the pane closes Forge's editor;
+/// - OFFICE-4: Forge closing the editor takes it out of the Webwork pane;
 /// - OFFICE-2: the editor works on a working copy of the section's file; its
 ///   save writes the section (one undo step) and the document's Save commits
 ///   it to the repository;
@@ -168,11 +170,15 @@ class _Editors {
 
 /// A Forge shell with a panel application, the Webwork module and Forge's
 /// office and PDF modules, Webwork's application in front.
-DefaultShellApi _host(WebworkForgeModule module, _Editors editors) {
+DefaultShellApi _host(
+  WebworkForgeModule module,
+  _Editors editors,
+  GlobalKey<NavigatorState> navigatorKey,
+) {
   final shell = DefaultShellApi.withDefaults(
     fileSystemSeed: const {},
     appName: 'webforge',
-    navigatorKey: GlobalKey<NavigatorState>(),
+    navigatorKey: navigatorKey,
   );
   shell.applications.add(
     ForgeApplication(
@@ -191,6 +197,7 @@ DefaultShellApi _host(WebworkForgeModule module, _Editors editors) {
 }
 
 typedef _Hosted = ({
+  GlobalKey<NavigatorState> navigatorKey,
   DefaultShellApi shell,
   WebworkForgeModule module,
   ForgeWebworkEditor editor,
@@ -212,9 +219,13 @@ Future<_Hosted> _open(WidgetTester tester, Directory dir, String name) async {
     ),
   );
   final editors = _Editors();
-  final shell = (await tester.runAsync(() async => _host(module, editors)))!;
+  final navigatorKey = GlobalKey<NavigatorState>();
+  final shell = (await tester.runAsync(
+    () async => _host(module, editors, navigatorKey),
+  ))!;
   final editor = (await tester.runAsync(() => module.openDocument(_locator)))!;
   return (
+    navigatorKey: navigatorKey,
     shell: shell,
     module: module,
     editor: editor,
@@ -222,6 +233,19 @@ Future<_Hosted> _open(WidgetTester tester, Directory dir, String name) async {
     editors: editors,
   );
 }
+
+/// The Forge window of [h], as Webforge draws it.
+Widget _window(_Hosted h) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  navigatorKey: h.navigatorKey,
+  home: ForgeShellScaffold(
+    shell: h.shell,
+    layoutController: h.shell.layout as DefaultLayoutController,
+    systemState: h.shell.systemState as DefaultSystemState,
+    statusBarController: h.shell.statusBar,
+    notificationManager: h.shell.notifications as DefaultNotificationManager,
+  ),
+);
 
 /// Real time until [condition] holds, pumping between checks.
 Future<void> _until(
@@ -262,7 +286,9 @@ void main() {
   });
 
   testWidgets('OFFICE-1: a .docx file section opens in Forge\'s '
-      'LibreOfficeKit editor, in Forge\'s application [1227]', (tester) async {
+      'LibreOfficeKit editor, inside the Webwork application [1228]', (
+    tester,
+  ) async {
     final h = await _open(tester, dir, 'device-1');
     final app = h.editor.app;
     final uri = app.sectionFiles.uriOfSection(_locator, _idLetter);
@@ -279,16 +305,45 @@ void main() {
     expect(choices.first.id, ForgeOfficeLokModule.lokChoiceId);
     expect(choices.first.isDefault, isTrue);
 
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_window(h));
+    await tester.pump();
     expect(h.shell.applications.active?.id, webworkApplicationId);
     choices.first.open();
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    final opened = h.shell.state.openEditors.where((e) => e.uri == uri);
-    expect(opened.single, isA<ForgeOfficeEditor>());
+    final office = h.shell.state.openEditors.singleWhere((e) => e.uri == uri);
+    expect(office, isA<ForgeOfficeEditor>());
     expect(
       h.shell.applications.active?.id,
-      'panels',
-      reason: 'Forge\'s editors are placed in its application',
+      webworkApplicationId,
+      reason: 'the user stays in Webwork',
     );
+    expect(app.tabs.kitEditors, [office]);
+    expect(app.tabs.activeKitEditor, same(office));
+    await _until(
+      tester,
+      () => find
+          .descendant(
+            of: find.byKey(const Key('webwork-application')),
+            matching: find.byType(TomOfficeEditor),
+          )
+          .evaluate()
+          .isNotEmpty,
+      what: 'the office editor drawn inside the Webwork application',
+    );
+
+    // Closed from its pane (clean: unasked), Forge's editor closes too.
+    expect(
+      await tester.runAsync(() => app.tabs.layout.closeEditor(office)),
+      isTrue,
+    );
+    await _until(
+      tester,
+      () => !h.shell.state.openEditors.contains(office),
+      what: 'Forge closing the editor',
+    );
+    expect(app.tabs.kitEditors, isEmpty);
     final (fileSystem, _) = h.editors.stored.last;
     expect(fileSystem, same(app.sectionFiles));
     await _close(tester, h);
@@ -389,6 +444,25 @@ void main() {
     final (fileSystem, storedUri) = h.editors.stored.last;
     expect(fileSystem, same(app.sectionFiles));
     expect(storedUri, uri);
+    await _close(tester, h);
+  });
+
+  testWidgets('OFFICE-4: Forge closing the editor takes it out of the '
+      'Webwork pane [1228]', (tester) async {
+    final h = await _open(tester, dir, 'device-4');
+    final app = h.editor.app;
+    final uri = app.sectionFiles.uriOfSection(_locator, _idScan);
+    final choices = (await tester.runAsync(
+      () => app.fileEditorsFor(const WebworkSectionTarget(_locator, _idScan)),
+    ))!;
+    choices.first.open();
+    final pdf = h.shell.state.openEditors.singleWhere((e) => e.uri == uri);
+    expect(app.tabs.kitEditors, [pdf]);
+    expect(app.tabs.editorPanes.expand((p) => p), contains(pdf));
+    await tester.runAsync(() => h.shell.editorHost.closeEditor(pdf));
+    await tester.pump();
+    expect(app.tabs.kitEditors, isEmpty);
+    expect(app.tabs.editorPanes.expand((p) => p), isNot(contains(pdf)));
     await _close(tester, h);
   });
 }

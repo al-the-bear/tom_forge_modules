@@ -277,9 +277,14 @@ The module contributes the session's file systems to Forge as a
 Workspace roots, `WebworkAppState.editableFileSystems`), which Forge's modules'
 storage hook reaches through `forgeFileSystemFor`, and sets the session's
 `fileEditorsKit` to the shell, so *Open* and *Open with…* in the attachment
-view and the Workspace file tab list Forge's editors. Before one opens, Forge's
-application comes to the front, since Forge keeps open editors per
-application. The editor works on a working copy; its save writes the section
+view and the Workspace file tab list Forge's editors. Opened from the Webwork
+application, the editor is shown inside it, in a Documents pane
+(`WebworkTabs.showKitEditor`): Forge keeps an editor shown while the Webwork
+application is in front among that application's open editors and draws it
+nowhere, so the pane is where it is seen. Closing the pane closes Forge's
+editor (`editorHost.closeEditor`), and Forge closing it takes it out of the
+pane. Opened from a Forge application (a section tab there), Forge's own
+panes show it. The editor works on a working copy; its save writes the section
 (one undo step) and the document's Save takes it to its tier — a local folder,
 GitHub or git.
 

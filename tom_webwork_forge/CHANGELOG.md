@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- Forge's office and PDF editors opened from the Webwork application show inside it (webwork 07_woneb21): the module places Forge's editor in a Webwork Documents pane instead of bringing Forge's application to the front, closes Forge's editor when its pane closes, and takes it out of the pane when Forge closes it.
 - A document's office and PDF file sections open in Forge's editors (webwork 07_woneb15; one office editor type in Webforge): the module contributes the session's file systems to Forge (`ForgeFileSystemsExtra` of `WebworkAppState.editableFileSystems`) and the session asks Forge's shell for a file section's editors (`WebworkAppState.fileEditorsKit`); Forge's application comes to the front before such an editor opens (`fileEditorOpening`), since Forge keeps open editors per application. A save writes the section, the document's Save takes it to its tier.
 - The reminder clock starts with the module's settings (webwork 07_woneb6): `webworkForgeAdoptSettings` calls `WebworkAppState.startReminderClock`, so Webforge's items ring as the standalone app's do.
 - A section's own Forge tab (`ForgeWebworkSectionEditor`) is drawn by the standalone shell's tab editor (webwork 06_woneb18, D37 §2.3): a `WebworkTabEditor` over its own `WebworkTab` (`tabEditor`, `tab`), hosted with the session's tabs; its view state adds the scroll, and a Save as carries the whole place to the copy.

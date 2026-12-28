@@ -15,6 +15,7 @@ export 'src/texts/read_only.dart';
 export 'src/texts/resolve_text.dart';
 export 'src/texts/text_resources.dart';
 export 'src/files/file_kind.dart';
+export 'src/files/kit_editor_close.dart';
 export 'src/files/kit_file_panel.dart';
 export 'src/files/kit_files.dart';
 export 'src/files/workspace_seam.dart';

@@ -17,6 +17,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:tom_forge_kit/editor_state.dart' show StandardEditingActions;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../controller/workspace_controller.dart';
@@ -71,10 +72,16 @@ List<String> webworkUnreportedSaveWarnings({
 /// rather than swallowed so a host that wants to say more about a save can,
 /// without having to reproduce any of the steps to get at it.
 ///
-/// A file tab is saved by its host (D36 §6.2), which reports nothing a
-/// document save would; the result is then null.
+/// A file tab is saved by its host (D36 §6.2), and a kit editor in front (a
+/// host kit's office or PDF editor) by its own save action; neither reports
+/// what a document save would, so the result is then null.
 Future<WebworkSaveResult?> runWebworkSave(BuildContext context) async {
   final app = WebworkAppState.of(context);
+  final kitEditor = app.tabs.activeKitEditor;
+  if (kitEditor != null) {
+    kitEditor.executeAction(StandardEditingActions.saveActionId);
+    return null;
+  }
   final item = app.tabs.activeItem;
   if (item is WebworkFileTab) {
     await app.workspaceHost?.save(context, item);

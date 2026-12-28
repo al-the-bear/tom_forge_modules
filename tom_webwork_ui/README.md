@@ -1129,12 +1129,21 @@ renaming one onto the section's file writes the section.
 
 A host whose editors run on a kit of their own sets
 `WebworkAppState.fileEditorsKit`: the session then asks that kit for a file's
-editors and calls `fileEditorOpening` before one opens. Webforge sets Forge's
-shell, so a file section opens in Forge's office and PDF editors — Webforge's
-one office editor type — through the file systems its module contributes to
-Forge (`editableFileSystems` as a `ForgeFileSystemsExtra`), and brings Forge's
-application to the front first, since Forge keeps open editors per
-application.
+editors and calls `fileEditorOpened` with the file's URI after one was asked
+to open it. Webforge sets Forge's shell, so a file section opens in Forge's
+office and PDF editors — Webforge's one office editor type — through the file
+systems its module contributes to Forge (`editableFileSystems` as a
+`ForgeFileSystemsExtra`), and the editor is shown in a Documents pane, so the
+user stays in Webwork.
+
+A Documents pane shows such an editor beside the tabs
+(`WebworkTabs.showKitEditor`, `kitEditors`, `activeKitEditor`): Save with it in
+front runs its own save action, undo and redo reach it through the kit's
+standard editing actions, closing it from its tab row asks save, don't save or
+cancel while it has unsaved changes (`webworkMayCloseKitEditor`, through
+`kitEditorCloseGuard`) and then tells its owner (`kitEditorClosed`), and its
+owner takes it out with `removeKitEditor`. A restored layout does not bring it
+back.
 
 ## The Contacts area and the contacts section (D41 §4, §5, §7)
 

@@ -16,6 +16,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tom_forge_kit/editor_state.dart' show StandardEditingActions;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_rich_text_editor/toolbar.dart' show TomRichTextCommandSink;
 import 'package:tom_webwork_core/tom_webwork_core.dart';
@@ -187,11 +188,17 @@ List<ForgeAction> _hostActions(WebworkAppState app) {
     ),
     // Enabled on an active tab alone: saving needs no host, so a shell with
     // no `WebworkShellActions` can still save what it has open; a file tab's
-    // save is its host's (D36 §6.2).
+    // save is its host's (D36 §6.2), a kit editor's its own.
     host(
       'webwork.save',
       runWebworkSave,
-      isEnabled: () => hasTab() || app.tabs.activeItem is WebworkFileTab,
+      isEnabled: () =>
+          hasTab() ||
+          app.tabs.activeItem is WebworkFileTab ||
+          (app.tabs.activeKitEditor?.supportedActionIds.contains(
+                StandardEditingActions.saveActionId,
+              ) ??
+              false),
       shortcut: const ForgeShortcutKey(
         key: LogicalKeyboardKey.keyS,
         primaryModifier: true,

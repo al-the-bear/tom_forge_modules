@@ -871,12 +871,14 @@ class WebworkForgeModule extends ForgeModule
     }
     _appState.value = app;
     _bindHosted(app);
-    // 07_woneb15: a file section opens in Forge's office and PDF editors,
-    // which Forge places in its own application: that one comes to the
-    // front first, since Forge keeps open editors per application.
+    // 07_woneb15, 07_woneb21: a file section opens in Forge's office and PDF
+    // editors (Webforge's one office editor type), shown in a Webwork pane
+    // while the Webwork application is in front; closing the pane closes
+    // Forge's editor.
     app
       ..fileEditorsKit = shell
-      ..fileEditorOpening = () => _showEditorsApplication(shell);
+      ..fileEditorOpened = (uri) => _showKitEditor(app, uri);
+    app.tabs.kitEditorClosed = _closeKitEditor;
     // D36: the Workspace area over local folders, its roots in device
     // settings once the container is read.
     final browser = WebworkWorkspaceBrowser();
@@ -987,6 +989,7 @@ class WebworkForgeModule extends ForgeModule
     _notificationMirror = null;
     final app = _app;
     _appState.value = null;
+    _kitOpens.clear();
     if (app != null) {
       app.workspace.removeListener(_onWorkspaceChanged);
       app.tabs.removeListener(_onWorkspaceChanged);
@@ -1140,6 +1143,53 @@ class WebworkForgeModule extends ForgeModule
     return backup;
   }
 
+  /// The URIs of file sections the session asked Forge's editors to open
+  /// and whose editor has not appeared yet (07_woneb21).
+  final Set<Uri> _kitOpens = {};
+
+  /// Shows Forge's editor of the file at [uri] — just asked to open from the
+  /// Webwork application — in a Webwork Documents pane, so the user stays in
+  /// Webwork (07_woneb21). Forge keeps an editor opened while the Webwork
+  /// application is in front among that application's open editors, which a
+  /// full-screen layout does not draw: the pane is where it is seen. Opened
+  /// from a Forge application (a section tab there), Forge's own panes show
+  /// it. An editor that appears later is placed when it does
+  /// ([_onEditorsChanged]).
+  void _showKitEditor(WebworkAppState app, Uri uri) {
+    final shell = _shell;
+    if (shell == null || !_webworkInFront(shell)) return;
+    final editor = _kitEditorOf(shell, uri);
+    if (editor == null) {
+      _kitOpens.add(uri);
+      return;
+    }
+    app.tabs.showKitEditor(editor);
+  }
+
+  /// Whether the Webwork application is the one in front.
+  static bool _webworkInFront(ForgeShellApi shell) =>
+      shell.applications.active?.id == webworkApplicationId;
+
+  /// The open Forge editor of [uri] that is none of Webwork's own, or null.
+  static ForgeEditor? _kitEditorOf(ForgeShellApi shell, Uri uri) {
+    for (final editor in shell.state.openEditors.reversed) {
+      if (editor.uri != uri) continue;
+      if (editor is ForgeWebworkEditor || editor is ForgeWebworkSectionEditor) {
+        continue;
+      }
+      return editor;
+    }
+    return null;
+  }
+
+  /// A Forge editor closed from its Webwork pane: Forge closes it too (its
+  /// module ends the editor), when it still holds it.
+  void _closeKitEditor(ForgeEditor editor) {
+    final shell = _shell;
+    if (shell == null || !shell.state.openEditors.contains(editor)) return;
+    unawaited(shell.editorHost.closeEditor(editor));
+  }
+
   /// Builds the session's shared objects over the §6 diagnostics [activate]
   /// has just bound: the document store, the D28 loop and the D11 controller.
   ///
@@ -1147,19 +1197,6 @@ class WebworkForgeModule extends ForgeModule
   /// process there and one per Forge session here. The settings callbacks are
   /// bound over the container as every other group's are: through the getter,
   /// because the container opens after this runs.
-  /// Brings to the front the application Forge's editors are placed in
-  /// (the first that is not full screen), unless it is in front already.
-  static void _showEditorsApplication(ForgeShellApi shell) {
-    final applications = shell.applications;
-    if (applications.active?.isFullScreen == false) return;
-    for (final application in applications.all) {
-      if (!application.isFullScreen) {
-        applications.activate(application.id);
-        return;
-      }
-    }
-  }
-
   _WebworkForgeSession _openSession() {
     final diagnostics = _diagnostics;
     // D3 §5: every desktop tier, from the builder the standalone root calls
@@ -1258,6 +1295,21 @@ class WebworkForgeModule extends ForgeModule
   }
 
   void _onEditorsChanged(EditorListChangeEvent event) {
+    final app = _app;
+    final shell = _shell;
+    if (app != null && shell != null) {
+      // A Forge editor Webwork asked for that appeared after the request.
+      for (final opened in event.opened.whereType<ForgeEditor>()) {
+        if (!_kitOpens.remove(opened.uri) || !_webworkInFront(shell)) continue;
+        app.tabs.showKitEditor(opened);
+      }
+      // A Forge editor its module closed leaves the Webwork pane too.
+      for (final closed in event.closed.whereType<ForgeEditor>()) {
+        if (app.tabs.kitEditors.contains(closed)) {
+          app.tabs.removeKitEditor(closed);
+        }
+      }
+    }
     for (final closed in event.closed) {
       // A section's tab closes the tab, not the document.
       if (closed is ForgeWebworkSectionEditor) {

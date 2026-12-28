@@ -1554,10 +1554,11 @@ class WebworkAppState extends ChangeNotifier
   /// office editor type in Webforge). Null: the session's kit.
   ForgeKitApi? fileEditorsKit;
 
-  /// Called before one of [fileEditorsKit]'s editors opens, so the host
-  /// brings forward where the editor is placed (Webforge: Forge's
-  /// application, which keeps its own open editors).
-  VoidCallback? fileEditorOpening;
+  /// Called after one of [fileEditorsKit]'s editors was asked to open the
+  /// file at its URI, so the host shows the editor where the user works
+  /// (Webforge: in a Documents pane, [WebworkTabs.showKitEditor], while the
+  /// Webwork application is in front).
+  void Function(Uri uri)? fileEditorOpened;
 
   /// The editors the kit's modules offer for the file at [uri], the default
   /// first; empty when no editor takes it or no file system the kit reaches
@@ -1588,8 +1589,8 @@ class WebworkAppState extends ChangeNotifier
           label: c.label,
           isDefault: c.id == preferred,
           open: () {
-            if (shared != null) fileEditorOpening?.call();
             c.open(uri);
+            if (shared != null) fileEditorOpened?.call(uri);
           },
         ),
     ];

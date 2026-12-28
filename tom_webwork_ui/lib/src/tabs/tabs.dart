@@ -72,6 +72,19 @@ class WebworkTabs extends ChangeNotifier {
   /// which has the context the questions need; null: tabs close unasked.
   Future<bool> Function(WebworkPaneTab tab)? closeGuard;
 
+  /// Asked before a kit editor shown in a pane ([showKitEditor]) is closed
+  /// from the tab row: an office editor with unsaved changes asks save,
+  /// don't save or cancel. Set by the shell; null: it closes unasked.
+  Future<bool> Function(ForgeEditor editor)? kitEditorCloseGuard;
+
+  /// Told when a kit editor shown in a pane has left the panes (closed from
+  /// its tab row, or taken out with [removeKitEditor]), so its owner closes
+  /// it (Webforge: Forge's editor host, which ends the editor).
+  void Function(ForgeEditor editor)? kitEditorClosed;
+
+  /// The kit editors the panes show that are no Webwork tabs ([showKitEditor]).
+  final Set<ForgeEditor> _kitEditors = {};
+
   /// The documents the section tabs were opened on, by editor: what finds a
   /// tab's document again after Save as moved it to a new locator.
   final Map<WebworkTabEditor, WebworkDocument> _models = {};
@@ -117,6 +130,17 @@ class WebworkTabs extends ChangeNotifier {
   /// The editor in front of the active pane: a tab, or a restore's
   /// placeholder.
   ForgeEditor? get activeEditor => layout.activePaneOf(areaId)?.activeEditor;
+
+  /// The kit editors the panes show that are no Webwork tabs — a host
+  /// kit's office or PDF editor on a file section ([showKitEditor]).
+  Iterable<ForgeEditor> get kitEditors => _kitEditors;
+
+  /// The kit editor in front of the active pane when it is one of
+  /// [kitEditors]; null for a tab or a placeholder.
+  ForgeEditor? get activeKitEditor {
+    final editor = activeEditor;
+    return editor != null && _kitEditors.contains(editor) ? editor : null;
+  }
 
   /// The tab in front of the active pane, whatever its kind.
   WebworkPaneTab? get activeItem =>
@@ -268,14 +292,49 @@ class WebworkTabs extends ChangeNotifier {
   }
 
   /// The layout's question before a tab closes from its tab row: a tab is
-  /// asked through [closeGuard], a placeholder closes unasked.
+  /// asked through [closeGuard], a kit editor through [kitEditorCloseGuard],
+  /// a placeholder closes unasked.
   Future<bool> confirmClose(ForgeEditor editor) async {
+    if (_kitEditors.contains(editor)) {
+      return await kitEditorCloseGuard?.call(editor) ?? true;
+    }
     final ask = closeGuard;
     if (editor is! WebworkTabEditor || ask == null) return true;
     return ask(editor.tab);
   }
 
   // ── Changing ─────────────────────────────────────────────────────────────
+
+  /// Shows [editor], a kit editor that is no Webwork tab — a host kit's
+  /// office or PDF editor on a file section (Webforge: Forge's LibreOfficeKit
+  /// editor) — in front of pane [paneIndex] (the active one when null), so
+  /// the user stays in Webwork. One the panes show already comes to the
+  /// front where it is.
+  void showKitEditor(ForgeEditor editor, {int? paneIndex}) {
+    if (_kitEditors.contains(editor) && _paneOf(editor) != null) {
+      _showArea();
+      layout.bringToFront(editor);
+      return;
+    }
+    _kitEditors.add(editor);
+    _place(editor, _targetPane(paneIndex));
+    layout.bringToFront(editor);
+  }
+
+  /// Takes [editor], a kit editor [showKitEditor] placed, out of the panes
+  /// at once, unasked (its owner closed it); [kitEditorClosed] is not told.
+  void removeKitEditor(ForgeEditor editor) {
+    if (!_kitEditors.remove(editor)) return;
+    if (_paneOf(editor) != null) layout.removeEditor(editor);
+  }
+
+  int? _paneOf(ForgeEditor editor) {
+    final panes = layout.panesOf(areaId);
+    for (var p = 0; p < panes.length; p++) {
+      if (panes[p].editors.contains(editor)) return p;
+    }
+    return null;
+  }
 
   /// Puts [tab] in front of its pane and makes that pane active; false when
   /// it is not open.
@@ -556,6 +615,13 @@ class WebworkTabs extends ChangeNotifier {
   bool Function(WebworkFileTab tab)? fileDirty;
 
   void _layoutChanged() {
+    // A kit editor closed from its tab row has left the panes: its owner
+    // closes it.
+    for (final editor in [..._kitEditors]) {
+      if (_paneOf(editor) != null) continue;
+      _kitEditors.remove(editor);
+      kitEditorClosed?.call(editor);
+    }
     final tab = activeTab;
     if (tab != null) _latest[tab.documentLocator] = tab;
     if (!_disposed) notifyListeners();

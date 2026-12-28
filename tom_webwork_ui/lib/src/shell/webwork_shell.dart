@@ -7,13 +7,14 @@ import 'dart:ui' show AppExitResponse;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart'
-    show ForgeShortcutKey, forgeActionIdForKey;
+    show ForgeEditor, ForgeShortcutKey, forgeActionIdForKey;
 import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart' show WebworkUserFacing;
 
 import '../collaboration/section_annotation_panel.dart';
 import '../ai/ai_install_dialog.dart';
 import '../controller/workspace_controller.dart';
+import '../files/kit_editor_close.dart';
 import '../lifecycle/close_flow.dart';
 import 'app_state.dart';
 import 'desktop_shell.dart';
@@ -120,6 +121,11 @@ class _WebworkShellState extends State<WebworkShell> {
   Future<bool> _closeGuard(WebworkPaneTab tab) =>
       mounted ? webworkMayCloseTab(context, tab) : Future.value(false);
 
+  /// The question before a kit editor in a pane closes (a host kit's office
+  /// or PDF editor with unsaved changes).
+  Future<bool> _kitEditorCloseGuard(ForgeEditor editor) =>
+      mounted ? webworkMayCloseKitEditor(context, editor) : Future.value(false);
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -130,11 +136,15 @@ class _WebworkShellState extends State<WebworkShell> {
     _app?.scripts.removeListener(_onScriptsChanged);
     _app?.removeListener(_onAppChanged);
     if (_app?.tabs.closeGuard == _closeGuard) _app?.tabs.closeGuard = null;
+    if (_app?.tabs.kitEditorCloseGuard == _kitEditorCloseGuard) {
+      _app?.tabs.kitEditorCloseGuard = null;
+    }
     if (_app?.flowContext == _flowContext) _app?.flowContext = null;
     _app = app;
     // D4 §4.5: a tab closed from its tab row asks here, where the questions
     // have a navigator.
     app.tabs.closeGuard = _closeGuard;
+    app.tabs.kitEditorCloseGuard = _kitEditorCloseGuard;
     // Where a command run from the kit raises its dialogs.
     app.flowContext = _flowContext;
     app.annotations?.addListener(_onAnnotationsChanged);
@@ -310,6 +320,9 @@ class _WebworkShellState extends State<WebworkShell> {
     _app?.scripts.removeListener(_onScriptsChanged);
     _app?.removeListener(_onAppChanged);
     if (_app?.tabs.closeGuard == _closeGuard) _app?.tabs.closeGuard = null;
+    if (_app?.tabs.kitEditorCloseGuard == _kitEditorCloseGuard) {
+      _app?.tabs.kitEditorCloseGuard = null;
+    }
     if (_app?.flowContext == _flowContext) _app?.flowContext = null;
     _exit.dispose();
     super.dispose();
