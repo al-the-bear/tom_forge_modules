@@ -7,6 +7,7 @@
 library;
 
 import '../texts/package_scope.dart';
+
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -89,6 +90,74 @@ abstract interface class WebworkAttachmentActions {
   /// Saves [file] where the user chooses, answering where it went, or null
   /// when nothing was written (the user cancelled).
   Future<String?> saveAs(WebworkAttachmentFile file);
+}
+
+/// What a host without an editor for a file does instead (OR-12: a phone has
+/// no office editor): it hands the file to another app on the device and
+/// takes a changed copy back — a host capability beside
+/// [WebworkAttachmentActions], offered by the same host object. The
+/// attachment view then offers *Open in another app* in place of *Open
+/// externally*, and *Take back a changed copy*; a copy that comes back is
+/// saved into its section like an edit (`webworkReplaceFileBytes`).
+abstract interface class WebworkAnotherAppActions {
+  /// Hands [file] to another app through the platform's open-with sheet,
+  /// over a copy the other app may write to; [changed] is called with that
+  /// copy's bytes whenever the user comes back to this application and the
+  /// copy has changed. Throws when no app could take it.
+  Future<void> openInAnotherApp(
+    WebworkAttachmentFile file, {
+    required void Function(Uint8List bytes) changed,
+  });
+
+  /// Asks the user for a changed copy of [file] another app saved elsewhere
+  /// (the platform's document picker); its bytes, or null when the user
+  /// cancelled.
+  Future<Uint8List?> takeBackChangedCopy(WebworkAttachmentFile file);
+}
+
+/// Saves [bytes], a changed copy of the file section [sectionId] of
+/// [document] that came back from another app, into the section as one
+/// undoable edit (`webworkReplaceFileBytes`, as an office editor's save);
+/// answers the notice to show, or null when the section is gone or already
+/// holds those bytes. A read-only document is not written.
+String? webworkTakeBackFileBytes({
+  required WebworkDocument document,
+  required String sectionId,
+  required Uint8List bytes,
+  WebworkSectionEditorHost? host,
+}) {
+  final texts = TomTexts(webworkUiScope());
+  final section = document.sections[sectionId];
+  if (section == null) return null;
+  final name = webworkAttachmentFileName(
+    section.headline,
+    webworkFileBody(section)?.mimeType ?? '',
+  );
+  if (host != null && host.isReadOnly(host.locatorOf(document))) {
+    return texts.text(
+      'attachment.returnedReadOnlyText.label',
+      params: {'name': name},
+    );
+  }
+  try {
+    final edit = webworkReplaceFileBytes(
+      section,
+      bytes,
+      ceiling:
+          host?.objectCeilingFor(document) ??
+          const TomObjectCeiling(configured: tomDefaultObjectCeilingBytes),
+    );
+    if (edit == null) return null;
+  } on Object catch (error) {
+    return texts.text(
+      'attachment.returnedFailedText.label',
+      params: {'name': name, 'reason': '$error'},
+    );
+  }
+  return texts.text(
+    'attachment.returnedSavedText.label',
+    params: {'name': name},
+  );
 }
 
 /// [section]'s body as a file, or null when it holds none this build can read
@@ -214,10 +283,79 @@ class _WebworkAttachmentViewState extends State<WebworkAttachmentView> {
     );
   }
 
+  /// The host's round trip through another app, when it offers one for a
+  /// file section (a body of a type no editor registers is no file to give
+  /// away and take back).
+  WebworkAnotherAppActions? get _anotherApp => switch (_actions) {
+    final WebworkAnotherAppActions a when widget.data.section.isOpaque => a,
+    _ => null,
+  };
+
+  /// Saves a changed copy that came back into the section, and says so
+  /// while the view is shown; the copy is saved also when it is not.
+  void _takeIn(Uint8List bytes) => _shown(_saveReturned(bytes));
+
+  /// Saves [bytes] into the section (reading nothing of the context, so it
+  /// may run after an await); answers the notice to show.
+  String? _saveReturned(Uint8List bytes) => webworkTakeBackFileBytes(
+    document: widget.data.document,
+    sectionId: widget.data.section.id,
+    bytes: bytes,
+    host: widget.data.scope.host,
+  );
+
+  /// Shows the saved file and [message], when the view is still shown.
+  void _shown(String? message) {
+    if (!mounted) return;
+    _file = _read();
+    setState(() {});
+    if (message != null) {
+      widget.data.scope.host?.notice(context, message, kind: 'attachment');
+    }
+  }
+
+  Future<void> _takeBack(WebworkAttachmentFile file) async {
+    // Resolved before the await: the view may be gone when the picker
+    // answers, and the copy is saved all the same.
+    final anotherApp = _anotherApp!;
+    final document = widget.data.document;
+    final sectionId = widget.data.section.id;
+    final host = widget.data.scope.host;
+    final String? message;
+    try {
+      final bytes = await anotherApp.takeBackChangedCopy(file);
+      if (bytes == null) return;
+      message = webworkTakeBackFileBytes(
+        document: document,
+        sectionId: sectionId,
+        bytes: bytes,
+        host: host,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      widget.data.scope.host?.notice(
+        context,
+        _texts.text(
+          'attachment.returnedFailedText.label',
+          params: {'name': file.name, 'reason': '$error'},
+        ),
+        kind: 'attachment',
+      );
+      return;
+    }
+    if (!mounted) return;
+    _shown(message);
+  }
+
   Future<void> _open(WebworkAttachmentFile file) async {
     final host = widget.data.scope.host;
     try {
-      await _actions!.openExternally(file);
+      final anotherApp = _anotherApp;
+      if (anotherApp != null) {
+        await anotherApp.openInAnotherApp(file, changed: _takeIn);
+      } else {
+        await _actions!.openExternally(file);
+      }
     } catch (error) {
       if (!mounted) return;
       host?.notice(
@@ -271,119 +409,188 @@ class _WebworkAttachmentViewState extends State<WebworkAttachmentView> {
         builder: (context, snapshot) => FutureBuilder<List<WebworkFileEditor>>(
           future: _editors,
           builder: (context, editorsSnapshot) => _scope.runInScope(() {
-          final file = snapshot.data;
-          final actions = _actions;
-          final ready = file != null && actions != null;
-          final editors = editorsSnapshot.data ?? const <WebworkFileEditor>[];
-          return Container(
-            key: const Key('webwork-attachment'),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              border: Border.all(color: theme.colorScheme.outlineVariant),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.attach_file,
-                      size: 20,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        section.headline,
-                        style: theme.textTheme.titleSmall,
+            final file = snapshot.data;
+            final actions = _actions;
+            final anotherApp = _anotherApp;
+            final ready = file != null && actions != null;
+            final editors = editorsSnapshot.data ?? const <WebworkFileEditor>[];
+            return Container(
+              key: const Key('webwork-attachment'),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                border: Border.all(color: theme.colorScheme.outlineVariant),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.attach_file,
+                        size: 20,
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          section.headline,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  if (file == null)
+                    TomText(
+                      key: const Key('webwork-attachment-facts'),
+                      tomId: 'attachment.typeText',
+                      params: {'type': shortName},
+                      style: theme.textTheme.bodySmall,
+                    )
+                  else
+                    TomText(
+                      key: const Key('webwork-attachment-facts'),
+                      tomId: 'attachment.factsText',
+                      params: {
+                        'type': shortName,
+                        'size': _size(file.bytes.length),
+                      },
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  const SizedBox(height: 8),
+                  if (editors.isNotEmpty)
+                    TomText(
+                      key: const Key('webwork-attachment-editors'),
+                      tomId: 'attachment.editorsText',
+                      params: {'editor': editors.first.label},
+                      style: theme.textTheme.bodySmall,
+                    )
+                  else if (vendor)
+                    TomText(
+                      tomId: 'attachment.unknownTypeText',
+                      params: {'type': type},
+                      style: theme.textTheme.bodySmall,
+                    )
+                  else
+                    TomText(
+                      tomId: 'attachment.noEditorText',
+                      params: {'type': type},
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  if (anotherApp != null && editors.isEmpty) ...[
+                    const SizedBox(height: 4),
+                    TomText(
+                      key: const Key('webwork-attachment-another-app'),
+                      tomId: 'attachment.anotherAppText',
+                      style: theme.textTheme.bodySmall,
                     ),
                   ],
-                ),
-                const SizedBox(height: 4),
-                if (file == null)
-                  TomText(
-                    key: const Key('webwork-attachment-facts'),
-                    tomId: 'attachment.typeText',
-                    params: {'type': shortName},
-                    style: theme.textTheme.bodySmall,
-                  )
-                else
-                  TomText(
-                    key: const Key('webwork-attachment-facts'),
-                    tomId: 'attachment.factsText',
-                    params: {
-                      'type': shortName,
-                      'size': _size(file.bytes.length),
-                    },
-                    style: theme.textTheme.bodySmall,
-                  ),
-                const SizedBox(height: 8),
-                if (editors.isNotEmpty)
-                  TomText(
-                    key: const Key('webwork-attachment-editors'),
-                    tomId: 'attachment.editorsText',
-                    params: {'editor': editors.first.label},
-                    style: theme.textTheme.bodySmall,
-                  )
-                else if (vendor)
-                  TomText(
-                    tomId: 'attachment.unknownTypeText',
-                    params: {'type': type},
-                    style: theme.textTheme.bodySmall,
-                  )
-                else
-                  TomText(
-                    tomId: 'attachment.noEditorText',
-                    params: {'type': type},
-                    style: theme.textTheme.bodySmall,
-                  ),
-                if (actions == null) ...[
-                  const SizedBox(height: 4),
-                  TomText(
-                    tomId: 'attachment.noActionsText',
-                    style: theme.textTheme.bodySmall,
+                  if (actions == null) ...[
+                    const SizedBox(height: 4),
+                    TomText(
+                      tomId: 'attachment.noActionsText',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (editors.isNotEmpty)
+                        TomFilledButton(
+                          key: const Key('webwork-attachment-edit'),
+                          tomId: 'attachment.openInEditorButton',
+                          onPressed: editors.first.open,
+                        ),
+                      if (editors.length > 1)
+                        TomOutlinedButton(
+                          key: const Key('webwork-attachment-open-with-button'),
+                          tomId: 'attachment.openWithButton',
+                          onPressed: () => _openWith(editors),
+                        ),
+                      if (anotherApp == null)
+                        TomFilledButton(
+                          key: const Key('webwork-attachment-open'),
+                          tomId: 'attachment.openExternallyButton',
+                          onPressed: ready ? () => _open(file) : null,
+                        )
+                      else ...[
+                        TomFilledButton(
+                          key: const Key('webwork-attachment-open'),
+                          tomId: 'attachment.openInAnotherAppButton',
+                          onPressed: ready ? () => _open(file) : null,
+                        ),
+                        TomOutlinedButton(
+                          key: const Key('webwork-attachment-take-back'),
+                          tomId: 'attachment.takeBackButton',
+                          onPressed: ready ? () => _takeBack(file) : null,
+                        ),
+                      ],
+                      TomOutlinedButton(
+                        key: const Key('webwork-attachment-save'),
+                        tomId: 'attachment.saveAsButton',
+                        onPressed: ready ? () => _save(file) : null,
+                      ),
+                    ],
                   ),
                 ],
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (editors.isNotEmpty)
-                      TomFilledButton(
-                        key: const Key('webwork-attachment-edit'),
-                        tomId: 'attachment.openInEditorButton',
-                        onPressed: editors.first.open,
-                      ),
-                    if (editors.length > 1)
-                      TomOutlinedButton(
-                        key: const Key('webwork-attachment-open-with-button'),
-                        tomId: 'attachment.openWithButton',
-                        onPressed: () => _openWith(editors),
-                      ),
-                    TomFilledButton(
-                      key: const Key('webwork-attachment-open'),
-                      tomId: 'attachment.openExternallyButton',
-                      onPressed: ready ? () => _open(file) : null,
-                    ),
-                    TomOutlinedButton(
-                      key: const Key('webwork-attachment-save'),
-                      tomId: 'attachment.saveAsButton',
-                      onPressed: ready ? () => _save(file) : null,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
+              ),
+            );
           }),
         ),
       ),
     );
   });
+}
+
+/// Why *Add a file…* cannot run in [host], or null: the host has no file
+/// picker. (A read-only document is refused by the action table, as for
+/// every action that writes.)
+String? webworkAddFileUnavailable(WebworkSectionEditorHost host) {
+  if (host.filePick != null) return null;
+  final texts = TomTexts(webworkUiScope());
+  return texts.text('attachment.addFileNoPickerText.label');
+}
+
+/// *Add a file…* (D2 §2.5): a file the user picks through the host's picker
+/// ([WebworkSectionEditorHost.filePick]) becomes a section of its MIME type
+/// beside or in [section], as a dropped file does ([runWebworkAddFiles]) —
+/// the way a phone, which takes no drop, adds a PDF or an office file.
+/// Answers the new sections; none when the user cancelled.
+Future<List<WebworkSection>> runWebworkAddPickedFile(
+  BuildContext context, {
+  required WebworkSectionEditorHost host,
+  required WebworkDocument document,
+  required WebworkSection section,
+}) async {
+  final pick = host.filePick;
+  if (pick == null) return const [];
+  final texts = TomTexts(webworkUiScope());
+  final file = await pick.pickFile(
+    label: texts.text('attachment.addFilePickText.label'),
+    extensions: const [],
+  );
+  if (file == null || !context.mounted) return const [];
+  return runWebworkAddFiles(
+    context,
+    document: document,
+    section: section,
+    files: [
+      WebworkDroppedFile(
+        name: file.name,
+        bytes: file.bytes,
+        // A picker that cannot tell the type leaves it to the file's name.
+        mimeType: file.mimeType == 'application/octet-stream'
+            ? null
+            : file.mimeType,
+      ),
+    ],
+    host: host,
+    author: host.authorId,
+  );
 }
 
 /// A file dropped onto a document (D2 §2.5).
@@ -506,12 +713,11 @@ List<WebworkSection> runWebworkAddFiles(
 /// A seam, filled by a composition root: the native drop plugin is a root's
 /// dependency, not the shell's, because it cannot be resolved in every
 /// application the shell is part of (D2 §2.5).
-typedef WebworkFileDropSource =
-    Widget Function(
-      BuildContext context, {
-      required void Function(List<WebworkDroppedFile> files) onFiles,
-      required Widget child,
-    });
+typedef WebworkFileDropSource = Widget Function(
+  BuildContext context, {
+  required void Function(List<WebworkDroppedFile> files) onFiles,
+  required Widget child,
+});
 
 /// The drop target over a section's tab: files dragged in from the operating
 /// system become items ([runWebworkAddFiles]), through the host's

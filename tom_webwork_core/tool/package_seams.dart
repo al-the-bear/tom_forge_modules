@@ -865,8 +865,9 @@ const forgeKitPackages = <String>{
 ///   ZetaOffice adapters (OR-13 (c), FQ-4 (b): a file section's PDF in
 ///   pdf.js, its office file in ZetaOffice); never the Markdown editor (its
 ///   maths fonts) or the Workspace browser;
-/// - the mobile root: the YAML editor, never `tom_dart_editor` or
-///   `tom_md_editor`;
+/// - the mobile root: the YAML editor and the PDFium adapter (OR-13 (c): a
+///   file section's PDF in PDFium; an office file goes to another app,
+///   OR-12), never `tom_dart_editor` or `tom_md_editor`;
 /// - the desktop root: the web root's, the Markdown editor, the quest view,
 ///   and the office and PDF adapters (WF-1, WF-2: LibreOfficeKit, PDFium,
 ///   pdf.js under *Open With*).
@@ -890,7 +891,11 @@ const forgeReachAllowed = <String, Set<String>>{
     'tom_forge_pdf_pdfjs',
     'tom_forge_office_zetaoffice',
   },
-  mobileRootPackage: {...forgeKitPackages, 'tom_yaml_editor'},
+  mobileRootPackage: {
+    ...forgeKitPackages,
+    'tom_yaml_editor',
+    'tom_forge_pdf_pdfium',
+  },
   'tom_webwork_app': {
     ...forgeKitPackages,
     'tom_dart_editor',

@@ -6,6 +6,17 @@
           "external"
         ]
       },
+      "openInAnotherAppButton": {
+        "tags": [
+          "external"
+        ]
+      },
+      "takeBackButton": {
+        "tags": [
+          "external",
+          "edit"
+        ]
+      },
       "saveAsButton": {
         "tags": [
           "external"
@@ -194,6 +205,11 @@
         ]
       },
       "newSectionAction": {
+        "tags": [
+          "edit"
+        ]
+      },
+      "addFileAction": {
         "tags": [
           "edit"
         ]

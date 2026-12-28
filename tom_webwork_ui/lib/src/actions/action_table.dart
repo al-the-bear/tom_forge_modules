@@ -25,6 +25,8 @@ import 'package:flutter/services.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../collaboration/section_annotation_panel.dart';
+import '../content/attachment.dart'
+    show runWebworkAddPickedFile, webworkAddFileUnavailable;
 import '../texts/read_only.dart';
 import 'sheet_shift_flow.dart';
 import '../shell/app_state.dart';
@@ -263,6 +265,7 @@ const webworkExtractId = 'webwork.extract';
 const webworkInlineId = 'webwork.inline';
 const webworkInsertReferenceId = 'webwork.insertReference';
 const webworkNewSectionId = 'webwork.newSection';
+const webworkAddFileId = 'webwork.addFile';
 const webworkAnnotateId = 'webwork.annotate';
 const webworkToggleFoldId = 'webwork.toggleFold';
 const webworkSheetInsertRowAbove = 'webwork.sheet.insertRowAbove';
@@ -331,6 +334,28 @@ final List<WebworkAction> webworkActions = List.unmodifiable(<WebworkAction>[
         app: app,
         locator: locator,
         parent: section,
+      );
+    },
+  ),
+  // A file as a section of its MIME type, through the host's file picker
+  // (D2 §2.5): what a drop does, for a host that takes none (a phone).
+  WebworkAction(
+    id: webworkAddFileId,
+    label: 'Add a file…',
+    icon: Icons.attach_file,
+    group: WebworkActionGroup.create,
+    focuses: const {WebworkFocusKind.section, WebworkFocusKind.treeNode},
+    unavailable: (app, focus) =>
+        _nothingOpen(focus) ?? webworkAddFileUnavailable(app),
+    run: (context, app, focus) async {
+      final section = focus.section;
+      final document = section?.document;
+      if (section == null || document == null) return;
+      await runWebworkAddPickedFile(
+        context,
+        host: app,
+        document: document,
+        section: section,
       );
     },
   ),

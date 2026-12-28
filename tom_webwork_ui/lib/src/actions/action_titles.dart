@@ -34,6 +34,7 @@ ForgeText webworkActionTitle(String id) => switch (id) {
     'actions.insertReferenceAction.label',
   ),
   webworkNewSectionId => const ForgeText.id('actions.newSectionAction.label'),
+  webworkAddFileId => const ForgeText.id('actions.addFileAction.label'),
   webworkAnnotateId => const ForgeText.id('actions.annotateAction.label'),
   webworkToggleFoldId => const ForgeText.id('actions.toggleFoldAction.label'),
   webworkSheetInsertRowAbove => const ForgeText.id(

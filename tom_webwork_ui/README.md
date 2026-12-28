@@ -169,9 +169,15 @@ more than one document at once:
   **A foreign section** with no editor — a file, or a type this build does not
   know (D6 §1) — is drawn as `WebworkAttachmentView` (D2 §2.5): its name, type
   and size, *Open externally* and *Save as*, which the host performs through
-  `WebworkAttachmentActions` (a `text/*`, base64 or `{asset}` body). Its
-  source view shows the stored fragment read-only, and a source edit is
-  refused. A file dropped on a tab becomes a section of its MIME type, one
+  `WebworkAttachmentActions` (a `text/*`, base64 or `{asset}` body). A host
+  that hands a file section to another app and takes a changed copy back (a
+  phone, which has no office editor; OR-12) also implements
+  `WebworkAnotherAppActions`: the view then offers *Open in another app* in
+  place of *Open externally*, and *Take back a changed copy*; a copy that
+  comes back is saved into the section as one undo step
+  (`webworkTakeBackFileBytes` over core's `webworkReplaceFileBytes`), never
+  into a read-only document. Its source view shows the stored fragment
+  read-only, and a source edit is refused. A file dropped on a tab becomes a section of its MIME type, one
   undo step for the drop (`runWebworkAddFiles`), through the drop target a
   root sets as `WebworkAppState.fileDrop`.
 
