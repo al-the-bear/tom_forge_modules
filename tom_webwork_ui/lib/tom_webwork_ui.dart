@@ -18,6 +18,7 @@ export 'src/files/file_kind.dart';
 export 'src/files/kit_editor_close.dart';
 export 'src/files/kit_file_panel.dart';
 export 'src/files/kit_files.dart';
+export 'src/files/office_passwords.dart';
 export 'src/files/workspace_seam.dart';
 
 // Content-view registry seam, plus the §3.7 scope-aware renderer every content

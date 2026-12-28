@@ -16,6 +16,9 @@ environment:
   flutter: ">=3.50.0"
 
 dependencies:
+  # The protected value a remembered office file password is held in
+  # (07_woneb17), and the tests' password values.
+  tom_crypto: ^1.6.1
   # The annotation panel, its controller, the migration panel, the
   # indicator and the editor registry (C20), shown over Webwork's anchors.
   tom_annotations_ui:
@@ -136,6 +139,8 @@ dependencies:
   tom_todo_model: ^8.0.0
 
 dev_dependencies:
+  # The protected OpenDocument files of the office password tests.
+  archive: ^4.0.0
   # The save rules an editor writes a file section by (07_woneb15).
   tom_file_session:
     path: ../../modules/tom_file_session
@@ -145,8 +150,6 @@ dev_dependencies:
   # KDBX storage: the record store, the settings container and its groups,
   # the KDBX key binding.
   tom_kdbx_store: ^0.2.6
-  # The protected value a password is held in.
-  tom_crypto: ^1.6.1
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

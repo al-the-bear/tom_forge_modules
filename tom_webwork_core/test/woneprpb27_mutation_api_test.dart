@@ -24,6 +24,7 @@ import 'dart:async';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:test/test.dart';
+import 'package:tom_crypto/protected_value.dart';
 
 /// Collects every event a document emits, in order.
 class _Recorder implements WebworkMutationRecorder {
@@ -220,6 +221,11 @@ void main() {
           'profile': 'full',
         });
         doc.recordConflict(TomConflictRecord<WebworkSection>(key: 's1'));
+        doc.rememberOfficePassword(
+          's1',
+          TomProtectedValue.of('pw'),
+          toModify: false,
+        );
         doc.deleteSection('s1'); // removed
 
         expect(

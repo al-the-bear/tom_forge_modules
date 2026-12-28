@@ -2571,6 +2571,29 @@
       "saveButton": {
         "label": "Save"
       }
+    },
+    "officePasswordList": {
+      "passwordsDialog": {
+        "title": "Passwords of protected files"
+      },
+      "introText": {
+        "label": "${document} holds protected office files with no remembered password. Enter their passwords to remember them in this document, or skip a file: it asks when you open it."
+      },
+      "passwordField": {
+        "label": "${name}"
+      },
+      "skipButton": {
+        "label": "Skip"
+      },
+      "dontSkipButton": {
+        "label": "Don't skip"
+      },
+      "notNowButton": {
+        "label": "Not now"
+      },
+      "rememberButton": {
+        "label": "Remember"
+      }
     }
   }
 }

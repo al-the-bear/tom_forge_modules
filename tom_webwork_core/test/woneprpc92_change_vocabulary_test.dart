@@ -24,6 +24,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:test/test.dart';
+import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 /// The markers the table sits between.
@@ -36,24 +37,26 @@ void main() {
   /// the point is to observe them, not to assert reachability twice.
   late final Map<WebworkChangeKind, WebworkChangeEvent> emitted = _emitAll();
 
-  test(
-      'WONEPRPC92-1: the table enumerates exactly the kinds the mutation API '
+  test('WONEPRPC92-1: the table enumerates exactly the kinds the mutation API '
       'emits '
       '[0922]', () {
     final documented = _tableRows().keys.toSet();
 
-    expect(documented, emitted.keys.toSet(),
-        reason: 'the table and the change stream must name the same set. '
-            'Adding a kind without a row leaves the table an index author '
-            'reads incomplete.');
+    expect(
+      documented,
+      emitted.keys.toSet(),
+      reason:
+          'the table and the change stream must name the same set. '
+          'Adding a kind without a row leaves the table an index author '
+          'reads incomplete.',
+    );
     // Anti-vacuity: a parser that matched nothing would satisfy the equality
     // above only if the API emitted nothing, but a parser that matched nothing
     // AND an API that broke would agree on empty. Name the floor.
     expect(documented, isNotEmpty);
   });
 
-  test(
-      'WONEPRPC92-2: the Scope column is what `isSectionScoped` answers '
+  test('WONEPRPC92-2: the Scope column is what `isSectionScoped` answers '
       '[0922]', () {
     final rows = _tableRows();
 
@@ -61,12 +64,16 @@ void main() {
       final row = rows[entry.key];
       expect(row, isNotNull, reason: '${entry.key.name} has no row');
       final documentScoped = row!.scope == 'document';
-      expect(documentScoped, !entry.value.isSectionScoped,
-          reason: 'the table calls ${entry.key.name} "${row.scope}"-scoped, and '
-              'isSectionScoped says '
-              '${entry.value.isSectionScoped ? "section" : "document"}. The '
-              'partition is what every later index binds to, so the two '
-              'cannot differ.');
+      expect(
+        documentScoped,
+        !entry.value.isSectionScoped,
+        reason:
+            'the table calls ${entry.key.name} "${row.scope}"-scoped, and '
+            'isSectionScoped says '
+            '${entry.value.isSectionScoped ? "section" : "document"}. The '
+            'partition is what every later index binds to, so the two '
+            'cannot differ.',
+      );
     }
   });
 
@@ -75,12 +82,16 @@ void main() {
 
     for (final entry in emitted.entries) {
       final documentedNull = rows[entry.key]!.sectionId.contains('null');
-      expect(documentedNull, entry.value.sectionId == null,
-          reason: 'the table and the emitted ${entry.key.name} event disagree about '
-              'whether a section is named. This is the column the todo that '
-              'produced this test got wrong: document-scoped does NOT imply a '
-              'null sectionId — a conflict record is anchored on a section '
-              'while changing nothing about it.');
+      expect(
+        documentedNull,
+        entry.value.sectionId == null,
+        reason:
+            'the table and the emitted ${entry.key.name} event disagree about '
+            'whether a section is named. This is the column the todo that '
+            'produced this test got wrong: document-scoped does NOT imply a '
+            'null sectionId — a conflict record is anchored on a section '
+            'while changing nothing about it.',
+      );
     }
   });
 }
@@ -115,9 +126,13 @@ Map<WebworkChangeKind, _Row> _tableRows() {
         .firstWhere((k) => true, orElse: () => null);
     // A row naming something that is not a kind is a documentation error in
     // its own right, and one this test would otherwise swallow.
-    expect(kind, isNotNull,
-        reason: 'the table has a row for `$name`, which is not a '
-            'WebworkChangeKind');
+    expect(
+      kind,
+      isNotNull,
+      reason:
+          'the table has a row for `$name`, which is not a '
+          'WebworkChangeKind',
+    );
     rows[kind!] = _Row(match.group(2)!, match.group(3)!);
   }
   return rows;
@@ -126,15 +141,19 @@ Map<WebworkChangeKind, _Row> _tableRows() {
 /// Drives one mutation per kind and returns the event each produced.
 Map<WebworkChangeKind, WebworkChangeEvent> _emitAll() {
   final doc = WebworkDocument(rootId: 'root');
-  doc.attachSection(WebworkSection(
-    id: 'root',
-    headline: 'Root',
-    type: WebworkBodyKind.container,
-  ));
+  doc.attachSection(
+    WebworkSection(
+      id: 'root',
+      headline: 'Root',
+      type: WebworkBodyKind.container,
+    ),
+  );
   doc.markClean();
 
   final seen = <WebworkChangeKind, WebworkChangeEvent>{};
-  final subscription = doc.changes.listen((e) => seen.putIfAbsent(e.kind, () => e));
+  final subscription = doc.changes.listen(
+    (e) => seen.putIfAbsent(e.kind, () => e),
+  );
 
   doc.createSection(id: 's1', type: WebworkBodyKind.richtext);
   doc.updateContent('s1', {'blocks': <Object?>[]});
@@ -144,13 +163,17 @@ Map<WebworkChangeKind, WebworkChangeEvent> _emitAll() {
   doc.updateItem(item, (i) => i.headline = 'Renamed item');
   doc.updatePreferences(WebworkPreferences.scriptingGroup, {'profile': 'full'});
   doc.recordConflict(TomConflictRecord<WebworkSection>(key: 's1'));
+  doc.rememberOfficePassword('s1', TomProtectedValue.of('pw'), toModify: false);
   doc.deleteSection('s1');
 
   unawaited(subscription.cancel());
 
   // The stream is synchronous (§8.2), so everything is already here. If that
   // ever stops being true this reads as a missing kind rather than as a race.
-  expect(seen.keys.toSet(), WebworkChangeKind.values.toSet(),
-      reason: 'this test cannot check a kind it never provoked');
+  expect(
+    seen.keys.toSet(),
+    WebworkChangeKind.values.toSet(),
+    reason: 'this test cannot check a kind it never provoked',
+  );
   return seen;
 }

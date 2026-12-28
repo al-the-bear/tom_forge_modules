@@ -7,6 +7,7 @@ import '../model/change_event.dart';
 import '../model/document.dart';
 import '../model/format_version.dart';
 import '../model/mutation.dart';
+import '../model/office_passwords.dart';
 import '../model/password_exclusion.dart';
 import '../model/password_fields.dart';
 import '../model/section.dart';
@@ -102,7 +103,9 @@ class WebworkMergeResult {
 ///
 /// What is document-scoped rather than item-scoped is settled here:
 /// preferences and the carried §8.4 records are taken **whole** from the
-/// winning manifest (§5.7), and assets are the union of both sides
+/// winning manifest (§5.7), the remembered office passwords (§6.8) section by
+/// section with the winner's where both differ, and assets are the union of
+/// both sides
 /// (content-addressed, so they cannot conflict). Every surfaced conflict is
 /// also stamped onto [WebworkMergeResult.merged] as a §8.4 record.
 ///
@@ -164,6 +167,16 @@ WebworkMergeResult webworkMergeDocuments(
   for (final section in items.sections(codec)) {
     merged.adoptSection(section, origin: WebworkChangeOrigin.merge);
   }
+  // §6.8: the remembered office passwords, section by section, the winner's
+  // where both sides hold different ones; never lost to a merge.
+  merged.adoptOfficePasswords(
+    webworkMergeOfficePasswords(
+      ours: ours.officePasswords,
+      theirs: theirs.officePasswords,
+      oursWins: oursWins,
+    ),
+    origin: WebworkChangeOrigin.merge,
+  );
 
   final conflicts = [
     for (final MapEntry(key: holder, value: oursWon)

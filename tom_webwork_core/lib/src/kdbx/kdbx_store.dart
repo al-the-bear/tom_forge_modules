@@ -12,6 +12,7 @@ import '../model/document.dart';
 import '../model/errors.dart';
 import '../model/format_migration.dart';
 import '../model/format_version.dart';
+import '../model/office_passwords.dart';
 import '../model/password_fields.dart';
 import '../model/preferences.dart';
 import 'package:tom_crypto/protected_value.dart';
@@ -124,9 +125,31 @@ class WebworkKdbxStore {
   static const preferencesEntryType = 'preferences';
   @visibleForTesting
   static const assetsEntryType = 'assets';
+
+  /// The reserved office-passwords entry (§6.8; webwork 07_woneb17): the
+  /// remembered passwords of the document's protected office file sections,
+  /// one memory-protected string field each, `open:<section id>` and
+  /// `modify:<section id>`.
+  @visibleForTesting
+  static const officePasswordsEntryUuid =
+      '00000000-0000-4000-8000-000000000033';
+
+  /// Title of the reserved office-passwords entry (informational).
+  @visibleForTesting
+  static const officePasswordsEntryTitle = 'Webwork Office Passwords';
+
+  /// `webwork.type` of the reserved office-passwords entry.
+  @visibleForTesting
+  static const officePasswordsEntryType = 'officePasswords';
+
+  /// The field name prefixes of the office-passwords entry.
+  static const _openPrefix = 'open:';
+  static const _modifyPrefix = 'modify:';
+
   static const _reservedEntryTypes = <String>{
     preferencesEntryType,
     assetsEntryType,
+    officePasswordsEntryType,
   };
 
   /// Whether [entry] is **not** a Webwork section — a reserved document-scoped
@@ -262,12 +285,16 @@ class WebworkKdbxStore {
     final group = records.group;
     final existing = <String, KdbxEntry>{};
     KdbxEntry? preferencesEntry;
+    KdbxEntry? officePasswordsEntry;
     for (final entry in group.entries) {
       if (isNonSectionEntry(entry)) {
         // The reserved entries this build owns; every other non-section entry
         // is left exactly where it is, and so survives the stale sweep below.
-        if (tomCanonicalFromKdbxUuid(entry.uuid) == preferencesEntryUuid) {
+        final entryId = tomCanonicalFromKdbxUuid(entry.uuid);
+        if (entryId == preferencesEntryUuid) {
           preferencesEntry = entry;
+        } else if (entryId == officePasswordsEntryUuid) {
+          officePasswordsEntry = entry;
         }
         continue;
       }
@@ -314,6 +341,7 @@ class WebworkKdbxStore {
       warnings ?? <String>[],
     );
     _writePreferences(doc, records, preferencesEntry);
+    _writeOfficePasswords(doc, records, officePasswordsEntry);
     // Every asset to be written must already be loaded
     // ([TomAssetStore.materialize]); the asset writer is synchronous, as the
     // KDBX library is.
@@ -573,6 +601,63 @@ class WebworkKdbxStore {
     entry.setString(keyContent, PlainValue(fragment));
   }
 
+  /// Writes the remembered office passwords of the document's live sections
+  /// onto the reserved entry (§6.8): one memory-protected field per password,
+  /// a field no longer remembered removed; the entry removed when none is
+  /// left. An unchanged password is not written again, so a save that changed
+  /// none leaves the entry's history alone.
+  void _writeOfficePasswords(
+    WebworkDocument doc,
+    TomKdbxRecordStore records,
+    KdbxEntry? existing,
+  ) {
+    final passwords = doc.officePasswords.only(doc.sections.keys.toSet());
+    final wanted = <String, String>{
+      for (final id in passwords.sectionIds) ...{
+        if (passwords[id]!.open case final open?) '$_openPrefix$id': open.reveal(),
+        if (passwords[id]!.modify case final modify?)
+          '$_modifyPrefix$id': modify.reveal(),
+      },
+    };
+    if (wanted.isEmpty) {
+      if (existing != null) records.delete(existing);
+      return;
+    }
+    final entry = existing ?? records.createWithId(officePasswordsEntryUuid);
+    entry.setString(KdbxKeyCommon.TITLE, PlainValue(officePasswordsEntryTitle));
+    entry.setString(keyType, PlainValue(officePasswordsEntryType));
+    for (final field in entry.stringEntries.toList()) {
+      final name = field.key.key;
+      final ours = name.startsWith(_openPrefix) || name.startsWith(_modifyPrefix);
+      if (ours && !wanted.containsKey(name)) entry.removeString(field.key);
+    }
+    for (final MapEntry(key: name, value: password) in wanted.entries) {
+      final key = KdbxKey(name);
+      if (entry.getString(key)?.getText() == password) continue;
+      entry.setString(key, ProtectedValue.fromString(password));
+    }
+  }
+
+  /// The remembered office passwords of the reserved entry [entry] (§6.8),
+  /// each wrapped in a [TomProtectedValue] the moment it is read.
+  static WebworkOfficePasswords _readOfficePasswords(KdbxEntry entry) {
+    var passwords = WebworkOfficePasswords.empty;
+    for (final field in entry.stringEntries) {
+      final name = field.key.key;
+      final toModify = name.startsWith(_modifyPrefix);
+      if (!toModify && !name.startsWith(_openPrefix)) continue;
+      final id = name.substring(toModify ? _modifyPrefix.length : _openPrefix.length);
+      final text = field.value?.getText();
+      if (id.isEmpty || text == null) continue;
+      final current = passwords[id] ?? const WebworkOfficePassword();
+      passwords = passwords.withSection(
+        id,
+        current.withPassword(TomProtectedValue.of(text), toModify: toModify),
+      );
+    }
+    return passwords;
+  }
+
   /// A detached history-only entry holding [section], for a live entry's
   /// `history`.
   KdbxEntry _historySnapshot(
@@ -738,6 +823,9 @@ class WebworkKdbxStore {
               location: 'KDBX entry $preferencesEntryUuid',
             ),
           );
+        }
+        if (entryId == officePasswordsEntryUuid) {
+          doc.adoptOfficePasswords(_readOfficePasswords(entry));
         }
         if (entryId == assetsEntryUuid) {
           try {

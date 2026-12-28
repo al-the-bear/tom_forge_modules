@@ -4,6 +4,7 @@ import 'dart:collection';
 
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:meta/meta.dart';
+import 'package:tom_crypto/protected_value.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'asset.dart';
@@ -15,6 +16,7 @@ import 'item_operations.dart';
 import 'mutation.dart';
 import 'new_section_content.dart';
 import 'password_exclusion.dart';
+import 'office_passwords.dart';
 import 'preferences.dart';
 import 'ref.dart';
 import 'ref_resolver.dart';
@@ -77,6 +79,15 @@ class WebworkDocument {
   /// a side channel (S8).
   WebworkPreferences get preferences => _preferences;
   WebworkPreferences _preferences;
+
+  /// The passwords of the document's protected office file sections,
+  /// remembered in it (format spec §6.8; webwork 07_woneb17). A KDBX
+  /// container holds them; a bundle never does (P7).
+  ///
+  /// Read-only from outside: the one write path is [rememberOfficePassword]
+  /// (S8).
+  WebworkOfficePasswords get officePasswords => _officePasswords;
+  WebworkOfficePasswords _officePasswords = WebworkOfficePasswords.empty;
 
   /// The document's embedded graphics (D21 §3): content-addressed bytes the
   /// `webwork_image` blocks of its sections name. Not a section and not on
@@ -1446,6 +1457,98 @@ class WebworkDocument {
     return inverse;
   }
 
+  // ── office file passwords ───────────────────────────────────────────────
+
+  /// Remembers [password] as the file section [sectionId]'s password to
+  /// modify when [toModify], else to open; null forgets it — the D2 §2.3
+  /// mutation, and the **only** write path to [officePasswords]
+  /// (07_woneb17).
+  ///
+  /// Emits a [WebworkChangeKind.officePasswordsChanged] event naming the file
+  /// section; no section changes and no section's `updated` moves.
+  ///
+  /// A section the document does not hold is an [ArgumentError].
+  WebworkOfficePasswordEdit? rememberOfficePassword(
+    String sectionId,
+    TomProtectedValue? password, {
+    required bool toModify,
+    ForgeText label = const WebworkCoreText(
+      'undo.rememberOfficePasswordText.label',
+    ),
+    WebworkChangeOrigin origin = WebworkChangeOrigin.user,
+  }) {
+    if (!_sections.containsKey(sectionId)) {
+      throw ArgumentError.value(sectionId, 'sectionId', 'No section with this id');
+    }
+    final current =
+        _officePasswords[sectionId] ?? const WebworkOfficePassword();
+    return _setOfficePasswords(
+      sectionId,
+      current.withPassword(password, toModify: toModify),
+      label,
+      origin,
+    );
+  }
+
+  /// Puts a file section's passwords back as they were — the body of
+  /// [WebworkOfficePasswordEdit.undo]. `@internal` for that reason (S8).
+  @internal
+  WebworkOfficePasswordEdit? restoreOfficePasswords(
+    String sectionId,
+    WebworkOfficePassword? passwords, {
+    ForgeText label = const WebworkCoreText(
+      'undo.rememberOfficePasswordText.label',
+    ),
+    WebworkChangeOrigin origin = WebworkChangeOrigin.undo,
+  }) => _setOfficePasswords(sectionId, passwords, label, origin);
+
+  WebworkOfficePasswordEdit? _setOfficePasswords(
+    String sectionId,
+    WebworkOfficePassword? passwords,
+    ForgeText label,
+    WebworkChangeOrigin origin,
+  ) {
+    final next = _officePasswords.withSection(sectionId, passwords);
+    if (next == _officePasswords) return null;
+    final inverse = WebworkOfficePasswordEdit(
+      sectionId: sectionId,
+      label: label,
+      previous: _officePasswords[sectionId],
+    );
+    _officePasswords = next;
+    _dirty = true;
+    _record(inverse);
+    _emit(
+      WebworkChangeEvent(
+        kind: WebworkChangeKind.officePasswordsChanged,
+        origin: origin,
+        sectionId: sectionId,
+      ),
+    );
+    return inverse;
+  }
+
+  /// Takes [passwords] as the document's remembered office passwords — the
+  /// KDBX store's load path and the merge's, not a user edit: no inverse,
+  /// one event per file section.
+  void adoptOfficePasswords(
+    WebworkOfficePasswords passwords, {
+    WebworkChangeOrigin origin = WebworkChangeOrigin.load,
+  }) {
+    final before = _officePasswords;
+    _officePasswords = passwords;
+    for (final id in {...before.sectionIds, ...passwords.sectionIds}) {
+      if (before[id] == passwords[id]) continue;
+      _emit(
+        WebworkChangeEvent(
+          kind: WebworkChangeKind.officePasswordsChanged,
+          origin: origin,
+          sectionId: id,
+        ),
+      );
+    }
+  }
+
   // ── §8.4 conflict records ───────────────────────────────────────────────
 
   /// The unresolved conflicts this document carries, in the order they were
@@ -1775,6 +1878,8 @@ class WebworkDocument {
       copy._conflicts[record.key] = record.copyWith((s) => s.clone());
     }
     copy._partLoadErrors.addAll(_partLoadErrors);
+    // Immutable, so shared: the copy's writes make a new one.
+    copy._officePasswords = _officePasswords;
     // Shared, not duplicated: an asset is immutable bytes under its own hash,
     // so the copy can name the same objects without either side seeing the
     // other change.
@@ -2034,6 +2139,13 @@ WebworkPasswordStripResult webworkStripPasswordSections(WebworkDocument doc) {
     for (final id in removedIds)
       'Password section $id ("${doc.sections[id]!.headline}") was stripped: '
           'password sections are KDBX-only and cannot be stored in a '
+          'plaintext YAML bundle.',
+    // §6.8: remembered office passwords are KDBX-only too; the stripped copy
+    // carries none.
+    if (!doc.officePasswords.isEmpty)
+      '${doc.officePasswords.length} remembered office file '
+          '${doc.officePasswords.length == 1 ? 'password was' : 'passwords were'} '
+          'not kept: office passwords are KDBX-only and cannot be stored in a '
           'plaintext YAML bundle.',
   ];
   return WebworkPasswordStripResult(document: stripped, warnings: warnings);

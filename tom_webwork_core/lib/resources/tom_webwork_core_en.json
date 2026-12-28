@@ -117,6 +117,9 @@
       "editPreferencesText": {
         "label": "Edit preferences"
       },
+      "rememberOfficePasswordText": {
+        "label": "Remember office file password"
+      },
       "recordConflictText": {
         "label": "Record conflict"
       },

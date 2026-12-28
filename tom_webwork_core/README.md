@@ -377,6 +377,7 @@ holds it:
 | `itemChanged` | section | the holder |
 | `preferencesChanged` | document | **null** |
 | `conflictsChanged` | document | the anchor section |
+| `officePasswordsChanged` | document | the office file section |
 
 <!-- /change-kinds -->
 

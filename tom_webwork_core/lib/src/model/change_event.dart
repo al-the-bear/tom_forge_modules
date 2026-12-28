@@ -33,6 +33,14 @@ enum WebworkChangeKind {
   /// indexes ignore it exactly as they ignore [preferencesChanged], while the
   /// shell's conflict queue listens for it.
   conflictsChanged,
+
+  /// A file section's remembered office password was set, replaced or
+  /// forgotten (format spec §6.8).
+  ///
+  /// It carries the file section, but **no section changed** — the password
+  /// is the document's, kept beside the section, never its content. So
+  /// indexes ignore it as they ignore [conflictsChanged].
+  officePasswordsChanged,
 }
 
 enum WebworkChangeOrigin { user, undo, merge, load }
@@ -40,7 +48,8 @@ enum WebworkChangeOrigin { user, undo, merge, load }
 class WebworkChangeEvent {
   /// Null for [WebworkChangeKind.preferencesChanged], and only for that kind.
   /// [WebworkChangeKind.conflictsChanged] does carry one — a conflict is always
-  /// anchored on a section — even though no section content changed.
+  /// anchored on a section — even though no section content changed, and so
+  /// does [WebworkChangeKind.officePasswordsChanged] (the file section).
   final String? sectionId;
 
   /// The inline item the event is about, held in [sectionId]'s part; null
@@ -69,7 +78,8 @@ class WebworkChangeEvent {
   /// document-scoped kind changes a section, so there is nothing to reindex.
   bool get isSectionScoped =>
       kind != WebworkChangeKind.preferencesChanged &&
-      kind != WebworkChangeKind.conflictsChanged;
+      kind != WebworkChangeKind.conflictsChanged &&
+      kind != WebworkChangeKind.officePasswordsChanged;
 
   @override
   String toString() =>

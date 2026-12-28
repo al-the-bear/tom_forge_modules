@@ -20,3 +20,7 @@ export 'src/office_lok_module.dart';
 // What the module's `detect` answers, for a host or test giving its own.
 export 'package:tom_office_editor/tom_office_editor.dart'
     show LibreOfficeInstallation, LibreOfficeState;
+// What a host hands the module's `passwords`: the application's passwords of
+// protected files, and where it can remember one (webwork 07_woneb17).
+export 'package:tom_office_editor/tom_office_editor.dart'
+    show TomOfficePasswords, TomOfficePasswordKeeper, TomOfficePasswordPlace;

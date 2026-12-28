@@ -3,6 +3,7 @@ import 'package:tom_core_sync/tom_core_sync.dart';
 
 import 'change_event.dart';
 import 'document.dart';
+import 'office_passwords.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import 'section.dart';
@@ -283,6 +284,40 @@ class WebworkPreferencesEdit extends WebworkMutation {
 
   @override
   String toString() => 'WebworkPreferencesEdit($label: $group)';
+}
+
+/// The inverse of `rememberOfficePassword` — the file section's remembered
+/// passwords as they stood before, or none (`null`).
+///
+/// Carried as the protected values themselves (never a `String`), so the undo
+/// stack holds no readable secret.
+class WebworkOfficePasswordEdit extends WebworkMutation {
+  /// The file section.
+  final String sectionId;
+
+  @override
+  final ForgeText label;
+
+  /// The section's passwords before the change; null: none.
+  final WebworkOfficePassword? previous;
+
+  WebworkOfficePasswordEdit({
+    required this.sectionId,
+    required this.label,
+    required this.previous,
+  });
+
+  @override
+  void _applyInverse(WebworkDocument document) =>
+      document.restoreOfficePasswords(
+        sectionId,
+        previous,
+        label: label,
+        origin: WebworkChangeOrigin.undo,
+      );
+
+  @override
+  String toString() => 'WebworkOfficePasswordEdit($label: $sectionId)';
 }
 
 /// The inverse of a change to a section's §8.4 conflict record — the record

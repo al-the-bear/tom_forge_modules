@@ -6864,6 +6864,16 @@ const reusableIoEntryExemptions = <String, String>{
   'tom_ui_testing':
       'test support: imported only by tests, which run on the '
       'VM (the golden harness reads fonts from disk)',
+  'tom_office_zetaoffice':
+      'split by platform by its design: the default entry point is the '
+      'desktop half (the local server, the webview), `web.dart` the '
+      'browser\'s; Webwork names it only for the browser root\'s Chrome '
+      'test, which imports `web.dart` (07_woneb16)',
+  'tom_pdf_pdfjs':
+      'split by platform by its design: the default entry point is the view '
+      'over the webview fork, which builds on `package:web` for the browser, '
+      'and `io.dart` the desktop\'s content server; Webwork names it only '
+      'for the browser root\'s Chrome test (07_woneb16)',
 };
 
 bool _bannedForReusable(String package) =>

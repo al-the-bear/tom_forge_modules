@@ -1110,6 +1110,20 @@ contributes (LibreOffice), its state, its path on this device (the kit's
 state store, never synced), *Check again* and the tool's install help while
 it is not usable.
 
+A protected office file section of a **KDBX** document can keep its password
+in the document (WF-5 / FQ-2 (a); core's `rememberOfficePassword`, the format
+spec's §6.8 entry): `WebworkOfficePasswordStore` answers an office editor's
+password host by the file section's URI — the password remembered, where the
+file is kept (its headline and the document's name, for the prompt's
+*Remember in this document*), and remembering a password that opened it, one
+undoable step the document's Save takes to its tier. When the document holds
+two or more protected files (`webworkOfficeFilesWithoutPassword`, read from
+their bytes) without one, the first opened asks for all of them in one dialog
+(`webworkAskOfficePasswords`), a field each and *Skip* per file, once per
+document and session. A YAML bundle's file section gets nothing: passwords
+are KDBX-only (P7). The desktop root adapts the store to the LibreOfficeKit
+editor's `TomOfficePasswords` and `TomOfficePasswordKeeper`.
+
 A file of another file system — a Workspace root's office file or PDF — opens
 in the same editors through `WebworkKitFilePanel`: it mounts that file system
 in the kit's (`WebworkAppState.mountFiles`, `WebworkJoinedFileSystem.mount`)
