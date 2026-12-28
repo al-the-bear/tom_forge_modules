@@ -22,7 +22,7 @@ dependencies:
   # Cupertino bridges are material_ui's, so the render's host is material_ui
   # too. An application that embeds it builds releases with
   # `--no-tree-shake-icons` (a layout makes IconData at run time).
-  tom_d4rt_flutter: ^3.0.0
+  tom_d4rt_flutter: ^3.0.3
 
   # The TomSpecs Specification Object Model runtime: the path-keyed document,
   # the model ("reflection") classes, the validator, the query engine.

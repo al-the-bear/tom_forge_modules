@@ -3,9 +3,9 @@
 ## Unreleased
 
 - **Flutter-layout content rendered live** (`tom_specs_editor_specification.md` §13 k, OE-3a; tom_forge oe3ad4rt1):
-  - `SpecLayoutPreview` interprets the layout's source with `FlutterD4rt` (`tom_d4rt_flutter: ^3.0.0`, material_ui bridges) under a material_ui `Material` host, in a bounded box with the source read-only below; the layout field shows it.
+  - `SpecLayoutPreview` interprets the layout's source with `FlutterD4rt` (`tom_d4rt_flutter: ^3.0.3`, material_ui bridges), one implementation on every platform: since 3.0.3 its `dart:ui` bridges compile with dart2js, so the web build carries the interpreter; in a browser the run still fails in tom_d4rt (a `dart:io` `Platform.environment` read) and the field shows that reason with the source (tom_forge layoutweb1) under a material_ui `Material` host, in a bounded box with the source read-only below; the layout field shows it.
   - The interpreter is shared and granted no permission: a layout reaching for `dart:io`, files, the network or processes is refused (`tree.layoutRenderFailedMessage`).
-  - A layout that does not parse, has no `build`, throws or returns no widget shows why. On the web, where tom_d4rt_flutter's `dart:ui` bridges do not compile with dart2js, the interpreter is not imported and the field shows the source only (`tree.layoutSourceOnlyMessage`).
+  - A layout that does not parse, has no `build`, throws or returns no widget shows why.
   - Tests: `test/layout_preview_test.dart`.
 - A code field's Dart editor is made in `tom_dart_editor`'s scope at the root (`DartEditorTexts.inPackageScope`), where the hosts mount the editor's words and grades.
 - A value holding the reading notation is shown as a read view outside

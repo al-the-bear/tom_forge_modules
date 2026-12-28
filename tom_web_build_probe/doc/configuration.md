@@ -1,7 +1,7 @@
 # Configuration Reference
 
 The configuration tom_web_build_probe reads besides what its callers pass
-(`registerWebBuildTest`'s `id`, `appDirectory` and `because`).
+(`registerWebBuildTest`'s `id`, `appDirectory`, `because`, `buildArguments` — passed after `flutter build web` — and `timeout`, 10 minutes by default).
 
 ## Environment variables
 

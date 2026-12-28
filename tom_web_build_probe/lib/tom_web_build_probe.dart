@@ -44,10 +44,19 @@ import 'package:test_api/scaffolding.dart';
 /// repository with no CI is a check that never runs — which is the exact
 /// absence it exists to close. `TOM_SKIP_WEB_BUILD=1` opts out for a tight
 /// inner loop.
+///
+/// [buildArguments] go after `flutter build web`, for what the app's own
+/// release build passes (`--no-tree-shake-icons` for an app whose code builds
+/// `IconData` at run time, as an interpreter's Flutter bridges do;
+/// `--no-wasm-dry-run` to skip the second compile a large app pays for).
+/// [timeout] bounds the build: 10 minutes by default, more for an app that
+/// compiles a whole bridge surface.
 void registerWebBuildTest({
   required String id,
   required String appDirectory,
   String? because,
+  List<String> buildArguments = const [],
+  Duration timeout = const Duration(minutes: 10),
 }) {
   final appDir = Directory(appDirectory);
   final flutter = _flutterExecutable(Platform.environment);
@@ -59,7 +68,7 @@ void registerWebBuildTest({
   test('$id: the companion app compiles for the web with dart2js', () async {
     final result = await Process.run(
       flutter!,
-      const ['build', 'web'],
+      ['build', 'web', ...buildArguments],
       workingDirectory: appDir.absolute.path,
     );
 
@@ -86,7 +95,7 @@ void registerWebBuildTest({
       reason: 'flutter build web reported success but produced no '
           'main.dart.js — the build did not actually compile anything',
     );
-  }, skip: skip, timeout: const Timeout(Duration(minutes: 10)));
+  }, skip: skip, timeout: Timeout(timeout));
 }
 
 /// The flutter executable under `FLUTTER_ROOT` in [environment], or null when

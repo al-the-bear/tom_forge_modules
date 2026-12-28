@@ -10,10 +10,11 @@ import 'layout_render/layout_render.dart';
 /// by `FlutterD4rt` (tom_d4rt_flutter) and shown in a bounded box, with the
 /// source read-only below it.
 ///
-/// **Not on the web.** tom_d4rt_flutter's `dart:ui` bridges do not compile
-/// with dart2js, so the interpreter is imported natively only
-/// (`layout_render/`): on the web the field shows the source with a note
-/// saying the live render is not available there.
+/// **One implementation on every platform.** The interpreter is imported
+/// unconditionally (`layout_render/layout_render.dart`) and compiles for the
+/// web; in a browser its run still fails in tom_d4rt (a `dart:io`
+/// `Platform.environment` read), which the field shows as a failed render
+/// with the source below.
 ///
 /// **The host is material_ui.** The interpreter's Material and Cupertino
 /// bridges are `package:material_ui` / `package:cupertino_ui`, so the
@@ -71,7 +72,7 @@ class _SpecLayoutPreviewState extends State<SpecLayoutPreview> {
     _renderedSource = source;
     _rendered = null;
     _failure = null;
-    if (source.trim().isEmpty || !specLayoutRenderAvailable) return;
+    if (source.trim().isEmpty) return;
     try {
       _rendered = specRenderLayout(source, context);
       specsDocumentEditorTrail('layout rendered (${source.length} chars)');
@@ -93,9 +94,7 @@ class _SpecLayoutPreviewState extends State<SpecLayoutPreview> {
             'tree.layoutRenderFailedMessage.text',
             params: {'reason': _reason(failure)},
           )
-        : specLayoutRenderAvailable
-        ? texts.text('tree.layoutPreviewMessage.text')
-        : texts.text('tree.layoutSourceOnlyMessage.text');
+        : texts.text('tree.layoutPreviewMessage.text');
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(8),
