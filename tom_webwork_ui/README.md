@@ -1677,15 +1677,21 @@ section by headline only (S9) and jumps to it — at its cell
 (`scripts.requestReveal`), or to its todo in the todo file (the Workspace
 seam's `openTodo`).
 
-**Why Webwork's own tab and not `tom_forge_problems_view`.** Forge's view
-lists the kit's file diagnostics grouped by file only, filters by severity
-only (no info filter), cannot collapse a group, keeps its filter in the
-widget, and opens a file at a text position on a click. Webwork's findings
-need a grouping and a filter by source, collapsible burst groups, a filter
-per area, and jumps to a section, a cell, a script line or a todo — so D4
-§2.11's fallback applies. What the view would need is suggested to the
-tom_forge quest; in Webforge the findings also reach Forge's Problems view
-(`tom_webwork_forge`'s `WebworkForgeProblems`).
+**Webwork's own tab; `tom_forge_problems_view` now fits it.** Webwork's
+findings need a grouping and a filter by source, collapsible burst groups, an
+info filter, a filter per area, and jumps to a section, a cell, a script line
+or a todo, which is why D4 §2.11's fallback gave Webwork its own tab.
+`tom_forge_problems_view` 0.3.0 has them all: a source level under each group
+with a chip per source, groups that collapse (one of more than
+`collapseThreshold` findings, 20 by default, folded at first), an info filter,
+the filter held by the caller (`ForgeProblemsFilter` in a `ValueNotifier`, one
+per area), the application's own jump (`onOpen`), a display name for a URI
+that is no file (`groupName`) and a row's position or none (`positionOf`).
+Webwork's findings would become `ForgeDiagnostic`s of a
+`DefaultDiagnosticManager` (category analysis), shown with `onOpen`,
+`groupName` and a filter per area. Switching over is a Webwork todo; in
+Webforge the findings also reach Forge's Problems view (`tom_webwork_forge`'s
+`WebworkForgeProblems`).
 
 ## Output and the Scripts tab (D4 §2.11, D33 §5.4)
 
@@ -1708,13 +1714,20 @@ it forwards every event to the root's own sink (the rolling file on the
 desktop, Forge's Problems view in Webforge) and keeps `tom_basics`'
 `TomInMemoryDiagnostics` ring (`WebworkAppState.sessionLog`).
 
-**Why Webwork's own view and not `tom_forge_output_view`.** Forge's view shows
-the kit's output channels as `[time] [type] text` lines with a Clear button
-and keeps all they received: it cannot hold a channel to a bound and say from
-when, filter the session's events by level and operation, offer the log file,
-or stay read-only — so D4 §2.11's fallback applies; what the view would need
-is suggested to the tom_forge quest. Wave 1b2 replaces this view with the Tom
-AI Runtime's appending Markdown component either way.
+**Webwork's own view; `tom_forge_output_view` now fits it.** Webwork's
+channels need a bound with a line saying from when they hold text, filters by
+level and operation, *Open log file*, read-only channels and Copy, which is
+why D4 §2.11's fallback gave Webwork its own view. `tom_forge_output_view`
+0.3.0 with `tom_forge_core` 3.3.0 has them all: a bound per channel in lines
+and bytes (`ForgeOutputBound`, `forgeBoundedOutput`,
+`DefaultOutputChannel.maxBytes`) with the from-when line, read-only channels
+(no Clear), a channel's own tool-bar controls (its filters, *Open log file*),
+lines formatted by the channel's owner (`ForgeOutputPresentation`) and Copy of
+the whole channel. A Webwork channel would become a `ForgeOutputChannel` that
+is also a `ForgeOutputPresentation`, and the view (`ForgeOutputView`) takes a
+`ForgeOutputChannelManager` listing them. Switching over is a Webwork todo;
+wave 1b2 replaces this view with the Tom AI Runtime's appending Markdown
+component either way.
 
 **Scripts** (`WebworkScriptsPanel`, the bottom tab `webworkScriptsTab`,
 command `webwork.toggleScripts` on Primary+Alt+T, both only where scripting

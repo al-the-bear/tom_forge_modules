@@ -3,12 +3,15 @@
 /// collapsible, filterable by severity and source — each area keeping its own
 /// filter — with a jump to what each is about.
 ///
-/// Webwork's own tab, not Tom Forge's `tom_forge_problems_view`: the Forge
-/// view lists the kit's file diagnostics grouped by file only and filtered by
-/// severity only, its groups cannot collapse, and its jump opens a file at a
-/// text position — where Webwork's findings need a source grouping and filter,
-/// collapsible burst groups, and jumps to a section, a cell, a script line or
-/// a todo (the reason the package README records).
+/// Webwork's own tab. Tom Forge's `tom_forge_problems_view` (0.3.0) now fits
+/// it: a source level and filter, collapsible groups, an info filter, the
+/// filter held by the caller per area (`ForgeProblemsFilter`), the
+/// application's own jump (`onOpen`), a display name for a URI that is no
+/// file (`groupName`) and a row's position or none (`positionOf`). The
+/// findings here would become `ForgeDiagnostic`s of a
+/// `DefaultDiagnosticManager` (category analysis), shown with `onOpen`,
+/// `groupName` and a filter per area (the package README). Switching over is
+/// a Webwork todo.
 library;
 
 import 'package:material_ui/material_ui.dart';

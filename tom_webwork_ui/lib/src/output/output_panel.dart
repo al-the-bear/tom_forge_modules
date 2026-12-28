@@ -6,12 +6,14 @@
 /// bounded by the device key `outputBounds`, saying from when it holds text.
 /// In memory only.
 ///
-/// Webwork's own bounded text view, not Tom Forge's `tom_forge_output_view`:
-/// the Forge view shows the kit's output channels as `[time] [type] text`
-/// lines with a Clear button and no bound, so it can neither hold a channel
-/// to its bound and say from when, nor filter the session's events by level
-/// and operation, nor offer the log file — the reason the package README
-/// records. Wave 1b2 replaces this view with the Tom AI Runtime's.
+/// Webwork's own bounded text view. Tom Forge's `tom_forge_output_view`
+/// (0.3.0, with `tom_forge_core` 3.3.0) now fits it: a bound per channel with
+/// the line saying from when, read-only channels, a channel's own tool-bar
+/// controls (filters, *Open log file*), lines formatted by the channel's owner
+/// and Copy. A channel here would become a `ForgeOutputChannel` that is also a
+/// `ForgeOutputPresentation`, listed by the `ForgeOutputChannelManager` the
+/// view takes (the package README). Switching over is a Webwork todo; wave 1b2
+/// replaces this view with the Tom AI Runtime's.
 library;
 
 import 'dart:async';
