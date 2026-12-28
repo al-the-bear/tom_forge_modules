@@ -8,10 +8,19 @@ machine, and both copy through the same runner channel. Before this package the 
 standalone root, so the Forge host had none: a remembered key was forgotten on
 restart, a settings edit was "applied, but not saved", and print, copy with
 formatting and iCalendar export were unreachable. Now both hosts bind one
-implementation.
+implementation. The mobile root (`tom_webwork_mobile`) binds the parts that
+port to phones and tablets: the settings container, the secret store (the
+Keychain / Keystore), the storage tiers, the device cache, the device binding
+and the file actions.
 
 ## What is here
 
+- **`WebworkFileActions`** over **`WebworkHostFiles`** — New, Open, Save as,
+  key files, attachments and imports through the shell's location steps, with
+  the host's file access behind one interface: `WebworkNativeFilePickers` for
+  the desktop roots (the system's file dialogs, the platform's opener and
+  print pipeline, the rich clipboard), the mobile root's own folder browser on
+  phones and tablets. Each root supplies the two titles of its file dialogs.
 - **`WebworkOfficePasswordHost`** — the office editor's password host over a
   session (`WebworkAppState.officePasswords`): a KDBX document's protected
   office file opens with its remembered password, and the prompt names where
@@ -118,7 +127,9 @@ implementation.
   the device chose (quota, sealing under a keychain key), and a keychain that
   will not hold a key leaves **no** cache rather than a plaintext one. A test
   passes `gitHubClient:` to put the GitHub tier over the testkit's fake
-  server.
+  server. The cache quota defaults to 1 GiB (`cacheQuotaBytes`); the mobile
+  root passes `webworkMobileCacheQuotaBytes` (256 MiB), and a quota the user
+  chose in the device file wins over either.
 - **`WebworkAppTokenSource`** — the `TomTokenSource` over the container,
   consulted lazily because the container opens after the backends are built;
   a token typed this session wins over the one on file. It is also the shell's

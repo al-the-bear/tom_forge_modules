@@ -82,6 +82,7 @@ const contentTypePackages = <String>{
 const compositionRootPackages = <String>{
   'tom_webwork_app',
   'tom_webwork_web',
+  'tom_webwork_mobile',
   'tom_webwork_forge',
   'tom_webwork_webforge',
 };
@@ -833,7 +834,7 @@ const forgeShellPackages = <String>{
 /// Forge's packages.
 const forgeHostPackages = <String>{'tom_webwork_forge', 'tom_webwork_webforge'};
 
-/// The mobile composition root, checked once it exists.
+/// The mobile composition root: iOS and Android, phones and tablets.
 const mobileRootPackage = 'tom_webwork_mobile';
 
 /// What every Webwork library and root may take from Forge: the kit and the
@@ -854,8 +855,10 @@ const forgeKitPackages = <String>{
 /// The Forge packages a Webwork library or root may take beyond
 /// [forgeKitPackages], by package; a package not named takes the kit alone.
 ///
-/// - `tom_webwork_views`: D33's script editor, `tom_dart_editor` with its
-///   analysis, shared by the desktop and the web root.
+/// - `tom_webwork_script_editor`: D33's script editor, `tom_dart_editor`
+///   with its analysis, shared by the desktop, web and Webforge roots (in a
+///   package of its own, so the content views and the mobile root carry no
+///   analyzer).
 /// - `tom_webwork_workspace`: the D36 Workspace browser (the desktop roots
 ///   only) — the Markdown and YAML editors and the quest view.
 /// - the web root: the script editor, the YAML editor, and the pdf.js and
@@ -868,7 +871,7 @@ const forgeKitPackages = <String>{
 ///   and the office and PDF adapters (WF-1, WF-2: LibreOfficeKit, PDFium,
 ///   pdf.js under *Open With*).
 const forgeReachAllowed = <String, Set<String>>{
-  'tom_webwork_views': {
+  'tom_webwork_script_editor': {
     ...forgeKitPackages,
     'tom_dart_editor',
     'tom_dart_analysis',
@@ -7075,6 +7078,7 @@ const textsNotYetCovered = <String, String>{
   'tom_webwork_file_drop': '11_woneb0_alkm-texts-authorization-sweep',
   'tom_webwork_passwords': '11_woneb0_alkm-texts-authorization-sweep',
   'tom_webwork_todos': '11_woneb0_alkm-texts-authorization-sweep',
+  'tom_webwork_script_editor': '11_woneb0_alkm-texts-authorization-sweep',
   'tom_webwork_views': '11_woneb0_alkm-texts-authorization-sweep',
   'tom_webwork_workspace': '11_woneb0_alkm-texts-authorization-sweep',
 };

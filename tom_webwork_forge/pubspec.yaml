@@ -72,6 +72,9 @@ dependencies:
   # registers the same content views both standalone roots register.
   tom_webwork_views:
     path: ../tom_webwork_views
+  # D33 §3's analyzer-backed script editor.
+  tom_webwork_script_editor:
+    path: ../tom_webwork_script_editor
   # What the standalone desktop root wires and the hosted shell offers too
   # (D37 §2.1): D13 AI over the Agent SDK transports, the D32 script host, the
   # D36 Workspace browser, and the D13 §12.6 trail files.

@@ -78,6 +78,9 @@ class WebworkDesktopStorageTiers {
 /// [gitClient] is the HTTP client git servers are reached through — a test's
 /// in-memory git server; production hosts pass none.
 ///
+/// [cacheQuotaBytes] is the cache's size when the device states none: 1 GiB
+/// on a desktop, [webworkMobileCacheQuotaBytes] on a phone or tablet (D3 §5).
+///
 /// [gitHubClient] is a backend over an already-authenticated client
 /// ([TomGitHubStorage.withClient]) — a test's fake server; production
 /// hosts pass none and the backend builds its own from the token it is
@@ -90,13 +93,19 @@ WebworkDesktopStorageTiers webworkDesktopStorageTiers({
   GitHubApiClient? gitHubClient,
   TomIdentity? Function()? committer,
   http.Client? gitClient,
+  int cacheQuotaBytes = TomCachePolicy.desktopQuotaBytes,
 }) {
   final cache = dataDirectory == null
-      ? WebworkDeviceCache.inMemory(secrets: secrets, diagnostics: diagnostics)
+      ? WebworkDeviceCache.inMemory(
+          secrets: secrets,
+          diagnostics: diagnostics,
+          defaultQuotaBytes: cacheQuotaBytes,
+        )
       : WebworkDeviceCache(
           dataDirectory: dataDirectory,
           secrets: secrets,
           diagnostics: diagnostics,
+          defaultQuotaBytes: cacheQuotaBytes,
         );
   final gitHub = gitHubClient == null
       ? TomGitHubStorage(

@@ -200,7 +200,7 @@ original authors published.
 | `flutter` | The Flutter SDK — <https://github.com/flutter/flutter>, the Flutter Authors | BSD-3-Clause | `tom_webwork_calendars`, `tom_webwork_desktop`, `tom_webwork_documents`, `tom_webwork_forge`, `tom_webwork_passwords`, `tom_webwork_spreadsheets`, `tom_webwork_todos`, `tom_webwork_ui`, `tom_webwork_views`, `tom_webwork_workspace` |
 | `material_ui` | <https://pub.dev/packages/material_ui> (<https://github.com/flutter/packages/tree/main/packages/material_ui>), the Flutter Authors | BSD-3-Clause | `tom_webwork_calendars`, `tom_webwork_documents`, `tom_webwork_forge`, `tom_webwork_passwords`, `tom_webwork_spreadsheets`, `tom_webwork_todos`, `tom_webwork_ui`, `tom_webwork_views`, `tom_webwork_workspace` — Flutter's Material library, a package of its own since Flutter 3.50 |
 | `tom_d4rt` | see *Modified third-party work* | MIT | `tom_webwork_scripts` |
-| `analyzer` | <https://pub.dev/packages/analyzer>, the Dart project authors | BSD-3-Clause | `tom_webwork_scripts`, `tom_webwork_views` |
+| `analyzer` | <https://pub.dev/packages/analyzer>, the Dart project authors | BSD-3-Clause | `tom_webwork_script_editor`, `tom_webwork_scripts` |
 | `archive` | <https://pub.dev/packages/archive>, Brendan Duncan | MIT | `tom_webwork_core` |
 | `file_picker` | <https://pub.dev/packages/file_picker>, Miguel Ruivo | MIT | `tom_webwork_forge` |
 | `flutter_local_notifications` | <https://pub.dev/packages/flutter_local_notifications> (<https://github.com/MaikuB/flutter_local_notifications>), Michael Bui | BSD-3-Clause | `tom_webwork_desktop` — the system notifications reminders and appointments ring through (D4 §2.10): the operating system's on macOS, Windows and Linux, the browser's Notification API on the web; its platform packages (`_platform_interface`, `_linux`, `_windows`, `_web`) are BSD-3-Clause too, `timezone` BSD-2-Clause, `clock` Apache-2.0 |
@@ -259,10 +259,11 @@ original authors published.
 | `tom_configuration_ui` | Tom Forge, `tom_ai/modules_forge/tom_configuration_ui`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_ui` — the Configuration and Account areas' editors: a configuration description's tiles, settings and state lines |
 | `tom_file_system` | Tom workspace, `tom_ai/basics/tom_file_system`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_forge`, `tom_webwork_ui`, `tom_webwork_workspace` — the file system every workspace read and write goes through |
 | `tom_file_session` | Tom workspace, `tom_ai/modules/tom_file_session`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_workspace` — the per-file editing session the file editors edit through, the tree filter with its presets, and the `.env` codec |
+| `tom_office_editor` | Tom Forge, `tom_ai/modules_forge/tom_office_editor`, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_desktop` — the office editor's password host contract (`WebworkOfficePasswordHost`) |
 | `tom_forge_ui` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_forge` |
-| `tom_editors_shared` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_forge`, `tom_webwork_views` |
-| `tom_dart_editor` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_views` |
-| `tom_dart_analysis` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_views` — the script editor's analysis: the summary scopes, the summary-backed analyzer and the editor with it built in |
+| `tom_editors_shared` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_forge`, `tom_webwork_script_editor` |
+| `tom_dart_editor` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_script_editor` |
+| `tom_dart_analysis` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_script_editor` — the script editor's analysis: the summary scopes, the summary-backed analyzer and the editor with it built in |
 | `tom_forge_quest_view` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_workspace` — the quest view (`ForgeQuestView`) a quest-shaped folder opens in |
 | `tom_md_editor` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_workspace` — the Markdown editor a `*.md` file's second view is |
 | `tom_yaml_editor` | Tom Forge, Peter Nicolai Alexis Kyaw | BSD-3-Clause | `tom_webwork_workspace` — the YAML editor a `*.yaml` file opens in |

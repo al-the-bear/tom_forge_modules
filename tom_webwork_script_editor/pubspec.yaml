@@ -1,0 +1,41 @@
+name: tom_webwork_script_editor
+description: >-
+  Webwork's analyzer-backed script editor (D33 §3): tom_dart_editor over the
+  root's summary scope, proved to analyse at start-up, supplied to the shell
+  through its script-editor seam. License: BSD-3-Clause.
+publish_to: none
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_forge_modules
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  # The seam the editor is supplied through (WebworkScriptSourceEditor).
+  tom_webwork_ui:
+    path: ../tom_webwork_ui
+  # The editor and its analysis (summary scopes, the summary-backed
+  # analyzer): Forge packages by path, the permitted direction (Webwork →
+  # Forge), BSD-3 like the rest of their dependency path (D33 §3.6).
+  tom_dart_analysis:
+    path: ../tom_dart_analysis
+  tom_dart_editor:
+    path: ../tom_dart_editor
+  # Where the caret goes when the document's history changes the source.
+  tom_editors_shared:
+    path: ../tom_editors_shared
+  # D33 §3.6: the editor reaches `package:analyzer/src/…`, which carries no
+  # compatibility promise, so the analyzer is pinned to an exact version and
+  # moved only as a deliberate, tested change.
+  analyzer: 14.8.0
+
+dev_dependencies:
+  tom_resource_testing: ^0.8.2
+  tom_test_support: ^0.10.0
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

@@ -6,8 +6,6 @@
 /// is not a root: it chooses no storage backend, no key binding and no store.
 library;
 
-export 'src/script_editor.dart';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_calendar_model/tom_calendar_model.dart' show CalendarClock;
 import 'package:tom_core_storage/settings.dart';

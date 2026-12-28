@@ -66,19 +66,10 @@ place both can depend on.
 
 ## The script editor (D33 §3)
 
-`WebworkDartScriptEditor` is D33 §3's analyzer-backed editor
-(`SummaryBackedDartCodeEditor` from `tom_ai/modules_forge/tom_dart_analysis`, the
-analysis plugin of `tom_dart_editor`), the
-implementation both roots supply to the shell's `WebworkScriptSourceEditor`
-seam. It is here, rather than in each root, for the reason the registration is:
-two roots, one editor. `openWebworkDartScriptEditor` registers a root's summary
-scope and proves it analyses before the editor is offered. It runs two probes,
-because an analyzer that is not ready answers "no findings" exactly like a
-clean program: an undefined name must be flagged, and `document.require('x')`
-must be clean. The scope itself — bundles and the generated `SummaryScopes`
-helper — belongs to each root, because Flutter asset keys are package-relative.
-`webworkScriptEditorScope` and `webworkScriptEditorImplicitImports` are what
-each root's scope test holds its generated helper to.
+D33 §3's analyzer-backed editor is `tom_webwork_script_editor`'s, a package of
+its own so the content views carry no analyzer: the desktop, web and Webforge
+roots supply it to the shell; the mobile root does not ship the analyzer, and
+its `script` sections keep D33 §3.7's plain editor.
 
 ## What is deliberately not here
 

@@ -34,6 +34,10 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 /// cache never shares a key with it.
 const webworkCacheKeyHandle = 'webwork.cache.key';
 
+/// The cache's default size on a phone or tablet (D3 §5): 256 MiB. A desktop
+/// keeps [TomCachePolicy.desktopQuotaBytes] (1 GiB).
+const webworkMobileCacheQuotaBytes = 256 << 20;
+
 class WebworkDeviceCache {
   /// The directory under the data directory that is the cache.
   static const directoryName = 'cache';
@@ -43,6 +47,10 @@ class WebworkDeviceCache {
   final TomSecretStore secrets;
   final TomDiagnostics diagnostics;
 
+  /// The size the cache keeps when the device states none: the desktop's 1
+  /// GiB, or [webworkMobileCacheQuotaBytes] on a phone or tablet.
+  final int defaultQuotaBytes;
+
   final Completer<TomCachePolicy> _initial;
   TomDeviceSettings? _device;
 
@@ -51,6 +59,7 @@ class WebworkDeviceCache {
     this.controller,
     this.secrets,
     this.diagnostics,
+    this.defaultQuotaBytes,
     this._initial,
   );
 
@@ -59,15 +68,14 @@ class WebworkDeviceCache {
     required String dataDirectory,
     required TomSecretStore secrets,
     TomDiagnostics diagnostics = const TomNullDiagnostics(),
-  }) =>
-      WebworkDeviceCache._over(
-        TomDirectoryBundleMedium(
-          Directory('$dataDirectory/$directoryName'),
-        ),
-        location: '$dataDirectory/$directoryName',
-        secrets: secrets,
-        diagnostics: diagnostics,
-      );
+    int defaultQuotaBytes = TomCachePolicy.desktopQuotaBytes,
+  }) => WebworkDeviceCache._over(
+    TomDirectoryBundleMedium(Directory('$dataDirectory/$directoryName')),
+    location: '$dataDirectory/$directoryName',
+    secrets: secrets,
+    diagnostics: diagnostics,
+    defaultQuotaBytes: defaultQuotaBytes,
+  );
 
   /// A cache that lives for the process: what a host with no data directory
   /// keeps, which is honest rather than convenient — a second read of a
@@ -76,19 +84,21 @@ class WebworkDeviceCache {
   factory WebworkDeviceCache.inMemory({
     required TomSecretStore secrets,
     TomDiagnostics diagnostics = const TomNullDiagnostics(),
-  }) =>
-      WebworkDeviceCache._over(
-        TomMemoryBundleMedium(),
-        location: null,
-        secrets: secrets,
-        diagnostics: diagnostics,
-      );
+    int defaultQuotaBytes = TomCachePolicy.desktopQuotaBytes,
+  }) => WebworkDeviceCache._over(
+    TomMemoryBundleMedium(),
+    location: null,
+    secrets: secrets,
+    diagnostics: diagnostics,
+    defaultQuotaBytes: defaultQuotaBytes,
+  );
 
   factory WebworkDeviceCache._over(
     TomBundleMedium medium, {
     required String? location,
     required TomSecretStore secrets,
     required TomDiagnostics diagnostics,
+    required int defaultQuotaBytes,
   }) {
     final initial = Completer<TomCachePolicy>();
     final cache = TomStorageCache(
@@ -101,6 +111,7 @@ class WebworkDeviceCache {
       WebworkCacheController(location: location),
       secrets,
       diagnostics,
+      defaultQuotaBytes,
       initial,
     );
     owner.controller
@@ -119,8 +130,7 @@ class WebworkDeviceCache {
   Future<void> adopt(TomDeviceSettings? device) async {
     _device = device;
     final settings = TomCacheSettings(
-      quotaBytes:
-          device?.cacheQuotaBytes ?? TomCachePolicy.desktopQuotaBytes,
+      quotaBytes: device?.cacheQuotaBytes ?? defaultQuotaBytes,
       // Off unless asked for: a desktop has disk encryption to rely on, which
       // is D3 §3.2's stated baseline.
       encrypted: device?.cacheEncryption ?? false,

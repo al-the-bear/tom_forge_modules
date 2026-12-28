@@ -48,6 +48,7 @@ export 'src/collaboration_sync_units.dart';
 export 'src/device_binding.dart';
 export 'src/device_cache.dart';
 export 'src/device_layout_store.dart';
+export 'src/file_actions.dart';
 export 'src/formula_backend.dart';
 export 'src/office_passwords.dart';
 export 'src/secret_store.dart';

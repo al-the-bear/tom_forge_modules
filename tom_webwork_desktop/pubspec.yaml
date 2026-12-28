@@ -35,6 +35,11 @@ dependencies:
   # The client the git tier reaches servers through; a test passes its
   # in-memory git server's.
   http: ^1.6.0
+  material_ui: ^1.14.0
+  # The platform's file dialogs behind the desktop's WebworkHostFiles, and
+  # the ids of new documents (file_actions.dart).
+  file_selector: ^1.0.3
+  uuid: ^4.5.1
   path: ^1.9.0
   # The settings container, its bootstrap and its `keys` / `tokens` groups —
   # the last two behind the `tom_webwork_kdbx.dart` entry point, which is why
