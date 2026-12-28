@@ -44,8 +44,11 @@ import '../actions/action_focus.dart';
 import '../actions/context_menu_seam.dart';
 import '../ai/ai_controller.dart';
 import '../content/attachment.dart';
+
 import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
+
 import '../files/kit_files.dart';
+import '../files/office_passwords.dart';
 import '../content/content_view_registry.dart';
 import '../content/history_commands.dart';
 import '../content/render_scope.dart';
@@ -1522,6 +1525,12 @@ class WebworkAppState extends ChangeNotifier
   late final WebworkSectionFileSystem sectionFiles = WebworkSectionFileSystem(
     this,
   );
+
+  /// The passwords of the open KDBX documents' protected office files, for
+  /// the office editor's password host (07_woneb17, 07_woneb22): one store
+  /// per session, which asks for a document's protected files together once.
+  late final WebworkOfficePasswordStore officePasswords =
+      WebworkOfficePasswordStore(this);
 
   @override
   Future<List<WebworkFileEditor>> fileEditorsFor(WebworkSectionTarget target) =>

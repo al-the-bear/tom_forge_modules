@@ -49,6 +49,9 @@ dependencies:
     path: ../tom_forge_kit
   tom_webwork_ui:
     path: ../tom_webwork_ui
+  # The office editor's password host (07_woneb17, 07_woneb22).
+  tom_office_editor:
+    path: ../../modules/tom_office_editor
   # The roles and guideline choices of a local document's workspace (D8 §4).
   tom_todo_ui:
     path: ../../modules/tom_todo_ui

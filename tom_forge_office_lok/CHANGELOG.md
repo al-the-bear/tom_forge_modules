@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `ForgeOfficePasswordHosts` (webwork 07_woneb22): several password hosts as the module's one `passwords` — asked in order, the first that has a password gives it and hears whether it fitted, the first keeper naming a place keeps the file; hosts may be added after the module was made.
 - The library exports the password types its module's `passwords` takes (`TomOfficePasswords`, `TomOfficePasswordKeeper`, `TomOfficePasswordPlace`), so a host names them without depending on `tom_office_editor`; a keeper makes the password prompt offer *Remember in this document* (webwork 07_woneb17).
 - The storage hook is asked for the file system `forgeFileSystemFor` names — the application's, else one a module contributes (`ForgeFileSystemsExtra`) — so a Webwork document's file section opens in the LibreOfficeKit editor in Webforge (webwork 07_woneb15).
 - `ForgeOfficeLokModule.storageOf`: the storage hook of a file of the

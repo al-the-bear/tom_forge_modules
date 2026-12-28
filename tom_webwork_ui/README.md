@@ -1121,8 +1121,11 @@ two or more protected files (`webworkOfficeFilesWithoutPassword`, read from
 their bytes) without one, the first opened asks for all of them in one dialog
 (`webworkAskOfficePasswords`), a field each and *Skip* per file, once per
 document and session. A YAML bundle's file section gets nothing: passwords
-are KDBX-only (P7). The desktop root adapts the store to the LibreOfficeKit
-editor's `TomOfficePasswords` and `TomOfficePasswordKeeper`.
+are KDBX-only (P7). The session holds one store (`WebworkAppState
+.officePasswords`); `tom_webwork_desktop`'s `WebworkOfficePasswordHost`
+adapts it to the office editor's `TomOfficePasswords` and
+`TomOfficePasswordKeeper` for the desktop root and for Webforge, whose
+Webwork module hands it to Forge's office module.
 
 A file of another file system — a Workspace root's office file or PDF — opens
 in the same editors through `WebworkKitFilePanel`: it mounts that file system

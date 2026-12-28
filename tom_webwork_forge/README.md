@@ -288,6 +288,13 @@ panes show it. The editor works on a working copy; its save writes the section
 (one undo step) and the document's Save takes it to its tier — a local folder,
 GitHub or git.
 
+A protected office file of a KDBX document opens with the password the
+document remembers, and the editor's prompt offers *Remember in this
+document* (07_woneb17): the module's `officePasswords`
+(`WebworkOfficePasswordHost` over the session, `tom_webwork_desktop`), which
+Webforge hands to Forge's office module (`ForgeSuiteExtension
+.officePasswords`). It answers nothing while the module is not active.
+
 ## Registering it with a Forge shell
 
 `WebworkForgeModule` is the D12 §4 module. Register and activate it, and Forge

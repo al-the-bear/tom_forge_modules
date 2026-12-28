@@ -82,6 +82,7 @@ class ForgeSuiteExtension {
     this.applications,
     this.fileEditorBuilders,
     this.fileEditorAlternatives,
+    this.officePasswords,
   });
 
   /// The extension's modules; the suite activates and registers each.
@@ -103,6 +104,13 @@ class ForgeSuiteExtension {
 
   /// The extension's applications, added to `shell.applications` in order.
   final List<ForgeApplication> Function(ForgeSuite suite)? applications;
+
+  /// The extension's password hosts of protected office files, added to the
+  /// suite's [ForgeSuite.officePasswords] once its modules are registered
+  /// (so a host can reach its module's state): asked after Forge's and the
+  /// earlier extensions', and a keeper among them names where it keeps a
+  /// file and remembers its password (webwork 07_woneb22).
+  final List<TomOfficePasswords> Function(ForgeSuite suite)? officePasswords;
 }
 
 /// The modules [composeForgeSuite] can register beside the ones every suite
@@ -203,9 +211,17 @@ class ForgeSuite {
     required this.modules,
     required this.shellModule,
     required this.appModule,
+    required this.officePasswords,
   });
 
   final DefaultShellApi shell;
+
+  /// The passwords of protected office files the office editor asks before
+  /// the user: the hosts [composeForgeSuite] was given, then the extensions'
+  /// ([ForgeSuiteExtension.officePasswords]). The suite's LibreOfficeKit
+  /// module takes it as its `passwords`; a host that gives its own module
+  /// (`officeLokModule`) makes it with the same object.
+  final ForgeOfficePasswordHosts officePasswords;
 
   /// The navigator the shell's dialogs are routed through, for an extension
   /// module that raises its own; null when the composer was given none.
@@ -420,8 +436,13 @@ void useForgeCodeHighlighting() => registerHighlightJsLanguages();
 /// and offers [officeZetaOfficeModule] (by default the desktop's) as its
 /// alternative route. A widget test gives one whose `detect` starts no
 /// process: their timeouts would stay pending on the test's clock. A given
-/// module is used as it is: it has the alternative route it was made with.
-/// Either is used only when [modules] names it.
+/// module is used as it is: it has the alternative route it was made with,
+/// and the passwords — make it with [officePasswords] so the extensions'
+/// password hosts reach it. Either is used only when [modules] names it.
+///
+/// [officePasswords] are the password hosts of protected office files
+/// ([ForgeSuite.officePasswords]; by default empty); the extensions add
+/// theirs once their modules are registered.
 Future<ForgeSuite> composeForgeSuite({
   required DefaultShellApi shell,
   required String workspaceRoot,
@@ -432,7 +453,9 @@ Future<ForgeSuite> composeForgeSuite({
   bool restoreApplications = true,
   ForgeOfficeLokModule? officeLokModule,
   ForgeZetaOfficeModule? officeZetaOfficeModule,
+  ForgeOfficePasswordHosts? officePasswords,
 }) async {
+  final passwords = officePasswords ?? ForgeOfficePasswordHosts();
   final selected = Set<ForgeSuiteModule>.unmodifiable(modules);
   bool has(ForgeSuiteModule module) => selected.contains(module);
   // The root is set before the modules activate: the website module
@@ -464,6 +487,7 @@ Future<ForgeSuite> composeForgeSuite({
                 openExternal: openExternal,
                 filePickers: () => ForgeShellComponents.of(shell).pickers,
                 windowFocus: windowFocus,
+                passwords: passwords,
                 // The panel's ZetaOffice button: its label and grade are
                 // ZetaOffice's, read under that module's scope.
                 alternative: zeta == null
@@ -492,6 +516,7 @@ Future<ForgeSuite> composeForgeSuite({
     // Constructed in the scope its texts are mounted under (buildkit.yaml).
     shellModule: forgeInScope(forgeShellScope, TomForgeShellModule.new),
     appModule: appModule,
+    officePasswords: passwords,
   );
   suite
     // The views, packages of their own (CMP-2): placed by their hints.
@@ -600,6 +625,14 @@ Future<ForgeSuite> composeForgeSuite({
         in extension.modules?.call(suite) ?? const <ForgeModule>[]) {
       suite._register(module);
       suite.extensionModules.add(module);
+    }
+  }
+  // After the extensions' modules, so a password host can reach its module.
+  for (final extension in extensions) {
+    for (final host
+        in extension.officePasswords?.call(suite) ??
+            const <TomOfficePasswords>[]) {
+      passwords.add(host);
     }
   }
   // After the extensions' modules, so a module that opens its own files (a

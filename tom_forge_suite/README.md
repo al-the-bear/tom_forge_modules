@@ -50,7 +50,16 @@ another application.
   editors and the extensions' modules; the file editors leave those files to
   them, and `.csv` stays theirs (the office editors are offered for it under
   *Open With*). `composeForgeSuite(officeLokModule:, officeZetaOfficeModule:)`
-  takes other modules (a test's, whose detection starts no process).
+  takes other modules (a test's, whose detection starts no process). The
+  passwords of protected office files are `suite.officePasswords`
+  (`ForgeOfficePasswordHosts`, `tom_forge_office_lok`): the LibreOfficeKit
+  module asks its hosts in order before the user, and a host that keeps
+  passwords (`TomOfficePasswordKeeper`) names where a file is kept and
+  offers *Remember* in the prompt. An extension adds its hosts through
+  `ForgeSuiteExtension.officePasswords`, once its modules are registered (so
+  a host reaches its module's state; Webforge: the Webwork session's KDBX
+  documents); `composeForgeSuite(officePasswords:)` names the hosts object,
+  so a module given through `officeLokModule` is made with the same.
 - **The PDF editors**, one kit module per engine. `suite.pdfiumModule`
   (`ForgePdfiumModule`, `tom_forge_pdf_pdfium`) opens every `.pdf` in the
   PDFium editor (the default); `suite.pdfJsModule` (`ForgePdfJsModule`,

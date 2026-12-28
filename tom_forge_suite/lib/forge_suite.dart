@@ -18,8 +18,12 @@ export 'package:tom_forge_office_lok/tom_forge_office_lok.dart'
     show
         ForgeOfficeAlternativeRoute,
         ForgeOfficeLokModule,
+        ForgeOfficePasswordHosts,
         LibreOfficeInstallation,
-        LibreOfficeState;
+        LibreOfficeState,
+        TomOfficePasswordKeeper,
+        TomOfficePasswordPlace,
+        TomOfficePasswords;
 export 'package:tom_forge_office_zetaoffice/tom_forge_office_zetaoffice.dart'
     show ForgeZetaOfficeModule;
 // The PDF editors, one module per engine: PDFium (`suite.pdfiumModule`, the

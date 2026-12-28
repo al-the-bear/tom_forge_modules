@@ -705,6 +705,15 @@ class WebworkForgeModule extends ForgeModule
   /// Built on [activate] and disposed on [deactivate]; null in between.
   WebworkAppState? get app => _appState.value;
 
+  /// The office editor's password host over this module's session
+  /// (07_woneb22): a KDBX document's protected office file opens with its
+  /// remembered password and the prompt offers *Remember in this document*.
+  /// Webforge hands it to the suite's office module
+  /// (`ForgeSuiteExtension.officePasswords`); it answers nothing while the
+  /// module is not active.
+  late final WebworkOfficePasswordHost officePasswords =
+      WebworkOfficePasswordHost(() => _appState.value);
+
   /// The session's file systems — its documents' file sections and the
   /// Workspace roots it mounted — contributed to Forge
   /// ([ForgeFileSystemsExtra]): Forge's office and PDF modules, Webforge's

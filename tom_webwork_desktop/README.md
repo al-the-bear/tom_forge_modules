@@ -12,6 +12,12 @@ implementation.
 
 ## What is here
 
+- **`WebworkOfficePasswordHost`** — the office editor's password host over a
+  session (`WebworkAppState.officePasswords`): a KDBX document's protected
+  office file opens with its remembered password, and the prompt names where
+  the file is kept and offers *Remember in this document*; a YAML bundle's
+  file, or one outside the documents, gets nothing. The desktop root hands it
+  to its LibreOfficeKit module, Webforge's Webwork module to Forge's suite.
 - **`WebworkAppSettings`** — the D3 §1.1/§1.2 settings container
   (`settings.webwork.kdbx`) and its D3 §1.4 bootstrap. `WebworkAppSettings.local`
   opens the pair of files in a directory the host names — the device-settings

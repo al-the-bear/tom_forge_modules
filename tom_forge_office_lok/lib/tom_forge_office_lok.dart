@@ -17,6 +17,7 @@ export 'src/forge_office_trail.dart' show kForgeOfficeDebug;
 export 'src/libreoffice_install_runner.dart';
 export 'src/libreoffice_tool.dart';
 export 'src/office_lok_module.dart';
+export 'src/office_password_hosts.dart';
 // What the module's `detect` answers, for a host or test giving its own.
 export 'package:tom_office_editor/tom_office_editor.dart'
     show LibreOfficeInstallation, LibreOfficeState;
