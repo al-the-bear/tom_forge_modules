@@ -1,11 +1,12 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:tom_file_session/tom_file_session.dart';
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_pdf_editor/tom_pdf_editor.dart' show TomPdfViewHost;
 
+import 'forge_pdfjs_platform.dart'
+    if (dart.library.js_interop) 'forge_pdfjs_platform_web.dart';
 import 'forge_pdfjs_trail.dart';
 
 /// The pdf.js view's host in Forge (`TomPdfViewHost`): the file's path in the
@@ -20,11 +21,7 @@ class ForgePdfJsHost implements TomPdfViewHost {
     required this.files,
     this.openExternal,
     String? authorName,
-  }) : authorName =
-           authorName ??
-           Platform.environment['USER'] ??
-           Platform.environment['USERNAME'] ??
-           'Forge';
+  }) : authorName = authorName ?? forgePdfJsLoginName() ?? 'Forge';
 
   @override
   final String filePath;
@@ -46,7 +43,7 @@ class ForgePdfJsHost implements TomPdfViewHost {
   VoidCallback? onHistoryChanged;
 
   @override
-  String get name => filePath.split(Platform.pathSeparator).last;
+  String get name => forgePdfJsBaseName(filePath);
 
   @override
   void notice(BuildContext context, String message, {required String kind}) {

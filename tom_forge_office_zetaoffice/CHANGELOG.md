@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Builds for the browser (webwork 07_woneb16, FQ-4 (b)): `tom_office_zetaoffice` by conditional import (its `web.dart` in a browser), and the platform's defaults from `forge_zetaoffice_platform.dart` / `forge_zetaoffice_platform_web.dart` — on a desktop the cache and the content server, in a browser ZetaOffice from allotropia's CDN, the host page from the application's assets and the document as blob URLs. `fileDownload` (default: the browser's download in a browser, none on a desktop) offers the file when ZetaOffice fails in use.
 - The storage hook is asked for the file system `forgeFileSystemFor` names — the application's, else one a module contributes (`ForgeFileSystemsExtra`) (webwork 07_woneb15).
 - The routes' evaluation harness (`tool/evaluation/`) is archived with the
   finished office/PDF prototype (`tom_archived`,

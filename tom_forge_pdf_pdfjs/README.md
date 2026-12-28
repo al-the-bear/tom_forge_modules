@@ -12,8 +12,14 @@ The module's texts are in `lib/resources/tom_forge_pdf_pdfjs_en.json` and its pr
 elements in `lib/resources/tom_forge_pdf_pdfjs_auth.json`; an application mounts both under
 `tom_forge_pdf_pdfjs` and constructs the module there.
 
-License: BSD-3-Clause. Not published (`publish_to: none`). Desktop only: a
-local content server serves pdf.js and the document to the webview. It
+License: BSD-3-Clause. Not published (`publish_to: none`). On a desktop a
+local content server serves pdf.js and the document to the webview; in a
+browser (`tom_pdf_pdfjs`'s web route) pdf.js comes from the application's own
+assets and the document is a blob URL of its bytes, read and written through
+the application's file system — only the `components` mode runs there, and
+the editor offers no other (`servesMode`). The platform's parts are
+`forge_pdfjs_platform.dart` and, in a browser, `forge_pdfjs_platform_web.dart`
+(Webwork's browser root registers the module, webwork 07_woneb16). It
 depends on `tom_forge_kit`, `tom_pdf_editor` (the view host every PDF view
 shares) and `tom_pdf_pdfjs`, never on the shell or PDFium. The PDFium
 editor, the default for `.pdf`, is the adapter `tom_forge_pdf_pdfium`.

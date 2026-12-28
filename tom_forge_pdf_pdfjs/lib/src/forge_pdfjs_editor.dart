@@ -4,15 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
-import 'package:tom_file_session/io.dart' show TomLocalContentServer;
 import 'package:tom_file_session/tom_file_session.dart' show TomDocumentStorage;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
-import 'package:tom_pdf_pdfjs/io.dart';
 import 'package:tom_pdf_pdfjs/tom_pdf_pdfjs.dart';
 
 import 'forge_pdfjs_host.dart';
+import 'forge_pdfjs_platform.dart'
+    if (dart.library.js_interop) 'forge_pdfjs_platform_web.dart';
 import 'forge_pdfjs_trail.dart';
 
 /// The pdf.js view as a Forge editor (choice `pdf.pdfjs`, under *Open
@@ -86,8 +86,9 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
   /// (default: the scope it is constructed in).
   final ForgeTextScope textScope;
 
-  /// The content server (default: the process's shared one).
-  final TomLocalContentServer? server;
+  /// The content server (default: the process's shared one; none in a
+  /// browser).
+  final ForgePdfJsServer? server;
 
   /// Replaces the webview in widget tests.
   final TomPdfJsChannel? channelForTesting;
@@ -114,13 +115,16 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
 
   TomPdfJsController _make(TomPdfJsMode mode) {
     final base = testBaseUri;
+    final content = base != null
+        ? TomPdfJsOfflineContent(base)
+        : forgePdfJsContent(server);
     final c = TomPdfJsController(
       host,
-      mode: mode,
+      // Where the generic viewer's pages cannot be served (a browser), only
+      // the components page runs.
+      mode: content.servesGenericPages ? mode : TomPdfJsMode.components,
       storage: storage,
-      content: base != null
-          ? TomPdfJsOfflineContent(base)
-          : TomPdfJsServedContent(server: server),
+      content: content,
     );
     // A new mode's controller starts under the grade as it stands.
     _applyAuthorization(c);
@@ -140,7 +144,10 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
     _findStatus.value = count == null || _findQuery.isEmpty
         ? ForgeFindStatus.none
         : ForgeFindStatus(current: count.current, total: count.total);
-    _titleExtension.value = controller.mode == defaultMode
+    // The mode is named when it is not the default one, and only where there
+    // is a choice of modes.
+    _titleExtension.value =
+        controller.mode == defaultMode || !controller.content.servesGenericPages
         ? null
         : _modeTitle(controller.mode);
     if (!_states.isClosed) _states.add(null);
@@ -157,6 +164,7 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
   /// not switched (the page is loaded anew): answers false with a notice.
   bool setMode(TomPdfJsMode next) {
     if (next == mode) return true;
+    if (!servesMode(next)) return false;
     if (controller.isDirty) {
       unawaited(
         host.api.notifications.showWarningText(
@@ -177,6 +185,12 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
     _changed();
     return true;
   }
+
+  /// Whether the editor's content can show [mode]: every mode on a desktop,
+  /// only `components` where the generic viewer's pages cannot be served (a
+  /// browser).
+  bool servesMode(TomPdfJsMode mode) =>
+      mode == TomPdfJsMode.components || controller.content.servesGenericPages;
 
   @override
   List<ForgeAction> get headerActions => [
@@ -204,7 +218,7 @@ class ForgePdfJsEditor extends ForgeEditor implements ForgeFindTarget {
         icon: icon,
         execute: (_) async => setMode(m),
         isEnabled: () => mode != m,
-        isVisible: () => true,
+        isVisible: () => servesMode(m),
       ),
   ];
 

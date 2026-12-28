@@ -749,8 +749,10 @@ List<SeamViolation> auditAgentSdkConfinement(String webworkRoot) {
 const browserRootPackage = 'tom_webwork_web';
 
 /// What the browser root never reaches: the D36 Workspace browser (a desktop
-/// feature), the Markdown editor it links, the Mermaid view that editor
-/// takes, and the webview fork that view needs (any `flutter_inappwebview*`).
+/// feature), the Markdown editor it links and the Mermaid view that editor
+/// takes. The webview fork (`flutter_inappwebview*`) it does reach: a
+/// document's PDF and office file sections open in pdf.js and ZetaOffice in
+/// the webview's iframe (webwork 07_woneb16; OR-13 (c), FQ-4 (b)).
 const browserRootBannedPackages = {
   'tom_webwork_workspace',
   'tom_md_editor',
@@ -759,11 +761,10 @@ const browserRootBannedPackages = {
 
 /// Whether the browser root may not reach [package].
 bool isBrowserRootBanned(String package) =>
-    browserRootBannedPackages.contains(package) ||
-    package.startsWith('flutter_inappwebview');
+    browserRootBannedPackages.contains(package);
 
 /// The browser root reaches neither the Workspace browser, the Markdown
-/// editor, the Mermaid view nor the webview, checked on its **package graph**
+/// editor nor the Mermaid view, checked on its **package graph**
 /// rather than its imports. Its imports would not show it: tree-shaking drops
 /// the code of a package nothing imports, but every dependency's assets are
 /// bundled and every dependency's web plugin is registered. A browser build
@@ -857,8 +858,10 @@ const forgeKitPackages = <String>{
 ///   analysis, shared by the desktop and the web root.
 /// - `tom_webwork_workspace`: the D36 Workspace browser (the desktop roots
 ///   only) — the Markdown and YAML editors and the quest view.
-/// - the web root: the script editor and the YAML editor, never the Markdown
-///   editor (its maths fonts and the webview) or the Workspace browser;
+/// - the web root: the script editor, the YAML editor, and the pdf.js and
+///   ZetaOffice adapters (OR-13 (c), FQ-4 (b): a file section's PDF in
+///   pdf.js, its office file in ZetaOffice); never the Markdown editor (its
+///   maths fonts) or the Workspace browser;
 /// - the mobile root: the YAML editor, never `tom_dart_editor` or
 ///   `tom_md_editor`;
 /// - the desktop root: the web root's, the Markdown editor, the quest view,
@@ -881,6 +884,8 @@ const forgeReachAllowed = <String, Set<String>>{
     'tom_dart_editor',
     'tom_dart_analysis',
     'tom_yaml_editor',
+    'tom_forge_pdf_pdfjs',
+    'tom_forge_office_zetaoffice',
   },
   mobileRootPackage: {...forgeKitPackages, 'tom_yaml_editor'},
   'tom_webwork_app': {
@@ -7338,7 +7343,7 @@ final List<SeamAudit> seamAudits = [
   (
     label:
         'BROWSER-REACH the browser root reaches no Workspace browser, '
-        'Markdown editor, Mermaid view or webview',
+        'Markdown editor or Mermaid view',
     run: (w, _) => auditBrowserRootReach(w),
   ),
 ];

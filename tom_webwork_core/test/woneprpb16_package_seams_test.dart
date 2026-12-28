@@ -213,7 +213,7 @@ void main() {
     });
 
     test('D33WEBVIEW2-1: the browser root reaches no Workspace browser, '
-        'Markdown editor, Mermaid view or webview', () {
+        'Markdown editor or Mermaid view', () {
       expect(
         auditBrowserRootReach(webworkRoot),
         isEmpty,
@@ -520,20 +520,31 @@ void main() {
         ),
       );
 
-      final webview = fixture({
+      final mermaid = fixture({
         'tom_webwork_web/pubspec.yaml': pubspec(
           'tom_webwork_web',
           paths: {'some_view': '../some_view'},
         ),
         'some_view/pubspec.yaml': pubspec(
           'some_view',
-          hosted: {'flutter_inappwebview': '^6.0.0'},
+          hosted: {'tom_mermaid_view': '^1.0.0'},
         ),
       });
       expect(
-        auditBrowserRootReach(webview).single.message,
-        contains('reaches flutter_inappwebview'),
+        auditBrowserRootReach(mermaid).single.message,
+        contains('reaches tom_mermaid_view'),
       );
+
+      // The webview is allowed (07_woneb16): pdf.js and ZetaOffice run in
+      // its iframe.
+      final webview = fixture({
+        'tom_webwork_web/pubspec.yaml': pubspec(
+          'tom_webwork_web',
+          paths: {'flutter_inappwebview': '../flutter_inappwebview'},
+        ),
+        'flutter_inappwebview/pubspec.yaml': pubspec('flutter_inappwebview'),
+      });
+      expect(auditBrowserRootReach(webview), isEmpty);
 
       final empty = fixture({'.keep': ''});
       expect(
@@ -2015,9 +2026,7 @@ void main() {
         );
 
         final softened = auditFramingVocabulary(
-          fixture(
-            tree(riskEntry('Scripts run safely in their own space.')),
-          ),
+          fixture(tree(riskEntry('Scripts run safely in their own space.'))),
         );
         expect(
           softened.map((v) => v.message).join('\n'),

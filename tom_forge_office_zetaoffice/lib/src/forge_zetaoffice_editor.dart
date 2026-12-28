@@ -8,7 +8,8 @@ import 'package:tom_file_session/tom_file_session.dart' show TomDocumentStorage;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_shared_ui/tom_forge_shared_ui.dart' show ForgeGraded;
-import 'package:tom_office_zetaoffice/tom_office_zetaoffice.dart';
+import 'package:tom_office_zetaoffice/tom_office_zetaoffice.dart'
+    if (dart.library.js_interop) 'package:tom_office_zetaoffice/web.dart';
 
 import 'forge_zetaoffice_host.dart';
 import 'forge_zetaoffice_kind.dart';
@@ -32,8 +33,9 @@ import 'forge_zetaoffice_trail.dart';
 class ForgeZetaOfficeEditor extends ForgeEditor {
   /// An editor of [uri] over [host], with ZetaOffice's cached [files],
   /// served by [serving]; [storage] is the storage hook
-  /// ([TomZetaOfficeController.storage]). [channelForTesting] replaces the
-  /// webview.
+  /// ([TomZetaOfficeController.storage]); [fileDownload] offers the file's
+  /// download when ZetaOffice fails (a browser). [channelForTesting]
+  /// replaces the webview.
   ForgeZetaOfficeEditor({
     required this.uri,
     required this.host,
@@ -41,6 +43,7 @@ class ForgeZetaOfficeEditor extends ForgeEditor {
     required TomZetaOfficeFiles files,
     required TomZetaOfficeServing serving,
     TomDocumentStorage? storage,
+    Future<void> Function(String name, Uint8List bytes)? fileDownload,
     this.channelForTesting,
     this.onShowMain,
     ForgeTextScope? textScope,
@@ -50,6 +53,7 @@ class ForgeZetaOfficeEditor extends ForgeEditor {
          storage: storage,
          files: files,
          serving: serving,
+         fileDownload: fileDownload,
        ) {
     _title = ValueNotifier(host.name);
     host.onHistoryChanged = _changed;

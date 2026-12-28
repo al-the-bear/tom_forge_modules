@@ -32,11 +32,19 @@ and its protectable elements in `lib/resources/tom_forge_office_zetaoffice_auth.
 an application mounts both under `tom_forge_office_zetaoffice` and constructs
 the module there.
 
-License: BSD-3-Clause. Not published (`publish_to: none`). Desktop only: a
+License: BSD-3-Clause. Not published (`publish_to: none`). On a desktop: a
 webview (the workspace's `flutter_inappwebview` fork, WKWebView on macOS) and
 a local content server. ZetaOffice's files are downloaded at run time after
 the user confirms and kept in `~/Library/Caches/tom_office_editor/zetaoffice/`
-(see `tom_office_zetaoffice`'s `THIRD_PARTY.md`).
+(see `tom_office_zetaoffice`'s `THIRD_PARTY.md`). In a browser
+(`tom_office_zetaoffice`'s web route, `web.dart`): ZetaOffice in an iframe of
+the page, loaded by the browser from allotropia's CDN after the user agrees,
+the host page from the application's assets, the document and its saves as
+blob URLs, and `fileDownload` (the browser's download) as the fallback when
+ZetaOffice fails in use; the page must be cross-origin isolated. The
+platform's defaults are `forge_zetaoffice_platform.dart` and, in a browser,
+`forge_zetaoffice_platform_web.dart` (Webwork's browser root registers the
+module, webwork 07_woneb16).
 
 ## How it fits the application
 

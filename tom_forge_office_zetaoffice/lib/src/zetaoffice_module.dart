@@ -1,18 +1,20 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
-import 'package:tom_file_session/io.dart'
-    show TomBinaryFileAccess, tomDocumentStorageOf;
 import 'package:tom_file_session/tom_file_session.dart'
     show TomBinaryFiles, TomDocumentStorage;
 import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
-import 'package:tom_office_zetaoffice/tom_office_zetaoffice.dart';
+import 'package:tom_office_zetaoffice/tom_office_zetaoffice.dart'
+    if (dart.library.js_interop) 'package:tom_office_zetaoffice/web.dart';
 
 import 'forge_zetaoffice_editor.dart';
 import 'forge_zetaoffice_host.dart';
 import 'forge_zetaoffice_kind.dart';
+import 'forge_zetaoffice_platform.dart'
+    if (dart.library.js_interop) 'forge_zetaoffice_platform_web.dart';
 import 'forge_zetaoffice_trail.dart';
 
 /// The ZetaOffice office editor as a kit module (`part-office-webview`): it
@@ -37,16 +39,17 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
   /// lifecycle for [windowFocus]. Tests give fakes.
   ForgeZetaOfficeModule({
     TomBinaryFiles? files,
-    this.storageOf = tomDocumentStorageOf,
+    this.storageOf = forgeZetaOfficeStorageOf,
     TomZetaOfficeFiles? zetaFiles,
     TomZetaOfficeServing Function()? zetaServing,
     this.zetaChannelForTesting,
     this.openExternal,
     this.windowFocus,
     this.opensByDefault = false,
-  }) : files = files ?? const TomBinaryFileAccess(),
-       zetaFiles = zetaFiles ?? TomZetaOfficeCache(),
-       zetaServing = zetaServing ?? TomZetaOfficeServer.new;
+    this.fileDownload = forgeZetaOfficeDownload,
+  }) : files = files ?? forgeZetaOfficeLocalFiles(),
+       zetaFiles = zetaFiles ?? forgeZetaOfficeFiles(),
+       zetaServing = zetaServing ?? forgeZetaOfficeServing;
 
   /// ZetaOffice's choice id.
   static const choiceId = 'office.zetaoffice';
@@ -75,6 +78,11 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
 
   /// A ZetaOffice tab's local server.
   final TomZetaOfficeServing Function() zetaServing;
+
+  /// Hands the file to the user as a download (a browser's), the fallback
+  /// when ZetaOffice fails in use; null: none is offered (a desktop, where
+  /// the file is on the machine).
+  final Future<void> Function(String name, Uint8List bytes)? fileDownload;
 
   /// Makes an editor's channel instead of a webview (tests).
   final TomZetaOfficeChannel Function()? zetaChannelForTesting;
@@ -279,6 +287,7 @@ class ForgeZetaOfficeModule extends ForgeKitModule {
         storage: storage,
         files: zetaFiles,
         serving: zetaServing(),
+        fileDownload: fileDownload,
         channelForTesting: zetaChannelForTesting?.call(),
         onShowMain: () => unawaited(api.editorHost.showEditor(editor)),
         textScope: textScope,

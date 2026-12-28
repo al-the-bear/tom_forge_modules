@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Builds for the browser (webwork 07_woneb16, OR-13 (c)): its desktop parts — the storage hook with a local path, the local file access, the login name, the served content — come from `forge_pdfjs_platform.dart`, and in a browser from `forge_pdfjs_platform_web.dart` (pdf.js from the application's assets, the document a blob URL, the file always read and written through its file system). Where the generic viewer's pages cannot be served the editor runs the `components` mode and offers no other (`servesMode`). `server` is a `ForgePdfJsServer` (the local content server on a desktop, none in a browser).
 - The storage hook is asked for the file system `forgeFileSystemFor` names — the application's, else one a module contributes (`ForgeFileSystemsExtra`) (webwork 07_woneb15).
 - The routes' evaluation harness (`tool/evaluation/`) is archived with the
   finished office/PDF prototype (`tom_archived`,

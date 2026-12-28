@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:tom_file_session/io.dart'
-    show TomBinaryFileAccess, TomLocalContentServer, tomDocumentStorageOf;
 import 'package:tom_file_session/tom_file_session.dart'
     show TomBinaryFiles, TomDocumentStorage;
 import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
@@ -11,6 +9,8 @@ import 'package:tom_pdf_pdfjs/tom_pdf_pdfjs.dart';
 
 import 'forge_pdfjs_editor.dart';
 import 'forge_pdfjs_host.dart';
+import 'forge_pdfjs_platform.dart'
+    if (dart.library.js_interop) 'forge_pdfjs_platform_web.dart';
 import 'forge_pdfjs_trail.dart';
 
 /// The pdf.js view as a kit module: it offers [ForgePdfJsEditor] (choice
@@ -28,7 +28,9 @@ import 'forge_pdfjs_trail.dart';
 class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
   /// The module. [files], [server] and [authorName] default to the
   /// desktop's (`TomBinaryFileAccess`, the shared content server); tests
-  /// give fakes. [openExternal] opens a link of the document outside the
+  /// give fakes. In a browser a file is always read through the
+  /// application's file system and pdf.js comes from the application's
+  /// assets (`components` mode only). [openExternal] opens a link of the document outside the
   /// application (the panel shell's `shell.environment.openExternal`);
   /// without it links are not opened. [windowFocusRegained] fires each time
   /// the window regains focus; by default the app lifecycle's resume.
@@ -36,14 +38,14 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
   /// or a server.
   ForgePdfJsModule({
     TomBinaryFiles? files,
-    this.storageOf = tomDocumentStorageOf,
+    this.storageOf = forgePdfJsStorageOf,
     this.server,
     this.authorName,
     this.openExternal,
     this.windowFocusRegained,
     this.channelForTesting,
     this.testBaseUri,
-  }) : files = files ?? const TomBinaryFileAccess();
+  }) : files = files ?? forgePdfJsLocalFiles();
 
   /// The pdf.js view's choice id.
   static const pdfJsChoiceId = 'pdf.pdfjs';
@@ -56,8 +58,9 @@ class ForgePdfJsModule extends ForgeKitModule implements ForgeKitApiProvider {
   final TomDocumentStorage? Function(TomFileSystem fileSystem, Uri uri)
   storageOf;
 
-  /// The view's content server (default: the process's shared one).
-  final TomLocalContentServer? server;
+  /// The view's content server (default: the process's shared one; none in
+  /// a browser).
+  final ForgePdfJsServer? server;
 
   /// `T` of new annotations (default: the user's login name).
   final String? authorName;
