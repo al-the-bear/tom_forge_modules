@@ -1,8 +1,7 @@
 /// Interprets a layout's d4rt-flutter source into a widget with
 /// `FlutterD4rt` (tom_d4rt_flutter), one implementation on every platform the
-/// editor builds for: it compiles for the web too. In a browser the run
-/// throws until tom_d4rt stops reading `dart:io`'s `Platform.environment` on
-/// every execute; the preview then shows that reason with the source.
+/// editor builds for, the web included: it compiles with dart2js and runs in
+/// a browser as natively.
 library;
 
 import 'package:flutter/widgets.dart';

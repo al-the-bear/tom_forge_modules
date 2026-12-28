@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Flutter-layout content rendered live** (`tom_specs_editor_specification.md` §13 k, OE-3a; tom_forge oe3ad4rt1):
-  - `SpecLayoutPreview` interprets the layout's source with `FlutterD4rt` (`tom_d4rt_flutter: ^3.0.3`, material_ui bridges), one implementation on every platform: since 3.0.3 its `dart:ui` bridges compile with dart2js, so the web build carries the interpreter; in a browser the run still fails in tom_d4rt (a `dart:io` `Platform.environment` read) and the field shows that reason with the source (tom_forge layoutweb1) under a material_ui `Material` host, in a bounded box with the source read-only below; the layout field shows it.
+  - `SpecLayoutPreview` interprets the layout's source with `FlutterD4rt` (`tom_d4rt_flutter: ^3.0.3`, material_ui bridges), one implementation on every platform: since 3.0.3 its `dart:ui` bridges compile with dart2js, and `tom_d4rt` 1.298.2 (`tom_d4rt: ^1.298.2`) runs in a browser, so the web renders a layout as natively (tom_forge layoutweb1) under a material_ui `Material` host, in a bounded box with the source read-only below; the layout field shows it.
   - The interpreter is shared and granted no permission: a layout reaching for `dart:io`, files, the network or processes is refused (`tree.layoutRenderFailedMessage`).
   - A layout that does not parse, has no `build`, throws or returns no widget shows why.
   - Tests: `test/layout_preview_test.dart`.

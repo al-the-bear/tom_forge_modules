@@ -87,9 +87,7 @@ final page = await SpecDocumentSearch(controller).search(
   - the interpreter has no permission, so a layout that reaches for `dart:io`
     is refused and the refusal is shown;
   - a layout that fails shows why;
-  - the web build compiles it, but in a browser the run fails in tom_d4rt (it
-    reads `dart:io`'s `Platform.environment`), so the field shows that reason
-    with the source until tom_d4rt is fixed.
+  - the web renders a layout as natively (`tom_d4rt` 1.298.2 or later).
 
   An application embedding the package builds releases with
   `--no-tree-shake-icons`.

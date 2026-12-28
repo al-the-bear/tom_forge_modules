@@ -23,6 +23,10 @@ dependencies:
   # too. An application that embeds it builds releases with
   # `--no-tree-shake-icons` (a layout makes IconData at run time).
   tom_d4rt_flutter: ^3.0.3
+  # The interpreter under it, at least the release that runs in a browser
+  # (1.298.2 reads no `dart:io` environment there); tom_d4rt_flutter admits
+  # older ones, so the floor is set here.
+  tom_d4rt: ^1.298.2
 
   # The TomSpecs Specification Object Model runtime: the path-keyed document,
   # the model ("reflection") classes, the validator, the query engine.

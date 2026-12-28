@@ -11,10 +11,8 @@ import 'layout_render/layout_render.dart';
 /// source read-only below it.
 ///
 /// **One implementation on every platform.** The interpreter is imported
-/// unconditionally (`layout_render/layout_render.dart`) and compiles for the
-/// web; in a browser its run still fails in tom_d4rt (a `dart:io`
-/// `Platform.environment` read), which the field shows as a failed render
-/// with the source below.
+/// unconditionally (`layout_render/layout_render.dart`), so a layout renders
+/// in a browser as natively.
 ///
 /// **The host is material_ui.** The interpreter's Material and Cupertino
 /// bridges are `package:material_ui` / `package:cupertino_ui`, so the
