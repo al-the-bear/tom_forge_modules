@@ -1395,7 +1395,7 @@ class SpecDocumentController extends ChangeNotifier {
   final revealRequests = ValueNotifier<SpecRevealRequest?>(null);
 
   /// The search hit shown, whose matched text the tree's fields and the
-  /// reading view highlight (§23.4); null when no hit is shown.
+  /// reading view highlight (`tom_specs_editor_specification.md` §23.4); null when no hit is shown.
   final searchHit = ValueNotifier<SpecSearchHit?>(null);
   var _revealSerial = 0;
 

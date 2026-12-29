@@ -229,7 +229,7 @@ class SpecReadingController extends ChangeNotifier {
 
   /// Whether nothing is typed in the view: while the options hide what a
   /// write would lose, or the document is read-only (its marks stay
-  /// decidable, §23.2).
+  /// decidable, `tom_specs_editor_specification.md` §23.2).
   bool get _readOnly => !_options.editable || controller.isReadOnly;
 
   void _onReadOnly() => browser.setReadOnly(_readOnly);
@@ -470,7 +470,7 @@ class SpecReadingController extends ChangeNotifier {
   }
 
   /// Highlights the search hit's matched text in its section of the
-  /// rendition (§23.4); nothing while no hit is shown or its section is not.
+  /// rendition (`tom_specs_editor_specification.md` §23.4); nothing while no hit is shown or its section is not.
   void _highlightSearchHit() {
     final hit = controller.searchHit.value;
     final line = hit == null ? null : headingLineOf(hit.path);

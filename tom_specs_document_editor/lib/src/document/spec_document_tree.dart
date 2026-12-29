@@ -192,7 +192,7 @@ class _SpecDocumentPaneState extends State<SpecDocumentPane> {
 }
 
 /// The pane's bar: the mode, search, collapsing (authoring) and the review
-/// items' *previous* / *next* (§23.1, §23.2, §23.4).
+/// items' *previous* / *next* (`tom_specs_editor_specification.md` §23.1, §23.2, §23.4).
 class _ModeBar extends StatelessWidget {
   const _ModeBar({
     required this.session,
@@ -644,7 +644,7 @@ class SpecDocumentTree extends StatefulWidget {
 
   /// The editor session, or null. While its track-changes switch is on, a
   /// value typed in the tree is written as a tracked change of its reviewer
-  /// (§23.1).
+  /// (`tom_specs_editor_specification.md` §23.1).
   final SpecEditorSession? session;
 
   @override
@@ -690,7 +690,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   /// Paths the user clicked open even though they are still empty (D2).
   final Set<String> _manuallyExpanded = {};
 
-  // ── Reveal, collapsing and the review badges (§23.2, §23.4) ─────────────
+  // ── Reveal, collapsing and the review badges (`tom_specs_editor_specification.md` §23.2, §23.4) ─────────────
 
   final _sectionKeys = <String, GlobalKey>{};
   String? _flashPath;
@@ -887,7 +887,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
   bool _locked(String id) => _readOnly || !_grade(id).isInteractive;
 
   /// Whether a value typed in the tree is written as a tracked change now:
-  /// the session's track-changes switch is on (§23.1).
+  /// the session's track-changes switch is on (`tom_specs_editor_specification.md` §23.1).
   bool get _tracking => widget.session?.trackChanges ?? false;
 
   /// The search hit's text to highlight in the value at [path], or null.
@@ -938,7 +938,7 @@ class _SpecDocumentTreeState extends State<SpecDocumentTree> {
     );
   }
 
-  /// Writes a value edited under track changes (§23.1): through the
+  /// Writes a value edited under track changes (`tom_specs_editor_specification.md` §23.1): through the
   /// runtime's `setMarked`, signed with the reviewer's member id, while the
   /// value holds only the reviewer's own marks; as the tracked text marks it
   /// where another author's mark (or a mark that is no change) is in it, so
@@ -2406,7 +2406,7 @@ class _ValueFieldState extends State<_ValueField> {
 }
 
 /// A value field's text with a search hit's matched text highlighted
-/// (§23.4); edited as plain text.
+/// (`tom_specs_editor_specification.md` §23.4); edited as plain text.
 class _HighlightingController extends TextEditingController {
   _HighlightingController({super.text});
 
@@ -2450,7 +2450,7 @@ class _HighlightingController extends TextEditingController {
   }
 }
 
-/// A value edited under track changes (§23.1): what is typed is shown
+/// A value edited under track changes (`tom_specs_editor_specification.md` §23.1): what is typed is shown
 /// as typed — added text underlined, removed text struck through, each in
 /// its author's colour — and written when the field loses the focus
 /// ([onCommit]) as the reviewer's tracked change.

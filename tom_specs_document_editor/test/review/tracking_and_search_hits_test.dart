@@ -136,7 +136,7 @@ List<String> _onBackground(InlineSpan span, Color background) {
 }
 
 void main() {
-  group('track changes in authoring (§23.1, DE4)', () {
+  group('track changes in authoring (tom_specs_editor_specification.md §23.1, DE4)', () {
     testWidgets('TC-1: the switch follows the mode, a document\'s switch '
         'overrides it, and the reading view\'s button is the same switch', (
       tester,
@@ -259,7 +259,7 @@ void main() {
     });
   });
 
-  group('a search hit highlights its matched text (§23.4)', () {
+  group('a search hit highlights its matched text (tom_specs_editor_specification.md §23.4)', () {
     testWidgets('SH-1: in the tree, the hit\'s value shows the matched text '
         'on the search-hit background', (tester) async {
       final c = await _controller();
@@ -322,7 +322,7 @@ void main() {
     });
   });
 
-  group('a search over projection roots (§23.4, §14)', () {
+  group('a search over projection roots (tom_specs_editor_specification.md §23.4, §14)', () {
     testWidgets('PS-1: a section a projection root shares with the Solution '
         'Blueprint is one hit, under the root shown', (tester) async {
       final model = (await tester.runAsync(loadSpecModelFromAsset))!;

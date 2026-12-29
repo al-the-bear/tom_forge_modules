@@ -55,7 +55,7 @@ class SpecDocumentReview {
 
   /// Writes [op] as one review step. A [typed] write (an answer, a comment,
   /// a tracked change, a rewritten decision) is refused while the document
-  /// is read-only; mark and conflict decisions stay possible (§23.2).
+  /// is read-only; mark and conflict decisions stay possible (`tom_specs_editor_specification.md` §23.2).
   T _write<T>(
     String path,
     String what,

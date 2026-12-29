@@ -60,8 +60,8 @@ void main() {
     });
   });
 
-  group('host-context built-ins chat/file (tom_specs_editor_specification.md '
-      '§11.5 P1, OE-12)', () {
+  group('host-context built-ins chat/file '
+      '(tom_specs_editor_specification.md §11.5 P1, OE-12)', () {
     test('\${chat} resolves via the injected transcript provider', () async {
       final composer = make(chatTranscript: () => 'User: hi\nAssistant: hello');
       expect(
@@ -148,8 +148,8 @@ void main() {
     });
   });
 
-  group('namespaced file-injection prefixes (tom_specs_editor_specification.md '
-      '§11.5 P1, OE-13)', () {
+  group('namespaced file-injection prefixes '
+      '(tom_specs_editor_specification.md §11.5 P1, OE-13)', () {
     test('\${guidelines-<name>} reads _agent_guidelines/<name>.md at the '
         'workspace root', () async {
       await put('_agent_guidelines/coding.md', 'coding rules');

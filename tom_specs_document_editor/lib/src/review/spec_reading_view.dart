@@ -61,7 +61,7 @@ class SpecReadingView extends StatelessWidget {
   );
 }
 
-/// The reading view's options (§23.5): empty sections, review annotations,
+/// The reading view's options (`tom_specs_editor_specification.md` §23.5): empty sections, review annotations,
 /// secondary prose, the reading column and the font size. They change what
 /// is shown, never the document.
 class SpecReadingOptionsBar extends StatelessWidget {
