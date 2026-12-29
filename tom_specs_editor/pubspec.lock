@@ -1759,7 +1759,7 @@ packages:
       path: "../../ai_build/tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.37.1"
+    version: "1.38.0"
   tom_som_dart_scripting:
     dependency: transitive
     description:
@@ -1773,7 +1773,7 @@ packages:
       path: "../../ai_build/tom_som_dart_v0"
       relative: true
     source: path
-    version: "1.28.0"
+    version: "1.29.0"
   tom_spec_engine:
     dependency: "direct main"
     description:
