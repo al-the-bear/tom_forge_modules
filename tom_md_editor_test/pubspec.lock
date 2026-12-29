@@ -734,18 +734,18 @@ packages:
     dependency: transitive
     description:
       name: tom_doc_scanner
-      sha256: a1ab7424ed3d3085f79ea786de0c807ba8df26be57e6006a14965abb48e60093
+      sha256: f48232e17902eed794de1f56ccd6372f11fd80509f7172d5bbaa2a61bb8d9ee5
       url: "https://pub.dev"
     source: hosted
-    version: "0.3.2"
+    version: "0.3.3"
   tom_doc_specs:
     dependency: "direct main"
     description:
       name: tom_doc_specs
-      sha256: bd78766f059158c93483765edccd494f320768207f60a3c38c0497b0a0365049
+      sha256: c95490289b46f9ed67c4f439db45135663ffbfb652b0dae7498ae87196fa978d
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.4"
+    version: "0.5.5"
   tom_editors_shared:
     dependency: transitive
     description:
@@ -817,7 +817,7 @@ packages:
       path: "../../ai_build/tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.37.0"
+    version: "1.37.1"
   tom_text_highlight:
     dependency: transitive
     description:
