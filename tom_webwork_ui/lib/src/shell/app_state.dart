@@ -14,7 +14,18 @@ import '../problems/problem_sources.dart';
 import '../ai/ai_tab.dart' show WebworkAiTabLink;
 import '../configuration/webwork_configuration.dart' show WebworkConfiguration;
 import '../scripting/scripts_panel.dart' show webworkScriptsTabId;
-import '../problems/problems_panel.dart' show WebworkProblemFilter;
+import '../problems/problem_diagnostics.dart';
+import '../problems/problems_tab.dart' show webworkProblemsView;
+import '../output/output_channels.dart'
+    show WebworkOutputChannels, webworkOutputView;
+
+import 'package:tom_forge_core/tom_forge_core.dart'
+    show DefaultDiagnosticManager;
+import 'package:tom_forge_output_view/tom_forge_output_view.dart'
+    show ForgeOutputView;
+import 'package:tom_forge_problems_view/tom_forge_problems_view.dart'
+    show ForgeProblemsFilter, ForgeProblemsView;
+
 import '../notifications/notifications_panel.dart' show WebworkReminderActions;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
@@ -896,14 +907,55 @@ class WebworkAppState extends ChangeNotifier
   /// What keeps [problems] current.
   late final WebworkProblemSources problemSources = WebworkProblemSources(this);
 
-  final Map<String, ValueNotifier<WebworkProblemFilter>> _problemFilters = {};
+  final Map<String, ValueNotifier<ForgeProblemsFilter>> _problemFilters = {};
 
   /// Area [areaId]'s Problems filter: each area keeps its own (D4 §2.11).
-  ValueNotifier<WebworkProblemFilter> problemFilterOf(String areaId) =>
+  ValueNotifier<ForgeProblemsFilter> problemFilterOf(String areaId) =>
       _problemFilters.putIfAbsent(
         areaId,
-        () => ValueNotifier(const WebworkProblemFilter()),
+        () => ValueNotifier(const ForgeProblemsFilter()),
       );
+
+  /// What the Problems tab lists: [problems] as Forge diagnostics.
+  // Why no debounce: the mirror writes each owner's findings in one set,
+  // once per burst of [problems]' changes, so the list follows at once and
+  // no refresh timer outlives the session.
+  DefaultDiagnosticManager get problemDiagnosticManager =>
+      _problemDiagnosticManager ??= DefaultDiagnosticManager(
+        refreshDebounce: Duration.zero,
+      );
+  DefaultDiagnosticManager? _problemDiagnosticManager;
+
+  /// The mirror of [problems] into [problemDiagnosticManager], each finding
+  /// named in its words and grouped under its source's name.
+  WebworkProblemDiagnostics get problemDiagnostics =>
+      _problemDiagnostics ??= WebworkProblemDiagnostics(
+        problemDiagnosticManager.createCollection('webwork'),
+        problems,
+        describe: (problem) => (
+          message: webworkResolveText(problem.message),
+          source: webworkProblemSourceLabel(problem.source),
+        ),
+      );
+  WebworkProblemDiagnostics? _problemDiagnostics;
+
+  final Map<String, ForgeProblemsView> _problemsViews = {};
+
+  /// Area [areaId]'s Problems view: Forge's, over [problemDiagnostics], with
+  /// the area's filter.
+  ForgeProblemsView problemsViewOf(String areaId) => _problemsViews.putIfAbsent(
+    areaId,
+    () => webworkProblemsView(this, areaId),
+  );
+
+  /// Output's channels (D4 §2.11): the session's events and the script runs.
+  WebworkOutputChannels get outputChannels =>
+      _outputChannels ??= WebworkOutputChannels(this);
+  WebworkOutputChannels? _outputChannels;
+
+  /// The Output tab's view, over [outputChannels].
+  ForgeOutputView get outputView => _outputView ??= webworkOutputView(this);
+  ForgeOutputView? _outputView;
 
   /// The badge of the Problems tab: errors and warnings.
   final ValueNotifier<int> problemCount = ValueNotifier(0);
@@ -1986,6 +2038,9 @@ class WebworkAppState extends ChangeNotifier
     for (final filter in _problemFilters.values) {
       filter.dispose();
     }
+    _problemDiagnostics?.dispose();
+    _problemDiagnosticManager?.dispose();
+    _outputChannels?.dispose();
     _systemNotifications?.dispose();
     notificationSources.dispose();
     unawaited(_notificationFeed?.cancel());

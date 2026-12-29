@@ -46,15 +46,13 @@ export 'package:tom_area_layout/tom_area_layout.dart'
 import 'app_state.dart';
 import '../lifecycle/continue_flow.dart' show runWebworkStartFresh;
 import '../notifications/activity_panel.dart' show webworkRightTabs;
-import '../output/output_panel.dart'
-    show WebworkOutputPanel, webworkOutputTabId;
+import '../output/output_channels.dart' show webworkOutputTabId;
 import '../scripting/scripts_panel.dart'
     show WebworkScriptsPanel, webworkScriptsTabId;
 import '../ai/ai_tab.dart' show WebworkAiTabBody, webworkAiTabId;
 import '../configuration/configuration_panel.dart'
     show WebworkAccountPanel, WebworkConfigurationPanel;
-import '../problems/problems_panel.dart'
-    show WebworkProblemsPanel, webworkProblemsTabId;
+import '../problems/problems_tab.dart' show webworkProblemsTabId;
 import '../items/item_views.dart' show WebworkItemRef, webworkDocumentsItemView;
 import '../items/links_panel.dart' show WebworkLinksPanel;
 import '../lifecycle/restore_flow.dart';
@@ -173,7 +171,7 @@ TomAreaLayoutController webworkAreaLayout(WebworkAppState app) {
         // D4 §2.11: the bottom panel's tabs.
         bottomTabs: [
           webworkProblemsTab(app, WebworkAreaIds.documents),
-          webworkOutputTab(),
+          webworkOutputTab(app),
           webworkScriptsTab(app),
           webworkAiTab(app),
         ],
@@ -632,7 +630,9 @@ TomAreaTab webworkProblemsTab(WebworkAppState app, String areaId) {
     builder: (_) => Semantics(
       label: textScope.text('bottomPanel.title'),
       container: true,
-      child: WebworkProblemsPanel(areaId: areaId),
+      child: Builder(
+        builder: (context) => app.problemsViewOf(areaId).buildMain(context),
+      ),
     ),
   );
 }
@@ -651,7 +651,7 @@ TomAreaTab webworkLinksTab(WebworkAppState app) {
 }
 
 /// The bottom panel's Output tab (D4 §2.11).
-TomAreaTab webworkOutputTab() {
+TomAreaTab webworkOutputTab(WebworkAppState app) {
   final textScope = _uiTextScope();
   return TomAreaTab(
     id: webworkOutputTabId,
@@ -662,7 +662,7 @@ TomAreaTab webworkOutputTab() {
       final tab = textScope.auth('bottomPanel.outputTab');
       return panel.index < tab.index ? panel : tab;
     },
-    builder: (_) => const WebworkOutputPanel(),
+    builder: (context) => app.outputView.buildMain(context),
   );
 }
 

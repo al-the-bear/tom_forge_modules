@@ -1,11 +1,13 @@
 /// 06_woneb8: Output and the Scripts tab (D4 §2.11, D33 §5.4).
 ///
-/// - O1: a channel keeps its newest lines within its bound, lines or bytes,
-///   and says from when it holds text;
+/// - O1: a channel keeps its newest lines within its bound (the device's
+///   `outputBounds`), lines or bytes, says from when it holds text, and is
+///   read-only; Output lists its four channels;
 /// - O2: the session log forwards to the root's sink and keeps the ring;
-/// - O3: Output's channels — Webwork with its level and operation filters,
-///   Sync and AI transport narrower, Scripts one entry per run — copyable,
-///   with *Open log file* where a file exists, bounded by `outputBounds`;
+/// - O3: Output is Forge's view over the channels — Webwork with its level
+///   and operation filters in the tool bar, Sync and AI transport narrower,
+///   Scripts one entry per run — copyable and not clearable, with *Open log
+///   file* where a file exists, bounded by `outputBounds`;
 /// - S1: the Scripts tab lists the script sections and the runs, the user's
 ///   and an agent's; Run starts one and shows it; a run's result is shown in
 ///   full, Cancel ends the user's run;
@@ -16,6 +18,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -193,40 +196,69 @@ TomDiagnosticEvent event(String operation, [TomDiagnosticLevel? level]) =>
       fields: const {'documentLocator': locator},
     );
 
-String outputText(WidgetTester tester) =>
-    tester.widget<SelectableText>(find.byKey(WebworkOutputPanel.textKey)).data!;
+/// What Forge's Output view shows of the selected channel.
+String outputText(WidgetTester tester) => tester
+    .widget<SelectableText>(
+      find.descendant(
+        // The view's column: its tool bar, the holds-from line, the text.
+        of: find
+            .ancestor(
+              of: find.byKey(const ValueKey('forge.output.channelToolbar')),
+              matching: find.byType(Column),
+            )
+            .last,
+        matching: find.byType(SelectableText),
+      ),
+    )
+    .data!;
 
 Future<void> pickChannel(WidgetTester tester, String label) async {
-  await tester.tap(find.byKey(WebworkOutputPanel.channelSelectKey));
+  await tester.tap(find.byType(DropdownButton<String>));
   await tester.pumpAndSettle();
   await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
 }
 
 void main() {
-  test('O1: the newest lines within the bound, lines or bytes', () {
-    final at = DateTime(2026, 12, 26, 10);
-    final lines = [
-      for (var i = 0; i < 10; i++) (at.add(Duration(minutes: i)), 'line $i'),
-    ];
-    final byLines = webworkBoundedOutput(
-      lines,
-      const WebworkOutputBound(lines: 3, bytes: 1 << 20),
-    );
-    expect(byLines.lines, ['line 7', 'line 8', 'line 9']);
+  test('O1: a channel keeps its newest lines within its bound, lines or '
+      'bytes', () {
+    final h = harness();
+    addTearDown(h.app.dispose);
+    final channel = h.app.outputChannels.of(WebworkOutputChannel.webwork);
+    expect(channel.bound.lines, WebworkOutputBound.standard.lines);
+    expect(channel.bound.bytes, WebworkOutputBound.standard.bytes);
+    for (var i = 0; i < 10; i++) {
+      h.log.log(event('op.$i'));
+    }
+    h.app.device.adoptOutputBounds({
+      'webwork': const WebworkOutputBound(lines: 3, bytes: 1 << 20),
+    });
+    final byLines = channel.outputText;
+    expect(byLines.lines, hasLength(3));
+    expect(byLines.lines.last, contains('op.9'));
     expect(byLines.trimmed, isTrue);
-    expect(byLines.holdsFrom, at.add(const Duration(minutes: 7)));
+    expect(byLines.holdsFrom, h.log.ring.events[7].at);
 
-    // `line 9\n` is 7 bytes: 15 bytes hold two lines.
-    final byBytes = webworkBoundedOutput(
-      lines,
-      const WebworkOutputBound(lines: 100, bytes: 15),
-    );
-    expect(byBytes.lines, ['line 8', 'line 9']);
+    // A line is its UTF-8 bytes and a newline: one line's worth holds one.
+    final size = utf8.encode(byLines.lines.last).length + 1;
+    h.app.device.adoptOutputBounds({
+      'webwork': WebworkOutputBound(lines: 100, bytes: size),
+    });
+    expect(channel.outputText.lines, [byLines.lines.last]);
 
-    final all = webworkBoundedOutput(lines, WebworkOutputBound.standard);
-    expect(all.trimmed, isFalse);
-    expect(all.lines, hasLength(10));
+    h.app.device.adoptOutputBounds({});
+    expect(channel.outputText.trimmed, isFalse);
+    expect(channel.outputText.lines, hasLength(10));
+
+    // The owner's record: read-only, nothing appends to it.
+    expect(channel.readOnly, isTrue);
+    expect(() => channel.appendLine('x'), throwsUnsupportedError);
+    expect(h.app.outputChannels.channels.map((c) => c.name), [
+      'Webwork',
+      'Scripts',
+      'Sync',
+      'AI transport',
+    ]);
   });
 
   test('O2: the session log forwards to its sink and keeps the ring', () async {
@@ -279,14 +311,20 @@ void main() {
     h.app.areaLayout.toggleBottomTab(webworkOutputTabId);
     await tester.pumpAndSettle();
 
-    // Webwork: every event, in its fields.
+    // Webwork, the first channel: every event, in its fields.
     expect(outputText(tester), contains('INFO sync.cycle'));
     expect(outputText(tester), contains('WARN ai.unavailable'));
     expect(outputText(tester), contains('documentLocator=$locator'));
-    expect(find.byKey(WebworkOutputPanel.holdsFromKey), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('forge.output.holdsFrom')),
+      findsOneWidget,
+    );
+    // Read-only: Copy, no Clear.
+    expect(find.byIcon(Icons.copy), findsOneWidget);
+    expect(find.byIcon(Icons.delete_outline), findsNothing);
 
     // Level: warnings and errors.
-    await tester.tap(find.byKey(WebworkOutputPanel.levelSelectKey));
+    await tester.tap(find.byKey(WebworkEventsOutputChannel.levelSelectKey));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Warnings and errors').last);
     await tester.pumpAndSettle();
@@ -294,12 +332,12 @@ void main() {
     expect(outputText(tester), contains('ai.unavailable'));
 
     // Operation.
-    await tester.tap(find.byKey(WebworkOutputPanel.levelSelectKey));
+    await tester.tap(find.byKey(WebworkEventsOutputChannel.levelSelectKey));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Everything').last);
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.byKey(WebworkOutputPanel.operationFieldKey),
+      find.byKey(WebworkEventsOutputChannel.operationFieldKey),
       'open',
     );
     await tester.pumpAndSettle();
@@ -307,16 +345,11 @@ void main() {
     expect(outputText(tester), contains('document.open'));
 
     // Open log file.
-    await tester.tap(find.byKey(WebworkOutputPanel.openLogKey));
+    await tester.tap(find.byKey(WebworkEventsOutputChannel.openLogKey));
     await tester.pump();
     expect(h.file.reveals, 1);
 
-    // Sync: only sync's operations (the operation filter cleared again).
-    await tester.enterText(
-      find.byKey(WebworkOutputPanel.operationFieldKey),
-      '',
-    );
-    await tester.pumpAndSettle();
+    // Sync: only sync's operations, with filters of its own.
     await pickChannel(tester, 'Sync');
     expect(outputText(tester), contains('sync.cycle'));
     expect(outputText(tester), isNot(contains('ai.unavailable')));
@@ -336,7 +369,7 @@ void main() {
     expect(outputText(tester), contains('ai.session.failed'));
     expect(find.textContaining('older text was dropped'), findsOneWidget);
 
-    // Copy.
+    // Copy: the whole channel as it holds it.
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -353,9 +386,13 @@ void main() {
         null,
       ),
     );
-    await tester.tap(find.byKey(WebworkOutputPanel.copyKey));
+    await tester.tap(find.byIcon(Icons.copy));
     await tester.pump();
     expect(copied, contains('ai.session.failed'));
+
+    // Scripts: no event filters of its own.
+    await pickChannel(tester, 'Scripts');
+    expect(find.byKey(WebworkEventsOutputChannel.levelSelectKey), findsNothing);
   });
 
   testWidgets('S1: script sections, runs (the user\'s and an agent\'s), the '
@@ -471,7 +508,7 @@ void main() {
     await withAuthGrades(
       {
         'tom_webwork_ui.actions.runScriptSectionAction': TomAuthState.none,
-        'tom_webwork_ui.output.copyButton': TomAuthState.disabled,
+        'tom_webwork_ui.output.operationField': TomAuthState.disabled,
       },
       () async {
         final h = harness();
@@ -494,10 +531,10 @@ void main() {
         expect(h.app.areaLayout.bottomTabId, webworkOutputTabId);
         h.log.log(event('sync.cycle'));
         await tester.pumpAndSettle();
-        final copy = tester.widget<TextButton>(
-          find.byKey(WebworkOutputPanel.copyKey),
+        final operation = tester.widget<TextField>(
+          find.byKey(WebworkEventsOutputChannel.operationFieldKey),
         );
-        expect(copy.onPressed, isNull);
+        expect(operation.enabled, isFalse);
       },
     );
   });

@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The hosted Webwork's Problems reach Forge's Problems view through tom_webwork_ui's `WebworkProblemDiagnostics` (`webworkForgeProblems`), the mirror the full-screen application's Problems tab shows too (webwork forgeviews1); `WebworkForgeProblems` is gone, and `WebworkForgeDiagnostics` files a finding without a document under `webworkWorkspaceProblemUri`.
 - Single-section documents and the content editors (webwork 07_woneb12): `WebworkForgeModule.contentTypeEditorChoices` (rich text, spreadsheet, board and contacts by body type, graded `editors.webwork<Kind>Editor`), `openSingleSection` (a single-section document opens in its section's editor), `singleSectionKinds`, `singleSectionChoiceId`, and `exportMarkdownAction` (the rich-text section in front as Markdown, `webwork.exportMarkdown`). `tom_webwork_documents` is a dependency.
 - The script editor comes from `tom_webwork_script_editor` (webwork 10_woneb1), no longer from `tom_webwork_views`.
 - `WebworkForgeModule.officePasswords` (webwork 07_woneb22): the office editor's password host over the module's session, which Webforge hands to Forge's office module.

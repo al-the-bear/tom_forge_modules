@@ -1781,43 +1781,31 @@
       }
     },
     "problems": {
-      "emptyText": {
-        "label": "No problems in what is open"
-      },
-      "errorsChip": {
-        "label": "Errors ${count}"
-      },
-      "warningsChip": {
-        "label": "Warnings ${count}"
-      },
-      "infosChip": {
-        "label": "Info ${count}"
-      },
-      "documentPartsChip": {
+      "documentPartsSourceText": {
         "label": "Document parts"
       },
-      "referencesChip": {
+      "referencesSourceText": {
         "label": "References"
       },
-      "formulasChip": {
+      "formulasSourceText": {
         "label": "Formulas"
       },
-      "syncChip": {
+      "syncSourceText": {
         "label": "Sync"
       },
-      "annotationsChip": {
+      "annotationsSourceText": {
         "label": "Annotations"
       },
-      "scriptsChip": {
+      "scriptsSourceText": {
         "label": "Scripts"
       },
-      "todoFilesChip": {
+      "todoFilesSourceText": {
         "label": "Todo files"
       },
-      "itemsChip": {
+      "itemsSourceText": {
         "label": "Items"
       },
-      "datasetsChip": {
+      "datasetsSourceText": {
         "label": "Datasets"
       },
       "cellText": {
@@ -1881,18 +1869,11 @@
       }
     },
     "output": {
-      "channelSelect": {
-        "label": "Channel"
-      },
       "levelSelect": {
-        "label": "Level"
+        "tooltip": "Level"
       },
       "operationField": {
-        "label": "Operation",
         "hint": "Part of an operation's name"
-      },
-      "copyButton": {
-        "label": "Copy"
       },
       "scriptsOption": {
         "label": "Scripts"
@@ -1939,15 +1920,6 @@
       },
       "timedOutText": {
         "label": "timed out"
-      },
-      "holdsFromText": {
-        "label": "Holds text from ${time}"
-      },
-      "holdsFromTrimmedText": {
-        "label": "Holds text from ${time}; older text was dropped"
-      },
-      "emptyText": {
-        "label": "Nothing here yet"
       }
     },
     "account": {

@@ -13,7 +13,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../content/attachment.dart' show webworkUiScope;
 import '../content/section_editor_hosting.dart' show WebworkSectionTarget;
 import '../notifications/notification_sources.dart' show webworkPlaceName;
-import '../output/output_panel.dart' show webworkScriptOutcomeText;
+import '../output/output_channels.dart' show webworkScriptOutcomeText;
 import '../shell/app_state.dart';
 import 'script_controller.dart';
 import 'script_result_panel.dart';

@@ -712,25 +712,9 @@
       "scriptsTab": {},
       "aiTab": {}
     },
-    "problems": {
-      "errorsChip": {},
-      "warningsChip": {},
-      "infosChip": {},
-      "documentPartsChip": {},
-      "referencesChip": {},
-      "formulasChip": {},
-      "syncChip": {},
-      "annotationsChip": {},
-      "scriptsChip": {},
-      "todoFilesChip": {},
-      "itemsChip": {},
-      "datasetsChip": {}
-    },
     "output": {
-      "channelSelect": {},
       "levelSelect": {},
-      "operationField": {},
-      "copyButton": {}
+      "operationField": {}
     },
     "items": {
       "allFieldsButton": {

@@ -6891,6 +6891,11 @@ const reusableIoEntryExemptions = <String, String>{
       'over the webview fork, which builds on `package:web` for the browser, '
       'and `io.dart` the desktop\'s content server; Webwork names it only '
       'for the browser root\'s Chrome test (07_woneb16)',
+  'tom_office_secrets':
+      'desktop only by its design: the office password host runs tsm\'s '
+      'helper `office-credential-tsm` as a local process, which no browser '
+      'can; there is no browser half, and only the desktop root takes it '
+      '(wwtsm3) — the browser root has no office password host',
 };
 
 bool _bannedForReusable(String package) =>

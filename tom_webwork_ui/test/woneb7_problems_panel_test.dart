@@ -7,11 +7,13 @@
 /// - Q3: an undelivered annotation and one on a block that is gone;
 /// - Q4: a script's last run and its analyzer diagnostics;
 /// - Q5: a todo file's findings while its tab is open;
-/// - Q6: the tab groups by document and source, a burst starts collapsed,
-///   each area filters by severity and source, a row jumps — to the section,
-///   to its cell;
+/// - Q6: the tab is Forge's Problems view: it groups by document and source,
+///   a burst starts folded, each area filters by severity and source in its
+///   own filter, a row names its place and jumps to its cell's section;
+/// - Q6b: one view per area over the mirror, a todo file's finding with its
+///   todo, nothing opened for a diagnostic not of the mirror;
 /// - Q7: the tab's command shows it and hides it again;
-/// - Q8: the tab and its chips are drawn as their grades say.
+/// - Q8: the tab and the view's chips are drawn as their grades say.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,9 @@ import 'package:tom_core_kernel_base/tom_core_kernel_base.dart'
 import 'package:tom_core_storage/settings.dart';
 import 'package:tom_core_storage/testing.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
+import 'package:tom_forge_core/tom_forge_core.dart'
+    show DiagnosticCategory, ForgeDiagnostic, ForgeSeverity, ForgeTextRange;
+import 'package:tom_forge_problems_view/tom_forge_problems_view.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_resource_testing/tom_resource_testing.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
@@ -177,6 +182,13 @@ Future<void> pumpShell(WidgetTester tester, WebworkAppState app) async {
   await tester.runAsync(() => app.areaLayout.restore());
   await tester.pumpAndSettle();
 }
+
+/// The key of Forge's group header for [uri], or for [source] under it.
+Key groupKey(Uri uri, [String? source]) => ValueKey(
+  source == null
+      ? 'forge.problems.group.$uri'
+      : 'forge.problems.group.$uri.$source',
+);
 
 List<WebworkProblem> of(WebworkAppState app, WebworkProblemSource source) => [
   for (final problem in app.problems.all)
@@ -359,28 +371,26 @@ void main() {
     app.areaLayout.toggleBottomTab(webworkProblemsTabId);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(WebworkProblemsPanel.ownerKey(locator)), findsOneWidget);
-    expect(
-      find.byKey(
-        WebworkProblemsPanel.groupKey(locator, WebworkProblemSource.formulas),
-      ),
-      findsOneWidget,
-    );
-    // The burst starts collapsed; opening it shows its rows.
-    final burst = WebworkProblemsPanel.groupKey(
-      '/docs/burst.webwork',
-      WebworkProblemSource.references,
-    );
-    expect(
-      find.byKey(
-        WebworkProblemsPanel.rowKey(
-          '/docs/burst.webwork',
-          WebworkProblemSource.references,
-          0,
-        ),
-      ),
-      findsNothing,
-    );
+    // Forge's view, grouped by the document's name and then the source's.
+    final handbookUri = webworkProblemOwnerUri(locator);
+    expect(find.byKey(groupKey(handbookUri)), findsOneWidget);
+    expect(find.text('handbook'), findsWidgets);
+    expect(find.byKey(groupKey(handbookUri, 'Formulas')), findsOneWidget);
+    // A row names where it is: the section's headline and the cell.
+    expect(find.text('Budget · Cell B1'), findsOneWidget);
+
+    // The burst starts folded, its document and its source alike; opening
+    // them shows its rows.
+    final burstUri = webworkProblemOwnerUri('/docs/burst.webwork');
+    final burst = groupKey(burstUri, 'References');
+    expect(find.byKey(groupKey(burstUri)), findsOneWidget);
+    expect(find.byKey(burst), findsNothing);
+    expect(find.text('Broken 0'), findsNothing);
+    await tester.ensureVisible(find.byKey(groupKey(burstUri)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(groupKey(burstUri)));
+    await tester.pumpAndSettle();
+    expect(find.text('Broken 0'), findsNothing);
     await tester.ensureVisible(find.byKey(burst));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(burst));
@@ -388,45 +398,84 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Broken 0'),
       40,
-      scrollable: find
-          .descendant(
-            of: find.byType(WebworkProblemsPanel),
-            matching: find.byType(Scrollable),
-          )
-          .last,
+      scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('Broken 0'), findsOneWidget);
 
-    // The area's filter: references hidden, then errors.
-    await tester.tap(
-      find.byKey(
-        WebworkProblemsPanel.sourceChipKey(WebworkProblemSource.references),
-      ),
+    // The area's filter: references hidden; another area's is its own. The
+    // chips scroll sideways in the view's tool bar.
+    final references = find.byKey(
+      const ValueKey('forge.problems.source.References'),
     );
+    await tester.ensureVisible(references);
+    await tester.pumpAndSettle();
+    await tester.tap(references);
     await tester.pumpAndSettle();
     expect(find.byKey(burst), findsNothing);
     expect(app.problemFilterOf(WebworkAreaIds.documents).value.hiddenSources, {
-      WebworkProblemSource.references,
+      'References',
     });
+    expect(app.problemFilterOf('scripting').value, const ForgeProblemsFilter());
 
-    // A row jumps to its cell.
-    final row = WebworkProblemsPanel.rowKey(
-      locator,
-      WebworkProblemSource.formulas,
-      0,
-    );
-    await tester.ensureVisible(find.byKey(row));
-    await tester.tap(find.byKey(row));
+    // A row jumps to its cell's section.
+    await tester.ensureVisible(find.text('Budget · Cell B1'));
+    await tester.tap(find.text('Budget · Cell B1'));
     await tester.pumpAndSettle();
     expect(app.tabs.activeTab?.sectionId, idSheet);
 
-    await tester.tap(
-      find.byKey(
-        WebworkProblemsPanel.severityChipKey(WebworkProblemSeverity.error),
-      ),
-    );
+    // Information only: the formula's error leaves the list.
+    final infos = find.byKey(const ValueKey('forge.problems.severity.infos'));
+    await tester.ensureVisible(infos);
     await tester.pumpAndSettle();
-    expect(find.byKey(row), findsNothing);
+    await tester.tap(infos);
+    await tester.pumpAndSettle();
+    expect(find.text('Budget · Cell B1'), findsNothing);
+    expect(
+      app.problemFilterOf(WebworkAreaIds.documents).value.severity,
+      ForgeProblemsSeverity.infos,
+    );
+  });
+
+  test('Q6b: the view opens a todo file\'s finding, and none of another '
+      'mirror', () async {
+    final h = harness();
+    addTearDown(h.app.dispose);
+    final app = h.app;
+    final view = app.problemsViewOf(WebworkAreaIds.documents);
+    expect(app.problemsViewOf(WebworkAreaIds.documents), same(view));
+    expect(view.filter, same(app.problemFilterOf(WebworkAreaIds.documents)));
+    expect(view.collapseThreshold, webworkProblemsBurst);
+    app.problems.set('/work/todos.todo.yaml', WebworkProblemSource.todoFiles, [
+      const WebworkProblem(
+        source: WebworkProblemSource.todoFiles,
+        severity: WebworkProblemSeverity.warning,
+        message: ForgeText.literal('Unknown status'),
+        anchor: WebworkProblemAnchor(
+          todoFile: '/work/todos.todo.yaml',
+          todoId: 't1',
+        ),
+      ),
+    ]);
+    await pumpEventQueue();
+    final mirror = app.problemDiagnostics;
+    final uri = webworkProblemOwnerUri('/work/todos.todo.yaml');
+    expect(mirror.ownerOf(uri), '/work/todos.todo.yaml');
+    expect(view.groupName(uri), 'todos.todo.yaml');
+    final diagnostic = app.problemDiagnosticManager.forUri(uri).single;
+    expect(diagnostic.source, 'Todo files');
+    expect(diagnostic.category, DiagnosticCategory.analysis);
+    expect(mirror.problemOf(diagnostic)?.anchor.todoId, 't1');
+    expect(view.positionOf(diagnostic), isNull, reason: 'no headline or line');
+    // Not one of the mirror's: nothing to open.
+    final foreign = ForgeDiagnostic(
+      uri: uri,
+      range: const ForgeTextRange.empty(),
+      message: 'Unknown status',
+      severity: ForgeSeverity.warning,
+      source: 'Todo files',
+    );
+    expect(mirror.problemOf(foreign), isNull);
+    view.onOpen!(foreign);
   });
 
   testWidgets('Q7: the tab\'s command shows it and hides it again', (
@@ -449,8 +498,10 @@ void main() {
   testWidgets('Q8: the tab and its chips follow their grades', (tester) async {
     await withAuthGrades(
       {
-        'tom_webwork_ui.problems.formulasChip': TomAuthState.none,
-        'tom_webwork_ui.problems.errorsChip': TomAuthState.disabled,
+        'tom_forge_problems_view.views.problemsView.sourceFilterChip':
+            TomAuthState.none,
+        'tom_forge_problems_view.views.problemsView.errorsFilterChip':
+            TomAuthState.disabled,
       },
       () async {
         final h = harness();
@@ -458,25 +509,17 @@ void main() {
         h.app.areaLayout.toggleBottomTab(webworkProblemsTabId);
         await tester.pumpAndSettle();
         expect(
-          find.byKey(
-            WebworkProblemsPanel.sourceChipKey(WebworkProblemSource.formulas),
-          ),
+          find.byKey(const ValueKey('forge.problems.source.Formulas')),
           findsNothing,
         );
         await tester.tap(
-          find.byKey(
-            WebworkProblemsPanel.severityChipKey(WebworkProblemSeverity.error),
-          ),
+          find.byKey(const ValueKey('forge.problems.severity.errors')),
           warnIfMissed: false,
         );
         await tester.pumpAndSettle();
         expect(
-          h.app.problemFilterOf(WebworkAreaIds.documents).value,
-          isA<WebworkProblemFilter>().having(
-            (f) => f.hiddenSeverities,
-            'hidden severities',
-            isEmpty,
-          ),
+          h.app.problemFilterOf(WebworkAreaIds.documents).value.severity,
+          ForgeProblemsSeverity.all,
         );
       },
     );

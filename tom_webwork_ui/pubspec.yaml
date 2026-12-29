@@ -98,9 +98,15 @@ dependencies:
     path: ../tom_forge_kit
   tom_forge_shared_ui:
     path: ../tom_forge_shared_ui
-  # The kit editors' file-handling answer (`FileHandlingResult`).
+  # The kit editors' file-handling answer (`FileHandlingResult`), the
+  # diagnostics the Problems tab lists and Output's bounded channels.
   tom_forge_core:
     path: ../tom_forge_core
+  # The bottom panel's Problems and Output tabs (D4 §2.11): the kit's views.
+  tom_forge_problems_view:
+    path: ../tom_forge_problems_view
+  tom_forge_output_view:
+    path: ../tom_forge_output_view
   # The settings as configuration tiles in the Configuration and Account
   # areas (D4 §2.1, C17).
   tom_configuration_ui:

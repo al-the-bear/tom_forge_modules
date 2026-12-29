@@ -690,7 +690,7 @@ class WebworkForgeModule extends ForgeModule
   ForgeDiagnosticCollection? _collection;
 
   /// D4 §2.11: the hosted app's Problems in Forge's Problems view.
-  WebworkForgeProblems? _problems;
+  WebworkProblemDiagnostics? _problems;
   ForgeDiagnosticCollection? _problemsCollection;
   ForgeShellApi? _shell;
   final Map<String, ForgeWebworkEditor> _open = {};
@@ -876,7 +876,7 @@ class WebworkForgeModule extends ForgeModule
     if (shellForProblems != null) {
       final collection = _problemsCollection = shellForProblems.diagnostics
           .createCollection('webwork.problems');
-      _problems = WebworkForgeProblems(
+      _problems = webworkForgeProblems(
         collection,
         app.problems,
         resolve: webworkResolveText,

@@ -1,18 +1,16 @@
 import 'package:tom_basics/diagnostics.dart';
 
-import 'dart:async';
-
 import 'package:tom_forge_core/tom_forge_core.dart'
     show
         DiagnosticCategory,
         ForgeDiagnostic,
         ForgeDiagnosticCollection,
         ForgeSeverity,
-        ForgeTextPosition,
         ForgeTextRange;
-import 'package:flutter/foundation.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart'
-    show ForgeText, WebworkProblem, WebworkProblemSeverity, WebworkProblems;
+    show ForgeText, WebworkProblems;
+import 'package:tom_webwork_ui/tom_webwork_ui.dart'
+    show WebworkProblemDiagnostics, webworkProblemOwnerUri;
 
 /// D12 §6: Webwork's D3 §7 diagnostics, surfaced in Forge's Problems panel.
 ///
@@ -34,10 +32,6 @@ class WebworkForgeDiagnostics implements TomDiagnostics {
   /// wrong now, not a history.
   final int perDocument;
 
-  /// Where a finding with no document goes.
-  @visibleForTesting
-  static final Uri workspaceUri = Uri.parse('webwork:workspace');
-
   final Map<Uri, List<ForgeDiagnostic>> _byUri = {};
 
   @override
@@ -48,7 +42,8 @@ class WebworkForgeDiagnostics implements TomDiagnostics {
       TomDiagnosticLevel.info || TomDiagnosticLevel.debug => null,
     };
     if (severity == null) return;
-    final uri = _uriOf(event.fields['locator']);
+    final locator = event.fields['locator'];
+    final uri = webworkProblemOwnerUri(locator is String ? locator : null);
     final list = _byUri.putIfAbsent(uri, () => []);
     list.add(
       ForgeDiagnostic(
@@ -65,13 +60,6 @@ class WebworkForgeDiagnostics implements TomDiagnostics {
     collection.set(uri, List.unmodifiable(list));
   }
 
-  static Uri _uriOf(Object? locator) {
-    if (locator is! String || locator.isEmpty) return workspaceUri;
-    return locator.contains('://') || locator.startsWith('mem:')
-        ? Uri.parse(locator)
-        : Uri.file(locator);
-  }
-
   static String _message(TomDiagnosticEvent event) {
     final details = [
       for (final entry in event.fields.entries)
@@ -84,74 +72,25 @@ class WebworkForgeDiagnostics implements TomDiagnostics {
 }
 
 /// D4 §2.11 in Webforge: the hosted Webwork's Problems (`WebworkProblems`)
-/// also reach Forge's Problems view, as analysis diagnostics filed under
-/// each document's or todo file's URI, mirrored whenever the list changes —
-/// so a finding leaves Forge's view when its cause is gone. The full-screen
-/// application keeps its own Problems tab (D37 §2.2).
-class WebworkForgeProblems {
-  WebworkForgeProblems(
-    this.collection,
-    this.problems, {
-    required this.resolve,
-  }) {
-    _feed = problems.changes.listen((_) => _mirror());
-    _mirror();
-  }
-
-  final ForgeDiagnosticCollection collection;
-  final WebworkProblems problems;
-
-  /// How a finding's words are read: the hosted application's texts.
-  final String Function(ForgeText text) resolve;
-
-  StreamSubscription<void>? _feed;
-  final Set<Uri> _filed = {};
-
-  void _mirror() {
-    final now = <Uri>{};
-    for (final owner in problems.owners) {
-      final uri = WebworkForgeDiagnostics._uriOf(owner);
-      now.add(uri);
-      collection.set(uri, [
-        for (final list in problems.forOwner(owner).values)
-          for (final problem in list) _diagnostic(uri, problem),
-      ]);
-    }
-    for (final gone in _filed.difference(now)) {
-      collection.delete(gone);
-    }
-    _filed
-      ..clear()
-      ..addAll(now);
-  }
-
-  ForgeDiagnostic _diagnostic(Uri uri, WebworkProblem problem) {
-    final at = ForgeTextPosition(
-      line: (problem.anchor.line ?? 1) - 1,
-      column: (problem.anchor.column ?? 1) - 1,
-    );
-    final place = problem.headline;
+/// also reach Forge's Problems view, mirrored by tom_webwork_ui's
+/// [WebworkProblemDiagnostics] (the full-screen application's own Problems
+/// tab shows the same mirror, D37 §2.2): each finding as an analysis
+/// diagnostic under its document's or todo file's URI, filed under the
+/// source `webwork` with its section's headline after its words, gone from
+/// Forge's view when its cause is gone.
+WebworkProblemDiagnostics webworkForgeProblems(
+  ForgeDiagnosticCollection collection,
+  WebworkProblems problems, {
+  required String Function(ForgeText text) resolve,
+}) => WebworkProblemDiagnostics(
+  collection,
+  problems,
+  describe: (problem) {
     final message = resolve(problem.message);
-    return ForgeDiagnostic(
-      uri: uri,
-      range: ForgeTextRange(start: at, end: at),
+    final place = problem.headline;
+    return (
       message: place == null ? message : '$message ($place)',
-      severity: switch (problem.severity) {
-        WebworkProblemSeverity.error => ForgeSeverity.error,
-        WebworkProblemSeverity.warning => ForgeSeverity.warning,
-        WebworkProblemSeverity.info => ForgeSeverity.info,
-      },
       source: 'webwork',
-      code: problem.source.name,
-      category: DiagnosticCategory.analysis,
     );
-  }
-
-  void dispose() {
-    unawaited(_feed?.cancel());
-    for (final uri in _filed) {
-      collection.delete(uri);
-    }
-    _filed.clear();
-  }
-}
+  },
+);

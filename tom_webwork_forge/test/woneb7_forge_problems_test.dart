@@ -13,7 +13,7 @@ void main() {
       'their causes', (tester) async {
     final manager = DefaultDiagnosticManager();
     final problems = WebworkProblems();
-    final bridge = WebworkForgeProblems(
+    final bridge = webworkForgeProblems(
       manager.createCollection('webwork.problems'),
       problems,
       resolve: (text) => text.resolve(),

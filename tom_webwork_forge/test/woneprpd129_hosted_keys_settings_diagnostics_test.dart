@@ -259,7 +259,7 @@ void main() {
         reason: 'error and warn; info and debug stay in the log',
       );
       expect(
-        manager.forUri(WebworkForgeDiagnostics.workspaceUri),
+        manager.forUri(webworkWorkspaceProblemUri),
         hasLength(1),
       );
 

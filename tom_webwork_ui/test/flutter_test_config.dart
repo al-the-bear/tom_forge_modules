@@ -65,6 +65,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       'tom_forge_shared_ui',
       'tom_forge_kit',
       'tom_forge_core',
+      // The bottom panel's Problems and Output tabs: the kit's views.
+      'tom_forge_problems_view',
+      'tom_forge_output_view',
     ])
       PackageTexts.load(module, packageRoot: packages[module]!.path),
   ];

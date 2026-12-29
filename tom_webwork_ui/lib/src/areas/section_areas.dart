@@ -259,7 +259,7 @@ TomAreaRegistration webworkScriptingArea(WebworkAppState app) {
         state: app.scriptingArea,
       ),
     ),
-    bottomTabs: [webworkScriptsTab(app), webworkOutputTab()],
+    bottomTabs: [webworkScriptsTab(app), webworkOutputTab(app)],
   );
 }
 

@@ -1705,67 +1705,55 @@ file's schema findings while its tab is open (`tom_webwork_workspace`'s
 `WebworkReportingTodoFileValidator`). A closed document's or file's findings
 leave the list.
 
-`WebworkProblemsPanel` groups the findings by document or file and then by
-source, each group collapsible and one of more than `webworkProblemsBurst`
-findings collapsed at first; it filters by severity and source, each area
-keeping its own filter for the session (`problemFilterOf`); a row names its
-section by headline only (S9) and jumps to it — at its cell
-(`requestBlockReveal`, taken by the sheet's tab) or its script line
-(`scripts.requestReveal`), or to its todo in the todo file (the Workspace
-seam's `openTodo`).
-
-**Webwork's own tab; `tom_forge_problems_view` now fits it.** Webwork's
-findings need a grouping and a filter by source, collapsible burst groups, an
-info filter, a filter per area, and jumps to a section, a cell, a script line
-or a todo, which is why D4 §2.11's fallback gave Webwork its own tab.
-`tom_forge_problems_view` 0.3.0 has them all: a source level under each group
-with a chip per source, groups that collapse (one of more than
-`collapseThreshold` findings, 20 by default, folded at first), an info filter,
-the filter held by the caller (`ForgeProblemsFilter` in a `ValueNotifier`, one
-per area), the application's own jump (`onOpen`), a display name for a URI
-that is no file (`groupName`) and a row's position or none (`positionOf`).
-Webwork's findings would become `ForgeDiagnostic`s of a
-`DefaultDiagnosticManager` (category analysis), shown with `onOpen`,
-`groupName` and a filter per area. Switching over is a Webwork todo; in
-Webforge the findings also reach Forge's Problems view (`tom_webwork_forge`'s
-`WebworkForgeProblems`).
+The tab is Tom Forge's `ForgeProblemsView` (`tom_forge_problems_view`), one
+per area (`WebworkAppState.problemsViewOf`). `WebworkProblemDiagnostics`
+mirrors the findings into a `DefaultDiagnosticManager`
+(`problemDiagnosticManager`) as analysis diagnostics, each owner's under its
+URI (`webworkProblemOwnerUri`) and each grouped under its source's name
+(`webworkProblemSourceLabel`), whenever the list changes. The view groups
+them by document or file and then by source, each group collapsible and one
+of more than `webworkProblemsBurst` findings folded at first; it filters by
+severity, source and text, each area keeping its own filter for the session
+(`problemFilterOf`, a `ValueNotifier<ForgeProblemsFilter>`); a group is
+named by its document or file (`groupName`), a row shows its section by
+headline only (S9) with its cell and line (`positionOf`,
+`webworkProblemPlace`) and jumps to it (`onOpen`, `webworkJumpToProblem`) —
+at its cell (`requestBlockReveal`, taken by the sheet's tab) or its script
+line (`scripts.requestReveal`), or to its todo in the todo file (the
+Workspace seam's `openTodo`). The view reads its own words and grades under
+`tom_forge_problems_view`, where every root mounts it. In Webforge the same
+mirror also files the findings in Forge's own Problems view, under the
+source `webwork` (`tom_webwork_forge`'s `webworkForgeProblems`).
 
 ## Output and the Scripts tab (D4 §2.11, D33 §5.4)
 
-**Output** (`WebworkOutputPanel`, the bottom tab `webworkOutputTab`, command
-`webwork.toggleOutput` on Primary+Alt+U) picks one of four channels:
-**Scripts** — the session's runs, one entry each, headed by the section, its
-time and its outcome, then its lines tagged `out` or `err`, and the lines the
-worker's caps dropped; **Webwork** — the session's diagnostics, one line per
-event from its fields (time, level, operation, field map; never a sentence
-built from contents), filtered by level and by operation, with *Open log
-file* where the root keeps one (`WebworkAppState.diagnosticsLog`); **Sync**
-and **AI transport** — the same events narrowed to `sync.*` and `ai.*`. Each
-channel is read-only, copyable, appends as text arrives, follows its end
-until the reader scrolls up, and keeps only its newest text within its bound
-— the device key `outputBounds`, per channel `{lines, bytes}`, 5 000 lines or
-1 MiB by default (`WebworkDeviceSettingsController.outputBoundFor`) — saying
-from when it holds text. It is memory only. The events come from
-`WebworkSessionLog`, which each root binds as the app state's `diagnostics`:
-it forwards every event to the root's own sink (the rolling file on the
-desktop, Forge's Problems view in Webforge) and keeps `tom_basics`'
-`TomInMemoryDiagnostics` ring (`WebworkSessionLog.ring`), which the Output
-view reads.
-
-**Webwork's own view; `tom_forge_output_view` now fits it.** Webwork's
-channels need a bound with a line saying from when they hold text, filters by
-level and operation, *Open log file*, read-only channels and Copy, which is
-why D4 §2.11's fallback gave Webwork its own view. `tom_forge_output_view`
-0.3.0 with `tom_forge_core` 3.3.0 has them all: a bound per channel in lines
-and bytes (`ForgeOutputBound`, `forgeBoundedOutput`,
-`DefaultOutputChannel.maxBytes`) with the from-when line, read-only channels
-(no Clear), a channel's own tool-bar controls (its filters, *Open log file*),
-lines formatted by the channel's owner (`ForgeOutputPresentation`) and Copy of
-the whole channel. A Webwork channel would become a `ForgeOutputChannel` that
-is also a `ForgeOutputPresentation`, and the view (`ForgeOutputView`) takes a
-`ForgeOutputChannelManager` listing them. Switching over is a Webwork todo;
-wave 1b2 replaces this view with the Tom AI Runtime's appending Markdown
-component either way.
+**Output** (the bottom tab `webworkOutputTab`, command `webwork.toggleOutput`
+on Primary+Alt+U) is Tom Forge's `ForgeOutputView` (`tom_forge_output_view`,
+`WebworkAppState.outputView`) over `WebworkOutputChannels`, a
+`ForgeOutputChannelManager` of four channels, the first shown first:
+**Webwork** — the session's diagnostics, one line per event from its fields
+(time, level, operation, field map; never a sentence built from contents),
+filtered by level and by operation, with *Open log file* where the root keeps
+one (`WebworkAppState.diagnosticsLog`); **Scripts** — the session's runs, one
+entry each, headed by the section, its time and its outcome, then its lines
+tagged `out` or `err`, and the lines the worker's caps dropped; **Sync** and
+**AI transport** — the same events narrowed to `sync.*` and `ai.*`. Each
+channel is a `ForgeOutputChannel` that is also a `ForgeOutputPresentation`
+(`WebworkEventsOutputChannel`, `WebworkScriptsOutputChannel`): read-only (the
+view offers Copy, no Clear), formatting its own lines, its filters and *Open
+log file* in the view's tool bar (each events channel keeps its own),
+appending as text arrives, followed to its end until the reader scrolls up,
+and keeping only its newest text within its bound — the device key
+`outputBounds`, per channel `{lines, bytes}`, 5 000 lines or 1 MiB by default
+(`WebworkDeviceSettingsController.outputBoundFor`, through
+`forgeBoundedOutput`) — with the view's line saying from when it holds text.
+It is memory only. The events come from `WebworkSessionLog`, which each root
+binds as the app state's `diagnostics`: it forwards every event to the root's
+own sink (the rolling file on the desktop, Forge's Problems view in Webforge)
+and keeps `tom_basics`' `TomInMemoryDiagnostics` ring
+(`WebworkSessionLog.ring`), which the channels read. The view reads its own
+words and grades under `tom_forge_output_view`, where every root mounts it.
+Wave 1b2 replaces it with the Tom AI Runtime's appending Markdown component.
 
 **Scripts** (`WebworkScriptsPanel`, the bottom tab `webworkScriptsTab`,
 command `webwork.toggleScripts` on Primary+Alt+T, both only where scripting
