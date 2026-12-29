@@ -1,6 +1,6 @@
 import 'errors.dart';
 
-/// The generators the `tocGenerators` setting can name (spec_core_model §6).
+/// The generators the `tocGenerators` setting can name (D2 §6).
 ///
 /// All three are **declared**; only [headlines] is shipped in 1.0. Figures and
 /// citations wait for the content-type specs that define figure and citation

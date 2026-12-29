@@ -1,4 +1,4 @@
-/// webwork 05a_woneb17 — a large file is a `{asset}` body (format spec §7.13):
+/// webwork 05a_woneb17 — a large file is a `{asset}` body (D1 §7.13):
 /// the asset store's `file` kind, in both serializations, in the live set.
 library;
 

@@ -1,4 +1,4 @@
-/// swd20 — P8 key flow (spec_app_shell §4.2): key material → kdbx credentials,
+/// swd20 — P8 key flow (D4 §4.2): key material → kdbx credentials,
 /// the in-memory key store, and controller hydrate / override registration.
 library;
 

@@ -7,7 +7,7 @@ import 'bundle_repackage.dart';
 
 /// The bundle in [dir] (`mydoc.webwork/`) as `mydoc.webwork.zip` bytes —
 /// every file, `.history/` and the manifest included, byte for byte, entries
-/// in sorted path order (format spec §5.4, §9.2). Not a save: `version` is
+/// in sorted path order (D1 §5.4, §9.2). Not a save: `version` is
 /// not bumped. See [webworkRepackageBundle] for the refusals.
 Future<Uint8List> webworkZipFromDirectory(Directory dir) async {
   final zip = TomMemoryBundleMedium();
@@ -16,7 +16,7 @@ Future<Uint8List> webworkZipFromDirectory(Directory dir) async {
 }
 
 /// Unpacks `mydoc.webwork.zip` [bytes] into [dir], every file byte for byte
-/// (format spec §9.2). [dir] must be absent or empty; it is created when
+/// (D1 §9.2). [dir] must be absent or empty; it is created when
 /// absent. Not a save: `version` is not bumped.
 Future<void> webworkDirectoryFromZip(Uint8List bytes, Directory dir) =>
     webworkRepackageBundle(TomMemoryBundleMedium.fromZip(bytes), TomDirectoryBundleMedium(dir));

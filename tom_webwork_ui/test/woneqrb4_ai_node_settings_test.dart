@@ -1,5 +1,5 @@
 /// woneqrb4 — the AI tile carries the Node.js path as a tool path and shows
-/// what discovery finds (spec_ai_integration §9 `ai.nodePath`).
+/// what discovery finds (D13 §9 `ai.nodePath`).
 ///
 /// Unlike the workspace pin, a path is something a user can know, so the
 /// field is typeable; its detector shows what the search finds without it,

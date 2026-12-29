@@ -1,7 +1,7 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../texts/resolve_text.dart';
 
-/// A node in the Explorer tree (spec_app_shell §5.1). One node per child slot
+/// A node in the Explorer tree (D4 §5.1). One node per child slot
 /// in the rendered tree: a section reached from its parent through a
 /// [WebworkChild]. The root section is the single top-level node.
 ///
@@ -82,7 +82,7 @@ class WebworkTreeNode {
 }
 
 /// Builds [WebworkTreeNode] trees from a [WebworkDocument] for the Explorer and
-/// breadcrumb (spec_app_shell §5).
+/// breadcrumb (D4 §5).
 class WebworkTreeBuilder {
   const WebworkTreeBuilder();
 

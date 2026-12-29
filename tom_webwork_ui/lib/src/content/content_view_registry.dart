@@ -13,7 +13,7 @@ import 'rich_text_commands.dart';
 import '../shell/section_source_view.dart';
 
 /// The data a content-type body editor needs to render one open tab
-/// (spec_app_shell §1.2, Option C: one common section frame, pluggable bodies).
+/// (D4 §1.2, Option C: one common section frame, pluggable bodies).
 ///
 /// The shell owns the section-frame chrome (headline, breadcrumb, view-mode
 /// toggle) and the §1.3 source view, which is the section's canonical fragment

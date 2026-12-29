@@ -196,7 +196,7 @@ String webworkAttachmentFileName(String headline, String mimeType) {
 /// The attachment view (D2 §2.5): a section whose body type no editor
 /// registers — a foreign file, or a Webwork type this build does not know —
 /// with its headline, its type's short name, its size, and *Open externally*
-/// and *Save as*. It never edits the body itself (format spec §3.6); for a
+/// and *Save as*. It never edits the body itself (D1 §3.6); for a
 /// file an editor of the application takes (an office file, a PDF;
 /// 07_woneb11) it offers *Open* in the default one and *Open with…*, which
 /// edit the file through the host's kit and save it back into the section.

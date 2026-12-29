@@ -35,7 +35,7 @@ class WebworkPickedReference {
 
 /// The reference from the document at [fromLocator] to [sectionId] of the
 /// document at [toLocator]: bare `#<uuid>` inside one document, and otherwise
-/// [toLocator] written **relative to** [fromLocator] (format spec §4.1,
+/// [toLocator] written **relative to** [fromLocator] (D1 §4.1,
 /// [webworkRelativeLocator]) — so the pair keeps resolving wherever the two
 /// are opened from together, and the reference does not record the folder
 /// this workspace happened to open them in.

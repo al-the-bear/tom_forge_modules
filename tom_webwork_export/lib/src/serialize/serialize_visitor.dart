@@ -614,7 +614,7 @@ class _Run {
       section.document ?? document;
 
   /// Resolves [ref] **as written in [holder]'s document**. A reference is
-  /// relative to the document that holds it (format spec §4.1), so once the
+  /// relative to the document that holds it (D1 §4.1), so once the
   /// walk has crossed into another document its references resolve from
   /// there — `#<uuid>` against that document, `../x.webwork` against its
   /// folder — never from the document the run started in.

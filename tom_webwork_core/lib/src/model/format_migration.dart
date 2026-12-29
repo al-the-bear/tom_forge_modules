@@ -1,4 +1,4 @@
-/// One-way migration of an older-major container (format spec §10).
+/// One-way migration of an older-major container (D1 §10).
 ///
 /// A major increment may change structure incompatibly, so a reader that
 /// meets an older major cannot build sections from its fragments as they

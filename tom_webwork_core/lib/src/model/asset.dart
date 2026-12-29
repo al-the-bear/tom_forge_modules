@@ -5,7 +5,7 @@
 /// The content-addressed store itself — identity by SHA-256, deduplication,
 /// verification on first read, live / historical / missing resolution, the
 /// ceiling at ingest — is `tom_core_storage`'s [TomAssetStore], and its two
-/// layouts are `tom_core_storage`'s [TomAssetBundleLayout] (format spec §5.6)
+/// layouts are `tom_core_storage`'s [TomAssetBundleLayout] (D1 §5.6)
 /// and `tom_kdbx_store`'s `TomKdbxAssetEntry` (§6.6). A document's store is
 /// [WebworkDocument.assets], built over [webworkAssetTypes].
 library;
@@ -34,7 +34,7 @@ enum WebworkAssetKind {
 /// §7.13): any MIME type, stored with the extension `bin`.
 const webworkFileAssetKind = 'file';
 
-/// The asset types a Webwork document accepts (format spec §5.6:
+/// The asset types a Webwork document accepts (D1 §5.6:
 /// `png/jpg/gif/bmp/webp/svg`), with the file extension and the
 /// [WebworkAssetKind] each implies; every other MIME type is a file asset
 /// ([webworkFileAssetKind], §7.13), which only a foreign section's `{asset}`

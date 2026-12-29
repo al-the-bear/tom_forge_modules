@@ -209,7 +209,7 @@ List<String> webworkTemplateSubtree(
     order.add(id);
     for (final child in document.sections[id]!.children) {
       // An inline light item is copied with its holder, under a fresh id of
-      // its own (format spec §3.7: an id is unique in the document).
+      // its own (D1 §3.7: an id is unique in the document).
       if (child.isInline) {
         if (seen.add(child.ref.sectionId)) order.add(child.ref.sectionId);
         continue;

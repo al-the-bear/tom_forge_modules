@@ -1,25 +1,25 @@
 /// woneqr47 — D9 correctness, core half.
 ///
-///  (1) §4.1 — `CalendarRecurrenceRule.tryParse` accepts exactly the six-part
-///      subset; every rule outside it is refused and then takes the §4.3 path
+///  (1) D9 §4.1 — `CalendarRecurrenceRule.tryParse` accepts exactly the six-part
+///      subset; every rule outside it is refused and then takes the D9 §4.3 path
 ///      (base occurrence only, kept verbatim through YAML and iCalendar).
-///  (3) §6.2 — an import never aborts: a component the model cannot hold is
+///  (3) D9 §6.2 — an import never aborts: a component the model cannot hold is
 ///      skipped and listed; an all-day `DURATION` takes the exclusive→inclusive
 ///      step `DTEND` takes.
-///  (4) §6.2 — a `RECURRENCE-ID` override is imported the §4.4 way: the
+///  (4) D9 §6.2 — a `RECURRENCE-ID` override is imported the D9 §4.4 way: the
 ///      occurrence joins the series' `EXDATE`, the override becomes a
 ///      standalone appointment with a fresh id, the report says so, and the
 ///      series is never replaced.
-///  (5) §2.2 — an empty `id` and a non-boolean `allDay` are refused on read;
+///  (5) D9 §2.2 — an empty `id` and a non-boolean `allDay` are refused on read;
 ///      minted ids are UUIDs.
-///  (7) §8.3 — a calendar adds no TOC entry per appointment, and `categories`
+///  (7) D9 §8.3 — a calendar adds no TOC entry per appointment, and `categories`
 ///      on an appointment is refused.
-///  (8) §8.2 — print lists one line per occurrence inside the print window,
+///  (8) D9 §8.2 — print lists one line per occurrence inside the print window,
 ///      the description as an indented paragraph, the recurrence in words,
 ///      with no device frame.
 ///
 /// The widget halves — (2) the badge and the untouched rule in the editor, (6)
-/// the §7 taps — are in `tom_webwork_calendars`.
+/// the D9 §7 taps — are in `tom_webwork_calendars`.
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
@@ -70,7 +70,7 @@ void main() {
   // The calendar model's words, as a root mounts them.
   setUp(installCoreTexts);
   // -------------------------------------------------------------------------
-  // (3) §6.2 — an import never aborts
+  // (3) D9 §6.2 — an import never aborts
   // -------------------------------------------------------------------------
   group('WONEQR47-3 the import never aborts', () {
     const good =
@@ -200,7 +200,7 @@ void main() {
   });
 
   // -------------------------------------------------------------------------
-  // (4) §6.2 — RECURRENCE-ID overrides, the §4.4 way
+  // (4) D9 §6.2 — RECURRENCE-ID overrides, the D9 §4.4 way
   // -------------------------------------------------------------------------
   group('WONEQR47-4 a RECURRENCE-ID override is a detached occurrence', () {
     const series =
@@ -389,7 +389,7 @@ void main() {
   });
 
   // -------------------------------------------------------------------------
-  // (7) §8.3 — no TOC entries, no per-appointment categories
+  // (7) D9 §8.3 — no TOC entries, no per-appointment categories
   // -------------------------------------------------------------------------
   group('WONEQR47-7 TOC and categories', () {
     test('WONEQR47-7-B: categories on an appointment are refused', () {
@@ -411,7 +411,7 @@ void main() {
   });
 
   // -------------------------------------------------------------------------
-  // (8) §8.2 — print per occurrence
+  // (8) D9 §8.2 — print per occurrence
   // -------------------------------------------------------------------------
   group('WONEQR47-8 print lists occurrences', () {
     test('WONEQR47-8-A: one line per occurrence, date-ordered, description '

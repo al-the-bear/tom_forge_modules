@@ -8,7 +8,7 @@ import '../content/section_editor_hosting.dart';
 
 export 'workspace_layout.dart';
 
-/// Per-tab view mode (spec_app_shell §1.3).
+/// Per-tab view mode (D4 §1.3).
 ///
 /// [split] is the desktop/tablet side-by-side form — the source editor beside
 /// the rendered body. The phone has no room for two editors, so there a split
@@ -50,7 +50,7 @@ WebworkViewMode webworkEffectiveViewMode(
   return mode;
 }
 
-/// Layout mode, selected by the shortest window side (spec_app_shell §1.1).
+/// Layout mode, selected by the shortest window side (D4 §1.1).
 enum WebworkLayoutMode { desktop, phone }
 
 /// The 600-lp breakpoint between the two layout modes (§1.1).
@@ -159,7 +159,7 @@ class WebworkTab extends WebworkPaneTab {
   });
 }
 
-/// The open documents of the shell (spec_app_shell §2): their handles, the
+/// The open documents of the shell (D4 §2): their handles, the
 /// dirty view over their own flags, and the phone overlay cluster's place.
 /// The tabs that show them are kit editors in the area layout's Documents
 /// panes (`WebworkTabs`).

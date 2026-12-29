@@ -182,7 +182,7 @@ WebworkInline webworkInlineEmbedded({
   }
 
   final slot = host.children.indexWhere((child) => child.ref == ref);
-  // A list's items are inline children (format spec §7.3): they take the
+  // A list's items are inline children (D1 §7.3): they take the
   // part's place among the host's children rather than going into a body.
   final incoming = host.type == WebworkBodyKind.list
       ? _incomingItems(document, host, part, body, copying, newId)

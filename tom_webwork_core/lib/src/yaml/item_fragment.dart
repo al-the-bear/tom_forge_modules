@@ -1,4 +1,4 @@
-/// An item in a fragment (format spec §3): the todo model's own flat form,
+/// An item in a fragment (D1 §3): the todo model's own flat form,
 /// `TomItem.toMap` — what a workspace todo file holds — so a section's
 /// fragment and a light item's inline entry are read and written by the
 /// model, with no layout of Webwork's own between them. This file adds what

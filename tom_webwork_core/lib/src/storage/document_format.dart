@@ -3,7 +3,7 @@ import 'package:archive/archive.dart';
 import '../store/bundle_store.dart';
 
 /// The three on-disk Webwork serializations a document can take
-/// (strategy §2.1, spec_app_shell §4). One in-memory [WebworkDocument] model
+/// (strategy §2.1, D4 §4). One in-memory [WebworkDocument] model
 /// serializes to any of them; the user picks per document.
 enum WebworkDocumentFormat {
   /// `mydoc.webwork/` — a directory of per-section YAML files. Plaintext.

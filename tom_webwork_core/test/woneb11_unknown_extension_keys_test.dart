@@ -1,6 +1,6 @@
 /// 05a_woneb11: an unknown key inside an item extension (`people`, `mail`,
 /// `issue`) is preserved verbatim and written after the known keys, sorted by
-/// code point (format spec §3.5) — through a bundle and a KDBX container, on a
+/// code point (D1 §3.5) — through a bundle and a KDBX container, on a
 /// section and on an inline light item — and `people` and `mail` merge it key
 /// by key like the known ones (§8.3).
 library;

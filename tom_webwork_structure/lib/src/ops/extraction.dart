@@ -314,7 +314,7 @@ class _Job {
     bool opensEditor = false,
   }) {
     final document = host.document!;
-    // A list's items are its inline children (format spec §7.3); the
+    // A list's items are its inline children (D1 §7.3); the
     // transforms below build them as an `items` body, split off here.
     final made = _splitListItems(target, content, const []);
     if (host.type == WebworkBodyKind.list && hostContent != null) {

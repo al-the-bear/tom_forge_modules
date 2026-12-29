@@ -1,7 +1,7 @@
 import 'package:tom_core_storage/tom_core_storage.dart';
 
 /// Copies the bundle [from] holds into the empty medium [to], every file byte
-/// for byte (format spec §5.4, §9.2) — the directory ↔ ZIP conversion.
+/// for byte (D1 §5.4, §9.2) — the directory ↔ ZIP conversion.
 ///
 /// A repackaging, **not a save**: no fragment is decoded or re-encoded, the
 /// manifest is copied as it stands (so neither `version` nor `formatVersion`

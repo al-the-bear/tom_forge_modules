@@ -56,7 +56,7 @@ webworkDefaultSectionTextExtractors() => {
 
 String _extractNone(WebworkSection section) => '';
 
-/// Markdown: the text (format spec §7.8).
+/// Markdown: the text (D1 §7.8).
 String _extractMarkdown(WebworkSection section) =>
     (section.content[WebworkTextBody.key] as String?) ?? '';
 

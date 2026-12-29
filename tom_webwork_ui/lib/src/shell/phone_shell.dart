@@ -23,7 +23,7 @@ import 'section_editor.dart';
 import 'status_line.dart';
 import '../texts/package_scope.dart';
 
-/// The phone shell (spec_app_shell §3.1, W6): the active section fills the
+/// The phone shell (D4 §3.1, W6): the active section fills the
 /// screen, with a reduced icon row, a compact status strip with a details
 /// sheet (W7), the activity areas in a drawer, and the floating overlay button
 /// cluster (§3.2, W8) — whose hamburger is the drawer's one way in, as W6 draws

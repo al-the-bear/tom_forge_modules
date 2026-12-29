@@ -3,7 +3,7 @@
 ///
 /// - A container in a newer **major** `formatVersion` is refused on load, in
 ///   both serializations, with a message naming both versions and the
-///   container (format spec §10); a newer minor loads; every save writes
+///   container (D1 §10); a newer minor loads; every save writes
 ///   [WebworkDocument.currentFormatVersion]; a save over a newer-major
 ///   container is refused rather than overwriting it.
 /// - `webworkMergeDocuments` refuses inputs that are not copies of one document

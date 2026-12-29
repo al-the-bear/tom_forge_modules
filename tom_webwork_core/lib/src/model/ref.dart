@@ -1,6 +1,6 @@
 import 'package:tom_document_format/tom_document_format.dart';
 
-/// [id] in the canonical form of format spec §2.3: lower case, when it is a
+/// [id] in the canonical form of D1 §2.3: lower case, when it is a
 /// UUID.
 ///
 /// Readers treat UUIDs case-insensitively and normalize them on load (§2.3),
@@ -10,7 +10,7 @@ import 'package:tom_document_format/tom_document_format.dart';
 /// make two ids the document keeps apart into one.
 String webworkCanonicalSectionId(String id) => tomDocumentCanonicalId(id);
 
-/// Whether [value] has the UUID shape of format spec §2.3 (any case).
+/// Whether [value] has the UUID shape of D1 §2.3 (any case).
 ///
 /// A shape check, not a version check: Webwork mints v4 UUIDs and derives v5
 /// ones (a GitHub comment written outside Webwork, D11 §6.3), and both are
@@ -56,7 +56,7 @@ class WebworkRef {
   /// Encodes to the canonical `[locator]#uuid` string.
   String encode() => '${documentLocator ?? ''}#$sectionId';
 
-  /// Parses a `[locator]#uuid` reference string (format spec §4.1).
+  /// Parses a `[locator]#uuid` reference string (D1 §4.1).
   ///
   /// The string splits at the **last** `#`, so a locator may itself hold one.
   /// A missing `#` or an empty UUID part is a [FormatException]. The UUID part

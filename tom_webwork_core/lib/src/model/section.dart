@@ -6,7 +6,7 @@ import 'document.dart';
 import '../yaml/section_codec.dart' show webworkDeepEquals;
 import 'ref.dart';
 
-/// What a section's body is, derived from its `body_type` (format spec §3.6).
+/// What a section's body is, derived from its `body_type` (D1 §3.6).
 ///
 /// The file holds only the MIME type; the kind is the in-memory dispatch key,
 /// an enum so that every table keyed on it — codecs, projections, extractors,
@@ -128,7 +128,7 @@ abstract final class WebworkOpaqueBody {
   };
 }
 
-/// One entry of a section's ordered `children` (format spec §3.2): a
+/// One entry of a section's ordered `children` (D1 §3.2): a
 /// **reference slot** naming a section, optionally marked as embedded and
 /// optionally carrying a display alias, or an **inline light item** at home
 /// in this section (§3.7).
@@ -208,7 +208,7 @@ class WebworkChild {
       : Object.hash(ref, embedded, alias);
 }
 
-/// A copy of [item] as a light item is held (format spec §3.7): no body, no
+/// A copy of [item] as a light item is held (D1 §3.7): no body, no
 /// body type and no presentation — those make an item a section — and no
 /// computed item types, which are never stored (§3.1).
 TomItem webworkLightItem(TomItem item) {
@@ -312,11 +312,11 @@ class WebworkPresentation {
   final WebworkDeckAspect? aspect;
   final WebworkDeckFilter? filter;
 
-  /// A list's colour, `#RRGGBB` in upper-case hex (format spec §7.3).
+  /// A list's colour, `#RRGGBB` in upper-case hex (D1 §7.3).
   final String? colour;
 
   /// A list's icon, a name from the shell's icon set, kept verbatim when
-  /// unknown (format spec §7.3).
+  /// unknown (D1 §7.3).
   final String? icon;
 
   const WebworkPresentation({
@@ -423,7 +423,7 @@ class WebworkPresentation {
 /// fails loudly at the point it is written instead of silently diverging from
 /// the change stream.
 class WebworkSection extends TomItem {
-  /// [record] carries the item's other fields (format spec §3.1: the
+  /// [record] carries the item's other fields (D1 §3.1: the
   /// `planning:` and `dependencies:` groups, `summary`, `description`,
   /// `tags`, people, links, the extensions …); its id, headline, categories,
   /// stamps, presentation, template, source and container are ignored — the
@@ -472,7 +472,7 @@ class WebworkSection extends TomItem {
   WebworkDocument? get document => _document;
   WebworkDocument? _document;
 
-  /// What the body is (format spec §3.6) — the in-memory key the `body_type`
+  /// What the body is (D1 §3.6) — the in-memory key the `body_type`
   /// is read into.
   WebworkBodyKind get type => _type;
   WebworkBodyKind _type;
@@ -492,7 +492,7 @@ class WebworkSection extends TomItem {
       isOpaque ? _content[WebworkOpaqueBody.fragmentKey] as String? : null;
 
   /// The body as the content packages read it: the vendor type's mapping
-  /// (format spec §7), `{text: …}` for a text type ([WebworkTextBody]), the
+  /// (D1 §7), `{text: …}` for a text type ([WebworkTextBody]), the
   /// read fragment for a foreign one ([WebworkOpaqueBody]). For a
   /// [WebworkBodyKind.password] section it holds `username` / `password` /
   /// `url` / `notes`, mapped onto native KDBX fields and never serialized.
@@ -657,7 +657,7 @@ class WebworkSection extends TomItem {
   @override
   set editedBy(String? value) => _readOnly('editedBy');
 
-  /// The MIME type (format spec §3.6): the kind's, or the one a foreign
+  /// The MIME type (D1 §3.6): the kind's, or the one a foreign
   /// section was read with; null for a plain container.
   @override
   String? get bodyType => _type == WebworkBodyKind.foreign
@@ -815,7 +815,7 @@ class WebworkSection extends TomItem {
   set applyRecord(TomItem record) => _adoptRecord(record);
 }
 
-/// The in-memory body of a text type (format spec §3.6: `text/markdown` and
+/// The in-memory body of a text type (D1 §3.6: `text/markdown` and
 /// the other `text/*` types Webwork knows): the text under one key, so that
 /// every path that carries a section's [WebworkSection.content] — the §7
 /// inverses, a merge, a clone — carries it unchanged.

@@ -157,7 +157,7 @@ WebworkMutation? _applyToTodo(WebworkSection section, String text) {
   return codec.storeListInSection(section, list, label: _label);
 }
 
-/// `md` (format spec §7.8): the text appended as paragraphs, one per line.
+/// `md` (D1 §7.8): the text appended as paragraphs, one per line.
 WebworkSectionEdit? _applyToMarkdown(WebworkSection section, String text) {
   final existing = (section.content[WebworkTextBody.key] as String?) ?? '';
   final added = webworkGeneratedTextLines(text).join('\n\n');

@@ -128,7 +128,7 @@ webworkDefaultSectionProjections() => {
   WebworkBodyKind.foreign: _projectOpaque,
 };
 
-/// Markdown (format spec §7.8): one paragraph per block of the text, as it is
+/// Markdown (D1 §7.8): one paragraph per block of the text, as it is
 /// written — the reader sees the source until a Markdown renderer prints it.
 List<WebworkSerializedBlock> _projectMarkdown(
   WebworkProjectionContext context,

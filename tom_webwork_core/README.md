@@ -1318,7 +1318,7 @@ dependency cycles (`dependencyCycles`, as info).
 
 A document's embedded graphics live in `WebworkDocument.assets`, a
 `TomAssetStore` (`tom_core_storage`) of content-addressed `TomAsset`s over
-`webworkAssetTypes`, the six image types of format spec §5.6, and every other
+`webworkAssetTypes`, the six image types of D1 §5.6, and every other
 MIME type as a **file** asset (`webworkFileAssetKind`, stored as
 `<id>.bin`): a foreign section's file above 1 MiB that is not text
 (`webworkFileAssetThresholdBytes`, `webworkFileBecomesAsset`) is held there
@@ -2162,7 +2162,7 @@ sections:
 - **References.** `WebworkSheetReferences` is core's `FormulaReferenceResolver`:
   a D7 §2.3 reference (`='#<uuid>'!B2`) is a D1 §4 unified reference, resolved
   from the document holding the formula — a locator is relative to that
-  document, format spec §4.1 — through a `WebworkDocumentResolver`, and it names
+  document, D1 §4.1 — through a `WebworkDocumentResolver`, and it names
   a `spreadsheet` section whose cells the codec reads; a reference into a
   section that is not a spreadsheet, or into a document the resolver does not
   hold, is `#REF!` throughout. An internal reference to the sheet's own section

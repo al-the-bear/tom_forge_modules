@@ -156,7 +156,7 @@ fixable by loading something and is recorded, the second is a broken reference
 that stays broken and is not, because retrying it would loop forever.
 
 **The port is base-aware.** A reference records its document relative to the
-document that holds it (`../handbook.webwork#<uuid>`, format spec §4.1), and a
+document that holds it (`../handbook.webwork#<uuid>`, D1 §4.1), and a
 resolver keys documents by the locator each is loaded under — so a locator as
 written is not a key. The port answers both directions (`documentAt` for a key,
 `locatorOf` for the base), and every walk resolves through

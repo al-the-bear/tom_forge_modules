@@ -1,21 +1,21 @@
 /// woneqr33 — the D1 format residuals the wave-1 conformance ledger (F1) left
 /// open.
 ///
-/// - §2.1 / §5.3: `root` must be a section of the document — a load and a save
+/// - D1 §2.1 / §5.3: `root` must be a section of the document — a load and a save
 ///   refuse one that is not, in both serializations.
-/// - §2.3: section UUIDs are normalized to lower case on load, so case is never
+/// - D1 §2.3: section UUIDs are normalized to lower case on load, so case is never
 ///   an identity difference.
-/// - §3.4 / S1: the common fields come from one declared order table; the
+/// - D1 §3.4 / S1: the common fields come from one declared order table; the
 ///   manifest `sections:` map is sorted; a writer refuses a fragment that does
 ///   not survive the round trip; rule-4 quoting, line endings and the absent
 ///   `---`; and a fixed-text harness that a literal canonical document carrying
 ///   every reserved field decodes and re-encodes to the same bytes in a bundle
 ///   and in a KDBX entry.
-/// - §4.1: the last-`#` split and its two rejections.
-/// - §6.6: the asset entry's UUID is the reserved one.
-/// - §6.2 / §7.6: a password section's notes live in the entry's `Notes`.
-/// - §9.2: directory ↔ ZIP is a byte-for-byte repackaging.
-/// - §10: an older major is migrated on load, and the first save snapshots
+/// - D1 §4.1: the last-`#` split and its two rejections.
+/// - D1 §6.6: the asset entry's UUID is the reserved one.
+/// - D1 §6.2 / §7.6: a password section's notes live in the entry's `Notes`.
+/// - D1 §9.2: directory ↔ ZIP is a byte-for-byte repackaging.
+/// - D1 §10: an older major is migrated on load, and the first save snapshots
 ///   every part it rewrites.
 library;
 
@@ -81,12 +81,12 @@ Matcher formatError(Pattern message, {String? location, String? sectionId}) =>
         .having((e) => e.location, 'location', location)
         .having((e) => e.sectionId, 'sectionId', sectionId);
 
-// ── The fixed-text harness fixture (§3.4 / S1) ──────────────────────────────
+// ── The fixed-text harness fixture (D1 §3.4 / S1) ──────────────────────────────
 //
 // Written in canonical form by hand. Carries all five reserved later fields:
 // `presentation`, `template`, a children-entry `alias`, a `dataset` body, and
 // a kanban column with `match: {tag: …}` — and field 11, `source` (arc S18,
-// woneqr56), so every §3.1 field is in one fixture.
+// woneqr56), so every D1 §3.1 field is in one fixture.
 
 const fixtureDataset = '''
 id: 33000000-0000-4000-8000-00000000000a
@@ -203,7 +203,7 @@ const migrations = WebworkFormatMigrations([_RenameParagraphs()]);
 void main() {
   const bundles = WebworkBundleStore();
 
-  group('woneqr33 root ∈ sections (§2.1, §5.3)', () {
+  group('woneqr33 root ∈ sections (D1 §2.1, §5.3)', () {
     test('WONEQR33-1: a bundle whose manifest root is not a section is refused '
         'on load, naming the container [1002]', () async {
       final medium = TomMemoryBundleMedium();
@@ -262,7 +262,7 @@ void main() {
     });
   });
 
-  group('woneqr33 UUID case (§2.3)', () {
+  group('woneqr33 UUID case (D1 §2.3)', () {
     test(
       'WONEQR33-5: a bundle with upper-case manifest keys, root, fragment id '
       'and \$ref loads with every id in canonical lower case [1002]',
@@ -333,7 +333,7 @@ void main() {
     });
   });
 
-  group('woneqr33 canonical fragment (§3.4, S1)', () {
+  group('woneqr33 canonical fragment (D1 §3.4, S1)', () {
     test('WONEQR33-8: the common fields come from one declared table, the '
         'todo model\'s field order [1002]', () {
       // The todo model's flat form (webwork 05a_woneb15): its own field
@@ -646,7 +646,7 @@ void main() {
     });
   });
 
-  group('woneqr33 reference grammar (§4.1)', () {
+  group('woneqr33 reference grammar (D1 §4.1)', () {
     test('WONEQR33-18: a reference splits at the last "#" [1002]', () {
       final ref = WebworkRef.parse('../a#b/notes.webwork#$idA');
       expect(ref.documentLocator, '../a#b/notes.webwork');
@@ -679,7 +679,7 @@ void main() {
     });
   });
 
-  group('woneqr33 KDBX reserved entries and passwords (§6.6, §6.2, §7.6)', () {
+  group('woneqr33 KDBX reserved entries and passwords (D1 §6.6, §6.2, §7.6)', () {
     test('WONEQR33-21: the asset store is the entry with UUID '
         '00000000-0000-4000-8000-000000000021 [1002]', () async {
       final store = WebworkKdbxStore();
@@ -779,7 +779,7 @@ void main() {
     });
   });
 
-  group('woneqr33 directory ↔ ZIP (§9.2)', () {
+  group('woneqr33 directory ↔ ZIP (D1 §9.2)', () {
     late Directory scratch;
     setUp(() {
       final ztmp = tomWorkspaceZtmp()..createSync(recursive: true);
@@ -835,7 +835,7 @@ void main() {
     });
   });
 
-  group('woneqr33 migration (§10)', () {
+  group('woneqr33 migration (D1 §10)', () {
     String legacyText(String id) =>
         '''
 id: $id

@@ -16,7 +16,7 @@ extension on WebworkOverlayCorner {
   };
 }
 
-/// The floating overlay button cluster (spec_app_shell §3.2, W8): hamburger,
+/// The floating overlay button cluster (D4 §3.2, W8): hamburger,
 /// switch-document and create-document, lower right and a column until the
 /// user says otherwise.
 ///

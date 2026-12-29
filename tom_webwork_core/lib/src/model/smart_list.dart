@@ -1,4 +1,4 @@
-/// A smart list's items (format spec §7.11): what the item index holds that
+/// A smart list's items (D1 §7.11): what the item index holds that
 /// its `match` condition and its filters select, in its sort order.
 library;
 

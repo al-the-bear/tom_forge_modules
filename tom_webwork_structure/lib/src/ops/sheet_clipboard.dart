@@ -111,7 +111,7 @@ WebworkSheetClip webworkCopySheetCells(
 /// [SheetClip] read from text that came from outside ([SheetClip.fromText]).
 /// Into **another document** the locators are rebased: a reference keeps
 /// naming the section it named, written relative to the document it now sits
-/// in (format spec §4.1). That needs both documents' locators — from [clip]
+/// in (D1 §4.1). That needs both documents' locators — from [clip]
 /// and from [resolver] — and where either is unknown the references are
 /// written as they were.
 ///

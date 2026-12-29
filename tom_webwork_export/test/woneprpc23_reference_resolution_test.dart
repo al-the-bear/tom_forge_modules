@@ -33,7 +33,7 @@ const locatorB = '../library.webwork';
 const locatorC = '../appendix.webwork';
 
 /// C as **B** writes it. A reference is relative to the document holding it
-/// (format spec §4.1): B sits at [locatorB], so its sibling C is
+/// (D1 §4.1): B sits at [locatorB], so its sibling C is
 /// `appendix.webwork` from B — the same file A would call [locatorC].
 const locatorCFromB = 'appendix.webwork';
 

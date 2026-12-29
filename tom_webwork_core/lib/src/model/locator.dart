@@ -1,4 +1,4 @@
-/// Locators as a reference writes them (format spec §4.1).
+/// Locators as a reference writes them (D1 §4.1).
 ///
 /// A cross-document reference records its document **relative to** the
 /// document that holds it, so a pair of documents moved together keeps

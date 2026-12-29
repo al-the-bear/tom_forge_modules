@@ -2,12 +2,12 @@
 ///
 ///  * §4.2 rule 2 / §5.5: a `$ref` into a document whose effective AI state is
 ///    off contributes nothing to a context, and is listed as excluded.
-///  * §3: the request carries the context metadata, and the note a provider
+///  * D13 §3: the request carries the context metadata, and the note a provider
 ///    gives the model says what was left out.
-///  * §4 rule 1: the password backstop throws in every build.
-///  * §2.1: `canUseTools` is false when omitted.
-///  * §9: `ai.semanticSearch` is part of the `ai` group.
-///  * §5.1: generated text lands in todo and script bodies.
+///  * D13 §4 rule 1: the password backstop throws in every build.
+///  * D13 §2.1: `canUseTools` is false when omitted.
+///  * D13 §9: `ai.semanticSearch` is part of the `ai` group.
+///  * D13 §5.1: generated text lands in todo and script bodies.
 ///  * S16: preview-then-apply is one mechanism, over two proposal kinds.
 library;
 
@@ -158,7 +158,7 @@ class _CompletionOnlyCapabilities {
 }
 
 void main() {
-  group('WONEQR51-9 §2.1: canUseTools defaults to false', () {
+  group('WONEQR51-9 D13 §2.1: canUseTools defaults to false', () {
     test('WONEQR51-9: omitted, a provider cannot use tools', () {
       expect(_CompletionOnlyCapabilities.capabilities.canUseTools, isFalse);
       expect(LlmCapabilities.none.canUseTools, isFalse);
@@ -172,7 +172,7 @@ void main() {
     });
   });
 
-  group('WONEQR51-3 §9: ai.semanticSearch', () {
+  group('WONEQR51-3 D13 §9: ai.semanticSearch', () {
     test('WONEQR51-3-A: default false, and not written while false', () {
       expect(WebworkAiSettings.defaults.semanticSearch, isFalse);
       expect(WebworkAiSettings.defaults.encode(), isEmpty);
@@ -201,7 +201,7 @@ void main() {
     );
   });
 
-  group('WONEQR51-7 §5.1: generated text in todo and script bodies', () {
+  group('WONEQR51-7 D13 §5.1: generated text in todo and script bodies', () {
     test(
       'WONEQR51-7-B-TODO: one item per non-blank line, one undo entry',
       () async {

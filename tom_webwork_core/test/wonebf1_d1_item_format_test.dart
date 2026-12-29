@@ -407,7 +407,7 @@ void main() {
       );
     });
 
-    test('WONEBF1-A4: the vendor bodies keep their §7 key order, open '
+    test('WONEBF1-A4: the vendor bodies keep their D1 §7 key order, open '
         'mappings sorted', () {
       final doc = document();
       expect(
@@ -708,7 +708,7 @@ void main() {
       );
     });
 
-    test('WONEBF1-F2: a key §3.1 does not define is a format error', () {
+    test('WONEBF1-F2: a key D1 §3.1 does not define is a format error', () {
       expect(
         () => codec.decode(
           'id: $idRoot\n'

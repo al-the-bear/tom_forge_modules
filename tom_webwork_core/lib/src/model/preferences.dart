@@ -1,4 +1,4 @@
-/// Document-scoped preferences — the format spec §5.7 `preferences:` manifest
+/// Document-scoped preferences — D1 §5.7 `preferences:` manifest
 /// mapping and its §6.7 KDBX counterpart.
 ///
 /// **What makes preferences different from settings.** The three settings

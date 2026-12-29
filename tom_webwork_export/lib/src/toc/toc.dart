@@ -1,7 +1,7 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../texts/export_text.dart';
 
-/// Where the TOC walk is when it reaches an entry (spec_core_model §6).
+/// Where the TOC walk is when it reaches an entry (D2 §6).
 class WebworkTocPlace {
   /// Nesting depth; the root section is depth 0.
   final int depth;
@@ -30,7 +30,7 @@ class WebworkTocPlace {
 }
 
 /// One table-of-contents entry produced by the headline generator
-/// (spec_core_model §6).
+/// (D2 §6).
 class WebworkTocEntry {
   /// UUID of the section (or, for an unresolved reference, the referenced
   /// section id from the `$ref`).
@@ -138,7 +138,7 @@ class WebworkHeadlineTocGenerator
   }
 }
 
-/// The generator a [WebworkTocGeneratorKind] names (spec_core_model §6): a
+/// The generator a [WebworkTocGeneratorKind] names (D2 §6): a
 /// fresh one of that kind, or null for a declared-but-deferred kind. The kind
 /// itself is the model's (`tom_webwork_core`), because the document's
 /// preferences hold it; the generators are this package's.
@@ -152,13 +152,13 @@ extension WebworkTocGeneratorKindCreate on WebworkTocGeneratorKind {
 }
 
 /// Walks the rendered document tree depth-first, pre-order, driving a
-/// [WebworkTocGenerator] (spec_core_model §6).
+/// [WebworkTocGenerator] (D2 §6).
 ///
 /// * Child slots are followed in list order, internal and resolved external
 ///   alike; unresolved refs yield a placeholder; cycles are cut at the closing
 ///   edge (the first re-entry of a section already on the current ancestor
 ///   path stops recursion).
-/// * A reference resolves **in the document holding it** (format spec §4.1):
+/// * A reference resolves **in the document holding it** (D1 §4.1):
 ///   past a cross-document edge, the next level resolves from the referenced
 ///   section's own document, not from the one the walk started in.
 /// * Every entry's heading is rebased onto its host by

@@ -1,4 +1,4 @@
-/// swd20 — Explorer tree / breadcrumb builder (spec_app_shell §5): pre-order
+/// swd20 — Explorer tree / breadcrumb builder (D4 §5): pre-order
 /// walk with embedded/external flags, unresolved-reference placeholders, and
 /// cycle cutting at the closing edge, mirroring the TOC visitor.
 library;

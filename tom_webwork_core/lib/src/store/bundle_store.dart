@@ -33,7 +33,7 @@ class WebworkBundleStore {
   @visibleForTesting
   static const historyDirName = TomBundleManifest.historyDirName;
 
-  /// The asset layout (format spec §5.6): live assets under `assets/`,
+  /// The asset layout (D1 §5.6): live assets under `assets/`,
   /// retired ones in `.history/.assets/<assetId>.<ext>` — **append-only, and
   /// outside the §8.2 retention rule**, because a historized section that
   /// still names a retired asset resolves it from there (D21 §3.3). The KDBX

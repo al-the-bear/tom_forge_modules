@@ -24,7 +24,7 @@ import 'user_message.dart';
 
 const _uuid = Uuid();
 
-/// Where an item's record is (format spec §3.7): the section [sectionId]
+/// Where an item's record is (D1 §3.7): the section [sectionId]
 /// itself when [path] is empty, else the light item reached from that
 /// section's `children` by [path] — an index into the section's children,
 /// then into each light item's own `children`.
@@ -105,7 +105,7 @@ extension WebworkItemOperations on WebworkDocument {
 
   /// §2.3 `deleteItem`: removes the item [id] — a light item from its
   /// holder, a section as [WebworkDocument.deleteSection] does — and with it
-  /// its memberships, which are recorded on the item (format spec §3.8). A
+  /// its memberships, which are recorded on the item (D1 §3.8). A
   /// container that lists it in its body's `members` keeps the entry, which
   /// then shows as missing.
   void deleteItem(
@@ -295,7 +295,7 @@ extension WebworkItemOperations on WebworkDocument {
     );
   }
 
-  // ── memberships (format spec §3.8) ──────────────────────────────────────
+  // ── memberships (D1 §3.8) ──────────────────────────────────────
 
   /// §2.3 `addMembership`: makes the item [id] a member of the list,
   /// journal or mindmap [container], with the order key [order]. A
@@ -394,7 +394,7 @@ extension WebworkItemOperations on WebworkDocument {
     );
   }
 
-  // ── form (format spec §3.7) ─────────────────────────────────────────────
+  // ── form (D1 §3.7) ─────────────────────────────────────────────
 
   /// §2.3 `growItem`: moves the light item [id] into a part of its own, id
   /// kept, and puts a reference slot `#<id>` where its inline entry was. The
@@ -455,7 +455,7 @@ extension WebworkItemOperations on WebworkDocument {
 
   /// §2.3 `shrinkItem`: the reverse of [growItem] — the section [id] becomes
   /// a light item in place of the one slot that references it, its children
-  /// with it. Offered only where format spec §3.7 allows it: a section that
+  /// with it. Offered only where D1 §3.7 allows it: a section that
   /// is not the root, has no body, and is referenced by exactly one slot of
   /// this document; anything else is a [StateError]. One group.
   void shrinkItem(

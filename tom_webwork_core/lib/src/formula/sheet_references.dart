@@ -4,7 +4,7 @@
 /// reference reaches it as a string and is resolved through a
 /// [FormulaReferenceResolver]. This is Webwork's: a reference is a D1 §4
 /// unified reference, resolved from the document that holds it (a locator is
-/// relative to that document, format spec §4.1), and the sheet it names is a
+/// relative to that document, D1 §4.1), and the sheet it names is a
 /// `spreadsheet` section whose cells the §5.3 codec reads.
 library;
 

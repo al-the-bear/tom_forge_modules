@@ -646,7 +646,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
 
   /// The §5.2 grammar's facets as the condition editor's rows.
   static final List<TomBoardFacetRow> _facetRows = [
-    // `type` names item types (format spec §3.1 field 2), the stored ones and
+    // `type` names item types (D1 §3.1 field 2), the stored ones and
     // those computed from a membership or an extension alike.
     TomBoardFacetRow(
       facet: WebworkMatchKey.type,

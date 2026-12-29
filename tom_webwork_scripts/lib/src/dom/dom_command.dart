@@ -28,7 +28,7 @@ enum WebworkDomCommandKind {
   updateHeadline,
   updateContent,
 
-  /// A list's items (format spec §7.3: its inline children), whole, as
+  /// A list's items (D1 §7.3: its inline children), whole, as
   /// records in the flat todo-file form; the slots stay where they are.
   updateListItems,
   updateCategories,

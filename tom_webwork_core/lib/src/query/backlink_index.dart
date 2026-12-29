@@ -42,7 +42,7 @@ class WebworkRefSource implements TomRefSource<WebworkDocument> {
     if (section == null) return const [];
     return [
       for (final (i, child) in section.children.indexed)
-        // An inline light item is held, not a slot (format spec §3.7).
+        // An inline light item is held, not a slot (D1 §3.7).
         if (!child.isInline)
           TomRefSlot(
             childIndex: i,

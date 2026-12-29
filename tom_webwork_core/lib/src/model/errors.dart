@@ -1,7 +1,7 @@
 import 'user_message.dart';
 
 /// Structural violations found while reading or writing a container
-/// (spec_core_model §8.3).
+/// (D2 §8.3).
 ///
 /// Distinct from [StateError] and [ArgumentError] on purpose: a format
 /// exception says *the artifact is wrong*, which a UI can report against the
@@ -92,7 +92,7 @@ class WebworkForeignContainerException extends WebworkFormatException {
 }
 
 /// A container written in a newer **major** `formatVersion` than this build
-/// reads (format spec §10, spec_core_model §8.3).
+/// reads (D1 §10, D2 §8.3).
 ///
 /// A major increment may change structure incompatibly, so loading such a
 /// document as the current version would misread it and the next save would
@@ -132,7 +132,7 @@ class WebworkVersionException implements Exception, WebworkUserFacing {
 }
 
 /// Two sections of one bundle would be written to the same file name
-/// (format spec §5.2).
+/// (D1 §5.2).
 ///
 /// The name is `<slug>--<short-id>.webwork.yaml`, so this happens only when
 /// two sections share both their headline slug and the first eight hex digits

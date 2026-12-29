@@ -6,7 +6,7 @@ import 'dart:async';
 import 'package:meta/meta.dart';
 
 
-/// One index entry per section (spec_core_model §5.1).
+/// One index entry per section (D2 §5.1).
 class WebworkSearchEntry {
   /// Locator of the document this section belongs to (the key passed to
   /// [WebworkSearch.addDocument]).
@@ -35,7 +35,7 @@ class WebworkSearchEntry {
   });
 }
 
-/// A search query (spec_core_model §5.3).
+/// A search query (D2 §5.3).
 class WebworkSearchQuery {
   /// Free-text terms; matched case-insensitively as tokens over
   /// `headline` + `text`. All tokens must match (AND semantics).
@@ -60,7 +60,7 @@ class WebworkSearchQuery {
 }
 
 /// In-memory full-text + category search over the open documents
-/// (spec_core_model §5). The index is not persisted in 1.0; it is built and
+/// (D2 §5). The index is not persisted in 1.0; it is built and
 /// updated incrementally via [addDocument]/[removeDocument]/[reindexSection]/
 /// [removeSection].
 ///

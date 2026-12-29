@@ -3,7 +3,7 @@ import '../model/section.dart';
 import '../model/tree_path.dart';
 
 /// Resolves effective category sets from the verbatim, unresolved category
-/// lists stored on sections (spec_core_model §3).
+/// lists stored on sections (D2 §3).
 ///
 /// The resolver is a **pure function**: it never mutates the document and never
 /// persists the resolved sets. Effective categories are *path-dependent* — a

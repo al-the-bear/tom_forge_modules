@@ -1,4 +1,4 @@
-/// swd20 — Shell smoke tests (spec_app_shell §1): layout selection by shortest
+/// swd20 — Shell smoke tests (D4 §1): layout selection by shortest
 /// side, the welcome pane on an empty workspace, and a document open surfacing
 /// its root as a tab.
 library;

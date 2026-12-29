@@ -760,7 +760,7 @@ BridgedClass _childSlotBridge() => BridgedClass(
   name: 'ChildSlot',
   getters: {
     'index': (_, target) => (target as WebworkChildSlot).index,
-    // Format spec §3.7: a list's children hold its light items beside its
+    // D1 §3.7: a list's children hold its light items beside its
     // reference slots; such a child is inline and carries its item.
     'isInline': (_, target) => (target as WebworkChildSlot).isInline,
     'item': (_, target) => (target as WebworkChildSlot).item,
@@ -1021,9 +1021,9 @@ BridgedClass _todoItemBridge() => BridgedClass(
     'id': (_, target) => (target as TomItem).id,
     'title': (_, target) => (target as TomItem).headline,
     'headline': (_, target) => (target as TomItem).headline,
-    // The stored item types, by their wire names (format spec §3.1).
+    // The stored item types, by their wire names (D1 §3.1).
     'itemTypes': (_, target) => List<String>.of((target as TomItem).itemTypes),
-    // Each as `{ref, order}`, the format's names (format spec §3.8).
+    // Each as `{ref, order}`, the format's names (D1 §3.8).
     'memberships': (_, target) => [
       for (final m in (target as TomItem).memberships)
         {'ref': m.ref, 'order': m.order},

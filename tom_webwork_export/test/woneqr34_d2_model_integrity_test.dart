@@ -1,16 +1,16 @@
 /// woneqr34 — D2 model integrity (items 1–6 of the todo).
 ///
-/// 1. §2.3: a failing operation leaves nothing behind; the root cannot be
+/// 1. D2 §2.3: a failing operation leaves nothing behind; the root cannot be
 ///    deleted; an id cannot be attached twice; integrate checks the host
 ///    first; every operation leaves a document that saves and reloads.
-/// 2. §7 / §8.2: a merge edits the open document as one undoable `merge`
+/// 2. D2 §7 / §8.2: a merge edits the open document as one undoable `merge`
 ///    group, on the save path and the sync path alike.
 /// 3. S8: the non-recording writes are confined, and the audit proves it.
-/// 4. §8.2: an undone rename says `metaChanged`; a no-op record says nothing.
-/// 5. §8.3: load-time structure problems are `WebworkFormatException`s that
+/// 4. D2 §8.2: an undone rename says `metaChanged`; a no-op record says nothing.
+/// 5. D2 §8.3: load-time structure problems are `WebworkFormatException`s that
 ///    name the container and the section; misuse of the API is an
 ///    `ArgumentError` or a `StateError`.
-/// 6. §2.2: tree paths are `(parent, index)` hops, so slots stay apart.
+/// 6. D2 §2.2: tree paths are `(parent, index)` hops, so slots stay apart.
 library;
 
 import 'package:test/test.dart';
@@ -31,7 +31,7 @@ const idExtracted = '340000f1-0000-4000-8000-0000000000f1';
 const locator = 'mem:/woneqr34/doc.webwork';
 
 /// Every id in this file differs in its first eight hex digits, which is what
-/// a bundle names a section file by (format spec §5.2).
+/// a bundle names a section file by (D1 §5.2).
 
 final t0 = DateTime.utc(2026, 10, 2, 9);
 
@@ -159,17 +159,17 @@ Future<void> expectSerializable(WebworkDocument doc, String after) async {
 }
 
 void main() {
-  // ── 1. §2.3 operations run as groups ────────────────────────────────────
+  // ── 1. D2 §2.3 operations run as groups ────────────────────────────────────
 
   // ── 2. a merge edits the open document ──────────────────────────────────
 
   // ── 3. S8: no public non-recording writes ───────────────────────────────
 
-  // ── 4. §8.2 events ──────────────────────────────────────────────────────
+  // ── 4. D2 §8.2 events ──────────────────────────────────────────────────────
 
-  // ── 5. §8.3 error classes ───────────────────────────────────────────────
+  // ── 5. D2 §8.3 error classes ───────────────────────────────────────────────
 
-  // ── 6. §2.2 tree paths ──────────────────────────────────────────────────
+  // ── 6. D2 §2.2 tree paths ──────────────────────────────────────────────────
 
   group('item 6 — a path is (parent, index) hops', () {
     /// Root holds A twice and B once; A and B both hold C. A is `docs`, B is

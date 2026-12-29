@@ -1,4 +1,4 @@
-/// The document change stream (spec_core_model §8.2).
+/// The document change stream (D2 §8.2).
 ///
 /// Every consumer — the search index, the TOC, dirty tracking, the UI — derives
 /// from this one stream. There is no other change-propagation channel, which is
@@ -35,7 +35,7 @@ enum WebworkChangeKind {
   conflictsChanged,
 
   /// A file section's remembered office password was set, replaced or
-  /// forgotten (format spec §6.8).
+  /// forgotten (D1 §6.8).
   ///
   /// It carries the file section, but **no section changed** — the password
   /// is the document's, kept beside the section, never its content. So

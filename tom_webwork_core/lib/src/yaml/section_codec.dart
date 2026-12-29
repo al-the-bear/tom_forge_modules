@@ -8,7 +8,7 @@ import '../model/section.dart';
 
 import 'item_fragment.dart';
 
-/// Section ↔ YAML fragment codec (format spec §3, format 2.0).
+/// Section ↔ YAML fragment codec (D1 §3, format 2.0).
 ///
 /// A section's fragment is its item in the todo model's flat form
 /// (`TomItem.toMap`, §3.1) — the form a workspace todo file holds — with its

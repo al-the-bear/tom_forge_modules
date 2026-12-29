@@ -10,7 +10,7 @@ import 'package:tom_document_format/tom_document_format.dart';
 
 
 /// Canonical section file name inside a bundle:
-/// `<headline-slug>--<short-id>.webwork.yaml` (format spec §5.2).
+/// `<headline-slug>--<short-id>.webwork.yaml` (D1 §5.2).
 String webworkSectionFileName(String id, String headline) =>
     tomDocumentPartFileName(id, headline);
 

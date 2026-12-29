@@ -7,7 +7,7 @@
 /// Anthropic's Claude Agent SDK: the SDK is proprietary, and the user installs
 /// it under Anthropic's terms by pressing Install in the D13 §8 notice, which
 /// runs `npm ci` from this lockfile into the app's data folder
-/// (`spec_ai_integration` §2.3).
+/// (D13 §2.3).
 ///
 /// **Why this exists rather than a line in a README.** The `ai/` folder has to
 /// land beside the executable, and where that *is* differs per platform (a

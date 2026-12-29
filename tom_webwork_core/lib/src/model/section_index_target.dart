@@ -28,7 +28,7 @@ typedef WebworkSectionIndexTarget = ({String id, WebworkSection? section});
 ///    document-scoped *and* names one, because a §8.4 record is anchored on a
 ///    section while nothing about that section changed.
 ///  * **`childrenChanged` and `itemChanged` move only a list's items.** A
-///    list's items are its inline children (format spec §7.3), so an edit to
+///    list's items are its inline children (D1 §7.3), so an edit to
 ///    them is a `childrenChanged` (an item added, removed or moved) or an
 ///    `itemChanged` (an item's fields) of the list; every other section's `children` carry
 ///    structure (D1 §3.2), and C5 appointments live in `content`. It is also

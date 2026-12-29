@@ -16,7 +16,7 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 /// A scratch copy rather than a path into the document: a body lives inside
 /// a bundle, a ZIP or a KDBX, never as a file of its own, and a handler that
 /// edited the copy must not reach the document — the attachment view never
-/// edits a body (format spec §3.6).
+/// edits a body (D1 §3.6).
 Future<void> webworkDesktopOpenExternally(WebworkAttachmentFile file) async {
   final folder = await Directory.systemTemp.createTemp('webwork-attachment-');
   final name = file.name.isEmpty ? 'attachment' : p.basename(file.name);

@@ -1,4 +1,4 @@
-/// The shell's save flow (spec_app_shell §4.3): integrate → warn → key →
+/// The shell's save flow (D4 §4.3): integrate → warn → key →
 /// commit → report.
 ///
 /// Saving the active document needs nothing from the host. It writes to a

@@ -109,7 +109,7 @@ extension WebworkMatchFacets on MatchCondition {
 // ── §5.1 columns ──────────────────────────────────────────────────────────
 
 /// Whether the stored pin [anchor] names the light item [itemId] held by
-/// [holderId]: written `#<item>` (format spec §7.4), or `#<holder>!<item>` as
+/// [holderId]: written `#<item>` (D1 §7.4), or `#<holder>!<item>` as
 /// format 1 wrote it.
 bool webworkBoardPinNamesItem(
   BoardAnchor anchor, {

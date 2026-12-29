@@ -56,7 +56,7 @@ class WebworkDocument {
   int version;
 
   /// The `formatVersion` the container declared when it was an **older
-  /// major** this document was migrated from on load (format spec §10), or
+  /// major** this document was migrated from on load (D1 §10), or
   /// null. The document itself is in [currentFormatVersion]; its first save is
   /// the migrating write.
   final String? migratedFrom;
@@ -73,7 +73,7 @@ class WebworkDocument {
     _sections,
   );
 
-  /// Document-scoped preferences (format spec §5.7 / §6.7).
+  /// Document-scoped preferences (D1 §5.7 / §6.7).
   ///
   /// Read-only from outside: the one write path is [updatePreferences], so
   /// that every change to them is a mutation on the change stream rather than
@@ -82,7 +82,7 @@ class WebworkDocument {
   WebworkPreferences _preferences;
 
   /// The passwords of the document's protected office file sections,
-  /// remembered in it (format spec §6.8; webwork 07_woneb17). A KDBX
+  /// remembered in it (D1 §6.8; webwork 07_woneb17). A KDBX
   /// container holds them; a bundle never does (P7).
   ///
   /// Read-only from outside: the one write path is [rememberOfficePassword]
@@ -112,7 +112,7 @@ class WebworkDocument {
   final StreamController<WebworkChangeEvent> _changes =
       StreamController<WebworkChangeEvent>.broadcast(sync: true);
 
-  /// Broadcast change stream (spec_core_model §8.2). Events are emitted after
+  /// Broadcast change stream (D2 §8.2). Events are emitted after
   /// the mutation is applied, synchronously in mutation order.
   Stream<WebworkChangeEvent> get changes => _changes.stream;
 
@@ -834,7 +834,7 @@ class WebworkDocument {
 
   /// §2.3 `deleteSection`: removes the section **and every internal child slot
   /// referencing it**. External documents' refs to it become broken — they are
-  /// theirs to keep (format spec §4.3).
+  /// theirs to keep (D1 §4.3).
   ///
   /// One group, so undo restores the section and every slot that pointed at it
   /// in a single step — and a step that throws rolls the others back.
@@ -1029,7 +1029,7 @@ class WebworkDocument {
 
   /// Refuses inline light items whose id another record of this document
   /// already has — a section, or a second inline entry of [children]
-  /// (format spec §3.7: an id is unique across sections and inline items).
+  /// (D1 §3.7: an id is unique across sections and inline items).
   void _refuseInlineClash(String parentId, List<WebworkChild> children) {
     final seen = <String>{};
     for (final child in children) {
@@ -1205,7 +1205,7 @@ class WebworkDocument {
   /// Replaces the item fields of section [id] beyond its headline, type,
   /// categories, body, presentation, template and source — the `planning:`
   /// and `dependencies:` groups, `summary`, `description`, `tags`, links,
-  /// people and the extensions (format spec §3.1) — with [record]'s. A
+  /// people and the extensions (D1 §3.1) — with [record]'s. A
   /// password section takes none of them (§3.9): a record that sets one is
   /// refused.
   WebworkSectionEdit? updateRecord(
@@ -1828,7 +1828,7 @@ class WebworkDocument {
 
   /// Resolves a `$ref` held by this document: internal refs against this
   /// document, external refs through [resolver] **relative to this document's
-  /// own locator** there (format spec §4.1 — `../handbook.webwork` means the
+  /// own locator** there (D1 §4.1 — `../handbook.webwork` means the
   /// file beside this one's folder, not a workspace-wide key). Returns `null`
   /// when the target is unknown.
   WebworkSection? resolveRef(
@@ -1909,7 +1909,7 @@ class WebworkDocument {
 // appliers and the iCalendar importer re-derives — and it is what lets
 // `tool/package_seams.dart` keep the apply-hand's allow-list at two files.
 
-/// Refuses [document] when one id names two records (format spec §3.7): a
+/// Refuses [document] when one id names two records (D1 §3.7): a
 /// light item inline in two places, or inline and a section. The refusal is a
 /// [WebworkFormatException] naming both places and [location]; two records
 /// of one item can only come from a corrupt write.

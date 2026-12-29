@@ -1,14 +1,14 @@
 /// woneqr45 — the D5 residuals the conformance ledger found (F6 rows 4 and
 /// 22, the §6 indent finding), core half.
 ///
-/// * §1.2: a sheet range holding a section cell is refused, as a text range
+/// * D5 §1.2: a sheet range holding a section cell is refused, as a text range
 ///   holding an embed block already was. The cell used to move into the new
 ///   sheet and leave the host's slot behind with nothing placing it.
 /// * §9: every structural operation is a set of D2 §2.3 calls in one group.
 ///   The table below is §9's, asserted against what each operation records —
 ///   including merge resolution, which wrote a conflict's chosen version by
 ///   detaching the section and attaching another.
-/// * §6: list indents compose additively across nested embeds in the §7
+/// * D5 §6: list indents compose additively across nested embeds in the D5 §7
 ///   visitor: an embed under a list item stands at that item's depth, and
 ///   what it holds is indented from there, once.
 library;
@@ -171,7 +171,7 @@ Set<String> d2Calls(WebworkMutation mutation, WebworkDocument document) {
   return calls;
 }
 
-/// One row of the §9 table: an operation, the document it runs on, and the
+/// One row of the D5 §9 table: an operation, the document it runs on, and the
 /// calls it is.
 class _Row {
   final String operation;
@@ -231,7 +231,7 @@ WebworkDocument _conflicted() {
 
 final _rows = <_Row>[
   _Row(
-    'Extract (§1)',
+    'Extract (D5 §1)',
     () => documentWith([
       text(idHost, 'Host', [paragraph('h1', 'Keep'), paragraph('h2', 'Go')]),
     ]),
@@ -245,7 +245,7 @@ final _rows = <_Row>[
     {'createSection', 'updateContent', 'slots'},
   ),
   _Row(
-    'Extract, type-changing (§2)',
+    'Extract, type-changing (D5 §2)',
     () => documentWith([
       text(idHost, 'Host', [paragraph('h1', 'Keep'), paragraph('h2', 'Go')]),
     ]),
@@ -259,7 +259,7 @@ final _rows = <_Row>[
     {'createSection', 'updateContent', 'slots'},
   ),
   _Row(
-    'Inline (§3.1)',
+    'Inline (D5 §3.1)',
     _hostWithPart,
     (d) => webworkInlineEmbedded(
       host: d.sections[idHost]!,
@@ -269,7 +269,7 @@ final _rows = <_Row>[
     {'updateContent', 'slots', 'deleteSection'},
   ),
   _Row(
-    'Inline, copy variant (§3.1)',
+    'Inline, copy variant (D5 §3.1)',
     _hostWithPart,
     (d) => webworkInlineEmbedded(
       host: d.sections[idHost]!,
@@ -280,7 +280,7 @@ final _rows = <_Row>[
     {'updateContent', 'slots'},
   ),
   _Row(
-    'Reference (§3.2)',
+    'Reference (D5 §3.2)',
     () => documentWith([
       WebworkSection(
         id: idHost,
@@ -300,7 +300,7 @@ final _rows = <_Row>[
     {'slots'},
   ),
   _Row(
-    'Reference, embedded in a body (§3.2)',
+    'Reference, embedded in a body (D5 §3.2)',
     () => documentWith([
       text(idHost, 'Host', [paragraph('h1', 'Here')]),
       text(idPart, 'Part', [paragraph('p1', 'Shown twice')]),
@@ -313,7 +313,7 @@ final _rows = <_Row>[
     {'updateContent', 'slots'},
   ),
   _Row(
-    'Integrate (§4)',
+    'Integrate (D5 §4)',
     () => documentWith([
       text(
         idHost,
@@ -357,7 +357,7 @@ final _rows = <_Row>[
     {'createSection', 'updateContent', 'slots'},
   ),
   _Row(
-    'Merge resolve (§5), a version',
+    'Merge resolve (D5 §5), a version',
     _conflicted,
     (d) => webworkResolveSectionConflict(
       d,
@@ -372,7 +372,7 @@ final _rows = <_Row>[
     {'updateContent', 'updateHeadline', 'updateCategories', 'resolveConflict'},
   ),
   _Row(
-    'Merge resolve (§5), a deletion',
+    'Merge resolve (D5 §5), a deletion',
     _conflicted,
     (d) => webworkResolveSectionConflict(d, idHost, null),
     {'slots', 'deleteSection', 'resolveConflict'},

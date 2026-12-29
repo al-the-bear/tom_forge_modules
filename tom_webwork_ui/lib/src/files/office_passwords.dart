@@ -1,5 +1,5 @@
 /// The passwords of protected office file sections, remembered in their KDBX
-/// Webwork document (webwork 07_woneb17; WF-5 / FQ-2 (a); format spec §6.8).
+/// Webwork document (webwork 07_woneb17; WF-5 / FQ-2 (a); D1 §6.8).
 ///
 /// [WebworkOfficePasswordStore] is what an office editor's password host
 /// asks: the password remembered for a file section, where the section is

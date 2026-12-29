@@ -1,6 +1,6 @@
 import 'package:tom_core_storage/settings.dart';
 
-/// Drives the P8 per-file key flow (spec_app_shell §4.2) on top of a core
+/// Drives the P8 per-file key flow (D4 §4.2) on top of a core
 /// [TomKeyRegistry] and a [TomKeyStore].
 ///
 /// Responsibilities:

@@ -23,7 +23,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart'
 import 'context_assembler.dart';
 
 /// The kind of assistance requested, driving prompt framing and which
-/// integration point invoked the provider (spec_ai_integration §5).
+/// integration point invoked the provider (D13 §5).
 enum WebworkAiTask {
   /// Generate or expand section body content.
   generate,

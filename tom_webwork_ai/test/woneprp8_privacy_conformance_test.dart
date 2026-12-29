@@ -1,4 +1,4 @@
-/// woneprp8 — the privacy conformance suite (`spec_ai_integration` §4).
+/// woneprp8 — the privacy conformance suite (D13 §4).
 ///
 /// §4 rule 1 says password sections are never sent to a provider; §4 rule 4
 /// says nothing is sent that the user did not ask to send. Both are claims

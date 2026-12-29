@@ -1113,14 +1113,14 @@ class WebworkSectionHandle {
     }),
   );
 
-  /// The inline light items among the children (format spec §3.7) — a
+  /// The inline light items among the children (D1 §3.7) — a
   /// list's items — in their order, as copies.
   List<TomItem> get inlineItems => [
     for (final child in _section.children)
       if (child.isInline) child.item!,
   ];
 
-  /// Replaces a list's items (format spec §7.3) — the list's inline
+  /// Replaces a list's items (D1 §7.3) — the list's inline
   /// children, whole; its reference slots stay where they are.
   void setListItems(List<TomItem> items) => _sink.apply(
     WebworkDomCommand(WebworkDomCommandKind.updateListItems, {
@@ -1276,7 +1276,7 @@ class WebworkChildSlot {
     return _child;
   }
 
-  /// Whether this child is a light item held inline (format spec §3.7) —
+  /// Whether this child is a light item held inline (D1 §3.7) —
   /// a list's item — rather than a reference slot. Its [ref] then names
   /// the item's own id, its [target] is null, and [item] is the record.
   bool get isInline => _visibleChild.isInline;

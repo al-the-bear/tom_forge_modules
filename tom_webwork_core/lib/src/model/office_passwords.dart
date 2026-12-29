@@ -1,5 +1,5 @@
 /// The passwords of a document's protected office file sections, remembered
-/// in the document (webwork 07_woneb17; WF-5 / FQ-2 (a); format spec §6.8).
+/// in the document (webwork 07_woneb17; WF-5 / FQ-2 (a); D1 §6.8).
 ///
 /// Only a KDBX container holds them (P7: a secret is never written to a
 /// bundle): they live in the reserved entry

@@ -1,15 +1,15 @@
 /// woneqr54 — the D28 residuals the wave-1 conformance pass found (F19 rows
 /// 4–7, 14; S14), each closed by a test that runs offline.
 ///
-/// * **WONEQR54-1** — §5 `keepModifiedOverDelete` settles silently through the
+/// * **WONEQR54-1** — D28 §5 `keepModifiedOverDelete` settles silently through the
 ///   loop: the edit survives, no §8.4 record, the document never `conflicted`.
-/// * **WONEQR54-2** — §6: two devices with a same-section divergence hold
+/// * **WONEQR54-2** — D28 §6: two devices with a same-section divergence hold
 ///   byte-identical documents once each has synced twice — preferences,
 ///   version and §8.4 records included.
 /// * **WONEQR54-4** — §6 / D-D28-4: ten rapid edits to one section are one push.
 /// * **WONEQR54-5** — §4: on a fake clock the scheduler fires at the configured
 ///   `pollInterval` and backs off by the configured `sync.backoff`.
-/// * **WONEQR54-6** — §9 / §10: no recorded request and no stored git object
+/// * **WONEQR54-6** — D28 §9 / §10: no recorded request and no stored git object
 ///   carries key material — passphrase, key file, token outside its header —
 ///   or a KDBX container's plaintext.
 /// * **WONEQR54-9** — S14: the cursor is compared for equality only, a push
@@ -45,7 +45,7 @@ import 'support/sync_devices.dart';
 const _slug = 'al-the-bear/woneqr54';
 
 void main() {
-  // ── 1. §5 keepModifiedOverDelete, through the loop ──────────────────────
+  // ── 1. D28 §5 keepModifiedOverDelete, through the loop ──────────────────────
 
   group('item 1 — delete-vs-modify settles silently', () {
     test('WONEQR54-1: a delete on one device and an edit on the other keep the '
@@ -84,7 +84,7 @@ void main() {
     });
   });
 
-  // ── 2. §6 byte-identical convergence ────────────────────────────────────
+  // ── 2. D28 §6 byte-identical convergence ────────────────────────────────────
 
   group('item 2 — two devices converge byte for byte', () {
     test('WONEQR54-2: a same-section divergence auto-settles, and after each '
@@ -158,7 +158,7 @@ void main() {
     });
   });
 
-  // ── 4. §6 coalescing ────────────────────────────────────────────────────
+  // ── 4. D28 §6 coalescing ────────────────────────────────────────────────────
 
   group('item 4 — edits coalesce', () {
     test('WONEQR54-4: ten rapid edits to one section are one push of the final '
@@ -195,7 +195,7 @@ void main() {
     });
   });
 
-  // ── 5. §4 the timer on a fake clock ─────────────────────────────────────
+  // ── 5. D28 §4 the timer on a fake clock ─────────────────────────────────────
 
   group('item 5 — the scheduler timer', () {
     test(
@@ -305,7 +305,7 @@ void main() {
     );
   });
 
-  // ── 6. §9 keys never leave the device ───────────────────────────────────
+  // ── 6. D28 §9 keys never leave the device ───────────────────────────────────
 
   group('item 6 — no key material on the wire or in a commit', () {
     // Values no request could carry by chance, which is what makes "absent
@@ -374,7 +374,7 @@ void main() {
         expect(
           requests.where((r) => r.mentions(bundleText)),
           isNotEmpty,
-          reason: 'a plaintext bundle is readable on the wire (§10)',
+          reason: 'a plaintext bundle is readable on the wire (D28 §10)',
         );
         expect(
           requests.where(

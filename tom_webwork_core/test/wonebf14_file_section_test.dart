@@ -1,4 +1,4 @@
-/// webwork 05a_woneb14 — a file as an item (format spec §7.13): its MIME
+/// webwork 05a_woneb14 — a file as an item (D1 §7.13): its MIME
 /// type, the section it becomes, and the body read back.
 library;
 

@@ -1,7 +1,7 @@
 /// woneqr42 — the D7 engine gaps woneqr18's conformance pass found: §2.3
 /// pairs in the dependency index and a registry that carries an edit to every
-/// loaded sheet that reads it, §4.3 downstream-of-cycle, §4.2 text ordering,
-/// §1.1 column keys, the §7 tab-separated projection, `#ERROR!` keeping its
+/// loaded sheet that reads it, D7 §4.3 downstream-of-cycle, D7 §4.2 text ordering,
+/// D7 §1.1 column keys, the D7 §7 tab-separated projection, `#ERROR!` keeping its
 /// source through a save, and a linear cold load.
 library;
 
@@ -55,7 +55,7 @@ void store(WebworkSection section, String a1, Map<String, Object?> cell) {
 }
 
 void main() {
-  group('§2.3 / §4.1 — cross-section pairs in the dependency index', () {
+  group('D7 §2.3 / §4.1 — cross-section pairs in the dependency index', () {
     test('WONEQR42-1: the index holds (sectionId, address) pairs; a reference '
         'to the own section is local [1003]', () {
       final doc = document(_root1, [
@@ -111,7 +111,7 @@ void main() {
       final b = sheet(_sheetB, {'B1': {'formula': "='#$_sheetA'!A1+1"}});
       final doc1 = document(_root1, [a, b]);
       // The second document reads B — which reads A — by the locator relative
-      // to itself (format spec §4.1).
+      // to itself (D1 §4.1).
       final t = sheet(_sheetT, {'A1': {'formula': "='one.webwork#$_sheetB'!B1*10"}});
       final doc2 = document(_root2, [t]);
       final open = <String, WebworkDocument>{_locator1: doc1, _locator2: doc2};
@@ -180,7 +180,7 @@ void main() {
     });
   });
 
-  group('§4.3 — downstream of a cycle', () {
+  group('D7 §4.3 — downstream of a cycle', () {
     test('WONEQR42-6: every cell downstream of a cycle is #CYCLE!, even where '
         'IF skips the branch; a non-member reading none of it is not [1003]',
         () {
@@ -231,7 +231,7 @@ void main() {
     });
   });
 
-  group('§4.2 — text comparison', () {
+  group('D7 §4.2 — text comparison', () {
     FormulaValue eval(String formula, [Map<String, Object?> cells = const {}]) {
       final engine = SheetEngine({
         for (final MapEntry(:key, :value) in cells.entries)
@@ -267,7 +267,7 @@ void main() {
     });
   });
 
-  group('§1.1 — column keys', () {
+  group('D7 §1.1 — column keys', () {
     test('WONEQR42-10: column keys are validated against their positions; a '
         'mismatch is a format error naming the section [1003]', () {
       const codec = WebworkSheetCodec();
@@ -290,7 +290,7 @@ void main() {
     });
   });
 
-  group('§7 — plain-text projection', () {
+  group('D7 §7 — plain-text projection', () {
     test('WONEQR42-11: values and formula sources, row-major and '
         'tab-separated; section cells contribute nothing [1003]', () {
       final section = sheet(_sheetA, {
@@ -311,7 +311,7 @@ void main() {
     });
   });
 
-  group('§2.1 — #ERROR! keeps its source', () {
+  group('D7 §2.1 — #ERROR! keeps its source', () {
     test('WONEQR42-12: a formula reading #ERROR! keeps both sources through a '
         'save and a reload [1003]', () async {
       final doc = document(_root1, [

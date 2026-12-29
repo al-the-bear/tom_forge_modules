@@ -21,7 +21,7 @@ import 'desktop_shell.dart';
 import 'phone_shell.dart';
 import '../texts/resolve_text.dart';
 
-/// The root Webwork shell (spec_app_shell §1.1): picks the desktop/tablet or
+/// The root Webwork shell (D4 §1.1): picks the desktop/tablet or
 /// phone layout by the **shortest window side** against the 600-lp breakpoint,
 /// so a rotated tablet stays on the desktop shell but a phone (either
 /// orientation) gets the phone shell.

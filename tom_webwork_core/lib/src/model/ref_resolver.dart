@@ -30,7 +30,7 @@ import 'user_message.dart';
 /// never blocks inside a walk.
 ///
 /// **Base-aware.** A reference records its document *relative to the document
-/// that holds it* (format spec §4.1), so a locator on its own names nothing:
+/// that holds it* (D1 §4.1), so a locator on its own names nothing:
 /// `../handbook.webwork` is a different file from every holder. A resolver
 /// keys its documents by the locator each is loaded under, and the same key is
 /// the base a reference read from that document is joined to. That is why the

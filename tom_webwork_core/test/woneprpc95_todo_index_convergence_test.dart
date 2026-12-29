@@ -166,7 +166,7 @@ void main() {
     test('WONEPRPC95-4: events that cannot move a todo are not re-parsed '
         '[0922]', () {
       // `childrenChanged` is the event a large document emits most, and only
-      // a list's children are items (format spec §7.3): on any other section
+      // a list's children are items (D1 §7.3): on any other section
       // they are structure. Asserted through the return value rather than by
       // counting parses, because the claim is "this index did not change",
       // which is the observable one.

@@ -34,7 +34,7 @@ class WebworkTodoList {
 }
 
 /// [items] — records in the workspace todo schema's flat form, or
-/// `TomItem`s — as inline children of a list (format spec §7.3).
+/// `TomItem`s — as inline children of a list (D1 §7.3).
 List<WebworkChild> webworkInlineItems(Iterable<Object?> items) => [
   for (final item in items)
     WebworkChild.inline(switch (item) {
@@ -44,7 +44,7 @@ List<WebworkChild> webworkInlineItems(Iterable<Object?> items) => [
     }),
 ];
 
-/// Codec between [WebworkTodoList] and a `list` section (format spec §7.3).
+/// Codec between [WebworkTodoList] and a `list` section (D1 §7.3).
 ///
 /// A list is a container whose items are its `children`: light items inline,
 /// in the user's order, between the reference slots of the items that grew

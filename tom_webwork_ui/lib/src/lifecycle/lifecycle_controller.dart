@@ -5,7 +5,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 import '../keys/key_controller.dart';
 
-/// Orchestrates the document lifecycle (spec_app_shell §4) over the core
+/// Orchestrates the document lifecycle (D4 §4) over the core
 /// storage layer and the P8 key flow: create a new document, open an existing
 /// one, and save it.
 ///
@@ -85,7 +85,7 @@ class WebworkLifecycleController {
   // ── Create ────────────────────────────────────────────────────────────────
 
   /// Builds a fresh, empty document with a single root container section
-  /// titled [title] (spec_app_shell §4.1, create dialog W10).
+  /// titled [title] (D4 §4.1, create dialog W10).
   ///
   /// Nothing is written — [create] does that, once the user has chosen where.
   /// [categories] are the D3 §1.2 roaming `preferences` group's default

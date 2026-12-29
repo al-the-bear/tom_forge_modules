@@ -1,4 +1,4 @@
-/// The phone document switcher (spec_app_shell §3.2, W9).
+/// The phone document switcher (D4 §3.2, W9).
 library;
 
 import 'package:material_ui/material_ui.dart';

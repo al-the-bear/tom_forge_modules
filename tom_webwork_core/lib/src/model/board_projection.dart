@@ -215,7 +215,7 @@ BoardProjection webworkBoardProjection({
 ///
 /// What an edit of the board must start from: a card carries its resolved
 /// anchor, so moving or unpinning it compares against resolved pins; the codec
-/// writes an item anchor back as `#<id>` (format spec §7.4).
+/// writes an item anchor back as `#<id>` (D1 §7.4).
 Board webworkResolvedBoard({
   required WebworkDocument document,
   required WebworkSection boardSection,
@@ -239,7 +239,7 @@ Board webworkResolvedBoard({
 }
 
 /// [board] with each pin `#<id>` that names an item rather than a section
-/// given the section that holds the item (format spec §7.4: a pin names a
+/// given the section that holds the item (D1 §7.4: a pin names a
 /// section and a light item alike), so `tom_board` resolves it as an item pin.
 /// An item is a section's inline item or an entry of the item index [items]
 /// owned by a section of the scope; an id both name is the inline item's

@@ -1,7 +1,7 @@
 /// webwork 05a_woneb2 — the D2 §2.3 item operations (format 2.0).
 ///
 /// Each operation is one undo step on the document's history, undone and
-/// redone here, and emits the §8.2 event of the write it is built from:
+/// redone here, and emits the D2 §8.2 event of the write it is built from:
 /// `metaChanged` for a section's record, `childrenChanged` for the holder of
 /// a light item. Containment is acyclic (D5 §6), dependencies need not be.
 library;
@@ -73,7 +73,7 @@ WebworkDocument fixture() {
     ..markClean();
 }
 
-/// [document] with a history, and the §8.2 events it emits.
+/// [document] with a history, and the D2 §8.2 events it emits.
 ({WebworkUndoStack history, List<WebworkChangeEvent> events}) follow(
   WebworkDocument document,
 ) {
@@ -128,7 +128,7 @@ void main() {
       expect(
         () => d.createItem(idList, id: 'a'),
         throwsArgumentError,
-        reason: 'an id is unique in the document (format spec §3.7)',
+        reason: 'an id is unique in the document (D1 §3.7)',
       );
     });
 
@@ -141,7 +141,7 @@ void main() {
       expect(d.item('a'), isNull);
       expect(d.sections[idJournal]!.content['members'], [
         {r'$ref': '#a'},
-      ], reason: 'format spec §3.8: the entry stays until it is removed');
+      ], reason: 'D1 §3.8: the entry stays until it is removed');
       await f.history.undo();
       expect(d.item('a')!.memberships.single.ref, '#$idJournal');
       await f.history.redo();
@@ -246,7 +246,7 @@ void main() {
             d.addExtension('a', TomItemExtension.people, value: TomItemMail()),
         throwsArgumentError,
       );
-      // A group is written only with a key set (format spec §3.5), so an
+      // A group is written only with a key set (D1 §3.5), so an
       // extension is added with its value.
       d.addExtension(
         'a',

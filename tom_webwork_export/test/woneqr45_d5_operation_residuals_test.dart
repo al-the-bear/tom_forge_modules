@@ -1,14 +1,14 @@
 /// woneqr45 — the D5 residuals the conformance ledger found (F6 rows 4 and
 /// 22, the §6 indent finding), core half.
 ///
-/// * §1.2: a sheet range holding a section cell is refused, as a text range
+/// * D5 §1.2: a sheet range holding a section cell is refused, as a text range
 ///   holding an embed block already was. The cell used to move into the new
 ///   sheet and leave the host's slot behind with nothing placing it.
 /// * §9: every structural operation is a set of D2 §2.3 calls in one group.
 ///   The table below is §9's, asserted against what each operation records —
 ///   including merge resolution, which wrote a conflict's chosen version by
 ///   detaching the section and attaching another.
-/// * §6: list indents compose additively across nested embeds in the §7
+/// * D5 §6: list indents compose additively across nested embeds in the D5 §7
 ///   visitor: an embed under a list item stands at that item's depth, and
 ///   what it holds is indented from there, once.
 library;

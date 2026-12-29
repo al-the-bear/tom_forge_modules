@@ -1,5 +1,5 @@
 /// 07_woneb17 — an office file's password remembered in its KDBX Webwork
-/// document (WF-5 / FQ-2 (a); format spec §6.8):
+/// document (WF-5 / FQ-2 (a); D1 §6.8):
 ///
 /// - OP-1: `rememberOfficePassword` is one mutation with its inverse and an
 ///   `officePasswordsChanged` event naming the file section; an unknown

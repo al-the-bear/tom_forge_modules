@@ -14,7 +14,7 @@ import '../navigation/explorer_edits.dart';
 import '../navigation/tree.dart';
 import 'section_source_view.dart';
 
-/// The common section-editor frame (spec_app_shell §1.2, Option C): the frame
+/// The common section-editor frame (D4 §1.2, Option C): the frame
 /// bar — breadcrumb, view-mode toggle, the section's category chips and its
 /// annotation counts — around a pluggable per-type body from the
 /// [WebworkContentViewRegistry].

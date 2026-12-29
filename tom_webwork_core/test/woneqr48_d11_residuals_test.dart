@@ -95,7 +95,7 @@ CalendarAppointment appointment({String title = 'Original call'}) =>
 /// thrown away.
 ///
 /// [conflictsOf] reads the store's conflict record, which each backend keeps
-/// on its own class: the §3 interface has no member for it.
+/// on its own class: the D11 §3 interface has no member for it.
 Future<void> editBeatsDelete<S extends TomAnnotationStore>({
   required Future<S> Function() open,
   required List<TomAnnotationConflict> Function(S store) conflictsOf,
@@ -168,7 +168,7 @@ void main() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
 
-  // ── 2. §7.2 edit beats delete ────────────────────────────────────────────
+  // ── 2. D11 §7.2 edit beats delete ────────────────────────────────────────────
 
   group('WONEQR48-2 an edit beats a concurrent delete (D11 §7.2)', () {
     test('WONEQR48-2-A: the plaintext sidecar [1004]', () async {
@@ -217,7 +217,7 @@ void main() {
     );
   });
 
-  // ── 4. §5 the per-section report ─────────────────────────────────────────
+  // ── 4. D11 §5 the per-section report ─────────────────────────────────────────
 
   group('WONEQR48-4 the migration report names what moved per section', () {
     test('WONEQR48-4-A: each section the copy carried has its own counts per '
@@ -280,7 +280,7 @@ void main() {
     });
   });
 
-  // ── 5. §1.2 comment ids are UUIDs ────────────────────────────────────────
+  // ── 5. D11 §1.2 comment ids are UUIDs ────────────────────────────────────────
 
   group('WONEQR48-5 a comment id is a UUID (D11 §1.2)', () {
     Map<String, Object?> stored(String id) => {
@@ -304,7 +304,7 @@ void main() {
       expect(
         TomComment.fromMap(stored(idComment.toUpperCase())).id,
         idComment,
-        reason: 'case is not identity (format spec §2.3)',
+        reason: 'case is not identity (D1 §2.3)',
       );
     });
 
@@ -368,7 +368,7 @@ void main() {
     );
   });
 
-  // ── 6. §8.1 rule 7: editedBy ─────────────────────────────────────────────
+  // ── 6. D11 §8.1 rule 7: editedBy ─────────────────────────────────────────────
 
   group('WONEQR48-6 an edit keeps the author and names the editor', () {
     late InMemoryAnnotationStore store;
@@ -436,7 +436,7 @@ void main() {
     });
 
     test('WONEQR48-6-D: the editor survives the codec — a comment\'s '
-        '`editedBy` in §1.5 order, a todo\'s `edited_by` as its item writes '
+        '`editedBy` in D11 §1.5 order, a todo\'s `edited_by` as its item writes '
         'it — and both parsers accept it [1004]', () {
       final c = comment().editedAt(t1, editor: 'bea');
       expect(c.toMap().keys, [

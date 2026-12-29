@@ -1,6 +1,6 @@
 /// swd20 — the workspace's open documents and dirty tracking, and the
 /// Documents area's tabs over them (`WebworkTabs`): panes, split, moves,
-/// view mode (spec_app_shell §2).
+/// view mode (D4 §2).
 library;
 
 import 'package:flutter_test/flutter_test.dart';

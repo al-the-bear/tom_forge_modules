@@ -152,7 +152,7 @@ typedef _ProjectionInputs = ({
 ///
 /// This reads the stored `content.blocks` tree directly rather than going
 /// through the editor's in-memory `Document`. That is not a shortcut: the
-/// stored tree is the normative body (format spec §5.3), and `tom_webwork_core`
+/// stored tree is the normative body (D1 §5.3), and `tom_webwork_core`
 /// is plain Dart and must not depend on `tom_webwork_documents` — whose codec
 /// exists only to bridge to the editor widget. A projection that needed the
 /// widget package could not be used by a headless export, which is exactly the

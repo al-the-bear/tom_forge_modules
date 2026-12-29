@@ -2,12 +2,12 @@
 ///
 ///  * §4.2 rule 2 / §5.5: a `$ref` into a document whose effective AI state is
 ///    off contributes nothing to a context, and is listed as excluded.
-///  * §3: the request carries the context metadata, and the note a provider
+///  * D13 §3: the request carries the context metadata, and the note a provider
 ///    gives the model says what was left out.
-///  * §4 rule 1: the password backstop throws in every build.
-///  * §2.1: `canUseTools` is false when omitted.
-///  * §9: `ai.semanticSearch` is part of the `ai` group.
-///  * §5.1: generated text lands in todo and script bodies.
+///  * D13 §4 rule 1: the password backstop throws in every build.
+///  * D13 §2.1: `canUseTools` is false when omitted.
+///  * D13 §9: `ai.semanticSearch` is part of the `ai` group.
+///  * D13 §5.1: generated text lands in todo and script bodies.
 ///  * S16: preview-then-apply is one mechanism, over two proposal kinds.
 library;
 
@@ -248,7 +248,7 @@ void main() {
     },
   );
 
-  group('WONEQR51-4 §3: the request carries the context metadata', () {
+  group('WONEQR51-4 D13 §3: the request carries the context metadata', () {
     test(
       'WONEQR51-4-A: a request defaults to "no context" metadata and carries '
       'what it is given',
@@ -314,7 +314,7 @@ void main() {
     });
   });
 
-  group('WONEQR51-8 §4 rule 1: the password backstop throws in every build', () {
+  group('WONEQR51-8 D13 §4 rule 1: the password backstop throws in every build', () {
     WebworkDocument passwordDocument() =>
         WebworkDocument(rootId: idRoot)..attachSection(
           WebworkSection(
