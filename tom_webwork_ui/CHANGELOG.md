@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The configuration panel's scope holds the host's executable picker with `canPickPath` (webwork wwpathpick1, tom_configuration_ui 0.4.0): every file and tool path offers Browse, a folder path none; `WebworkConfigurationGroups.nodePathPicker` is `filePathPicker`, beside `canPickPath`; the AI tile's own wiring is gone.
 - The sync targets' plaintext warning (D28 §10) is advice under the field while a locator is typed (webwork wwadvice1): the advisor `webwork.sync.plaintextTarget` (`ForgeSetting.advisor`, tom_forge_core 3.2.0) answers a warning when the locator typed names a folder or ZIP bundle; the state line's plaintext statements and their texts are gone.
 - The host action `webwork.exportMarkdown` (webwork 07_woneb12): *Export Markdown (.md)*, the rich-text section in front written as Markdown, a Forge host's (Webforge); title and grade `actions.exportMarkdownAction`.
 - A file section through another app (webwork 07_woneb18, OR-12): `WebworkAnotherAppActions`, a host capability beside `WebworkAttachmentActions`; the attachment view offers *Open in another app* and *Take back a changed copy* for it, and saves a copy that comes back with `webworkTakeBackFileBytes` (one undo step, not into a read-only document). Texts and grades `attachment.openInAnotherAppButton`, `takeBackButton`, `anotherAppText`, `returned*Text`.

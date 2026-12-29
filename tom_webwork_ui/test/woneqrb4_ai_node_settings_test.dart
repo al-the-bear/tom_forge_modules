@@ -15,6 +15,9 @@ import 'package:tom_core_storage/io.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
+import 'package:tom_ai_trail_ui/tom_ai_trail_ui.dart';
+import 'package:tom_configuration_ui/tom_configuration_ui.dart'
+    show forgeSettingEntryKey;
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_llm/tom_llm.dart';
 
@@ -90,6 +93,7 @@ WebworkAppState _state({
   Future<bool> Function(WebworkAiSettings)? persist,
   WebworkAiSettings settings = WebworkAiSettings.defaults,
   WebworkShellActions? actions,
+  TomAiTrailController? aiTrail,
 }) {
   final keys = WebworkKeyController(
     provider: TomKdbxKeyProvider(),
@@ -103,6 +107,7 @@ WebworkAppState _state({
     ),
     keys: keys,
     actions: actions,
+    aiTrail: aiTrail,
     ai: WebworkAiController(
       // The section exists only where a hosted transport does.
       discoverWorkspaces: () async => const [],
@@ -131,7 +136,7 @@ void main() {
       expect(w17.isShown(state, _aiGroup, 'nodePath'), isTrue);
       expect(find.text('Node.js for the AI server'), findsOneWidget);
       expect(
-        state.configuration.groups.nodePathPicker,
+        state.configuration.groups.filePathPicker,
         isNull,
         reason: 'no host capability is bound, so no button promises one',
       );
@@ -251,7 +256,7 @@ void main() {
       addTearDown(state.dispose);
       await w17.pumpTile(tester, state, _aiGroup);
 
-      final pick = state.configuration.groups.nodePathPicker!;
+      final pick = state.configuration.groups.filePathPicker!;
       final chosen = await pick(
         const ForgePathSetting(
           id: 'nodePath',
@@ -289,7 +294,7 @@ void main() {
         '/x/node',
         reason: 'the stored setting is what the field starts with',
       );
-      final chosen = await state.configuration.groups.nodePathPicker!(
+      final chosen = await state.configuration.groups.filePathPicker!(
         const ForgePathSetting(
           id: 'nodePath',
           storage: ForgeSettingStorage.none(),
@@ -313,6 +318,97 @@ void main() {
       expect(controller.isDiscoveringNode, isFalse);
       expect(controller.nodeDiscovery?.found, isFalse);
       expect(controller.nodeDiscovery?.setting, '/x/node');
+    });
+  });
+
+  group('wwpathpick1 Browse on the panel\'s scope', () {
+    Finder entryOf(ForgeSetting<Object> setting) => find.byKey(
+      ValueKey('forge.configuration.setting.${forgeSettingEntryKey(setting)}'),
+    );
+
+    /// The Browse button's label: its English text, or its text id where
+    /// the configuration UI's texts are not mounted (this suite).
+    final browseLabel = find.byWidgetPredicate(
+      (w) =>
+          w is Text &&
+          (w.data == 'Browse…' ||
+              w.data == 'tom_configuration_ui.controls.browseButton.label'),
+    );
+
+    Finder browseIn(ForgeSetting<Object> setting) =>
+        find.descendant(of: entryOf(setting), matching: browseLabel);
+
+    Future<WebworkAppState> pumpPanel(
+      WidgetTester tester,
+      WebworkShellActions? actions,
+    ) async {
+      final trail = TomAiTrailController(trails: LlmTrails())
+        ..applyDirectory = (_) async => true;
+      final state = _state(
+        discoverNode: (_) async => _found,
+        actions: actions,
+        aiTrail: trail,
+      );
+      addTearDown(state.dispose);
+      tester.view.physicalSize = const Size(1400, 6000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: WebworkAppScope(
+            state: state,
+            child: const Scaffold(body: WebworkConfigurationPanel()),
+          ),
+        ),
+      );
+      await tester.runAsync(state.configuration.load);
+      await tester.pumpAndSettle();
+      return state;
+    }
+
+    testWidgets('WWPATHPICK1-1: every file and tool path offers Browse with '
+        'the host\'s executable picker; the AI trail\'s folder shows none '
+        '[1229]', (tester) async {
+      final host = _PickingHost('/opt/homebrew/bin/node');
+      await pumpPanel(tester, host);
+      final directory = w17.settingOf(
+        WebworkConfigurationIds.aiTrail,
+        'directory',
+      );
+      expect(entryOf(_node), findsOneWidget);
+      expect(entryOf(directory), findsOneWidget);
+
+      // Every path setting of Webwork's configuration, by its kind.
+      final paths = [
+        for (final description in webworkConfigurationDescriptions)
+          for (final setting in description.settings)
+            if (setting is ForgePathSetting || setting is ForgeToolPathSetting)
+              setting,
+      ];
+      expect(paths, containsAll([_node, directory]));
+      for (final setting in paths) {
+        if (entryOf(setting).evaluate().isEmpty) continue;
+        final kind = setting is ForgePathSetting
+            ? setting.pathKind
+            : (setting as ForgeToolPathSetting).pathKind;
+        expect(
+          browseIn(setting),
+          kind == ForgePathKind.file ? findsOneWidget : findsNothing,
+          reason: '${setting.id} (${kind.name})',
+        );
+      }
+
+      // Browse runs the host's picker.
+      await tester.tap(browseIn(_node));
+      await tester.pumpAndSettle();
+      expect(host.picks, 1);
+    });
+
+    testWidgets('WWPATHPICK1-2: a host without a picker offers Browse '
+        'nowhere [1229]', (tester) async {
+      await pumpPanel(tester, null);
+      expect(entryOf(_node), findsOneWidget);
+      expect(browseLabel, findsNothing);
     });
   });
 }

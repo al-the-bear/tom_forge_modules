@@ -1299,7 +1299,10 @@ force. A setting this build has nothing behind is hidden through a fact the
 adapter reports (`available.<x>`): the budgets without a script host, the
 Node.js path without a standalone transport, the trail directory where the
 root cannot move it; a capability a profile lacks is shown disabled with the
-reason. The groups whose controls `tom_configuration_ui` has no editor for — a
+reason. The panel's scope holds the host's executable picker
+(`WebworkConfigurationGroups.filePathPicker`) with `canPickPath`: every file
+path and tool path shows **Browse…**, a folder path (the trail directory)
+none, since the desktop root has no folder dialog. The groups whose controls `tom_configuration_ui` has no editor for — a
 list with add, rename and forget, a key typed twice, a token, the
 collaboration backends with their migration — are one `WebworkPanelSetting`
 (kind `webwork.panel`) whose editor is the group's own section widget

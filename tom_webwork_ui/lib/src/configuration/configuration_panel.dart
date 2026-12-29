@@ -23,6 +23,7 @@ import '../shell/panels/device_settings_sections.dart'
 import '../shell/panels/settings_storage_banner.dart';
 import '../texts/package_scope.dart';
 import 'configuration_descriptions.dart';
+import 'configuration_group_wiring.dart' show WebworkConfigurationGroups;
 import 'webwork_configuration.dart';
 
 /// The tiles of [ids] that have something to configure on this build.
@@ -38,11 +39,6 @@ List<Widget> _tiles(WebworkConfiguration configuration, List<String> ids) => [
               description.sections.single,
             ),
             textScope: webworkConfigurationTextScope(),
-            // Only the AI tile browses: its Node.js path, with the host's
-            // executable picker. No other path setting has a picker here.
-            pickPath: id == WebworkConfigurationIds.ai
-                ? configuration.groups.nodePathPicker
-                : null,
           ),
         ),
 ];
@@ -66,6 +62,10 @@ class _Tiles extends StatelessWidget {
       registry: webworkConfigurationEditors(),
       style: ForgeConfigurationTileStyle.compact,
       iconResolver: webworkConfigurationIcon,
+      // The host's executable picker, for every file and tool path; a
+      // folder path shows no Browse (the desktop root has no folder dialog).
+      pickPath: configuration.groups.filePathPicker,
+      canPickPath: WebworkConfigurationGroups.canPickPath,
       // Every tile built: the groups are few, and a setting can be scrolled
       // to wherever it is.
       child: SingleChildScrollView(

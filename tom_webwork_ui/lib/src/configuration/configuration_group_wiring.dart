@@ -1113,9 +1113,11 @@ class WebworkConfigurationGroups {
     ],
   );
 
-  /// The executable picker of the host, for the AI tile's Node.js path; null
-  /// when the host has none (the path stays typeable).
-  ForgePathPicker? get nodePathPicker {
+  /// The host's executable picker, for every file path and tool path of
+  /// Webwork's configuration (the AI tile's Node.js path); null when the
+  /// host has none (the paths stay typeable). It picks no folder: the panel
+  /// offers it only where [canPickPath] says so.
+  ForgePathPicker? get filePathPicker {
     final actions = app.actions;
     if (actions is! WebworkExecutablePicker) return null;
     final picker = actions as WebworkExecutablePicker;
@@ -1125,6 +1127,13 @@ class WebworkConfigurationGroups {
       return picker.pickExecutable(context);
     };
   }
+
+  /// Which path settings [filePathPicker] picks for: file paths only, since
+  /// the host's picker is an executable picker and the desktop root has no
+  /// folder dialog (a folder path such as the AI trail's directory is
+  /// typed).
+  static bool canPickPath(ForgePathSetting setting) =>
+      setting.pathKind == ForgePathKind.file;
 
   /// The AI controller's changes, for the window choices.
   late final StreamController<void> _aiChanges = () {
