@@ -183,7 +183,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique text identifier for the todo (lowercase letters, digits, hyphens and underscores; starts with a letter or a digit and holds at least one letter). A leading number names the todo's group and sorts it: `001_cleanup1_akki-x` is todo 1 of group `001_cleanup` (tom_todo_model tomTodoGroupOf; this pattern is its tomTodoIdPattern, held equal by _bin/check_todo_model.py). The five accented letters are the day-of-month codes 27-31 emitted by the mandatory `tomAi_generateIdPrefix` tool (a=2026.., a=Jan.., a=1..z=26 then ä ñ ö ß ü, a=00h..x=23h), so ids of the form `<baseId>_<prefix>-<description>` validate as generated. An issue item (`item_types` holding `issue`) has an issue id instead: `<KEY>-<date code><two letters>[<letter>]` (`$defs/issueId`, tom_todo_model `tomIssueIdPattern`). The pattern applies by the item's type (`allOf` below): the todo id pattern, or the issue id."
+          "description": "Unique text identifier for the todo (lowercase letters, digits, hyphens and underscores; starts with a letter or a digit and holds at least one letter). A leading number names the todo's group and sorts it: `001_cleanup1_akki-x` is todo 1 of group `001_cleanup` (tom_todo_model tomTodoGroupOf; this pattern is its tomTodoIdPattern, held equal by the buildkit :check rule todos.model-schema). The five accented letters are the day-of-month codes 27-31 emitted by the mandatory `tomAi_generateIdPrefix` tool (a=2026.., a=Jan.., a=1..z=26 then ä ñ ö ß ü, a=00h..x=23h), so ids of the form `<baseId>_<prefix>-<description>` validate as generated. An issue item (`item_types` holding `issue`) has an issue id instead: `<KEY>-<date code><two letters>[<letter>]` (`$defs/issueId`, tom_todo_model `tomIssueIdPattern`). The pattern applies by the item's type (`allOf` below): the todo id pattern, or the issue id."
         },
         "ref": {
           "type": ["string", "null"],
@@ -372,7 +372,7 @@
         },
         "blocked_until": {
           "type": ["array", "null"],
-          "description": "Machine-readable publish conditions that block this item, each '<package> >= <x.y.z>' (or '>'). Met when pub.dev's latest version satisfies it. Read by _bin/check_todo_blocks.py (SCE246); prose explaining the block stays in notes.",
+          "description": "Machine-readable publish conditions that block this item, each '<package> >= <x.y.z>' (or '>'). Met when pub.dev's latest version satisfies it. Read by the buildkit :check rule todos.blocks (SCE246); prose explaining the block stays in notes.",
           "items": {
             "type": "string",
             "pattern": "^\\s*[a-z0-9_]+\\s*(>=|>)\\s*\\d+\\.\\d+\\.\\d+\\s*$"

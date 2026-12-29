@@ -120,8 +120,8 @@ shared fields `scope` (`TomTodoScope`), `decisions` (`TomTodoDecision`),
 `references` (`TomTodoReference`, held in `links.external`), `blocked_by`,
 `blocked_until`, `notes`, the authors, the dates and the orchestration fields
 (held in `workflow`). Its field set is closed
-and equal to the schema's, which the workspace script `_bin/check_todo_model.py`
-checks in both directions; `tomApplyDecisionRule` is the schema's rule that an
+and equal to the schema's, which the workspace rule `todos.model-schema`
+(`buildkit :check`) checks in both directions; `tomApplyDecisionRule` is the schema's rule that an
 open decision means `decision-needed`. Core keeps what is Webwork's: the C3
 body codec (`WebworkTodoCodec`), the index and the board. `recordCreation(on:, author:)` stamps `created` and `author`
 on a new todo, and `changeStatus(next, on:, by:)` moves it to another status
@@ -742,9 +742,9 @@ spawns is found as well — **AI-STATE**, the rule that no code, test, tool or
 build file of a Webwork package or of `app_webwork` names the workspace's
 AI-state folder: each repository can be cloned on its own and that layer is another repository,
 present on a workstation and absent elsewhere, so a test that read it would
-pass or skip by location. A check that needs both sides is a workspace script
-(`_bin/check_change_vocabulary.py`, `_bin/check_fork_names.py`,
-`_bin/check_fork_pins.py`). Comments count; markdown does not, so a README may
+pass or skip by location. A check that needs both sides is a workspace check
+(`_bin/check_change_vocabulary.py`, the `buildkit :check` rules `forks.names`
+and `forks.pins`). Comments count; markdown does not, so a README may
 say where a specification lives — **S9**, one password exclusion: in the
 trees that produce content from a section (`lib/src/serialize`, `search`,
 `yaml`, `ai`, `scripting`, `agents` and `ops` here — the structure operations
@@ -965,7 +965,7 @@ resolves over the same scope.
 VTODO carries each of them, like `not-started` and `blocked`, as
 `NEEDS-ACTION`). A C3 item round-trips the repeat
 fields (`repeat`, `next_repeat`, `repeat_count`) with the rest of the shared
-model; nothing in Webwork computes the next repetition. The workspace script `_bin/check_todo_model.py` holds both
+model; nothing in Webwork computes the next repetition. The workspace rule `todos.model-schema` (`buildkit :check`) holds both
 enums and the field names to the workspace todo schema (`todo.schema.json`),
 which this package may not read.
 
@@ -2210,8 +2210,8 @@ file or a KDBX `webwork.content`) and
 `.tom/json-schema/webwork-manifest.schema.json` (a bundle's root manifest),
 with `.tom/json-schema/todo/todo.schema.json`, the workspace todo schema the
 section schema refers to for the keys an item shares with a `*.todo.yaml` file
-(held to the workspace's copy by the container check
-`_bin/check_todo_model.py`). They are no package and ship with none. The suite reads the same files
+(held to the workspace's copy by the container's `buildkit :check` rule
+`todos.model-schema`). They are no package and ship with none. The suite reads the same files
 (`test/support/published_schemas.dart`, found from the repository root by
 landmark) and validates the real codecs' output against them
 (`test/wonecodeprp3_published_schema_test.dart`), so a D1 amendment that lands
