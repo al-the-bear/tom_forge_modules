@@ -1,3 +1,4 @@
+import 'package:tom_document_format/tom_document_format.dart';
 import 'package:meta/meta.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
@@ -87,24 +88,22 @@ enum WebworkBodyKind {
 /// type is a valid value. [WebworkBodyKind] is the in-memory dispatch key
 /// derived from it.
 abstract final class WebworkBodyTypes {
-  static const String _vendor = 'application/vnd.tom.webwork.';
-
-  static const String richtext = '${_vendor}richtext+yaml';
-  static const String markdown = 'text/markdown';
-  static const String spreadsheet = '${_vendor}spreadsheet+yaml';
-  static const String list = '${_vendor}list+yaml';
-  static const String kanban = '${_vendor}kanban+yaml';
-  static const String calendar = '${_vendor}calendar+yaml';
-  static const String password = '${_vendor}password+yaml';
-  static const String dataset = '${_vendor}dataset+yaml';
-  static const String script = '${_vendor}script+yaml';
-  static const String journal = '${_vendor}journal+yaml';
-  static const String mindmap = '${_vendor}mindmap+yaml';
-  static const String smartlist = '${_vendor}smartlist+yaml';
-  static const String contacts = '${_vendor}contacts+yaml';
+  static const String richtext = TomDocumentBodyTypes.richtext;
+  static const String markdown = TomDocumentBodyTypes.markdown;
+  static const String spreadsheet = TomDocumentBodyTypes.spreadsheet;
+  static const String list = TomDocumentBodyTypes.list;
+  static const String kanban = TomDocumentBodyTypes.kanban;
+  static const String calendar = TomDocumentBodyTypes.calendar;
+  static const String password = TomDocumentBodyTypes.password;
+  static const String dataset = TomDocumentBodyTypes.dataset;
+  static const String script = TomDocumentBodyTypes.script;
+  static const String journal = TomDocumentBodyTypes.journal;
+  static const String mindmap = TomDocumentBodyTypes.mindmap;
+  static const String smartlist = TomDocumentBodyTypes.smartlist;
+  static const String contacts = TomDocumentBodyTypes.contacts;
 
   /// Whether [bodyType] is a text type (`text/*`): its body is a string.
-  static bool isText(String bodyType) => bodyType.startsWith('text/');
+  static bool isText(String bodyType) => TomDocumentBodyTypes.isText(bodyType);
 }
 
 /// The in-memory body of a foreign section (D6 §1): the `body_type` it was

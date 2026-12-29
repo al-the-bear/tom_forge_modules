@@ -6855,15 +6855,13 @@ List<SeamViolation> auditSharedUtilityHome(
 /// packages (`tom_media_model`, …).
 const reusableTrees = <String>['tom_ai/modules', 'tom_ai/modules_media'];
 
-/// Packages a reusable package may not name: the product's own, and the two
-/// copyleft dependencies whose licence it would inherit.
+/// Packages a reusable package may not name: the product's own, and the
+/// copyleft dependencies whose licence it would inherit. `tom_kdbx_store` is
+/// not among them: it is BSD-3 over the MIT `tom_kpasslib` (kpass3), and a
+/// module may take it behind an entry point of its own — the default entry
+/// point reaches no KDBX (see [auditReusablePackages]).
 const reusableBannedPrefixes = <String>['tom_webwork_'];
-const reusableBannedPackages = <String>{
-  'kdbx',
-  'tom_kdbx',
-  'appflowy_editor',
-  'tom_kdbx_store',
-};
+const reusableBannedPackages = <String>{'kdbx', 'tom_kdbx', 'appflowy_editor'};
 
 /// Modules whose default entry point is not for every platform, each with
 /// why. A test-support package runs in a test on the VM: it is built on
@@ -6901,7 +6899,9 @@ bool _bannedForReusable(String package) =>
 /// carries a BSD 3-Clause `LICENSE`. A fifth keeps it usable by every
 /// platform Webwork runs on: the default entry point (`lib/<name>.dart`)
 /// exists and reaches neither `dart:io` nor `package:web` — platform halves
-/// have entry points of their own. The fifth applies only to the modules a
+/// have entry points of their own — nor `tom_kdbx_store`, whose half has its
+/// own entry point too (`tom_document_format`'s `kdbx.dart`, as core's
+/// `tom_webwork_kdbx.dart`). The fifth applies only to the modules a
 /// Webwork package depends on: a module only another application uses (a
 /// host process, say) is that application's to shape.
 List<SeamViolation> auditReusablePackages(
@@ -7012,6 +7012,14 @@ List<SeamViolation> auditReusablePackages(
             '$where/lib/${pubspec.name}.dart reaches $uri; the default entry '
                 'point is for every platform, and a platform half has an entry '
                 'point of its own.',
+          ),
+        );
+      } else if (_packageOfUri(uri) == kdbxStorePackage) {
+        violations.add(
+          SeamViolation(
+            'REUSABLE',
+            '$where/lib/${pubspec.name}.dart reaches $uri; the KDBX half of '
+                'a module has an entry point of its own, as core\'s does.',
           ),
         );
       }

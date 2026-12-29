@@ -1,3 +1,4 @@
+import 'package:tom_document_format/tom_document_format.dart';
 import '../ops/section_refs.dart';
 import '../serialize/plain_text_emitter.dart';
 import '../serialize/section_projection.dart';
@@ -44,59 +45,15 @@ class WebworkScript {
 /// forbids tabs in indentation and needs `|+` for two trailing newlines), and
 /// a model that held anything else would be a document whose in-memory state
 /// differs from what its next save writes.
-String webworkNormalizeScriptSource(String source) {
-  if (source.isEmpty) return source;
-  final lines = source
-      .replaceAll('\r\n', '\n')
-      .replaceAll('\r', '\n')
-      .split('\n');
-  for (var i = 0; i < lines.length; i++) {
-    lines[i] = _normalizeLine(lines[i]);
-  }
-  var out = lines.join('\n');
-  if (out.trim().isEmpty) return '';
-  var end = out.length;
-  while (end > 1 &&
-      out.codeUnitAt(end - 1) == 0x0A &&
-      out.codeUnitAt(end - 2) == 0x0A) {
-    end--;
-  }
-  if (end != out.length) out = out.substring(0, end);
-  return out;
-}
-
-String _normalizeLine(String line) {
-  var end = line.length;
-  while (end > 0) {
-    final c = line.codeUnitAt(end - 1);
-    if (c != 0x20 && c != 0x09) break;
-    end--;
-  }
-  if (end == 0) return '';
-  var lead = 0;
-  while (lead < end) {
-    final c = line.codeUnitAt(lead);
-    if (c != 0x20 && c != 0x09) break;
-    lead++;
-  }
-  final indent = line.substring(0, lead);
-  final body = line.substring(lead, end);
-  return indent.contains('\t')
-      ? '${indent.replaceAll('\t', '  ')}$body'
-      : '$indent$body';
-}
+String webworkNormalizeScriptSource(String source) =>
+    tomDocumentNormalizeScriptSource(source);
 
 /// [content] with its `source` run through [webworkNormalizeScriptSource] —
 /// for the writers that hold a `script` body as a map rather than as a
 /// [WebworkScript]. Anything that is not a string `source` is left alone.
 Map<String, Object?> webworkNormalizeScriptContent(
-    Map<String, Object?> content) {
-  final source = content['source'];
-  if (source is! String) return content;
-  final normalized = webworkNormalizeScriptSource(source);
-  if (identical(normalized, source) || normalized == source) return content;
-  return {...content, 'source': normalized};
-}
+  Map<String, Object?> content,
+) => tomDocumentNormalizeScriptContent(content);
 
 /// Codec between [WebworkScript] and the C9 `script` `content` map, plus the
 /// type's D5 §7 projection.

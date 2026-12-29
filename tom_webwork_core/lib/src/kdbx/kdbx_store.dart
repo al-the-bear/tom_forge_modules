@@ -3,7 +3,7 @@ import 'package:tom_basics/utilities.dart';
 import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
-import 'package:uuid/uuid.dart';
+import 'package:tom_document_format/kdbx.dart';
 import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 import 'package:yaml/yaml.dart' as yaml;
 
@@ -45,36 +45,32 @@ import '../yaml/section_codec.dart';
 /// KDBX layer (`tom_kdbx_store`) is imported — the plaintext path stays
 /// KDBX-free.
 class WebworkKdbxStore {
-  static final keyType = KdbxKey('webwork.type');
-  static final keyContent = KdbxKey('webwork.content');
+  static final keyType = TomKdbxDocumentLayout.keyType;
+  static final keyContent = TomKdbxDocumentLayout.keyContent;
 
   /// The id of a section whose id is not a UUID (§2.3); absent otherwise.
-  static final keyId = KdbxKey('webwork.id');
+  static final keyId = TomKdbxDocumentLayout.keyId;
 
   /// The part kinds of `webwork.type` (§6.2): every item part, and a
   /// password item.
-  static const _partKindItem = 'item';
-  static const _partKindPassword = 'password';
+  static const _partKindItem = TomKdbxDocumentLayout.partKindItem;
+  static const _partKindPassword = TomKdbxDocumentLayout.partKindPassword;
 
   /// The UUIDv5 namespace of §2.3's entry UUID for a non-UUID id.
-  static const _idNamespace = '3c1e8a47-6d2b-5f90-9e4a-7b1c0d2e3f45';
 
   /// The entry UUID of section [id] (§2.3): the id when it is a UUID, else
   /// UUIDv5(`_idNamespace`, id) over the id's UTF-8 bytes.
   @visibleForTesting
-  static String entryUuidOf(String id) => webworkIsUuid(id)
-      ? webworkCanonicalSectionId(id)
-      : const Uuid().v5(_idNamespace, id);
+  static String entryUuidOf(String id) => TomKdbxDocumentLayout.entryUuidOf(id);
 
   /// The section id [entry] holds: its `webwork.id`, else its UUID.
   @visibleForTesting
-  static String sectionIdOf(KdbxEntry entry) =>
-      entry.getString(keyId)?.getText() ?? tomCanonicalFromKdbxUuid(entry.uuid);
+  static String sectionIdOf(KdbxEntry entry) => TomKdbxDocumentLayout.sectionIdOf(entry);
   @visibleForTesting
-  static const keyRootEntry = 'webwork.rootEntry';
-  static const keyFormatVersion = 'webwork.formatVersion';
+  static const keyRootEntry = TomKdbxDocumentLayout.keyRootEntry;
+  static const keyFormatVersion = TomKdbxDocumentLayout.keyFormatVersion;
   @visibleForTesting
-  static const keyVersion = 'webwork.version';
+  static const keyVersion = TomKdbxDocumentLayout.keyVersion;
 
   /// The native KDBX `Notes` string field — a password section's
   /// `content.notes` (§6.2, §7.6). The KDBX layer names no constant for it,
@@ -88,13 +84,13 @@ class WebworkKdbxStore {
   /// rule exists so that per-entry writes push a history snapshot, and this
   /// value belongs to no entry — it is the index *into* those histories.
   @visibleForTesting
-  static const keyConflicts = 'webwork.conflicts';
+  static const keyConflicts = TomKdbxDocumentLayout.keyConflicts;
 
   /// The reserved asset-store entry (§6.6, D21): every asset's bytes as a
   /// binary attachment keyed by its id, and the metadata map as its
   /// `webwork.content`.
   @visibleForTesting
-  static const assetsEntryUuid = '00000000-0000-4000-8000-000000000021';
+  static const assetsEntryUuid = TomKdbxDocumentLayout.assetsEntryUuid;
 
   /// The §6.6 asset layout: every asset's bytes a binary of the reserved entry
   /// [assetsEntryUuid], keyed by id, its metadata map that entry's
@@ -111,36 +107,35 @@ class WebworkKdbxStore {
   /// document's `preferences:` mapping as a canonical fragment — byte-identical
   /// with the bundle manifest block's value.
   @visibleForTesting
-  static const preferencesEntryUuid = '00000000-0000-4000-8000-000000000032';
+  static const preferencesEntryUuid = TomKdbxDocumentLayout.preferencesEntryUuid;
 
   /// Title of the reserved preferences entry (§6.7). The Title of a section
   /// entry is its headline; a reserved entry has no headline, so the fixed
   /// string is there purely so a KDBX browser shows something meaningful.
   @visibleForTesting
-  static const preferencesEntryTitle = 'Webwork Preferences';
+  static const preferencesEntryTitle = TomKdbxDocumentLayout.preferencesEntryTitle;
 
   /// `webwork.type` values that mark a **reserved** entry: document-scoped data
   /// rather than a section (§6.4).
   @visibleForTesting
-  static const preferencesEntryType = 'preferences';
+  static const preferencesEntryType = TomKdbxDocumentLayout.preferencesEntryType;
   @visibleForTesting
-  static const assetsEntryType = 'assets';
+  static const assetsEntryType = TomKdbxDocumentLayout.assetsEntryType;
 
   /// The reserved office-passwords entry (§6.8; webwork 07_woneb17): the
   /// remembered passwords of the document's protected office file sections,
   /// one memory-protected string field each, `open:<section id>` and
   /// `modify:<section id>`.
   @visibleForTesting
-  static const officePasswordsEntryUuid =
-      '00000000-0000-4000-8000-000000000033';
+  static const officePasswordsEntryUuid = TomKdbxDocumentLayout.officePasswordsEntryUuid;
 
   /// Title of the reserved office-passwords entry (informational).
   @visibleForTesting
-  static const officePasswordsEntryTitle = 'Webwork Office Passwords';
+  static const officePasswordsEntryTitle = TomKdbxDocumentLayout.officePasswordsEntryTitle;
 
   /// `webwork.type` of the reserved office-passwords entry.
   @visibleForTesting
-  static const officePasswordsEntryType = 'officePasswords';
+  static const officePasswordsEntryType = TomKdbxDocumentLayout.officePasswordsEntryType;
 
   /// The field name prefixes of the office-passwords entry.
   static const _openPrefix = 'open:';

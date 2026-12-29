@@ -1,3 +1,4 @@
+import 'package:tom_document_format/tom_document_format.dart';
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'dart:async';
 import 'dart:collection';
@@ -47,7 +48,7 @@ import 'user_message.dart';
 /// answers to "what is undoable".
 class WebworkDocument {
   /// Current format version of the on-disk representation.
-  static const currentFormatVersion = '2.0';
+  static const currentFormatVersion = tomDocumentFormatVersion;
 
   String formatVersion;
 

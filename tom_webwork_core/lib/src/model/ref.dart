@@ -1,3 +1,5 @@
+import 'package:tom_document_format/tom_document_format.dart';
+
 /// [id] in the canonical form of format spec §2.3: lower case, when it is a
 /// UUID.
 ///
@@ -6,18 +8,14 @@
 /// file whose `id:` reads `7f3c…`. Only a value of UUID shape is touched: an id
 /// that is not a UUID is returned as written, because lower-casing it would
 /// make two ids the document keeps apart into one.
-String webworkCanonicalSectionId(String id) =>
-    _uuidShape.hasMatch(id) ? id.toLowerCase() : id;
+String webworkCanonicalSectionId(String id) => tomDocumentCanonicalId(id);
 
 /// Whether [value] has the UUID shape of format spec §2.3 (any case).
 ///
 /// A shape check, not a version check: Webwork mints v4 UUIDs and derives v5
 /// ones (a GitHub comment written outside Webwork, D11 §6.3), and both are
 /// identities. What it refuses is an id that is not a UUID at all.
-bool webworkIsUuid(String value) => _uuidShape.hasMatch(value);
-
-final _uuidShape = RegExp(
-    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+bool webworkIsUuid(String value) => tomDocumentIsUuid(value);
 
 /// Unified section-reference format: `[<document-locator>]#<section-uuid>`.
 ///

@@ -41,8 +41,6 @@ void main() {
         (file: 'lib/src/storage/document_store.dart', text: 'webwork: save as {} (v{})', reason: _commit),
         (file: 'lib/src/kdbx/kdbx_store.dart', text: 'Notes', reason: _format),
         (file: 'lib/src/kdbx/kdbx_store.dart', text: 'Webwork Assets', reason: _format),
-        (file: 'lib/src/kdbx/kdbx_store.dart', text: 'Webwork Preferences', reason: _format),
-        (file: 'lib/src/kdbx/kdbx_store.dart', text: 'Webwork Office Passwords', reason: _format),
         (file: 'lib/src/kdbx/kdbx_store.dart', text: 'KDBX entry {}', reason: _developer),
         (file: 'lib/src/kdbx/kdbx_store.dart', text: 'Unresolved conflict on section {} is no longer recorded: its ', reason: _conflict),
         (file: 'lib/src/kdbx/kdbx_store.dart', text: 'superseded state was missing from the container it was read from.', reason: _conflict),

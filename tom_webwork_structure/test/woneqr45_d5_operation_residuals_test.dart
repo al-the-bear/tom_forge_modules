@@ -162,6 +162,8 @@ Set<String> d2Calls(WebworkMutation mutation, WebworkDocument document) {
         if (m.previousType != now.type) calls.add('updateType');
       case WebworkPreferencesEdit():
         calls.add('updatePreferences');
+      case WebworkOfficePasswordEdit():
+        calls.add('rememberOfficePassword');
     }
   }
 

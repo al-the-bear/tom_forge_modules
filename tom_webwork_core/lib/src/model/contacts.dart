@@ -1,3 +1,4 @@
+import 'package:tom_document_format/tom_document_format.dart';
 import 'package:tom_contacts_model/tom_contacts_model.dart'
     show
         Contact,
@@ -33,13 +34,8 @@ Contact? _read(ContactsSectionCodec codec, Object? record, int index) {
 /// A contacts body in its canonical form: `tom_contacts_model`'s map form,
 /// key order and all. A body that does not read is returned as it is — a
 /// save never fails over a record it can still write back.
-Map<String, Object?> webworkNormalizeContactsBody(Map<String, Object?> body) {
-  try {
-    return const ContactsSectionCodec().normalize(body);
-  } on ContactsFormatException {
-    return body;
-  }
-}
+Map<String, Object?> webworkNormalizeContactsBody(Map<String, Object?> body) =>
+    tomDocumentNormalizeContactsBody(body);
 
 /// What importing a `.vcf` file into a contacts section does (D41 §5): each
 /// card matched by `UID`, a known one updating its record, an unknown one

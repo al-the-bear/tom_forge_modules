@@ -22,7 +22,7 @@
 /// across rather than guesses at.
 library;
 
-import 'package:tom_basics/utilities.dart';
+import 'package:tom_document_format/tom_document_format.dart';
 import '../serialize/plain_text_emitter.dart';
 import '../serialize/section_projection.dart';
 import '../serialize/serialized_block.dart';
@@ -90,23 +90,12 @@ class WebworkDatasetProperty {
   /// §3.1/§3.2/§6/§7 introduce them. A key not listed sorts after them by code
   /// point, so a later format's key is preserved without its position
   /// depending on the writer.
-  static const keyOrder = [
-    'name',
-    'type',
-    'options',
-    'source',
-    'target',
-    'single',
-    'via',
-    'prop',
-    'agg',
-    'expr',
-  ];
+  static const keyOrder = tomDocumentDatasetPropertyKeys;
 
   /// [raw] — one entry of a `schema` list — in [keyOrder]. The one ordering
   /// the section codec writes and [toMap] answers.
   static Map<String, Object?> canonicalMap(Map<Object?, Object?> raw) =>
-      tomOrderedMapping(raw, keyOrder);
+      tomDocumentCanonicalDatasetProperty(raw);
 
   /// The definition as it serializes.
   Map<String, Object?> toMap() => canonicalMap(raw);
@@ -153,35 +142,15 @@ class WebworkDatasetView {
   });
 
   /// The descriptor keys in their D25 §8.3 order.
-  static const keyOrder = ['id', 'name', 'renderer', 'filter', 'sort', 'groupBy'];
-
-  /// A sort entry's keys (§4.2).
-  static const _sortKeyOrder = ['key', 'asc'];
+  static const keyOrder = tomDocumentDatasetViewKeys;
 
   /// [raw] — one entry of a `views` list — in canonical order: [keyOrder],
   /// then unknown keys by code point; the `filter` mapping sorted by code
   /// point (an open `match:` vocabulary, as a kanban column's is); each `sort`
-  /// entry in [_sortKeyOrder]. Total: a value of the wrong shape passes
+  /// entry `key, asc`. Total: a value of the wrong shape passes
   /// through untouched.
   static Map<String, Object?> canonicalMap(Map<Object?, Object?> raw) =>
-      tomOrderedMapping(
-        raw,
-        keyOrder,
-        nested: {
-          'filter': (value) => value is Map<Object?, Object?>
-              ? tomOrderedMapping(value, const [])
-              : value,
-          'sort': (value) => value is! List
-              ? value
-              : [
-                  for (final entry in value)
-                    if (entry is Map<Object?, Object?>)
-                      tomOrderedMapping(entry, _sortKeyOrder)
-                    else
-                      entry,
-                ],
-        },
-      );
+      tomDocumentCanonicalDatasetView(raw);
 
   /// Reads one `views` entry, or null when it lacks the three keys §8.3 does
   /// not mark optional (`id`, `name`, `renderer`) or holds one of the wrong

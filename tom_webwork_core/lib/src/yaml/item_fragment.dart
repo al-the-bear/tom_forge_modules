@@ -6,6 +6,7 @@
 /// never holds, and the `children` entries (§3.2, §3.7).
 library;
 
+import 'package:tom_document_format/tom_document_format.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 
 import '../model/errors.dart';
@@ -14,32 +15,21 @@ import '../model/section.dart';
 
 /// The keys a section states itself rather than through its item fields: its
 /// body and how it is shown, and its children (§3.1 fields 19–23).
-const Set<String> webworkSectionStatedKeys = {
-  'body_type',
-  'body',
-  'presentation',
-  'template',
-  'children',
-};
+const Set<String> webworkSectionStatedKeys = tomDocumentStatedKeys;
 
 /// The todo-file keys a fragment never holds: `blocking` is derived from the
 /// other items' `blocked_by` (§3.1), and `ref` makes an entry a reference to
 /// a record elsewhere, which a section or a light item never is.
-const Set<String> _neverWritten = {'blocking', 'ref'};
+const Set<String> _neverWritten = tomDocumentNeverWrittenKeys;
 
 /// The keys of an item in a fragment, in the order they are written: the
 /// todo model's flat form ([TomItem.fields]) without [_neverWritten].
-final List<String> webworkItemFieldOrder = [
-  for (final key in TomItem.fields)
-    if (!_neverWritten.contains(key)) key,
-];
+final List<String> webworkItemFieldOrder = tomDocumentItemFieldOrder;
 
 /// [map] in [webworkItemFieldOrder], with the keys a fragment never holds
 /// dropped.
-Map<String, Object?> webworkOrderedItemMap(Map<String, Object?> map) => {
-  for (final key in webworkItemFieldOrder)
-    if (map.containsKey(key)) key: map[key],
-};
+Map<String, Object?> webworkOrderedItemMap(Map<String, Object?> map) =>
+    tomDocumentOrderedItemMap(map);
 
 /// The item [map] describes — the flat form a todo file holds — without its
 /// children, which the caller reads (a section's and a light item's are held

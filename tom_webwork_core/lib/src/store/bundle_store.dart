@@ -1,8 +1,7 @@
 import 'package:tom_core_sync/tom_core_sync.dart';
-import 'package:tom_basics/utilities.dart';
+import 'package:tom_document_format/tom_document_format.dart';
 import 'package:meta/meta.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
-import 'package:yaml/yaml.dart' as yaml;
 
 import '../model/asset.dart';
 import '../model/document.dart';
@@ -10,7 +9,6 @@ import '../model/errors.dart';
 import '../model/format_migration.dart';
 import '../model/format_version.dart';
 import '../model/preferences.dart';
-import '../model/ref.dart';
 import '../model/section.dart';
 import '../model/slug.dart';
 import '../yaml/section_codec.dart';
@@ -31,9 +29,9 @@ class WebworkBundleSaveResult {
 /// dependency (the KDBX serializer lives behind its own library entry point,
 /// `tom_webwork_kdbx.dart`).
 class WebworkBundleStore {
-  static const manifestFileName = 'webwork.yaml';
+  static const manifestFileName = TomBundleManifest.fileName;
   @visibleForTesting
-  static const historyDirName = '.history';
+  static const historyDirName = TomBundleManifest.historyDirName;
 
   /// The asset layout (format spec §5.6): live assets under `assets/`,
   /// retired ones in `.history/.assets/<assetId>.<ext>` — **append-only, and
@@ -230,24 +228,21 @@ class WebworkBundleStore {
       ..formatVersion = WebworkDocument.currentFormatVersion;
     await medium.writeString(
       manifestFileName,
-      tomEmitYamlDocument({
-        'webwork': {
-          'formatVersion': WebworkDocument.currentFormatVersion,
-          'version': newVersion,
-          'root': stripped.rootId,
-          'sections': {
-            for (final id in newFiles.keys.toList()..sort()) id: newFiles[id],
-          },
-          if (assets.isNotEmpty) 'assets': assets,
-          // §5.7: an empty mapping is written as an *absent* key, so a document
-          // that never touches preferences stays byte-identical to one written
-          // before the key existed.
-          if (stripped.preferences.isNotEmpty)
-            'preferences': stripped.preferences.toMap(),
-          if (standing.isNotEmpty) 'warnings': standing,
-          if (conflicts.isNotEmpty) 'conflicts': conflicts,
-        },
-      }),
+      TomBundleManifest(
+        version: newVersion,
+        root: stripped.rootId,
+        sections: newFiles,
+        assets: assets,
+        preferences: stripped.preferences.toMap(),
+        warnings: standing,
+        conflicts: [
+          for (final record in conflicts)
+            {
+              'item': record['item']! as String,
+              'loser': record['loser']! as String,
+            },
+        ],
+      ).emit(),
     );
     doc.markClean();
     // The manifest above carries the strip warnings only, and the *result*
@@ -429,7 +424,7 @@ class WebworkBundleStore {
         medium: medium,
         stamp: stamp,
         directory: historyDirName,
-        extension: '.webwork.yaml',
+        extension: TomBundleManifest.partExtension,
         exclude: _assets.isHistoryPath,
       );
 
@@ -522,64 +517,37 @@ class WebworkBundleStore {
     String? locator,
   }) async {
     if (!await medium.exists(manifestFileName)) return null;
-    final Object? raw;
+    final TomBundleManifest manifest;
     try {
-      raw = tomYamlToPlain(yaml.loadYaml(await medium.readString(manifestFileName)));
-    } on yaml.YamlException catch (e) {
-      throw WebworkFormatException(
-        '$manifestFileName is not well-formed YAML: ${e.message}',
-        location: locator,
+      manifest = TomBundleManifest.parse(
+        await medium.readString(manifestFileName),
+        checkFormatVersion: (version) =>
+            WebworkFormatVersion.checkReadable(version, location: locator),
       );
+    } on TomDocumentFormatException catch (e) {
+      throw WebworkFormatException(e.message, location: locator);
     }
-    final body = raw is Map ? raw['webwork'] : null;
-    if (body is! Map<String, Object?>) {
-      throw WebworkFormatException(
-        '$manifestFileName has no "webwork" mapping',
-        location: locator,
-      );
-    }
-    final root = body['root'];
-    if (root is! String) {
-      throw WebworkFormatException(
-        '$manifestFileName names no root section',
-        location: locator,
-      );
-    }
-    final formatVersion = body['formatVersion'].toString();
-    WebworkFormatVersion.checkReadable(formatVersion, location: locator);
-    try {
-      return _Manifest(
-        formatVersion: formatVersion,
-        version: body['version'] as int,
-        root: webworkCanonicalSectionId(root),
-        sections: ((body['sections'] as Map<String, Object?>?) ?? {}).map(
-            (k, v) => MapEntry(webworkCanonicalSectionId(k), v as String)),
-        assets: ((body['assets'] as Map<String, Object?>?) ?? {}).map(
-            (k, v) => MapEntry(k, (v as Map).cast<String, Object?>())),
-        preferences: body['preferences'] == null
-            ? WebworkPreferences.empty
-            : WebworkPreferences.fromMap(
-                (body['preferences'] as Map).cast<String, Object?>(),
-                location: manifestFileName,
-              ),
-        warnings: [
-          ...((body['warnings'] as List?) ?? const []).cast<String>()
-        ],
-        conflicts: [
-          for (final raw in (body['conflicts'] as List?) ?? const [])
-            TomConflictRecord<WebworkSection>(
-              key:
-                  webworkCanonicalSectionId((raw as Map)['item'] as String),
-              loser: raw['loser'] as String,
+    return _Manifest(
+      formatVersion: manifest.formatVersion,
+      version: manifest.version,
+      root: manifest.root,
+      sections: manifest.sections,
+      assets: manifest.assets,
+      preferences: manifest.preferences.isEmpty
+          ? WebworkPreferences.empty
+          : WebworkPreferences.fromMap(
+              manifest.preferences,
+              location: manifestFileName,
             ),
-        ],
-      );
-    } on TypeError catch (e) {
-      throw WebworkFormatException(
-        '$manifestFileName has a field of the wrong shape ($e)',
-        location: locator,
-      );
-    }
+      warnings: manifest.warnings,
+      conflicts: [
+        for (final raw in manifest.conflicts)
+          TomConflictRecord<WebworkSection>(
+            key: raw['item']!,
+            loser: raw['loser']!,
+          ),
+      ],
+    );
   }
 }
 

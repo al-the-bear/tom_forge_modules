@@ -1,14 +1,10 @@
 import 'package:meta/meta.dart';
-import 'package:tom_basics/utilities.dart';
-import 'package:yaml/yaml.dart' as yaml;
+import 'package:tom_document_format/tom_document_format.dart';
 
-import '../model/contacts.dart';
 import '../model/errors.dart';
 import '../model/password_exclusion.dart';
 import '../model/ref.dart';
-import '../model/script.dart';
 import '../model/section.dart';
-import '../model/dataset.dart';
 
 import 'item_fragment.dart';
 
@@ -22,6 +18,9 @@ import 'item_fragment.dart';
 /// `webwork.content` (§2.4).
 class WebworkSectionCodec {
   const WebworkSectionCodec();
+
+  /// The map-level codec of record (`tom_document_format`).
+  static const _format = TomFragmentCodec();
 
   /// Canonical map form of a section (what the YAML fragment contains), keys
   /// in [fieldOrder] (§3.4 rule 1): history diffing and merge equality compare
@@ -78,7 +77,8 @@ class WebworkSectionCodec {
   static const List<String> childFieldOrder = [r'$ref', 'embedded', 'alias'];
 
   /// The designated block-scalar key of the `script` body (D33 §2.3).
-  static const List<String> scriptSourcePath = ['body', 'source'];
+  static const List<String> scriptSourcePath =
+      TomFragmentCodec.scriptSourcePath;
 
   /// [section]'s body as the fragment writes it, or null when there is none:
   /// a vendor type's mapping in the order §3.4 rule 1 requires of it (§7), a
@@ -102,70 +102,16 @@ class WebworkSectionCodec {
       final text = section.content[WebworkTextBody.key];
       return text is String && text.isNotEmpty ? text : null;
     }
-    final content = section.content;
-    final Map<String, Object?>? body = switch (section.type) {
-      WebworkBodyKind.dataset => _canonicalDatasetBody(content),
-      WebworkBodyKind.richtext => tomOrderedMapping(content, const [
-        'format',
-        'blocks',
-      ]),
-      WebworkBodyKind.spreadsheet => _canonicalSpreadsheetBody(content),
-      WebworkBodyKind.list => tomOrderedMapping(content, const ['sort']),
-      WebworkBodyKind.kanban => tomOrderedMapping(
-        content,
-        const ['sort', 'columns'],
-        nested: {'columns': _canonicalKanbanColumns},
-      ),
-      WebworkBodyKind.calendar => tomOrderedMapping(
-        content,
-        const ['appointments'],
-        nested: {'appointments': (v) => _orderedItems(v, _appointmentKeys)},
-      ),
-      // D33 §2.4 normalization is a writer's duty, and every writer in this
-      // codebase does it; running it here as well makes "no `\r` survives
-      // into a fragment" hold for a caller that built a body by hand.
-      WebworkBodyKind.script => tomOrderedMapping(
-        webworkNormalizeScriptContent(content),
-        const ['language', 'source'],
-      ),
-      WebworkBodyKind.journal => tomOrderedMapping(
-        content,
-        const ['sort', 'icon', 'members'],
-        nested: {'members': (v) => _orderedItems(v, _membershipKeys)},
-      ),
-      WebworkBodyKind.mindmap => tomOrderedMapping(
-        content,
-        const ['central', 'layout', 'members'],
-        nested: {
-          'layout': (v) => _sortedMapping(
-            v,
-            nested: (node) => node is Map<Object?, Object?>
-                ? tomOrderedMapping(node, const ['x', 'y', 'collapsed'])
-                : node,
-          ),
-          'members': (v) => _orderedItems(v, _membershipKeys),
-        },
-      ),
-      WebworkBodyKind.smartlist => tomOrderedMapping(
-        content,
-        const ['match', 'filters', 'sort'],
-        nested: {
-          'match': (v) => _sortedMapping(v),
-          'filters': (v) => v is Map<Object?, Object?>
-              ? tomOrderedMapping(v, _smartlistFilterKeys)
-              : v,
-        },
-      ),
-      // The record is tom_contacts_model's (D41 §8): its map form fixes the
-      // key order of a record and of an entry.
-      WebworkBodyKind.contacts => webworkNormalizeContactsBody(content),
-      WebworkBodyKind.container => null,
-      // A password body is never written (§7.6); a foreign one is held in
-      // its fragment, which [toMap] answers from before a body is read.
+    // A password body is never written (§7.6); a foreign one is held in its
+    // fragment, which [toMap] answers from before a body is read. Every
+    // other type's canonical form is the format package's, the one codec of
+    // record a Forge adapter writes the same body with.
+    final bodyType = section.bodyType;
+    return switch (section.type) {
       WebworkBodyKind.password || WebworkBodyKind.foreign => null,
-      WebworkBodyKind.md => null,
+      _ when bodyType == null => null,
+      _ => _format.canonicalBody(bodyType, section.content),
     };
-    return body == null || body.isEmpty ? null : body;
   }
 
   /// Serializes a section to its canonical YAML fragment.
@@ -184,40 +130,7 @@ class WebworkSectionCodec {
   /// `description` and `notes` of the record and of every light item inline
   /// in it, when they hold a line break; a text body, when it holds one; and
   /// the `script` body's `source` whenever it is not empty.
-  String emit(Map<String, Object?> record) {
-    final script = record['body_type'] == WebworkBodyTypes.script;
-    return tomEmitYamlDocument(
-      record,
-      blockScalar: (path, value) => _isBlockScalar(path, value, script: script),
-    );
-  }
-
-  static bool _isBlockScalar(
-    List<Object> path,
-    String value, {
-    required bool script,
-  }) {
-    if (script && _isScriptSource(path)) return true;
-    final key = path.last;
-    final recordPath = path.sublist(0, path.length - 1);
-    if (!_isRecordPath(recordPath)) return false;
-    if (key == 'description' || key == 'notes') return value.contains('\n');
-    if (recordPath.isEmpty && key == 'body') return value.contains('\n');
-    return false;
-  }
-
-  static bool _isScriptSource(List<Object> path) =>
-      path.length == 2 && path[0] == 'body' && path[1] == 'source';
-
-  /// Whether [path] leads to an item record: the top, or a light item inline
-  /// in a record's `children`, at any depth.
-  static bool _isRecordPath(List<Object> path) {
-    if (path.length.isOdd) return false;
-    for (var i = 0; i < path.length; i += 2) {
-      if (path[i] != 'children' || path[i + 1] is! int) return false;
-    }
-    return true;
-  }
+  String emit(Map<String, Object?> record) => _format.emit(record);
 
   /// [encode], verified against the §3.4 round-trip requirement: the fragment
   /// is decoded and re-encoded, and a fragment whose bytes do not survive is
@@ -263,24 +176,16 @@ class WebworkSectionCodec {
   /// The YAML fragment [yamlText] as a plain mapping, before it becomes a
   /// section. Same error contract as [decode].
   Map<String, Object?> decodeMap(String yamlText) {
-    final Object? parsed;
     try {
-      parsed = yaml.loadYaml(yamlText);
-    } on yaml.YamlException catch (e) {
-      final line = webworkBlockScalarTabLine(yamlText);
-      if (line != null) {
-        throw WebworkBlockScalarTabException(line, parserMessage: e.message);
-      }
-      throw WebworkFormatException(
-        'fragment is not well-formed YAML: '
-        '${e.message}',
+      return _format.decodeMap(yamlText);
+    } on TomDocumentBlockScalarTabException catch (e) {
+      throw WebworkBlockScalarTabException(
+        e.line,
+        parserMessage: e.parserMessage,
       );
+    } on TomDocumentFormatException catch (e) {
+      throw WebworkFormatException(e.message, sectionId: e.sectionId);
     }
-    final plain = tomYamlToPlain(parsed);
-    if (plain is! Map<String, Object?>) {
-      throw const WebworkFormatException('fragment is not a YAML mapping');
-    }
-    return plain;
   }
 
   /// Builds a section from its decoded fragment.
@@ -489,266 +394,8 @@ WebworkRef _parseRef(String ref, String sectionId) {
 /// before the indentation is reached is what makes the fragment ill-formed.
 /// The block's indentation is the explicit indicator when the header has one,
 /// else the first non-empty line's — as YAML infers it.
-int? webworkBlockScalarTabLine(String text) {
-  final header = RegExp(
-    r'^( *)(?:- +)*[^#\s].*?:[ \t]+[|>]([1-9]?)[+-]?([1-9]?)[ \t]*(?:#.*)?$',
-  );
-  final lines = text.split('\n');
-  int? parent; // the header line's indentation, while inside a block
-  int? content; // the block's content indentation, once known
-  for (var i = 0; i < lines.length; i++) {
-    final line = lines[i].endsWith('\r')
-        ? lines[i].substring(0, lines[i].length - 1)
-        : lines[i];
-    if (parent != null) {
-      var spaces = 0;
-      while (spaces < line.length && line.codeUnitAt(spaces) == 0x20) {
-        spaces++;
-      }
-      final rest = line.substring(spaces);
-      final blank = rest.trim().isEmpty;
-      final tabAt = rest.startsWith('\t');
-      if (tabAt && (content == null || spaces < content)) {
-        if (content != null || spaces > parent || !blank) return i + 1;
-      }
-      if (blank) continue;
-      if (content == null && spaces > parent) {
-        content = spaces;
-        continue;
-      }
-      if (content != null && spaces >= content) continue;
-      parent = null;
-      content = null;
-    }
-    final match = header.firstMatch(line);
-    if (match != null) {
-      parent = match.group(1)!.length;
-      final digit = match.group(2)!.isNotEmpty
-          ? match.group(2)!
-          : match.group(3)!;
-      content = digit.isEmpty ? null : parent + int.parse(digit);
-    }
-  }
-  return null;
-}
-
-/// A membership's keys (§3.8), as a journal's or a mindmap's `members`
-/// list them.
-const _membershipKeys = [r'$ref', 'order'];
-
-/// §7.11's filter keys, in order.
-const _smartlistFilterKeys = [
-  'types',
-  'lists',
-  'stores',
-  'categories',
-  'tags',
-  'priorities',
-  'flagged',
-];
-
-/// §7.5's appointment keys, in the order the three examples list them.
-const _appointmentKeys = [
-  'id',
-  'title',
-  'allDay',
-  'start',
-  'end',
-  'description',
-  'location',
-  'recurrence',
-  'exceptions',
-];
-
-/// §7.4's column keys: a condition column is `name, match, sort`, a manual
-/// column `name, manual, order`; one list serves both.
-const _kanbanColumnKeys = ['name', 'match', 'sort', 'manual', 'order'];
-
-/// A list of item mappings, each ordered by [keys]; a non-list, or an item
-/// that is not a mapping, passes through.
-Object? _orderedItems(Object? items, List<String> keys) {
-  if (items is! List) return items;
-  return [
-    for (final item in items)
-      if (item is Map<Object?, Object?>)
-        tomOrderedMapping(item, keys)
-      else
-        item,
-  ];
-}
-
-/// An open mapping (§3.4): every key sorted by code point, with
-/// [nested] applied to each value.
-Object? _sortedMapping(Object? value, {Object? Function(Object?)? nested}) {
-  if (value is! Map<Object?, Object?>) return value;
-  return tomOrderedMapping(
-    value,
-    const [],
-    nested: nested == null
-        ? const {}
-        : {
-            for (final key in value.keys)
-              if (key is String) key: nested,
-          },
-  );
-}
-
-Object? _canonicalKanbanColumns(Object? columns) {
-  if (columns is! List) return columns;
-  return [
-    for (final column in columns)
-      if (column is Map<Object?, Object?>)
-        tomOrderedMapping(
-          column,
-          _kanbanColumnKeys,
-          nested: {'match': (v) => _sortedMapping(v)},
-        )
-      else
-        column,
-  ];
-}
-
-/// §7.2: `columns, rows, cells`; a column is `key, width`, a row `key,
-/// height`; `cells` is keyed by address and so sorts as an open mapping, and a
-/// cell holds exactly one of `value`, `formula`, `$ref`.
-Map<String, Object?> _canonicalSpreadsheetBody(Map<String, Object?> content) =>
-    tomOrderedMapping(
-      content,
-      const ['columns', 'rows', 'cells'],
-      nested: {
-        'columns': (v) => _orderedItems(v, const ['key', 'width']),
-        'rows': (v) => _orderedItems(v, const ['key', 'height']),
-        'cells': (v) => _sortedMapping(
-          v,
-          nested: (cell) => cell is Map<Object?, Object?>
-              ? tomOrderedMapping(cell, const ['value', 'formula', r'$ref'])
-              : cell,
-        ),
-      },
-    );
-
-/// The D25 §10.2 key order for a `dataset` body, with §3.1's computed
-/// properties withheld.
-///
-/// Two rules, applied in one pass because they read the same input — the body's
-/// own `schema` list, which names the properties and says which of them are
-/// derived:
-///
-/// * **Order.** §10.2 fixes `content` as `schema, records, source, views`;
-///   the `schema` list in its listed order (it is the column order) with each
-///   property definition's keys in [WebworkDatasetProperty.keyOrder]; the
-///   `records` list **by `id`**, each record's keys `id` then the schema's
-///   listed order; and the `views` list **by `id`**, each descriptor's keys in
-///   [WebworkDatasetView.keyOrder]. D1 §3.4 rule 1
-///   makes that normative rather than cosmetic: history diffing, change
-///   detection and merge equality all compare fragments byte-wise, so a body
-///   that re-keyed itself between two writers would read as an edit on every
-///   save. Keys the schema does not name are emitted **sorted by code point**,
-///   which is §3.4's rule for an open key set and is here for its
-///   reason: a reader that does not know a key must still preserve it, and
-///   insertion order would make the bytes depend on the order a writer happened
-///   to learn it.
-/// * **Withholding.** §3.1 says `formula` and `rollup` values are never
-///   serialized — every load recomputes them. Done here, at the one place a
-///   fragment is produced, for the same reason the password withholding above
-///   is: the rule has to hold on every path that writes a fragment, including a
-///   KDBX entry, a history snapshot and a merge comparison. Withheld rather
-///   than rejected, so a body that acquired a stale computed value some other
-///   way still saves — and saves *correctly*, which refusing it would not.
-///
-/// Total by construction. A body whose `schema` or `records` are not the shapes
-/// §10.2 describes is passed through untouched: a wave-1 build must be able to
-/// re-save a dataset it does not fully understand, and guessing at a malformed
-/// one would turn a file it could have preserved into one it corrupted.
-Map<String, Object?> _canonicalDatasetBody(Map<String, Object?> content) {
-  const declaredOrder = ['schema', 'records', 'source', 'views'];
-  final schema = content['schema'];
-  if (schema != null && schema is! List) return content;
-
-  final properties = <Map<Object?, Object?>>[
-    for (final property in (schema as List? ?? const []))
-      if (property is Map<Object?, Object?>) property,
-  ];
-  final names = <String>[
-    for (final property in properties)
-      if (property['name'] case final String name) name,
-  ];
-  final computed = <String>{
-    for (final property in properties)
-      if (property['type'] == 'formula' || property['type'] == 'rollup')
-        if (property['name'] case final String name) name,
-  };
-
-  Object? canonicalSchema(Object? value) => value is! List
-      ? value
-      : [
-          for (final property in value)
-            if (property is Map<Object?, Object?>)
-              WebworkDatasetProperty.canonicalMap(property)
-            else
-              property,
-        ];
-
-  Object? canonicalRecords(Object? records) {
-    if (records is! List) return records;
-    return tomSortedById([
-      for (final record in records)
-        if (record is Map<Object?, Object?>)
-          _orderedRow(record, names: names, computed: computed)
-        else
-          record,
-    ]);
-  }
-
-  Object? canonicalViews(Object? views) {
-    if (views is! List) return views;
-    return tomSortedById([
-      for (final view in views)
-        if (view is Map<Object?, Object?>)
-          WebworkDatasetView.canonicalMap(view)
-        else
-          view,
-    ]);
-  }
-
-  Object? valueOf(String key) => switch (key) {
-    'schema' => canonicalSchema(content[key]),
-    'records' => canonicalRecords(content[key]),
-    'views' => canonicalViews(content[key]),
-    _ => content[key],
-  };
-
-  return {
-    for (final key in declaredOrder)
-      if (content.containsKey(key)) key: valueOf(key),
-    for (final key in tomSortedRemainder(content.keys, declaredOrder))
-      key: content[key],
-  };
-}
-
-/// One record row: `id`, then the schema's listed order, then whatever is left
-/// — and never a computed property.
-Map<String, Object?> _orderedRow(
-  Map<Object?, Object?> record, {
-  required List<String> names,
-  required Set<String> computed,
-}) {
-  final row = <String, Object?>{
-    for (final entry in record.entries)
-      if (entry.key case final String key)
-        if (!computed.contains(key)) key: entry.value,
-  };
-  return {
-    if (row.containsKey('id'))
-      'id': row['id'] is String
-          ? webworkCanonicalSectionId(row['id']! as String)
-          : row['id'],
-    for (final name in names)
-      if (name != 'id' && row.containsKey(name)) name: row[name],
-    for (final key in tomSortedRemainder(row.keys, ['id', ...names]))
-      key: row[key],
-  };
-}
+int? webworkBlockScalarTabLine(String text) =>
+    tomDocumentBlockScalarTabLine(text);
 
 /// Deep structural equality over plain maps / lists / scalars.
 bool webworkDeepEquals(Object? a, Object? b) {

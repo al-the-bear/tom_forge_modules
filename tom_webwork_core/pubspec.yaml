@@ -77,6 +77,10 @@ dependencies:
   # section is its map form (D1 §7.12, D41).
   tom_contacts_model:
     path: ../../modules/tom_contacts_model
+  # The document format of record — the fragment codec, the manifest, part
+  # names, the KDBX layout — shared with Forge's adapters (tom_modules).
+  tom_document_format:
+    path: ../../modules/tom_document_format
   # The shared todo model and the *.todo.yaml codec (tom_modules), at its
   # latest version: every reader of todo files takes the newest fields.
   tom_todo_model: ^8.0.0

@@ -78,6 +78,38 @@ void main() {
     );
   });
 
+  test('WONECMPS5-R9: tom_kdbx_store behind an entry point of its own '
+      'passes; reached from the default entry point it fails [1229]', () {
+    final behind = clean({
+      '$pkg/pubspec.yaml':
+          'name: tom_widget_kit\ndependencies:\n  tom_kdbx_store: ^0.2.6\n',
+      '$pkg/lib/kdbx.dart': "export 'src/k.dart';\n",
+      '$pkg/lib/src/k.dart':
+          "import 'package:tom_kdbx_store/tom_kdbx_store.dart';\n"
+          'KdbxKey k() => KdbxKey(\'x\');\n',
+    });
+    expect(
+      auditReusablePackages(
+        fixture(behind),
+        ioEntryExemptions: const {},
+        copyleftExemptions: const {},
+      ),
+      isEmpty,
+    );
+    final reached = {
+      ...behind,
+      '$pkg/lib/tom_widget_kit.dart':
+          "export 'src/a/a.dart';\nexport 'src/k.dart';\n",
+    };
+    final messages = auditReusablePackages(
+      fixture(reached),
+      ioEntryExemptions: const {},
+      copyleftExemptions: const {},
+    ).map((v) => v.message).join('\n');
+    expect(messages, contains('reaches package:tom_kdbx_store'));
+    expect(messages, contains('the KDBX half of a module'));
+  });
+
   test('WONECMPS5-R3: a Webwork dependency, a copyleft import, an import '
       'outside the package, a missing licence and an io default entry point '
       'each fire', () {
