@@ -784,6 +784,11 @@
           "tags": [
             "edit"
           ]
+        },
+        "sheetDocumentEditor": {
+          "tags": [
+            "edit"
+          ]
         }
       },
       "tom_sheet_ui": {
@@ -878,6 +883,11 @@
     "tom_forge_contacts_editor": {
       "editors": {
         "contactsEditor": {
+          "tags": [
+            "edit"
+          ]
+        },
+        "contactsDocumentEditor": {
           "tags": [
             "edit"
           ]
@@ -1029,6 +1039,161 @@
           "reviewDialog": {},
           "cancelButton": {},
           "applyButton": {
+            "tags": [
+              "edit"
+            ]
+          }
+        }
+      }
+    },
+    "tom_forge_section_documents": {
+      "tom_credentials_ui": {
+        "common": {
+          "cancelButton": {}
+        },
+        "key": {
+          "keyDialog": {},
+          "unlockButton": {
+            "tags": [
+              "secret"
+            ]
+          }
+        },
+        "fields": {
+          "tags": [
+            "secret"
+          ],
+          "passphraseField": {},
+          "showPassphraseIconButton": {},
+          "hidePassphraseIconButton": {},
+          "clearKeyFileIconButton": {},
+          "chooseKeyFileButton": {},
+          "rememberCheckbox": {}
+        },
+        "step": {
+          "tags": [
+            "secret"
+          ],
+          "defaultKeyTile": {},
+          "ownKeyTile": {}
+        },
+        "token": {
+          "tags": [
+            "secret"
+          ],
+          "addTokenDialog": {},
+          "tokenDialog": {},
+          "rejectedTokenDialog": {},
+          "hostField": {},
+          "tokenField": {},
+          "accountField": {},
+          "useTokenButton": {}
+        },
+        "signIn": {
+          "tags": [
+            "secret"
+          ],
+          "signInButton": {},
+          "signedInButton": {},
+          "replaceMenuItem": {},
+          "signOutMenuItem": {
+            "tags": [
+              "destructive"
+            ]
+          }
+        }
+      }
+    },
+    "tom_forge_board_editor": {
+      "editors": {
+        "boardDocumentEditor": {
+          "tags": [
+            "edit"
+          ]
+        }
+      },
+      "tom_board_ui": {
+        "common": {
+          "cancelButton": {}
+        },
+        "board": {
+          "addColumnButton": {
+            "tags": [
+              "edit"
+            ]
+          }
+        },
+        "column": {
+          "tags": [
+            "edit"
+          ],
+          "optionsSelect": {},
+          "renameMenuItem": {},
+          "pinMenuItem": {},
+          "conditionMenuItem": {},
+          "toConditionMenuItem": {},
+          "toManualMenuItem": {},
+          "deleteMenuItem": {},
+          "sourceOrderMenuItem": {},
+          "sortMenuItem": {}
+        },
+        "card": {
+          "moveMenuItem": {
+            "tags": [
+              "edit"
+            ]
+          }
+        },
+        "moveCard": {
+          "moveDialog": {},
+          "columnOption": {
+            "tags": [
+              "edit"
+            ]
+          },
+          "hereOption": {}
+        },
+        "columnName": {
+          "tags": [
+            "edit"
+          ],
+          "newColumnDialog": {},
+          "renameColumnDialog": {},
+          "nameField": {},
+          "okButton": {}
+        },
+        "deleteColumn": {
+          "deleteDialog": {},
+          "deleteButton": {
+            "tags": [
+              "edit"
+            ]
+          }
+        },
+        "convertColumn": {
+          "tags": [
+            "edit"
+          ],
+          "toManualDialog": {},
+          "toConditionDialog": {},
+          "convertButton": {}
+        },
+        "condition": {
+          "tags": [
+            "edit"
+          ],
+          "conditionDialog": {},
+          "valueChip": {},
+          "valueField": {},
+          "anyDateChip": {},
+          "dateChip": {},
+          "windowChip": {},
+          "saveButton": {}
+        },
+        "pin": {
+          "pinDialog": {},
+          "filterSearchField": {},
+          "recordTile": {
             "tags": [
               "edit"
             ]

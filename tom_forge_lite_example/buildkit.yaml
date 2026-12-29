@@ -58,6 +58,17 @@ tom-resources:
       package: tom_forge_contacts_editor
     - scope: tom_forge_contacts_editor.tom_contacts_ui
       package: tom_contacts_ui
+    # Single-section Webwork documents (webwork 07_woneb25): the module that
+    # opens them and the key dialog it shows below it; the board adapter and
+    # the board below it.
+    - scope: tom_forge_section_documents
+      package: tom_forge_section_documents
+    - scope: tom_forge_section_documents.tom_credentials_ui
+      package: tom_credentials_ui
+    - scope: tom_forge_board_editor
+      package: tom_forge_board_editor
+    - scope: tom_forge_board_editor.tom_board_ui
+      package: tom_board_ui
     # tom_file_editors' text and `.env` editors, the find bar and the Markdown
     # renderer, made in its package's scope at the root wherever they are
     # shown (TomFileEditorTexts.inPackageScope, webwork 05d_woneb11).

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tom_document_format/tom_document_format.dart'
+    show TomDocumentBodyTypes;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_forge_section_documents/tom_forge_section_documents.dart';
 
 import 'forge_sheet_editor.dart';
 
@@ -39,5 +42,30 @@ ForgeKitEditorType forgeSheetEditorType() {
       api: request.api,
       textScope: textScope,
     ),
+  );
+}
+
+/// The id of the sheet kind of single-section documents (its editor choice).
+const forgeSheetSectionKindId = 'sheetDocument';
+
+/// The sheet kind of single-section documents: a `.webwork` folder,
+/// `.webwork.zip` or `.webwork.kdbx` file holding one spreadsheet section,
+/// in [ForgeSheetEditor.document]. Offered for content of the spreadsheet
+/// body type; graded as `editors.sheetDocumentEditor`.
+///
+/// Each call makes a new kind in the current scope, as [forgeSheetEditorType]
+/// does: an application calls it in the scope it mounts this package under
+/// and hands it to `ForgeSectionDocumentsModule`.
+ForgeSectionKind forgeSheetSectionKind() {
+  final textScope = ForgeTextScope();
+  return ForgeSectionKind(
+    id: forgeSheetSectionKindId,
+    bodyType: TomDocumentBodyTypes.spreadsheet,
+    label: const ForgeText.id('editors.sheetDocumentEditor.title'),
+    description: const ForgeText.id('editors.sheetDocumentEditor.description'),
+    icon: Icons.grid_on_outlined,
+    textScope: textScope,
+    create: (request) =>
+        ForgeSheetEditor.document(request, textScope: textScope),
   );
 }

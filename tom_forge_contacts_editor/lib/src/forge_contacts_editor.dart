@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -8,7 +9,10 @@ import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
+import 'package:tom_document_format/tom_document_format.dart'
+    show TomDocumentForm;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_forge_section_documents/tom_forge_section_documents.dart';
 
 import 'contacts_editor_type.dart';
 
@@ -27,6 +31,12 @@ import 'contacts_editor_type.dart';
 /// ([authorizationReadOnly]) the list offers no *New*, the view no *Edit*
 /// and no *Delete*, an open editor shows read-only, and *Undo* and *Redo*
 /// are refused.
+///
+/// **A single-section document** ([ForgeContactsEditor.document]): the
+/// contacts of a `.webwork` folder, `.webwork.zip` or `.webwork.kdbx` file
+/// holding one contacts section, its body read with `tom_contacts_model`'s
+/// [ContactsSectionCodec]. The editor saves it itself (*Save* writes the body
+/// into the same container; [getContent] answers null).
 class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
   ForgeContactsEditor({
     required this.uri,
@@ -38,11 +48,48 @@ class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
     DateTime Function()? now,
   }) : textScope = textScope ?? ForgeTextScope(),
        codec = codec ?? VCardCodec(),
-       _now = now ?? DateTime.now {
-    _contacts = this.codec.decode(content).contacts;
-    _saved = this.codec.encode(_contacts);
+       _now = now ?? DateTime.now,
+       _section = null {
+    _start(this.codec.decode(content).contacts);
+  }
+
+  /// The contacts of the single-section document [request] opened.
+  ForgeContactsEditor.document(
+    ForgeSectionEditorRequest request, {
+    ForgeTextScope? textScope,
+    DateTime Function()? now,
+  }) : uri = request.document.uri,
+       module = request.module,
+       api = request.api,
+       textScope = textScope ?? ForgeTextScope(),
+       codec = VCardCodec(),
+       _now = now ?? DateTime.now,
+       _section = request {
+    final body = request.document.body;
+    _start(_sections.decode(body is Map ? body : null));
+  }
+
+  void _start(List<Contact> contacts) {
+    _contacts = contacts;
+    _saved = _snapshot();
     authorizationReadOnly.addListener(_changed);
   }
+
+  /// The body form of a contacts section (D41 §8).
+  static const _sections = ContactsSectionCodec();
+
+  /// The single-section document this editor shows, or null for a vCard
+  /// file.
+  final ForgeSectionEditorRequest? _section;
+
+  /// Whether the editor shows a single-section document (it saves itself).
+  bool get isSectionDocument => _section != null;
+
+  /// What the contacts are compared with the saved state by: the vCard text,
+  /// or the section body.
+  String _snapshot() => _section == null
+      ? codec.encode(_contacts)
+      : jsonEncode(_sections.encode(_contacts));
 
   @override
   final Uri uri;
@@ -83,7 +130,8 @@ class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
   List<Contact> get contacts => List.unmodifiable(_contacts);
 
   @override
-  String get editorTypeId => forgeContactsEditorTypeId;
+  String get editorTypeId =>
+      _section == null ? forgeContactsEditorTypeId : forgeContactsSectionKindId;
 
   @override
   ValueListenable<String> get title => _title;
@@ -103,7 +151,7 @@ class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
   bool get _mayEdit => !authorizationReadOnly.value;
 
   void _changed() {
-    _dirty.value = codec.encode(_contacts) != _saved;
+    _dirty.value = _snapshot() != _saved;
     _states.add(null);
     _view.value = _view.value.copy();
   }
@@ -209,23 +257,29 @@ class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
   Widget buildCopy(BuildContext context) => buildMain(context);
 
   @override
-  FileHandlingResult canHandle(Uri uri) => switch (forgeExtensionOf(uri)) {
-    '.vcf' || '.vcard' => FileHandlingResult.accept,
-    _ => FileHandlingResult.reject,
-  };
+  FileHandlingResult canHandle(Uri uri) => _section != null
+      ? (TomDocumentForm.names(uri)
+            ? FileHandlingResult.accept
+            : FileHandlingResult.reject)
+      : switch (forgeExtensionOf(uri)) {
+          '.vcf' || '.vcard' => FileHandlingResult.accept,
+          _ => FileHandlingResult.reject,
+        };
 
-  /// The contacts as vCard 4.0: what the application saves.
+  /// The contacts as vCard 4.0: what the application saves; null for a
+  /// single-section document, which the editor saves itself.
   @override
-  String? getContent() => codec.encode(_contacts);
+  String? getContent() => _section == null ? codec.encode(_contacts) : null;
 
   /// The file as read again (changed outside the editor): its contacts,
-  /// with a fresh history.
+  /// with a fresh history. A single-section document is not text: false.
   @override
   bool replaceContent(String content) {
+    if (_section != null) return false;
     _undo.clear();
     _redo.clear();
     _contacts = codec.decode(content).contacts;
-    _saved = codec.encode(_contacts);
+    _saved = _snapshot();
     _view.value = const _ContactsView();
     _changed();
     return true;
@@ -233,16 +287,29 @@ class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
 
   @override
   void markClean() {
-    _saved = codec.encode(_contacts);
+    _saved = _snapshot();
     _changed();
+  }
+
+  /// Writes the contacts into the single-section document; clean once
+  /// written.
+  Future<bool> _saveSection() async {
+    final snapshot = _snapshot();
+    final saved = await _section!.save(_sections.encode(_contacts));
+    if (saved) {
+      _saved = snapshot;
+      _changed();
+    }
+    return saved;
   }
 
   // ── Actions ──
 
   @override
-  Set<String> get supportedActionIds => const {
+  Set<String> get supportedActionIds => {
     StandardEditingActions.undoActionId,
     StandardEditingActions.redoActionId,
+    if (_section != null) StandardEditingActions.saveActionId,
   };
 
   @override
@@ -267,12 +334,17 @@ class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
   bool isActionEnabled(String actionId) => switch (actionId) {
     StandardEditingActions.undoActionId => _mayEdit && _undo.isNotEmpty,
     StandardEditingActions.redoActionId => _mayEdit && _redo.isNotEmpty,
+    StandardEditingActions.saveActionId => _section != null && _mayEdit,
     _ => false,
   };
 
   @override
   bool executeAction(String actionId) {
     if (!isActionEnabled(actionId)) return false;
+    if (actionId == StandardEditingActions.saveActionId) {
+      unawaited(_saveSection());
+      return true;
+    }
     if (actionId == StandardEditingActions.undoActionId) {
       _redo.add(_contacts);
       _contacts = _undo.removeLast();

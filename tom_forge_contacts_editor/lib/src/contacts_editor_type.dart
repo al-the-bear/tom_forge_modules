@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tom_document_format/tom_document_format.dart'
+    show TomDocumentBodyTypes;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_forge_section_documents/tom_forge_section_documents.dart';
 
 import 'forge_contacts_editor.dart';
 
@@ -38,5 +41,33 @@ ForgeKitEditorType forgeContactsEditorType() {
       api: request.api,
       textScope: textScope,
     ),
+  );
+}
+
+/// The id of the contacts kind of single-section documents (its editor
+/// choice).
+const forgeContactsSectionKindId = 'contactsDocument';
+
+/// The contacts kind of single-section documents: a `.webwork` folder,
+/// `.webwork.zip` or `.webwork.kdbx` file holding one contacts section, in
+/// [ForgeContactsEditor.document]. Offered for content of the contacts body
+/// type; graded as `editors.contactsDocumentEditor`.
+///
+/// Each call makes a new kind in the current scope, as
+/// [forgeContactsEditorType] does: an application calls it in the scope it
+/// mounts this package under and hands it to `ForgeSectionDocumentsModule`.
+ForgeSectionKind forgeContactsSectionKind() {
+  final textScope = ForgeTextScope();
+  return ForgeSectionKind(
+    id: forgeContactsSectionKindId,
+    bodyType: TomDocumentBodyTypes.contacts,
+    label: const ForgeText.id('editors.contactsDocumentEditor.title'),
+    description: const ForgeText.id(
+      'editors.contactsDocumentEditor.description',
+    ),
+    icon: Icons.contacts_outlined,
+    textScope: textScope,
+    create: (request) =>
+        ForgeContactsEditor.document(request, textScope: textScope),
   );
 }

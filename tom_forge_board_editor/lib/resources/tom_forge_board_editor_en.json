@@ -1,0 +1,35 @@
+{
+  "tom_forge_board_editor": {
+    "editors": {
+      "boardDocumentEditor": {
+        "title": "Board Editor (document)",
+        "description": "Edit the kanban board of a single-section Webwork document",
+        "untitledText": {
+          "label": "Board"
+        }
+      }
+    },
+    "board": {
+      "facets": {
+        "typeText": {
+          "label": "Item type"
+        },
+        "categoryText": {
+          "label": "Category"
+        },
+        "statusText": {
+          "label": "Status"
+        },
+        "priorityText": {
+          "label": "Priority"
+        },
+        "dueText": {
+          "label": "Due"
+        },
+        "tagText": {
+          "label": "Tag"
+        }
+      }
+    }
+  }
+}

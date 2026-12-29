@@ -52,7 +52,6 @@ void main() {
         (file: 'lib/src/model/document.dart', text: '{} remembered office file ', reason: _strip),
         (file: 'lib/src/model/document.dart', text: 'not kept: office passwords are KDBX-only and cannot be stored in a ', reason: _strip),
         (file: 'lib/src/model/document.dart', text: 'inline in {}', reason: _developer),
-        (file: 'lib/src/model/board.dart', text: 'board match', reason: "the match grammar's name in tom_query's developer messages"),
         (file: 'lib/src/model/dataset.dart', text: 'the record has no id', reason: "a refused record's reason, kept for the log; the user reads the count (dataset.rowsWithoutIdMessage)"),
         (file: 'lib/src/model/dataset.dart', text: 'the record id "{}" is not a UUID', reason: "a refused record's reason, kept for the log; the user reads the count (dataset.rowsWithoutIdMessage)"),
         (file: 'lib/src/model/errors.dart', text: 'is in Webwork format {}, which is newer than format {} ', reason: _developer),

@@ -46,6 +46,12 @@ dependencies:
     path: ../tom_forge_sheet_editor
   tom_forge_contacts_editor:
     path: ../tom_forge_contacts_editor
+  # Single-section Webwork documents in the sheet, contacts and board
+  # editors (webwork 07_woneb25).
+  tom_forge_section_documents:
+    path: ../tom_forge_section_documents
+  tom_forge_board_editor:
+    path: ../tom_forge_board_editor
   # The workspace folder on disk (TomLocalFileSystem).
   tom_file_system: ^0.2.1
 
@@ -67,6 +73,14 @@ dev_dependencies:
     path: ../../modules/tom_formula
   tom_contacts_model:
     path: ../../modules/tom_contacts_model
+  # The document format the kinds test writes its documents in, and the
+  # key of a KDBX one.
+  tom_document_format:
+    path: ../../modules/tom_document_format
+  tom_kdbx_store: ^0.2.6
+  tom_todo_model: ^8.0.0
+  tom_board:
+    path: ../../modules/tom_board
   tom_resource_testing: ^0.8.2
   flutter_lints: ^6.0.0
 

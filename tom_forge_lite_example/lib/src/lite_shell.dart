@@ -20,7 +20,9 @@ import 'package:tom_forge_shell/tom_forge_shell.dart'
         PanelLayout,
         TomForgeShellModule,
         forgeContributedPanelTabs;
+import 'package:tom_forge_board_editor/tom_forge_board_editor.dart';
 import 'package:tom_forge_contacts_editor/tom_forge_contacts_editor.dart';
+import 'package:tom_forge_section_documents/tom_forge_section_documents.dart';
 import 'package:tom_forge_sheet_editor/tom_forge_sheet_editor.dart';
 import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
 
@@ -61,17 +63,21 @@ class LiteForgeShell {
     this.navigatorKey,
     this.shellModule,
     this.explorerModule,
+    this.documentsModule,
   );
 
   /// Composes the light shell for [workspaceRoot] over [fileSystem].
   ///
   /// [stateStore] keeps the shell's preferences (default: the platform's
   /// shared preferences); a test gives a [ForgeMemoryStateStore].
+  /// [documentKey] answers a `.webwork.kdbx` document's key (default: the
+  /// key dialog).
   factory LiteForgeShell.compose({
     required TomFileSystem fileSystem,
     required String workspaceRoot,
     GlobalKey<NavigatorState>? navigatorKey,
     ForgeStateStore? stateStore,
+    ForgeSectionDocumentKey? documentKey,
   }) {
     final key = navigatorKey ?? GlobalKey<NavigatorState>();
     final shell = DefaultShellApi.withDefaultsAndFileSystem(
@@ -94,6 +100,23 @@ class LiteForgeShell {
       () => forgeFileExplorerModule(rootUri: Uri.directory(workspaceRoot)),
     );
     shell.registerModule(explorerModule);
+    // Single-section Webwork documents (webwork 07_woneb25): the sheet,
+    // contacts and board kinds, each made in its package's scope (at the
+    // root, not inside the module's), opened by the module in its own.
+    final kinds = [
+      forgeInScope('tom_forge_sheet_editor', forgeSheetSectionKind),
+      forgeInScope('tom_forge_contacts_editor', forgeContactsSectionKind),
+      forgeInScope('tom_forge_board_editor', forgeBoardSectionKind),
+    ];
+    final documentsModule = forgeInScope(
+      'tom_forge_section_documents',
+      () => ForgeSectionDocumentsModule(
+        kinds: kinds,
+        keyFor: documentKey,
+        navigatorKey: key,
+      ),
+    );
+    shell.registerModule(documentsModule);
     shell.applications.add(
       ForgeApplication(
         id: liteApplicationId,
@@ -115,7 +138,13 @@ class LiteForgeShell {
         ),
       ),
     );
-    return LiteForgeShell._(shell, key, shellModule, explorerModule);
+    return LiteForgeShell._(
+      shell,
+      key,
+      shellModule,
+      explorerModule,
+      documentsModule,
+    );
   }
 
   /// The shell API: the layout, the file system, the actions.
@@ -130,6 +159,10 @@ class LiteForgeShell {
   /// The file explorer's module; its view is [ForgeFileExplorerModule.view]
   /// once registered.
   final ForgeFileExplorerModule explorerModule;
+
+  /// The module that opens single-section Webwork documents in the sheet,
+  /// contacts and board editors.
+  final ForgeSectionDocumentsModule documentsModule;
 
   /// The shell's layout controller (opens files, holds the panels).
   DefaultLayoutController get layout => shell.layout as DefaultLayoutController;

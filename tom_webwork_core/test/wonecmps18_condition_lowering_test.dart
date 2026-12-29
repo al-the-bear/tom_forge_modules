@@ -23,6 +23,8 @@ void main() {
   final scratch = Directory(p.join(workspaceRoot, 'ztmp', 'wonecmps18'));
   var counter = 0;
 
+  /// A synthetic workspace: [files] relative to its root, the Webwork
+  /// libraries under `w/` (the root the audit takes, which it returns).
   String fixture(Map<String, String> files) {
     final root = p.join(scratch.path, 'seam${counter++}');
     final dir = Directory(root);
@@ -35,10 +37,14 @@ void main() {
     addTearDown(() {
       if (dir.existsSync()) dir.deleteSync(recursive: true);
     });
-    return root;
+    return p.join(root, 'w');
   }
 
-  const lowering = 'final webworkMatchGrammar = MatchGrammar([]);\n';
+  /// The one statement of the board's facets, in tom_board.
+  const home = {conditionLoweringFile: 'final boardMatchGrammar = MatchGrammar([]);\n'};
+
+  /// Core naming it.
+  const lowering = 'final webworkMatchGrammar = boardMatchGrammar;\n';
 
   group('S6', () {
     test('WONECMPS18-S1: the real tree holds', () {
@@ -47,10 +53,11 @@ void main() {
 
     test('WONECMPS18-S2: naming the types and sorting is the design', () {
       final root = fixture({
-        'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
-        'tom_webwork_core/lib/src/model/board.dart': lowering,
-        'tom_webwork_ui/pubspec.yaml': 'name: tom_webwork_ui\n',
-        'tom_webwork_ui/lib/panel.dart':
+        ...home,
+        'w/tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
+        'w/tom_webwork_core/lib/src/model/board.dart': lowering,
+        'w/tom_webwork_ui/pubspec.yaml': 'name: tom_webwork_ui\n',
+        'w/tom_webwork_ui/lib/panel.dart':
             'bool f(TomPropertyQuery q) => q.terms.isEmpty;\n'
             'final s = TomPropertySorter<int>(value: (x, k) => x);\n'
             '// TomQueryTerm(...) in a comment is prose.\n',
@@ -61,17 +68,21 @@ void main() {
     test('WONECMPS18-S3: a query built elsewhere, or a predicate of its own, '
         'is reported', () {
       final root = fixture({
-        'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
-        'tom_webwork_core/lib/src/model/board.dart': lowering,
-        'tom_webwork_ui/pubspec.yaml': 'name: tom_webwork_ui\n',
-        'tom_webwork_ui/lib/panel.dart':
+        ...home,
+        'w/tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
+        'w/tom_webwork_core/lib/src/model/board.dart': lowering,
+        'w/tom_webwork_ui/pubspec.yaml': 'name: tom_webwork_ui\n',
+        'w/tom_webwork_ui/lib/panel.dart':
             "final q = TomPropertyQuery([TomQueryTerm('a', TomUnset())]);\n"
             'class Near implements TomPropertyPredicate {}\n'
             'class BoardMatchCondition {}\n'
             'class Wider extends MatchGrammar {}\n',
         // The facet table builds no query either: lowering is tom_query's.
-        'tom_webwork_core/lib/src/model/board_extra.dart':
+        'w/tom_webwork_core/lib/src/model/board_extra.dart':
             "final t = TomQueryTerm('status', TomAnyOf(['open']));\n",
+        // A grammar of Webwork's own: the facets are tom_board's.
+        'w/tom_webwork_ui/lib/grammar.dart':
+            'final g = MatchGrammar([]); // [1229]\n',
       });
       final found = auditConditionLowering(root);
       expect(found.map((v) => v.seam).toSet(), {'S6'});
@@ -82,13 +93,14 @@ void main() {
       expect(text, contains('declares BoardMatchCondition'));
       expect(text, contains('declares Wider'));
       expect(text, contains('board_extra.dart constructs TomQueryTerm'));
+      expect(text, contains('grammar.dart constructs MatchGrammar'));
     });
 
     test('WONECMPS18-S4: a tree with no lowering fails rather than passing '
         'empty', () {
       final root = fixture({
-        'tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
-        'tom_webwork_core/lib/src/model/board.dart':
+        'w/tom_webwork_core/pubspec.yaml': 'name: tom_webwork_core\n',
+        'w/tom_webwork_core/lib/src/model/board.dart':
             'MatchCondition parse(m) => grammar.parse(m);\n',
       });
       expect(

@@ -7,6 +7,10 @@
         "untitledText": {
           "label": "Sheet"
         }
+      },
+      "sheetDocumentEditor": {
+        "title": "Sheet Editor (document)",
+        "description": "Edit the spreadsheet of a single-section Webwork document"
       }
     }
   }

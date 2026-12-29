@@ -5,13 +5,18 @@ The light panel shell example of Tom Forge's parts: Forge's panel shell
 left and three editors in the middle — the YAML editor
 (`tom_forge_yaml_editor`), the sheet editor for `.csv` files
 (`tom_forge_sheet_editor`) and the contacts editor for `.vcf` files
-(`tom_forge_contacts_editor`) — and nothing else: no terminal, webview,
-analyzer, office or PDF editor, no keychain.
+(`tom_forge_contacts_editor`) — and single-section Webwork documents (a
+`.webwork` folder, `.webwork.zip` or `.webwork.kdbx` file holding one
+section) in the sheet, contacts and board editors
+(`tom_forge_section_documents`, `tom_forge_board_editor`), and nothing else:
+no terminal, webview, analyzer, office or PDF editor, no keychain.
 
 It is assembled from the parts themselves, without `composeForgeSuite`
 (`lib/src/lite_shell.dart`): a `DefaultShellApi` over the workspace folder
 given the three editor types, the shell's own module (the shell actions and the
-standard editing actions), the file explorer's kit module, and one panel
+standard editing actions), the file explorer's kit module, the module that
+opens single-section documents with the sheet, contacts and board kinds (a
+KDBX document's key asked in the key dialog), and one panel
 application whose left panel is laid out from the contributed views. Every
 file that is not YAML, CSV or vCard opens in the shell's plain-text editor.
 
@@ -53,7 +58,10 @@ content. `test/lite_kinds_test.dart` does the same with the sample CSV file in
 the sheet editor and the sample vCard file in the contacts editor, opens the
 saved file again in a new shell, checks that the picker offers each by content
 type (`text/csv`, `text/vcard`) and that a read grade opens the file
-read-only.
+read-only. `test/lite_documents_test.dart` opens a sheet, a contacts and a
+board document in each of the three forms through the shell, edits it, saves
+it with the shell's Save and opens it again in a new shell; it checks the
+picker by body type, a read grade and a document of two sections.
 
 ## License
 

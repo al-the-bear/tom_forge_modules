@@ -1,9 +1,10 @@
 name: tom_forge_contacts_editor
 description: >-
-  Forge's contacts editor adapter: the `.vcf` editor type and
-  `ForgeContactsEditor`, which makes the contacts list, view and editor
-  (tom_contacts_ui over tom_contacts_model) a Forge editor over the kit,
-  reading and writing vCard. No shell. License: BSD-3-Clause.
+  Forge's contacts editor adapter: the `.vcf` editor type, the contacts kind
+  of single-section Webwork documents, and `ForgeContactsEditor`, which makes
+  the contacts list, view and editor (tom_contacts_ui over tom_contacts_model)
+  a Forge editor over the kit, reading and writing vCard or a contacts
+  section's body. No shell. License: BSD-3-Clause.
 publish_to: none
 version: 0.1.0
 repository: https://github.com/al-the-bear/tom_forge_modules
@@ -28,6 +29,12 @@ dependencies:
   # the shell (R9).
   tom_forge_kit:
     path: ../tom_forge_kit
+  # Single-section documents: the module that opens them, the kind this
+  # package contributes, and the format's names (webwork 07_woneb25).
+  tom_forge_section_documents:
+    path: ../tom_forge_section_documents
+  tom_document_format:
+    path: ../../modules/tom_document_format
   # FileHandlingResult.
   tom_forge_core:
     path: ../tom_forge_core
@@ -42,6 +49,8 @@ dev_dependencies:
   # The package's texts and declarations against its code
   # (expectTextCoverage, expectAuthCoverage, withAuthGrades).
   tom_resource_testing: ^0.8.2
+  # The memory file system the single-section tests store documents in.
+  tom_file_system: ^0.2.1
   # Test support only: a module for the editor requests.
   tom_forge_ui_testing:
     path: ../tom_forge_ui_testing

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -6,7 +7,10 @@ import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_editors_shared/tom_editors_shared.dart'
     show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
+import 'package:tom_document_format/tom_document_format.dart'
+    show TomDocumentForm;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
+import 'package:tom_forge_section_documents/tom_forge_section_documents.dart';
 import 'package:tom_sheet/tom_sheet.dart';
 import 'package:tom_sheet_ui/tom_sheet_ui.dart';
 
@@ -24,6 +28,12 @@ import 'sheet_editor_type.dart';
 /// **Read.** While the user may only read the file
 /// ([authorizationReadOnly]) the grid has no editor: cells show and select,
 /// nothing changes, and *Undo* and *Redo* are refused.
+///
+/// **A single-section document** ([ForgeSheetEditor.document]): the sheet
+/// of a `.webwork` folder, `.webwork.zip` or `.webwork.kdbx` file holding one
+/// spreadsheet section, its body read with `tom_sheet`'s [SheetCodec]. The
+/// editor saves it itself (*Save* writes the body into the same container;
+/// [getContent] answers null), as an editor of a multi-part container does.
 class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
   ForgeSheetEditor({
     required this.uri,
@@ -32,13 +42,51 @@ class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
     this.api,
     ForgeTextScope? textScope,
     this.codec = const SheetCsvCodec(),
-  }) : textScope = textScope ?? ForgeTextScope() {
-    _sheet = codec.decode(content);
+  }) : textScope = textScope ?? ForgeTextScope(),
+       _section = null {
+    _start(codec.decode(content));
+  }
+
+  /// The sheet of the single-section document [request] opened.
+  ForgeSheetEditor.document(
+    ForgeSectionEditorRequest request, {
+    ForgeTextScope? textScope,
+  }) : uri = request.document.uri,
+       module = request.module,
+       api = request.api,
+       codec = const SheetCsvCodec(),
+       textScope = textScope ?? ForgeTextScope(),
+       _section = request {
+    final body = request.document.body;
+    _start(
+      _sections.sheetFromContent(
+        body is Map ? body.cast<String, Object?>() : const {},
+      ),
+    );
+  }
+
+  void _start(Sheet sheet) {
+    _sheet = sheet;
     _before = _sheet.copy();
-    _saved = codec.encode(_sheet);
+    _saved = _snapshot();
     _grid = TomSheetMemoryEditor(_sheet, onChanged: _edited);
     authorizationReadOnly.addListener(_changed);
   }
+
+  /// The body form of a spreadsheet section (format spec §7.2).
+  static const _sections = SheetCodec();
+
+  /// The single-section document this editor shows, or null for a CSV file.
+  final ForgeSectionEditorRequest? _section;
+
+  /// Whether the editor shows a single-section document (it saves itself).
+  bool get isSectionDocument => _section != null;
+
+  /// What the sheet is compared with the saved state by: the CSV text, or
+  /// the section body.
+  String _snapshot() => _section == null
+      ? codec.encode(_sheet)
+      : jsonEncode(_sections.contentFromSheet(_sheet));
 
   @override
   final Uri uri;
@@ -81,7 +129,8 @@ class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
   Sheet get sheet => _sheet;
 
   @override
-  String get editorTypeId => forgeSheetEditorTypeId;
+  String get editorTypeId =>
+      _section == null ? forgeSheetEditorTypeId : forgeSheetSectionKindId;
 
   @override
   ValueListenable<String> get title => _title;
@@ -110,7 +159,7 @@ class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
   }
 
   void _changed() {
-    _dirty.value = codec.encode(_sheet) != _saved;
+    _dirty.value = _snapshot() != _saved;
     _states.add(null);
   }
 
@@ -153,38 +202,56 @@ class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
   Widget buildCopy(BuildContext context) => buildMain(context);
 
   @override
-  FileHandlingResult canHandle(Uri uri) => forgeExtensionOf(uri) == '.csv'
+  FileHandlingResult canHandle(Uri uri) =>
+      (_section == null
+          ? forgeExtensionOf(uri) == '.csv'
+          : TomDocumentForm.names(uri))
       ? FileHandlingResult.accept
       : FileHandlingResult.reject;
 
-  /// The sheet as comma-separated values: what the application saves.
+  /// The sheet as comma-separated values: what the application saves; null
+  /// for a single-section document, which the editor saves itself.
   @override
-  String? getContent() => codec.encode(_sheet);
+  String? getContent() => _section == null ? codec.encode(_sheet) : null;
 
   /// The file as read again (changed outside the editor): the new sheet,
-  /// with a fresh history.
+  /// with a fresh history. A single-section document is not text: false.
   @override
   bool replaceContent(String content) {
+    if (_section != null) return false;
     _undo.clear();
     _redo.clear();
     _restore(codec.decode(content));
-    _saved = codec.encode(_sheet);
+    _saved = _snapshot();
     _changed();
     return true;
   }
 
   @override
   void markClean() {
-    _saved = codec.encode(_sheet);
+    _saved = _snapshot();
     _changed();
+  }
+
+  /// Writes the sheet into the single-section document; clean once written.
+  Future<bool> _saveSection() async {
+    final section = _section!;
+    final snapshot = _snapshot();
+    final saved = await section.save(_sections.contentFromSheet(_sheet));
+    if (saved) {
+      _saved = snapshot;
+      _changed();
+    }
+    return saved;
   }
 
   // ── Actions ──
 
   @override
-  Set<String> get supportedActionIds => const {
+  Set<String> get supportedActionIds => {
     StandardEditingActions.undoActionId,
     StandardEditingActions.redoActionId,
+    if (_section != null) StandardEditingActions.saveActionId,
   };
 
   @override
@@ -209,12 +276,17 @@ class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
   bool isActionEnabled(String actionId) => switch (actionId) {
     StandardEditingActions.undoActionId => _mayEdit && _undo.isNotEmpty,
     StandardEditingActions.redoActionId => _mayEdit && _redo.isNotEmpty,
+    StandardEditingActions.saveActionId => _section != null && _mayEdit,
     _ => false,
   };
 
   @override
   bool executeAction(String actionId) {
     if (!isActionEnabled(actionId)) return false;
+    if (actionId == StandardEditingActions.saveActionId) {
+      unawaited(_saveSection());
+      return true;
+    }
     if (actionId == StandardEditingActions.undoActionId) {
       _redo.add(_sheet.copy());
       _restore(_undo.removeLast());

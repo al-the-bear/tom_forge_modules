@@ -7,6 +7,10 @@
         "untitledText": {
           "label": "Contacts"
         }
+      },
+      "contactsDocumentEditor": {
+        "title": "Contacts Editor (document)",
+        "description": "Edit the contacts of a single-section Webwork document"
       }
     }
   }

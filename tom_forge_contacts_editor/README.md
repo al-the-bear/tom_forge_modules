@@ -5,7 +5,7 @@ Forge's contacts editor adapter: `.vcf` files, and content of type
 (`tom_forge_kit`), without the shell. The file is read and written with
 `tom_contacts_model`'s `VCardCodec` (vCard 4.0; properties the record does not name are kept).
 
-The list stands beside the selected contact; *New*, *Edit* and *Delete* change the contacts. A single-section Webwork contacts document opens in Webwork's own editors in Webforge (`tom_webwork_forge`); Forge's own adapters read such documents once the document format is a package Forge may depend on (webwork `07_woneb24`, `07_woneb25`).
+The list stands beside the selected contact; *New*, *Edit* and *Delete* change the contacts. The adapter also opens the contacts of a single-section Webwork document (below).
 
 ## Registering
 
@@ -23,6 +23,22 @@ final components = ForgeShellComponents(
 
 The editor picker then offers it for a `.vcf` file and for content of
 type `text/vcard` (`ForgeKitEditorType.contentTypes`), whatever its URI.
+
+## Single-section Webwork documents
+
+`forgeContactsSectionKind()` makes the contacts kind of single-section Webwork documents: a `.webwork` folder, a `.webwork.zip` or a `.webwork.kdbx` file whose root holds one contacts section, read and written with `tom_document_format`. An application makes it in the scope it mounts this package under and hands it to `tom_forge_section_documents`' `ForgeSectionDocumentsModule`, which opens such a document through the editor picker as content of the section's body type:
+
+```dart
+final kinds = [
+  forgeInScope('tom_forge_contacts_editor', forgeContactsSectionKind),
+];
+final module = forgeInScope(
+  'tom_forge_section_documents',
+  () => ForgeSectionDocumentsModule(kinds: kinds, navigatorKey: navigatorKey),
+);
+```
+
+The kind is offered for content of the contacts body type, graded `editors.contactsDocumentEditor` (its title and description in this package's texts). The editor (`ForgeContactsEditor.document`) reads the section's body (`tom_contacts_model`'s `ContactsSectionCodec`) and saves the document itself: *Save* writes the body into the same container, keeping the history and everything else it holds; `getContent()` answers null.
 
 ## Texts and authorization
 
@@ -49,13 +65,16 @@ history.
 ## Testing
 
 `flutter test`: the picker by extension and by content type, the grades,
-editing, the history, writing back and read-only. The panel shell example
-`tom_forge_lite_example` opens, edits, saves and reopens a file of this kind.
+editing, the history, writing back and read-only, and a single-section
+document edited and saved. The panel shell example `tom_forge_lite_example`
+opens, edits, saves and reopens a file of this kind, and a contacts document
+in each of the three forms.
 
 ## Dependencies
 
 `tom_contacts_model`, `tom_contacts_ui`, `tom_forge_kit`, `tom_forge_core`,
-`tom_editors_shared`, `tom_core_kernel_base`.
+`tom_editors_shared`, `tom_core_kernel_base`, `tom_forge_section_documents`,
+`tom_document_format`.
 
 ## License
 

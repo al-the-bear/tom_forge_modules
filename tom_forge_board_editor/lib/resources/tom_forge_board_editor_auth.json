@@ -1,0 +1,11 @@
+{
+  "tom_forge_board_editor": {
+    "editors": {
+      "boardDocumentEditor": {
+        "tags": [
+          "edit"
+        ]
+      }
+    }
+  }
+}

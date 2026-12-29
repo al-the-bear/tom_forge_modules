@@ -1,0 +1,37 @@
+{
+  "tom_forge_section_documents": {
+    "module": {
+      "nameText": {
+        "label": "Single-Section Documents"
+      }
+    },
+    "notifications": {
+      "notSingleSectionMessage": {
+        "text": "${file} holds more than one section; open it in Webwork."
+      },
+      "noEditorMessage": {
+        "text": "No editor here opens the section of ${file} (${type})."
+      },
+      "otherKindMessage": {
+        "text": "${file} holds a section of type ${type}, which the ${editor} does not open."
+      },
+      "wrongKeyMessage": {
+        "text": "The key does not open ${file}."
+      },
+      "unreadableMessage": {
+        "text": "${file} cannot be read: ${detail}"
+      },
+      "changedMessage": {
+        "text": "${file} changed since it was opened, so it was not saved. Close it and open it again."
+      },
+      "saveFailedMessage": {
+        "text": "${file} was not saved: ${detail}"
+      }
+    },
+    "keys": {
+      "reasonText": {
+        "label": "The document is encrypted. Enter its key."
+      }
+    }
+  }
+}

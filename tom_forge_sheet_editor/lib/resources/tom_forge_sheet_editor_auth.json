@@ -5,6 +5,11 @@
         "tags": [
           "edit"
         ]
+      },
+      "sheetDocumentEditor": {
+        "tags": [
+          "edit"
+        ]
       }
     }
   }

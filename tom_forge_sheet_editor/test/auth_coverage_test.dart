@@ -15,7 +15,10 @@ void main() {
         TextIdCarrier.call(r'[tT]extScope\.auth'),
         TextIdCarrier.namedArgument('authId'),
       ],
-      usedIds: [forgeEditorAuthId(forgeSheetEditorType().id)],
+      usedIds: [
+        forgeEditorAuthId(forgeSheetEditorType().id),
+        forgeEditorAuthId(forgeSheetSectionKind().id),
+      ],
     );
   });
 }

@@ -575,17 +575,20 @@ List<SeamViolation> auditInterpreterConfinement(String webworkRoot) {
 // Seam — one condition grammar, lowered in one place (S6)
 // ---------------------------------------------------------------------------
 
-/// The file that states Webwork's facets of the D8 §5.2 `match:` grammar
-/// (`webworkMatchGrammar`), relative to the libraries' root.
-const conditionLoweringFile = 'tom_webwork_core/lib/src/model/board.dart';
+/// The file that states the board's facets of the D8 §5.2 `match:` grammar
+/// (`boardMatchGrammar`, which core's `webworkMatchGrammar` names), relative
+/// to the workspace root: `tom_board`, so every application that reads a
+/// board reads it with the one grammar.
+const conditionLoweringFile = 'tom_ai/modules/tom_board/lib/src/board_codec.dart';
 
 /// S6: a condition is decided by one evaluator, reached through one grammar.
 ///
 /// The grammar — parsing, validation, re-encoding and lowering to the
 /// evaluator, `TomPropertyQuery` over a property lookup — is `tom_query`'s
-/// (`MatchGrammar`, `MatchCondition`). Webwork states only its facets, once,
-/// as `webworkMatchGrammar` in [conditionLoweringFile]. So no `tom_webwork_*`
-/// library constructs a `TomPropertyQuery` or a `TomQueryTerm`, none declares
+/// (`MatchGrammar`, `MatchCondition`). The board's facets are stated once, as
+/// `boardMatchGrammar` in [conditionLoweringFile], and Webwork names it
+/// (`webworkMatchGrammar`). So no `tom_webwork_*` library constructs a
+/// `MatchGrammar`, a `TomPropertyQuery` or a `TomQueryTerm`, none declares
 /// a predicate of its own (a class extending or implementing
 /// `TomPropertyPredicate`), and none declares a grammar or a condition of its
 /// own (a class named `…MatchCondition` or `…MatchGrammar`, or one extending
@@ -597,7 +600,9 @@ const conditionLoweringFile = 'tom_webwork_core/lib/src/model/board.dart';
 /// are stripped.
 List<SeamViolation> auditConditionLowering(String webworkRoot) {
   final violations = <SeamViolation>[];
-  final construction = RegExp(r'\b(TomPropertyQuery|TomQueryTerm)\s*\(');
+  final construction = RegExp(
+    r'\b(TomPropertyQuery|TomQueryTerm|MatchGrammar)\s*\(',
+  );
   final predicate = RegExp(
     r'\bclass\s+(\w+)[^{]*\b(?:extends|implements|with)\b[^{]*'
     r'\bTomPropertyPredicate\b',
@@ -605,7 +610,14 @@ List<SeamViolation> auditConditionLowering(String webworkRoot) {
   final grammar = RegExp(
     r'\bclass\s+(\w*Match(?:Condition|Grammar)\b\w*|\w+(?=[^{]*\b(?:extends|implements|with)\b[^{]*\bMatch(?:Condition|Grammar|Facet)\b))',
   );
-  var stated = false;
+  final home = File(
+    p.join(webworkContainerOf(webworkRoot), conditionLoweringFile),
+  );
+  final stated =
+      home.existsSync() &&
+      RegExp(
+        r'\bMatchGrammar\s*\(',
+      ).hasMatch(stripDartComments(home.readAsStringSync()));
   for (final pubspec in auditedPackagesIn(webworkRoot)) {
     if (!pubspec.name.startsWith('tom_webwork_')) continue;
     final lib = Directory(p.join(pubspec.directory, 'lib'));
@@ -616,17 +628,14 @@ List<SeamViolation> auditConditionLowering(String webworkRoot) {
           .relative(file.path, from: webworkRoot)
           .replaceAll(r'\', '/');
       final source = stripDartComments(file.readAsStringSync());
-      if (relative == conditionLoweringFile &&
-          RegExp(r'\bMatchGrammar\s*\(').hasMatch(source)) {
-        stated = true;
-      }
       for (final match in construction.allMatches(source)) {
         violations.add(
           SeamViolation(
             'S6',
             '$relative constructs ${match.group(1)}. A condition is written '
-                'in the D8 §5.2 grammar and lowered by tom_query\'s '
-                '`MatchCondition.lower`, so there is one reading of it.',
+                'in the D8 §5.2 grammar (tom_board\'s `boardMatchGrammar`) and '
+                'lowered by tom_query\'s `MatchCondition.lower`, so there is '
+                'one reading of it.',
           ),
         );
       }
@@ -645,8 +654,8 @@ List<SeamViolation> auditConditionLowering(String webworkRoot) {
           SeamViolation(
             'S6',
             '$relative declares ${match.group(1)}, a grammar or condition of '
-                'its own. The grammar is tom_query\'s `MatchGrammar`; Webwork '
-                'states its facets in `webworkMatchGrammar`.',
+                'its own. The grammar is tom_query\'s `MatchGrammar`; the '
+                'board\'s facets are tom_board\'s `boardMatchGrammar`.',
           ),
         );
       }
@@ -656,8 +665,8 @@ List<SeamViolation> auditConditionLowering(String webworkRoot) {
     violations.add(
       const SeamViolation(
         'S6',
-        '$conditionLoweringFile constructs no MatchGrammar — Webwork\'s facets '
-            'moved, so the rule confines nothing.',
+        '$conditionLoweringFile constructs no MatchGrammar — the board\'s '
+            'facets moved, so the rule confines nothing.',
       ),
     );
   }
@@ -3791,9 +3800,11 @@ const boardRetiredNames = <String>{
 
 /// BOARD-HOME: the board — its columns, pins, projection and drop planning in
 /// `tom_board`, its widget and dialogs in `tom_board_ui` — is the modules';
-/// no `tom_webwork_*` library declares one of them again. Webwork keeps the
-/// board section's body codec and projects a board over a document's
-/// sections.
+/// no `tom_webwork_*` library declares one of them again. The body codec,
+/// the `match:` grammar and the sort keys are `tom_board`'s too
+/// (`BoardCodec`, `boardMatchGrammar`, `BoardSortKeys`), so a Forge board
+/// adapter reads a board as Webwork does; Webwork binds a `kanban` section to
+/// them and projects a board over a document's sections.
 ///
 /// The board moved there with its tests and Webwork's copies were deleted;
 /// the obligation is that they stay deleted, because a second board is how a
