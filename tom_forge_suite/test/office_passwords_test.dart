@@ -77,6 +77,15 @@ class _Keeper implements TomOfficePasswords, TomOfficePasswordKeeper {
     required String password,
     required bool toModify,
   }) async => kept[document] = password;
+
+  @override
+  bool get offersAfterOpen => false;
+
+  @override
+  Future<void> neverFor(String document) async {}
+
+  @override
+  Future<void> saved(String document) async {}
 }
 
 void main() {

@@ -61,4 +61,18 @@ class WebworkOfficePasswordHost
     required bool toModify,
   }) async =>
       _store?.remember(document, password: password, toModify: toModify);
+
+  /// The prompt's *Remember in this document* is the offer: a password kept
+  /// in the document the file belongs to is not offered after the open.
+  @override
+  bool get offersAfterOpen => false;
+
+  /// Never asked: this host offers in the prompt, not after the open.
+  @override
+  Future<void> neverFor(String document) async {}
+
+  /// Nothing to re-key: a file section's password is kept by the section,
+  /// not by the file's content.
+  @override
+  Future<void> saved(String document) async {}
 }

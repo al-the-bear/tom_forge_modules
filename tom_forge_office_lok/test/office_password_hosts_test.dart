@@ -6,6 +6,9 @@
 ///   named, a typed password is remembered there; a plain host keeps nothing;
 /// - FOFF-PW-3: a host added after the editor was made is asked too; a
 ///   removed one is not.
+/// - FOFF-PW-4: `offersAfterOpen` is the way of the keeper that named the
+///   place last; *Never for this file* goes to the file's keeper, a save to
+///   every keeper (webwork wwtsm1).
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -33,10 +36,21 @@ class _Host implements TomOfficePasswords {
 }
 
 class _Keeper extends _Host implements TomOfficePasswordKeeper {
-  _Keeper(super.passwords, this.keeps);
+  _Keeper(super.passwords, this.keeps, {this.offersAfterOpen = false});
 
   final Set<String> keeps;
   final remembered = <(String, String)>[];
+  final never = <String>[];
+  final saves = <String>[];
+
+  @override
+  final bool offersAfterOpen;
+
+  @override
+  Future<void> neverFor(String document) async => never.add(document);
+
+  @override
+  Future<void> saved(String document) async => saves.add(document);
 
   @override
   TomOfficePasswordPlace? placeOf(String document) => keeps.contains(document)
@@ -109,4 +123,38 @@ void main() {
     expect(await hosts.passwordFor('a', toModify: false), isNull);
     expect(hosts.placeOf('a'), isNull);
   });
+
+  test(
+    'FOFF-PW-4: offersAfterOpen follows the keeper that named the place; '
+    'never goes to the file\'s keeper, saved to every keeper [1229]',
+    () async {
+      final inDocument = _Keeper({}, {'section.odt'});
+      final manager = _Keeper({}, {
+        'section.odt',
+        'loose.odt',
+      }, offersAfterOpen: true);
+      final hosts = ForgeOfficePasswordHosts([_Host({}), inDocument, manager]);
+
+      expect(hosts.offersAfterOpen, isFalse, reason: 'no place asked yet');
+      expect(hosts.placeOf('section.odt')!.headline, 'section.odt');
+      expect(hosts.offersAfterOpen, isFalse, reason: 'the document keeps it');
+      expect(hosts.placeOf('loose.odt'), isNotNull);
+      expect(hosts.offersAfterOpen, isTrue, reason: 'the manager keeps it');
+      expect(hosts.placeOf('other.odt'), isNull);
+      expect(hosts.offersAfterOpen, isFalse);
+
+      await hosts.neverFor('loose.odt');
+      await hosts.neverFor('section.odt');
+      expect(manager.never, ['loose.odt']);
+      expect(inDocument.never, ['section.odt']);
+
+      await hosts.saved('loose.odt');
+      expect(inDocument.saves, ['loose.odt']);
+      expect(manager.saves, ['loose.odt']);
+
+      expect(hosts.placeOf('loose.odt'), isNotNull);
+      hosts.remove(manager);
+      expect(hosts.offersAfterOpen, isFalse, reason: 'a removed keeper');
+    },
+  );
 }

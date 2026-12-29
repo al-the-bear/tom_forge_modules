@@ -13,7 +13,11 @@ import 'package:tom_office_editor/tom_office_editor.dart'
 /// - A password is asked of each host in turn; the first that has one gives
 ///   it, and is the one told whether it fitted.
 /// - A file is kept by the first keeper that names a place for it: it names
-///   the place in the prompt and remembers the password typed there.
+///   the place in the prompt and remembers the password typed there, offers
+///   it the way it does (`offersAfterOpen`: the bar after the open) and is
+///   told *Never for this file*.
+/// - Every keeper is told when a save of a document was written (`saved`):
+///   a keeper that names a file by its content re-keys what it keeps.
 ///
 /// Hosts can be added after the office module is made with this as its
 /// `passwords`: a part of the application that is made later (an extension
@@ -30,6 +34,10 @@ class ForgeOfficePasswordHosts
   /// whether it fitted.
   final _gaveBy = <(String, bool), TomOfficePasswords>{};
 
+  /// The keeper that named the place [placeOf] answered last, whose
+  /// `offersAfterOpen` the editor reads right after it.
+  TomOfficePasswordKeeper? _lastKeeper;
+
   /// The hosts, in the order they are asked.
   List<TomOfficePasswords> get hosts => List.unmodifiable(_hosts);
 
@@ -43,6 +51,7 @@ class ForgeOfficePasswordHosts
   void remove(TomOfficePasswords host) {
     _hosts.remove(host);
     _gaveBy.removeWhere((_, giver) => identical(giver, host));
+    if (identical(_lastKeeper, host)) _lastKeeper = null;
   }
 
   @override
@@ -67,8 +76,30 @@ class ForgeOfficePasswordHosts
       ?.passwordFitted(document, toModify: toModify, fitted: fitted);
 
   @override
-  TomOfficePasswordPlace? placeOf(String document) =>
-      _keeperOf(document)?.place;
+  TomOfficePasswordPlace? placeOf(String document) {
+    final kept = _keeperOf(document);
+    _lastKeeper = kept?.keeper;
+    return kept?.place;
+  }
+
+  /// The way of the keeper that named the place [placeOf] answered last
+  /// (the editor reads it right after); false when none named one.
+  @override
+  bool get offersAfterOpen => _lastKeeper?.offersAfterOpen ?? false;
+
+  @override
+  Future<void> neverFor(String document) async {
+    await _keeperOf(document)?.keeper.neverFor(document);
+  }
+
+  @override
+  Future<void> saved(String document) async {
+    for (final host in [..._hosts]) {
+      if (host is TomOfficePasswordKeeper) {
+        await (host as TomOfficePasswordKeeper).saved(document);
+      }
+    }
+  }
 
   @override
   Future<void> remember(
