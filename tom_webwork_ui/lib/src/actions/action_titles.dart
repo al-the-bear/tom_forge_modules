@@ -86,6 +86,9 @@ ForgeText webworkActionTitle(String id) => switch (id) {
     'actions.openDocumentAction.label',
   ),
   'webwork.openBundle' => const ForgeText.id('actions.openBundleAction.label'),
+  'webwork.exportMarkdown' => const ForgeText.id(
+    'actions.exportMarkdownAction.label',
+  ),
   'webwork.openSectionTab' => const ForgeText.id(
     'actions.openSectionTabAction.label',
   ),

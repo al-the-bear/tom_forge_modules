@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- The host action `webwork.exportMarkdown` (webwork 07_woneb12): *Export Markdown (.md)*, the rich-text section in front written as Markdown, a Forge host's (Webforge); title and grade `actions.exportMarkdownAction`.
 - A file section through another app (webwork 07_woneb18, OR-12): `WebworkAnotherAppActions`, a host capability beside `WebworkAttachmentActions`; the attachment view offers *Open in another app* and *Take back a changed copy* for it, and saves a copy that comes back with `webworkTakeBackFileBytes` (one undo step, not into a read-only document). Texts and grades `attachment.openInAnotherAppButton`, `takeBackButton`, `anotherAppText`, `returned*Text`.
 - `WebworkAppState.officePasswords` (webwork 07_woneb22): the session's one office password store.
 - Office file passwords kept in a KDBX document (webwork 07_woneb17; WF-5 / FQ-2 (a)): `WebworkOfficePasswordStore` (the password remembered for a file section, `placeOf` for the prompt's *Remember in this document*, `remember`; nothing for a YAML bundle's), the list dialog for a document's protected files without a password (`webworkAskOfficePasswords`, a field each and *Skip* per file, once per document and session; texts and grades `officePasswordList.*`), `webworkOfficeFilesWithoutPassword`. `tom_crypto` is a dependency.

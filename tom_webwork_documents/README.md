@@ -13,6 +13,9 @@ packages,** is what only a Webwork section knows; the package stays the `text`
 content type beside the other type packages, which the content-view
 registration (`tom_webwork_views`) names one by one.
 
+- **`webworkMarkdownOfSection`** — a text section as Markdown, the `.md`
+  export (the module's `tomMarkdownFromDocument` over the section's blocks),
+  with the file name it is offered under (`webworkMarkdownFileName`).
 - **`WebworkBlocksCodec`** — the editor's blocks (the module's
   `TomRichTextCodec`, ids kept) stored as **YAML** in a text section's
   `content.blocks` (`format: appflowy-doc/1`, §5.3), so the plaintext bundle

@@ -546,6 +546,16 @@ const List<WebworkHostAction> webworkHostActions = [
     why: 'Writing a file is a host capability.',
   ),
   WebworkHostAction(
+    id: 'webwork.exportMarkdown',
+    label: 'Export Markdown (.md)',
+    icon: Icons.file_download_outlined,
+    hosts: {WebworkActionHost.forge},
+    why:
+        'A rich-text section is written as a Markdown file in Webforge, '
+        'where its section tab is the rich-text editor of a single-section '
+        'document (webwork 07_woneb12); writing a file is a host capability.',
+  ),
+  WebworkHostAction(
     id: 'webwork.openSectionTab',
     label: 'Open section in its own tab',
     icon: Icons.tab,

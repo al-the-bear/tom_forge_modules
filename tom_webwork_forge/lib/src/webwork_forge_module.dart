@@ -1,6 +1,7 @@
 import 'package:tom_core_sync/tom_core_sync.dart';
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -25,6 +26,8 @@ import 'package:tom_host_ui/tom_host_ui.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_core/tom_webwork_kdbx.dart';
 import 'package:tom_webwork_desktop/tom_webwork_desktop.dart';
+import 'package:tom_webwork_documents/tom_webwork_documents.dart'
+    show webworkMarkdownFileName, webworkMarkdownOfSection;
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 import 'package:tom_webwork_views/tom_webwork_views.dart';
 import 'package:tom_webwork_script_editor/tom_webwork_script_editor.dart';
@@ -1466,6 +1469,89 @@ class WebworkForgeModule extends ForgeModule
 
   // ── Opening ──
 
+  /// The section kinds whose single-section documents (the file of a
+  /// content editor's kind, 07_woneb12) open in the section's own editor:
+  /// rich text, spreadsheet, board and contacts, each offered by its body
+  /// type ([contentTypeEditorChoices]).
+  static const singleSectionKinds = [
+    WebworkBodyKind.richtext,
+    WebworkBodyKind.spreadsheet,
+    WebworkBodyKind.kanban,
+    WebworkBodyKind.contacts,
+  ];
+
+  /// The id of the editor choice of [kind]: `webwork.<kind>`, graded
+  /// `editors.webwork<Kind>Editor`.
+  static String singleSectionChoiceId(WebworkBodyKind kind) =>
+      'webwork.${kind.name}';
+
+  /// One editor choice per [singleSectionKinds], offered by the editor
+  /// picker for content of its body type: a single-section document of that
+  /// kind (or `<locator>#<section>`) opens in the section's own editor
+  /// ([openSingleSection]).
+  @override
+  List<ForgeKitEditorChoice> get contentTypeEditorChoices => [
+    for (final kind in singleSectionKinds)
+      ForgeKitEditorChoice(
+        id: singleSectionChoiceId(kind),
+        label: _singleSectionLabel(kind),
+        icon: switch (kind) {
+          WebworkBodyKind.spreadsheet => Icons.grid_on_outlined,
+          WebworkBodyKind.kanban => Icons.view_kanban_outlined,
+          WebworkBodyKind.contacts => Icons.contacts_outlined,
+          _ => Icons.notes_outlined,
+        },
+        contentTypes: [kind.bodyType!],
+        textScope: textScope,
+        open: (uri) => unawaited(openSingleSection(uri)),
+      ),
+  ];
+
+  /// The name of [kind]'s editor choice.
+  String _singleSectionLabel(WebworkBodyKind kind) => switch (kind) {
+    WebworkBodyKind.spreadsheet => textScope.text(
+      'editors.webworkSpreadsheetEditor.title',
+    ),
+    WebworkBodyKind.kanban => textScope.text(
+      'editors.webworkKanbanEditor.title',
+    ),
+    WebworkBodyKind.contacts => textScope.text(
+      'editors.webworkContactsEditor.title',
+    ),
+    _ => textScope.text('editors.webworkRichtextEditor.title'),
+  };
+
+  /// Opens the Webwork document [uri] names in its section's own editor:
+  /// the section the fragment names (`<locator>#<section>`), else — for a
+  /// single-section document of one of [singleSectionKinds]
+  /// (`webworkSingleSectionOf`) — its one section; any other document opens
+  /// as a whole ([openDocument]). A document the session holds is opened
+  /// from there, any other only when it is a Webwork container by name and
+  /// content ([webworkForgeClaim]). Null when nothing was opened as a
+  /// section.
+  Future<ForgeWebworkSectionEditor?> openSingleSection(Uri uri) async {
+    final app = _app;
+    if (app == null) return null;
+    final bare = uri.removeFragment();
+    final held = app.workspace.documentAt(bare.toString()) != null;
+    final locator = held ? bare.toString() : webworkForgeClaim(bare);
+    if (locator == null) return null;
+    if (uri.hasFragment && uri.fragment.isNotEmpty) {
+      return openSection(locator, uri.fragment);
+    }
+    if (app.workspace.documentAt(locator) == null &&
+        await openDocument(locator) == null) {
+      return null;
+    }
+    final document = app.workspace.documentAt(locator);
+    final section = document == null ? null : webworkSingleSectionOf(document);
+    if (section == null || !singleSectionKinds.contains(section.type)) {
+      await openDocument(locator);
+      return null;
+    }
+    return openSection(locator, section.id);
+  }
+
   /// Claims a Webwork container and opens it — by **what the file is**, not
   /// only by what it is called (D12 §2.1).
   ///
@@ -2198,6 +2284,37 @@ class WebworkForgeModule extends ForgeModule
     showInContextMenu: true,
   );
 
+  /// The rich-text section in front (a section's own tab, or the front
+  /// tab's section), or null: what [exportMarkdownAction] writes.
+  WebworkSection? _markdownSection() {
+    final section = _focus().section;
+    return section?.type == WebworkBodyKind.richtext ? section : null;
+  }
+
+  /// The `.md` export of the rich-text section in front (webwork 07_woneb12):
+  /// its Markdown (`webworkMarkdownOfSection`) written where the user picks,
+  /// through the host's file actions (`WebworkAttachmentActions.saveAs`).
+  /// Answers where it went, null when nothing was written.
+  late final ForgeAction exportMarkdownAction = _host(
+    'webwork.exportMarkdown',
+    menu: ForgeMenuLocation.file,
+    execute: (_) async {
+      final section = _markdownSection();
+      final actions = _app?.attachmentActions;
+      if (section == null || actions == null) return null;
+      return actions.saveAs(
+        WebworkAttachmentFile(
+          name: webworkMarkdownFileName(section),
+          mimeType: 'text/markdown',
+          bytes: Uint8List.fromList(
+            utf8.encode(webworkMarkdownOfSection(section)),
+          ),
+        ),
+      );
+    },
+    isEnabled: () => _markdownSection() != null,
+  );
+
   /// The host-scoped actions this module contributes, each named in
   /// [webworkHostActions] as a Forge one.
   @visibleForTesting
@@ -2209,6 +2326,7 @@ class WebworkForgeModule extends ForgeModule
     printAction,
     copyFormattedAction,
     exportICalendarAction,
+    exportMarkdownAction,
   ];
 
   /// D6 §4's formatting group as Forge actions — one per command of

@@ -19,9 +19,14 @@ steps:
   - name: test
     run: flutter test
 ''',
+  'stock.csv': 'Item,Qty,Price\r\nApples,3,0.5\r\nPears,2,=B3*0.4\r\n',
+  'people.vcf':
+      'BEGIN:VCARD\r\nVERSION:4.0\r\nUID:urn:uuid:ada\r\n'
+      'FN:Ada Lovelace\r\nEMAIL:ada@example.org\r\nEND:VCARD\r\n',
   'README.txt': '''
 A sample workspace of the light panel shell example. YAML files open in the
-YAML editor; every other file in the shell's plain-text editor.
+YAML editor, CSV files in the sheet editor, vCard files in the contacts
+editor; every other file in the shell's plain-text editor.
 ''',
 };
 

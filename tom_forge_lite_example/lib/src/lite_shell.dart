@@ -20,6 +20,8 @@ import 'package:tom_forge_shell/tom_forge_shell.dart'
         PanelLayout,
         TomForgeShellModule,
         forgeContributedPanelTabs;
+import 'package:tom_forge_contacts_editor/tom_forge_contacts_editor.dart';
+import 'package:tom_forge_sheet_editor/tom_forge_sheet_editor.dart';
 import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
 
 /// The id of the example's one application.
@@ -31,7 +33,11 @@ const liteApplicationId = 'tom-forge-lite';
 /// The type is made in the scope of its package's name, which the example
 /// mounts the package's texts under.
 final ForgeShellComponents liteShellComponents = ForgeShellComponents(
-  editorTypes: [forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType)],
+  editorTypes: [
+    forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType),
+    forgeInScope('tom_forge_sheet_editor', forgeSheetEditorType),
+    forgeInScope('tom_forge_contacts_editor', forgeContactsEditorType),
+  ],
 );
 
 /// The light panel shell: Forge's panel shell over [fileSystem] with the
@@ -92,9 +98,9 @@ class LiteForgeShell {
       ForgeApplication(
         id: liteApplicationId,
         title: 'Tom Forge Lite',
-        workspaceFolder: Uri.directory(
-          workspaceRoot,
-        ).pathSegments.where((s) => s.isNotEmpty).lastOrNull,
+        workspaceFolder: Uri.directory(workspaceRoot).pathSegments
+            .where((s) => s.isNotEmpty)
+            .lastOrNull,
         layout: PanelLayout(
           leftPanel: PanelConfig(
             initialSize: 260,

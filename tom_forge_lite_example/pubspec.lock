@@ -404,6 +404,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.8"
+  pluto_grid:
+    dependency: transitive
+    description:
+      path: "."
+      ref: "tom/8.1.0-row-heights"
+      resolved-ref: "17437d2dd5d44cb117d913c3a000e5426a546b58"
+      url: "https://github.com/al-the-bear/tom_pluto_grid.git"
+    source: git
+    version: "8.1.0"
   pointycastle:
     dependency: transitive
     description:
@@ -452,6 +461,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.1"
+  rxdart:
+    dependency: transitive
+    description:
+      name: rxdart
+      sha256: "5c3004a4a8dbb94bd4bf5412a4def4acdaa12e12f269737a5751369e12d1a962"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.28.0"
   shared_preferences:
     dependency: transitive
     description:
@@ -592,6 +609,20 @@ packages:
       relative: true
     source: path
     version: "0.5.0"
+  tom_contacts_model:
+    dependency: "direct dev"
+    description:
+      path: "../../modules/tom_contacts_model"
+      relative: true
+    source: path
+    version: "0.1.0"
+  tom_contacts_ui:
+    dependency: transitive
+    description:
+      path: "../../modules/tom_contacts_ui"
+      relative: true
+    source: path
+    version: "0.1.0"
   tom_core_kernel:
     dependency: transitive
     description:
@@ -668,6 +699,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.0"
+  tom_forge_contacts_editor:
+    dependency: "direct main"
+    description:
+      path: "../tom_forge_contacts_editor"
+      relative: true
+    source: path
+    version: "0.1.0"
   tom_forge_core:
     dependency: "direct main"
     description:
@@ -710,6 +748,13 @@ packages:
       relative: true
     source: path
     version: "0.2.0"
+  tom_forge_sheet_editor:
+    dependency: "direct main"
+    description:
+      path: "../tom_forge_sheet_editor"
+      relative: true
+    source: path
+    version: "0.1.0"
   tom_forge_shell:
     dependency: "direct main"
     description:
@@ -724,6 +769,13 @@ packages:
       relative: true
     source: path
     version: "0.2.0"
+  tom_formula:
+    dependency: "direct dev"
+    description:
+      path: "../../modules/tom_formula"
+      relative: true
+    source: path
+    version: "0.1.0"
   tom_query:
     dependency: transitive
     description:
@@ -740,6 +792,28 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.2.1"
+  tom_resource_testing:
+    dependency: "direct dev"
+    description:
+      name: tom_resource_testing
+      sha256: aa99a7388e72fd41d1d4fe52de2f1c76abe3cab13fddfc389d5ba9161c913f29
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.8.2"
+  tom_sheet:
+    dependency: "direct dev"
+    description:
+      path: "../../modules/tom_sheet"
+      relative: true
+    source: path
+    version: "0.1.0"
+  tom_sheet_ui:
+    dependency: "direct dev"
+    description:
+      path: "../../modules/tom_sheet_ui"
+      relative: true
+    source: path
+    version: "0.1.0"
   tom_text_highlight:
     dependency: transitive
     description:

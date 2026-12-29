@@ -48,6 +48,16 @@ tom-resources:
     # 05d_woneb18).
     - scope: tom_forge_yaml_editor.tom_yaml_editor
       package: tom_yaml_editor
+    # The sheet and contacts editor adapters (webwork 07_woneb12), under
+    # their packages' names, and the widgets each constructs below it.
+    - scope: tom_forge_sheet_editor
+      package: tom_forge_sheet_editor
+    - scope: tom_forge_sheet_editor.tom_sheet_ui
+      package: tom_sheet_ui
+    - scope: tom_forge_contacts_editor
+      package: tom_forge_contacts_editor
+    - scope: tom_forge_contacts_editor.tom_contacts_ui
+      package: tom_contacts_ui
     # tom_file_editors' text and `.env` editors, the find bar and the Markdown
     # renderer, made in its package's scope at the root wherever they are
     # shown (TomFileEditorTexts.inPackageScope, webwork 05d_woneb11).

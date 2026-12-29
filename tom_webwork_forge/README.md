@@ -267,6 +267,24 @@ now), undelivered annotations (select to retry) and why AI is unavailable
 group is Forge actions in the Edit menu, one per `webworkFormattingActions`
 entry, sent to the focused rich-text body.
 
+## Single-section documents and the content editors
+
+A **single-section document** — a root holding one section, the file of a
+content editor's kind (core's `webworkSingleSectionOf`) — of rich text,
+spreadsheet, board or contacts opens in that section's own editor, a section
+tab (`WebworkForgeModule.openSingleSection`); any other document opens as a
+whole. The editor picker offers it by content type: one choice per kind
+(`contentTypeEditorChoices`, `webwork.richtext`, `webwork.spreadsheet`,
+`webwork.kanban`, `webwork.contacts`, each for its body type and graded
+`editors.webwork<Kind>Editor`). The rich-text section in front is written
+as Markdown by the File menu's **Export Markdown (.md)**
+(`exportMarkdownAction`, the shared host action `webwork.exportMarkdown`;
+`tom_webwork_documents`' `webworkMarkdownOfSection`) through the host's file
+actions. These are Webwork's side of the content editors' Forge adapters:
+Forge's own adapters (`tom_forge_sheet_editor`, `tom_forge_contacts_editor`)
+open the open standards (`.csv`, `.vcf`) without Webwork and, once the
+document format is a package Forge may use, these documents too.
+
 ## Office and PDF file sections in Forge's editors
 
 A document's office file or PDF (a file section, D1 §7.13) opens in Forge's

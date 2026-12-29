@@ -1,0 +1,13 @@
+{
+  "tom_forge_contacts_editor": {
+    "editors": {
+      "contactsEditor": {
+        "title": "Contacts Editor",
+        "description": "Edit the contacts of a vCard file",
+        "untitledText": {
+          "label": "Contacts"
+        }
+      }
+    }
+  }
+}

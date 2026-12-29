@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- `webworkMarkdownOfSection` and `webworkMarkdownFileName`: a text section as Markdown, the `.md` export (webwork 07_woneb12).
 - The document body opens on `focusBlockId` (the block a restored tab was left at, an item focused from a card) through the editor's `initialBlockId` (webwork 06_woneb4).
 - The read-only text body resolves the projection's markers with `webworkResolveText`, and the undo label of an edit is a `WebworkDocumentsText` reference (webwork 05d_woneb3); the coverage test checks the whole package.
 

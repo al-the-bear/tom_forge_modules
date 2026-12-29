@@ -1,0 +1,11 @@
+{
+  "tom_forge_contacts_editor": {
+    "editors": {
+      "contactsEditor": {
+        "tags": [
+          "edit"
+        ]
+      }
+    }
+  }
+}

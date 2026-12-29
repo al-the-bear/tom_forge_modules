@@ -1,0 +1,13 @@
+{
+  "tom_forge_sheet_editor": {
+    "editors": {
+      "sheetEditor": {
+        "title": "Sheet Editor",
+        "description": "Edit comma-separated values in a spreadsheet grid",
+        "untitledText": {
+          "label": "Sheet"
+        }
+      }
+    }
+  }
+}

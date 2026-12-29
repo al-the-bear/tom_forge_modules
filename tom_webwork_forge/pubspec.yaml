@@ -72,6 +72,9 @@ dependencies:
   # registers the same content views both standalone roots register.
   tom_webwork_views:
     path: ../tom_webwork_views
+  # A rich-text section as Markdown (the .md export, webwork 07_woneb12).
+  tom_webwork_documents:
+    path: ../tom_webwork_documents
   # D33 §3's analyzer-backed script editor.
   tom_webwork_script_editor:
     path: ../tom_webwork_script_editor

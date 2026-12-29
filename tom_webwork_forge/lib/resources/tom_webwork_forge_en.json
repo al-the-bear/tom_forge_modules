@@ -106,6 +106,20 @@
       "importICalendarText": {
         "label": "Import iCalendar"
       }
+    },
+    "editors": {
+      "webworkRichtextEditor": {
+        "title": "Text (Webwork)"
+      },
+      "webworkSpreadsheetEditor": {
+        "title": "Spreadsheet (Webwork)"
+      },
+      "webworkKanbanEditor": {
+        "title": "Board (Webwork)"
+      },
+      "webworkContactsEditor": {
+        "title": "Contacts (Webwork)"
+      }
     }
   }
 }

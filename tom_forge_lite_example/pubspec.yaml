@@ -41,6 +41,11 @@ dependencies:
   # The YAML editor itself: its debug trail switch (kYamlEditorDebug).
   tom_yaml_editor:
     path: ../tom_yaml_editor
+  # The sheet editor type (.csv) and the contacts editor type (.vcf).
+  tom_forge_sheet_editor:
+    path: ../tom_forge_sheet_editor
+  tom_forge_contacts_editor:
+    path: ../tom_forge_contacts_editor
   # The workspace folder on disk (TomLocalFileSystem).
   tom_file_system: ^0.2.1
 
@@ -52,6 +57,17 @@ dev_dependencies:
   # The standard editing action ids the tests run through the shell.
   tom_editors_shared:
     path: ../tom_editors_shared
+  # The adapters' models and grids the kinds test reaches into, and the
+  # grades it sets (webwork 07_woneb12).
+  tom_sheet:
+    path: ../../modules/tom_sheet
+  tom_sheet_ui:
+    path: ../../modules/tom_sheet_ui
+  tom_formula:
+    path: ../../modules/tom_formula
+  tom_contacts_model:
+    path: ../../modules/tom_contacts_model
+  tom_resource_testing: ^0.8.2
   flutter_lints: ^6.0.0
 
 flutter:

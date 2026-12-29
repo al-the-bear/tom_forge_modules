@@ -1,0 +1,11 @@
+{
+  "tom_forge_sheet_editor": {
+    "editors": {
+      "sheetEditor": {
+        "tags": [
+          "edit"
+        ]
+      }
+    }
+  }
+}

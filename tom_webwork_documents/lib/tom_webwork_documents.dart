@@ -23,4 +23,5 @@ library;
 export 'src/blocks_codec.dart';
 export 'src/document_editor.dart';
 export 'src/embed_block.dart';
+export 'src/markdown_export.dart';
 export 'src/text_body.dart';
