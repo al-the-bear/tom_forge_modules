@@ -107,6 +107,38 @@ class FutureExpectationReport {
 
 /// Scans the `test/` and `integration_test/` trees of [packageRoots].
 ///
+/// The Dart SDK the analyzer resolves `dart:` with: null under `dart run`,
+/// where the analyzer finds it beside the running VM; a compiled program
+/// (`buildkit :tool future-expectations`) has no VM beside it, so the SDK is
+/// taken from `DART_SDK`, `FLUTTER_ROOT`, or the `dart` on the PATH (Flutter's
+/// `bin/dart` names its `bin/cache/dart-sdk`).
+String? dartSdkPath() {
+  final exe = p.basename(Platform.resolvedExecutable);
+  if (exe == 'dart' || exe == 'dart.exe') return null;
+  final env = Platform.environment;
+  final candidates = <String>[
+    ?env['DART_SDK'],
+    if (env['FLUTTER_ROOT'] case final flutter?)
+      p.join(flutter, 'bin', 'cache', 'dart-sdk'),
+  ];
+  for (final dir in (env['PATH'] ?? '').split(Platform.isWindows ? ';' : ':')) {
+    if (dir.isEmpty) continue;
+    final dart = File(p.join(dir, Platform.isWindows ? 'dart.exe' : 'dart'));
+    if (!dart.existsSync()) continue;
+    final bin = p.dirname(dart.resolveSymbolicLinksSync());
+    candidates
+      ..add(p.join(bin, 'cache', 'dart-sdk'))
+      ..add(p.dirname(bin));
+  }
+  for (final sdk in candidates) {
+    if (File(p.join(sdk, 'version')).existsSync() &&
+        Directory(p.join(sdk, 'lib', 'core')).existsSync()) {
+      return sdk;
+    }
+  }
+  return null;
+}
+
 /// Each root is a package directory with its own package config; the
 /// analyzer gives each its own context. A file whose path, written with `/`,
 /// contains one of [excluding] is skipped — that is how the fixture this check
@@ -118,7 +150,10 @@ Future<FutureExpectationReport> findFutureExpectations(
   final roots = [
     for (final root in packageRoots) p.normalize(p.absolute(root)),
   ];
-  final collection = AnalysisContextCollection(includedPaths: roots);
+  final collection = AnalysisContextCollection(
+    includedPaths: roots,
+    sdkPath: dartSdkPath(),
+  );
   final findings = <FutureExpectation>[];
   final expects = {for (final root in roots) root: 0};
   final files = {for (final root in roots) root: 0};

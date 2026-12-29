@@ -64,7 +64,8 @@ preset. It is started by hand and writes its logs to
 `testlog/platform_check/`.
 
 The file system underneath is checked on Linux and on Windows (under Wine) by
-`tom_file_system`'s own `tool/platform_check/run.sh`.
+`tom_file_system`'s own `linux` and `windows` test profiles
+(`testkit :test --profile linux`).
 
 - **`WebworkFileTabView`** — a file tab's body. Where this build registers an
   editor for the file's kind (`WebworkAppState.fileEditors`) that editor draws

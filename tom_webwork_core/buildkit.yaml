@@ -105,3 +105,39 @@ checks:
     docs.api-names:
       ownPrefixes: [Webwork]
       calls: true
+
+# The package's own programs: `buildkit -p WWCORE :tool <name> [-- <args>]`
+# runs one compiled; `dart run tool/<file>` from this folder still works.
+# `package-seams` and `future-expectations` are also rules of
+# `buildkit :check` (the workspace's buildkit_master.yaml: they read both
+# Webwork repositories, so they are workspace rules).
+tools:
+  package-seams:
+    entry: tool/check_package_seams.dart
+    description: >-
+      The forty-eight package-boundary seams of Webwork (seamAudits in
+      tool/package_seams.dart, run by tom_build_base's seams engine); exit 1
+      when a boundary is crossed. `--quiet` prints the violations only.
+  future-expectations:
+    entry: tool/check_future_expectations.dart
+    description: >-
+      Every `expect` handed an un-awaited Future in the tom_webwork_* suites
+      (resolved with the analyzer); exit 1 on a finding, 2 when a suite did
+      not resolve.
+  live-tests:
+    entry: tool/run_live_tests.dart
+    description: >-
+      The live-GitHub suites with their output kept in testlog/live/
+      (needs GITHUB_TEST_TOKEN; `--history` reads earlier runs, `--scale` runs
+      the scale check). The only thing that sets TOM_LIVE.
+  scrub-ics:
+    entry: tool/provider_ics/scrub_ics.dart
+    description: >-
+      Trims and scrubs a real calendar export into a provider fixture
+      (`--survey EXPORT`, or `--keep i,j [--fold n] [--forbid words] EXPORT
+      OUT`); refuses a fixture that still carries an address.
+  group-retention:
+    entry: tool/measure_group_retention.dart
+    description: >-
+      What one D2 §7 group retains in the undo history at the script mutation
+      budget: steps held and resident-set growth (`[writes] [bodyBytes]`).

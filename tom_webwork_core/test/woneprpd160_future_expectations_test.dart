@@ -10,8 +10,10 @@
 /// they do see. So the shape is held by `tool/future_expectations.dart`,
 /// which reads each suite with its types resolved.
 ///
-/// The corpus scan resolves fourteen packages and takes about a minute.
-@Timeout(Duration(minutes: 5))
+/// The corpus scan resolves every tom_webwork_* package (twenty-three) with
+/// the analyzer: about four minutes on mbp, longer while other sessions build,
+/// so the file allows fifteen.
+@Timeout(Duration(minutes: 15))
 library;
 
 import 'dart:io';

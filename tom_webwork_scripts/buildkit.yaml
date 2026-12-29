@@ -2,3 +2,29 @@
 # buildkit configuration of tom_webwork_scripts
 
 project_id: WWSCRIPT
+
+# The package's own programs: `buildkit -p WWSCRIPT :tool <name> [-- <args>]`
+# runs one compiled; `dart run tool/<file>` from this folder still works.
+tools:
+  script-api:
+    entry: tool/write_script_api.dart
+    description: Writes the D33 §3.2 analysis stub into script_api/lib/ from the interpreter's bridges.
+  formula-benchmark:
+    entry: tool/formula_backend_benchmark.dart
+    description: >-
+      The D34 §4.5 promotion gate for D4rtFormulaBackend at full scale, with
+      the native backend as the same-run control; `--strict` exits 1 unless
+      promotable.
+
+# `buildkit -p WWSCRIPT :regenerate` writes the stub when the bridges changed;
+# `--check` says whether the committed stub is current
+# (test/woneprpd143_script_api_stub_test.dart holds the same). Rebuild the
+# script editor's summary scope in tom_webwork_app afterwards (its
+# buildkit.yaml names the command).
+regenerate:
+  script-api:
+    kind: sources
+    description: The D33 §3.2 analysis stub of the two script libraries.
+    tool: script-api
+    inputs: ["lib/**"]
+    outputs: ["script_api/lib/*.dart"]

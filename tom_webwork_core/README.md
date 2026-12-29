@@ -227,8 +227,8 @@ never replaced. A `TZID=` or floating time taken as UTC is reported (`assumedUtc
 component — the `UID` with its `RECURRENCE-ID` — so an override, being an
 appointment of its own, reports its own. The real-provider fixtures under
 `test/fixtures/provider_ics/` (Radicale, Nextcloud, Google, Calendar.app) hold
-the codec to what services actually write; `tool/provider_ics/scrub_ics.py`
-turns a real export into one. Google Tasks has no iCalendar form, so its
+the codec to what services actually write; `buildkit -p WWCORE :tool
+scrub-ics` (`tool/provider_ics/scrub_ics.dart`) turns a real export into one. Google Tasks has no iCalendar form, so its
 field vocabulary is a JSON capture under `test/fixtures/provider_json/`, with
 the D16 §4.2 `google-tasks` mapping asserted against it.
 
@@ -811,7 +811,7 @@ buildkit -p . :unreferenced                        # every export has a consumer
 ```
 
 Both are the `:seams` stage of the manually driven CI
-(`tom_webwork_build/ci.sh :seams`), which resolves every Forge package first so
+(`buildkit -p WWBUILD :tool ci -- :seams`), which resolves every Forge package first so
 the dependency-direction audit has graphs to follow.
 
 The D5 one (S10, "one walk") is the same species as the two above it, one

@@ -23,7 +23,7 @@ Three layers, each depending only on itself and the layers below:
   belongs in layer 1 (`tom_modules`); its Forge adapter sits here.
 - **Webwork's packages check the table mechanically:** the seam audit's
   **FORGE-REACH** rule (`tom_webwork_core/tool/package_seams.dart`, run by
-  `app_webwork/tom_webwork_build/ci.sh :seams`) holds LAYERS-1 (no package of
+  `buildkit -p WWBUILD :tool ci -- :seams`) holds LAYERS-1 (no package of
   `tom_modules` reaches a library here or an application), LAYERS-2 (no
   library here reaches a package of `app_webwork` or `tom_forge`) and
   LAYERS-3 (no application reaches another repository's), and keeps every

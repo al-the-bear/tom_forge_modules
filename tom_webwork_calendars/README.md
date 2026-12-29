@@ -53,8 +53,9 @@ which the content-view registration (`tom_webwork_views`) names one by one.
   fixtures are wall-clock times on this machine — `at(2026, 7, 22, 9)` in
   `test/support/frame.dart` — and everything compared with them is derived
   from the same expression. The wire form is tested apart from any day, on
-  literal strings. `tool/test_in_zones.sh` runs the suite once per zone from
-  UTC-11 to UTC+14; a machine has one zone, and a day read in the wrong frame
+  literal strings. `testkit :test --profile zones` runs the suite once per
+  zone from UTC-11 to UTC+14 (the `zones` profile of `buildkit.yaml`); a
+  machine has one zone, and a day read in the wrong frame
   shows only in the others.
 - **`occurrence.key`** — the extension `WebworkCalendarEventKey` on an
   index entry gives the widget key one *occurrence* carries, through
