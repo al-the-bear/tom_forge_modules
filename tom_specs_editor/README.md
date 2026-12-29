@@ -91,11 +91,12 @@ flutter build linux --no-tree-shake-icons   # or: windows | macos
 (`SpecLayoutPreview`) interprets layouts with tom_d4rt_flutter, which makes
 `IconData` at run time, so the icon fonts must stay whole.
 
-The suite also runs as the `editor` step of the SOM conformance driver
-([`tom_som_conformance/tool/run_all_suites.sh`](../../ai_build/tom_som_conformance/tool/run_all_suites.sh)),
-which is run after every model change and checks the pub cache first, so a
-red editor suite is reported where model changes are checked:
+The suite is one of the closing steps of every model or runtime change
+(`tom_specs_clitool/_agent_guidelines/som_regeneration.md` in
+`tom_ai/ai_build`), so a red editor suite is reported where model changes are
+checked. Read a red run after `buildkit :doctor`: pub-cache damage shows up as
+undefined classes in the editor's dependencies.
 
 ```bash
-../../ai_build/tom_som_conformance/tool/run_all_suites.sh editor
+testkit :test
 ```
