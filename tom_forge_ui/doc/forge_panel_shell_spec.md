@@ -17,9 +17,11 @@
 7. [Event Ordering and Lifecycle](#7-event-ordering-and-lifecycle)
 8. [Test Strategy](#8-test-strategy)
 9. [Cross-Reference Matrix](#9-cross-reference-matrix)
-10. [Test Modules Specification](#10-test-modules-specification)
-11. [Editor Integration Requirements](#11-editor-integration-requirements)
-12. [Cross-Reference Updates](#12-cross-reference-updates)
+10. [Appendix A: Constants Reference](#appendix-a-constants-reference)
+11. [Appendix B: Error Codes](#appendix-b-error-codes)
+12. [Test Modules Specification](#10-test-modules-specification)
+13. [Editor Integration Requirements](#11-editor-integration-requirements)
+14. [Cross-Reference Updates](#12-cross-reference-updates)
 
 ---
 

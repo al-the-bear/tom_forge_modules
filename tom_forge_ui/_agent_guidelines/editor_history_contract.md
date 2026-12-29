@@ -3,7 +3,7 @@
 Every Forge editor keeps its undo history the same way. The rules below are
 checked by the conformance harness (`package:tom_forge_ui_testing/tom_forge_ui_testing.dart`),
 which every editor's suite runs, and the shared helpers in
-`tom_editors_shared` (`lib/src/text_editing/history/`) implement them once.
+`tom_editors_shared` (`tom_editors_shared/lib/src/text_editing/history/`) implement them once.
 
 ## 1. One history per document, owned by the document
 

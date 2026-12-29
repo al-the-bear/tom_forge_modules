@@ -1393,7 +1393,7 @@ the section's own source and are wrong for any name a spliced section supplies.
 
 ## The AI trail (D13 §12.5)
 
-The trail's widgets and controller are `tom_ai_trail_ui`'s (`lib/src/trail/`);
+The trail's widgets and controller are `tom_ai_trail_ui`'s (`tom_ai_trail_ui/lib/src/trail/`);
 this package places them, binds them and docks its runs in them.
 `TomAiTrailController`, on `WebworkAppState.aiTrail`, holds the panel's
 state and reads the AI sessions' consolidated trails (`LlmTrails` of
