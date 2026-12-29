@@ -15,7 +15,7 @@ environment:
 
 # Workspace packages are taken by relative path: the workspace is one tree,
 # always cloned whole, and its packages are developed together. A package
-# reaches pub.dev through the staged copy (`_bin/publishing/`), which writes
+# reaches pub.dev through the staged copy (`buildkit :publish`), which writes
 # these paths as version constraints in the published pubspec.
 dependencies:
   # W1: the document model every walk here reads.
