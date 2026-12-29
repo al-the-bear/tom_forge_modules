@@ -87,7 +87,7 @@ class WebworkLocalCopies {
 
   /// The locator a copy of [locator] is written as: a folder bundle as a ZIP
   /// of the same bundle, every other format as itself.
-  static String copyLocatorOf(String locator) {
+  static String _copyLocatorOf(String locator) {
     final trimmed = locator.endsWith('/')
         ? locator.substring(0, locator.length - 1)
         : locator;
@@ -149,7 +149,7 @@ class WebworkLocalCopies {
     if (record == null || !await medium.exists('$name$_copySuffix')) {
       return null;
     }
-    final copyLocator = copyLocatorOf(locator);
+    final copyLocator = _copyLocatorOf(locator);
     final document = await _deserialize(
       copyLocator,
       await medium.readBytes('$name$_copySuffix'),
@@ -234,7 +234,7 @@ class WebworkLocalCopies {
     WebworkDocument document, {
     required DateTime now,
   }) async {
-    final copyLocator = copyLocatorOf(locator);
+    final copyLocator = _copyLocatorOf(locator);
     final scratch = TomMediumFileStorage(
       medium: TomMemoryBundleMedium(),
       prefix: '',

@@ -11,6 +11,7 @@
 /// the print projection (§8.1).
 library;
 
+import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:tom_annotations/tom_annotations.dart';
 import 'package:tom_board/tom_board.dart';
 import 'package:tom_query/tom_query.dart';
@@ -127,6 +128,7 @@ BoardRecord webworkBoardRecord(
 
 /// The lookup an item of [section] is matched with: the item's properties,
 /// then the section facets.
+@visibleForTesting
 TomPropertyLookup webworkItemLookup(
   WebworkSection section,
   TomItem item,

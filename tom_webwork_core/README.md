@@ -313,25 +313,14 @@ reach depth 9 refuses the run (`webworkSpliceDepthLimit`).
 slots disagree — a marker no slot carries, an embedded slot no marker places —
 so the body can draw each as the D5 §3.3 placeholder; neither is removed.
 
-`WebworkBoardsOverview` also carries the **workspace-level calendar view**
-(D9 §5): *"the calendar editor of a calendar section shows that section's own
-appointments; the workspace-level calendar view shows the full index."* The two
-scopes are deliberately different, and the section editor's narrowness is a
-rule rather than an omission — D8 §9.3 is where the wide one lands: until the
-Calendar area exists, Boards is the panel §9 gives the cross-cutting views
-to. A recurring appointment appears there **once**, as its
-series: expansion is a grid's business, and a list that expanded would be
-unbounded for a rule with no `COUNT`.
-
-`WebworkBoardsOverview` (D8 §9) is **not** a third one, and the distinction is
-seam S5's: it aggregates nothing of its own. The todo half is
-`WebworkItemIndex` built per document; the §5.2 filtering is that grammar's own
-evaluator (S6). What it adds is the fact a *document-scoped* index cannot carry
-— which document a row opens from — and the two decisions that follow:
-attribution by containment, so a folder store serving two open documents claims
-each anchored todo once, and a **count** rather than a list for annotations on
-sections no open document holds, since their only action is the one thing they
-cannot do.
+The **workspace-level calendar view** (D9 §5) is the Calendar area's: *"the
+calendar editor of a calendar section shows that section's own appointments;
+the workspace-level calendar view shows the full index."* The two scopes are
+deliberately different, and the section editor's narrowness is a rule rather
+than an omission. The cross-cutting views of D8 §9 are the areas of D4 §2.1:
+the boards list is the Boards area, the todo list the Todos area (over each
+open document's `WebworkItemIndex`) and the calendar aggregation the Calendar
+area (`WebworkEventIndex`).
 
 One of those indexes is also a **write path**, not just an aggregation.
 `WebworkItemIndex` (D8 §3.3) knows which store each todo came from, so it is

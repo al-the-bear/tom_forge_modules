@@ -43,7 +43,7 @@ class WebworkExternalToolsSettingsSection extends StatelessWidget {
   const WebworkExternalToolsSettingsSection({super.key});
 
   static const emptyKey = Key('webwork-external-tools-empty');
-  static ValueKey<String> toolKey(String id) =>
+  static ValueKey<String> _toolKey(String id) =>
       ValueKey('webwork-external-tool-$id');
 
   @override
@@ -61,7 +61,7 @@ class WebworkExternalToolsSettingsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final tool in tools)
-          _ToolRow(key: toolKey(tool.id), app: app, tool: tool),
+          _ToolRow(key: _toolKey(tool.id), app: app, tool: tool),
       ],
     );
   }

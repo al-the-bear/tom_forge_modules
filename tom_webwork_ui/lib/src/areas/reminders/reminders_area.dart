@@ -261,6 +261,7 @@ class WebworkSmartListEntries extends StatelessWidget {
   final WebworkSmartListRef? selected;
   final ValueChanged<WebworkSmartListRef> onSelect;
 
+  @visibleForTesting
   static ValueKey<String> entryKey(WebworkSmartListRef ref) =>
       ValueKey('webwork-smart-list-entry-${ref.key}');
 

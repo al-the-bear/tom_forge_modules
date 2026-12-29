@@ -103,7 +103,7 @@ class WebworkScriptController extends ChangeNotifier {
   List<WebworkScriptRunEntry> get history => List.unmodifiable(_history);
 
   /// The run with [id], or null when it is no longer listed.
-  WebworkScriptRunEntry? runById(int id) =>
+  WebworkScriptRunEntry? _runById(int id) =>
       _history.where((r) => r.id == id).firstOrNull;
 
   /// The run the Scripts tab shows in full; null shows the newest.
@@ -113,7 +113,7 @@ class WebworkScriptController extends ChangeNotifier {
   /// The run the Scripts tab shows: the selected one while it is listed,
   /// else the newest.
   WebworkScriptRunEntry? get selectedRun =>
-      (_selectedRunId == null ? null : runById(_selectedRunId!)) ??
+      (_selectedRunId == null ? null : _runById(_selectedRunId!)) ??
       _history.lastOrNull;
 
   /// Shows run [id] in the Scripts tab.
@@ -264,6 +264,7 @@ class WebworkScriptController extends ChangeNotifier {
   /// place: the lines are appended as they arrive and the drop count comes from
   /// the finished result, so there is no moment at which a caller has to decide
   /// which of two transcripts is the current one.
+  @visibleForTesting
   TomOutputTranscript transcriptFor(String locator, String sectionId) {
     final run = _runFor(locator, sectionId);
     if (run == null) return TomOutputTranscript.empty;
@@ -443,7 +444,7 @@ class WebworkScriptController extends ChangeNotifier {
   /// an agent's is bounded by its invocation, whose cancellation is the
   /// agent run's.
   void cancelRun(int id) {
-    final run = runById(id);
+    final run = _runById(id);
     if (run == null ||
         run.origin != WebworkScriptRunOrigin.user ||
         run.state != WebworkScriptRunState.running) {

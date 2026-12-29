@@ -387,10 +387,12 @@ class WebworkJournalsPanel extends StatelessWidget {
 
   final WebworkAppState app;
 
+  @visibleForTesting
   static ValueKey<String> journalKey(WebworkJournalRef ref) =>
       ValueKey('webwork-journal-${ref.key}');
   static ValueKey<String> menuKey(WebworkJournalRef ref) =>
       ValueKey('webwork-journal-menu-${ref.key}');
+  @visibleForTesting
   static const newJournalKey = Key('webwork-journal-new');
 
   @override

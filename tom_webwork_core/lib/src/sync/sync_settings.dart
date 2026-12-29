@@ -9,6 +9,7 @@
 /// fragment, by a build that never links the KDBX seam.
 library;
 
+import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
@@ -139,6 +140,7 @@ class WebworkSyncSettings implements TomSyncPolicy {
   /// This settings object with [locator]'s direction replaced. A [direction]
   /// of [TomSyncDirection.twoWay] removes the override, so the default has
   /// one stored representation rather than two.
+  @visibleForTesting
   WebworkSyncSettings withDirection(
     String locator,
     TomSyncDirection direction,

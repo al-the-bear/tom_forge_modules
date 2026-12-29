@@ -33,7 +33,7 @@ class WebworkDeviceLayoutStore implements ForgeStateStore {
   final Future<bool> Function(String message) save;
 
   /// The area that held the editing area before the area layout.
-  static const documentsArea = 'documents';
+  static const _documentsArea = 'documents';
 
   /// The key the area layout writes its layout under: the device key of the
   /// same name, which `device.workspaceLayout` reads.
@@ -53,15 +53,15 @@ class WebworkDeviceLayoutStore implements ForgeStateStore {
         ? stored
         // Stored before the area layout: the editing area alone.
         : _withArea(stored, device.sidePanelWidth);
-    return webworkMigrateEditingArea(layout, area: documentsArea);
+    return webworkMigrateEditingArea(layout, area: _documentsArea);
   }
 
   Map<String, Object?> _withArea(Map<String, Object?> editing, double? width) =>
       {
         ...editing,
-        'area': documentsArea,
+        'area': _documentsArea,
         'areas': {
-          documentsArea: {
+          _documentsArea: {
             if (width != null) 'left': {'width': width},
           },
         },

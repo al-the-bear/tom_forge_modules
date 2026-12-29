@@ -564,6 +564,7 @@ class WebworkTodosTypesPanel extends StatelessWidget {
 
   final WebworkAppState app;
 
+  @visibleForTesting
   static const typeFirstKey = Key('webwork-todos-type-first');
 
   static ValueKey<String> typeKey(String type) =>
@@ -622,8 +623,10 @@ class WebworkTodosTagsPanel extends StatelessWidget {
 
   final WebworkAppState app;
 
+  @visibleForTesting
   static ValueKey<String> tagKey(String tag) =>
       ValueKey('webwork-todos-tag-$tag');
+  @visibleForTesting
   static ValueKey<String> categoryKey(String category) =>
       ValueKey('webwork-todos-category-$category');
 

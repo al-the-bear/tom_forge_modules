@@ -128,28 +128,6 @@ class WebworkSettingsHeading extends StatelessWidget {
   }
 }
 
-/// "⚑ device": a device value is shadowing a user value here (D3 §1.1, D4 §5).
-///
-/// Shown on **both** sides of the pair — on the device field that overrides
-/// and on the synced field that is overridden — because the person looking at
-/// the synced field is the one who will otherwise wonder why changing it does
-/// nothing on this machine.
-class WebworkSettingsOverrideBadge extends StatelessWidget {
-  /// What is overridden, said in full for the tooltip.
-  final String explanation;
-
-  const WebworkSettingsOverrideBadge({super.key, required this.explanation});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.tertiary;
-    return Tooltip(
-      message: explanation,
-      child: _Tag(text: 'device', icon: Icons.flag_outlined, color: color),
-    );
-  }
-}
-
 class _Tag extends StatelessWidget {
   final String text;
   final IconData icon;

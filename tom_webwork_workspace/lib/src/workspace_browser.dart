@@ -183,6 +183,7 @@ class WebworkWorkspaceBrowser extends ChangeNotifier {
   bool get rootMissing => _rootMissing;
   bool _rootMissing = false;
 
+  @visibleForTesting
   bool get scanning => _scanning;
 
   /// Whether changes under the root arrive by themselves (D36 §3.4).

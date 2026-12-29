@@ -18,6 +18,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:tom_file_system/tom_file_system.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
@@ -368,6 +369,7 @@ class WebworkJoinedFileSystem implements TomFileSystem {
   }
 
   /// Takes back a file system [mount]ed before.
+  @visibleForTesting
   void unmount(TomFileSystem fileSystem) => _mounted.remove(fileSystem);
 
   /// The most specific mount holding [uri], or null.

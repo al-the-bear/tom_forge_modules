@@ -119,10 +119,12 @@ class WebworkTabs extends ChangeNotifier {
   ];
 
   /// The editors of the panes, left to right (placeholders included).
+  @visibleForTesting
   List<List<ForgeEditor>> get editorPanes => [
     for (final pane in layout.panesOf(areaId)) List.of(pane.editors),
   ];
 
+  @visibleForTesting
   int get activePaneIndex => layout.activePaneIndexOf(areaId);
 
   WebworkPaneTabs get activePane => panes[activePaneIndex];
@@ -153,6 +155,7 @@ class WebworkTabs extends ChangeNotifier {
   };
 
   /// Every tab editor, in pane order.
+  @visibleForTesting
   Iterable<WebworkTabEditor> get tabEditors => [
     for (final pane in layout.panesOf(areaId))
       ...pane.editors.whereType<WebworkTabEditor>(),
@@ -346,18 +349,13 @@ class WebworkTabs extends ChangeNotifier {
   }
 
   /// Puts tab [tabIndex] of pane [paneIndex] in front.
+  @visibleForTesting
   void setActiveTab(int paneIndex, int tabIndex) {
     final tabs = panes;
     if (paneIndex < 0 || paneIndex >= tabs.length) return;
     final pane = tabs[paneIndex];
     if (tabIndex < 0 || tabIndex >= pane.tabs.length) return;
     activateTab(pane.tabs[tabIndex]);
-  }
-
-  /// Makes pane [paneIndex] the active one.
-  void setActivePane(int paneIndex) {
-    _showArea();
-    layout.activatePane(paneIndex);
   }
 
   /// Closes [tab] as the tab row's close button does: asked through
@@ -376,6 +374,7 @@ class WebworkTabs extends ChangeNotifier {
   }
 
   /// Moves [tab] to pane [toPaneIndex] at [toTabIndex] (the end when null).
+  @visibleForTesting
   void moveTab(
     WebworkPaneTab tab, {
     required int toPaneIndex,
@@ -391,29 +390,6 @@ class WebworkTabs extends ChangeNotifier {
       areaId: areaId,
       paneIndex: toPaneIndex,
       index: index,
-    );
-  }
-
-  /// Moves [tab] into a new pane beside pane [paneIndex] (left of it when
-  /// [before]): a tab dropped on a pane's edge. A pane's only tab dropped on
-  /// its own pane's edge stays where it is. False at four panes.
-  bool moveTabToNewPane(
-    WebworkPaneTab tab, {
-    required int paneIndex,
-    bool before = false,
-  }) {
-    final editor = editorOf(tab);
-    if (editor == null) return false;
-    final from = layout.placementOf(editor)?.pane;
-    if (from == paneIndex &&
-        layout.panesOf(areaId)[from!].editors.length == 1) {
-      return true;
-    }
-    return layout.split(
-      paneIndex,
-      areaId: areaId,
-      editor: editor,
-      before: before,
     );
   }
 

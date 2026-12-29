@@ -158,6 +158,7 @@ class WebworkNotificationSettings {
   }
 
   /// How [source] is set.
+  @visibleForTesting
   WebworkNotificationSourceSetting sourceSetting(
     WebworkNotificationSource source,
   ) => sources[source] ?? const WebworkNotificationSourceSetting();
@@ -167,6 +168,7 @@ class WebworkNotificationSettings {
       sourceSetting(source).panel;
 
   /// Whether the list [listId] rings.
+  @visibleForTesting
   bool rings(String listId) => lists[listId] ?? true;
 
   bool get isDefault => toMap().isEmpty;

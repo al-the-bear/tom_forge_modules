@@ -62,14 +62,14 @@ class WebworkAiTabLink {
   bool _syncing = false;
 
   /// Whether the AI tab is the shown bottom panel's tab in front.
-  bool get isAiTabShown =>
+  bool get _isAiTabShown =>
       layout.isBottomShown && layout.bottomTabId == webworkAiTabId;
 
   bool get _hasAiTab => layout.bottomTabs.any((t) => t.id == webworkAiTabId);
 
   void _onTrail() {
     if (_syncing || !_hasAiTab) return;
-    final shown = isAiTabShown;
+    final shown = _isAiTabShown;
     if (trail.isOpen == shown) return;
     _syncing = true;
     try {
@@ -90,7 +90,7 @@ class WebworkAiTabLink {
 
   void _onLayout() {
     if (_syncing || !_hasAiTab) return;
-    final shown = isAiTabShown;
+    final shown = _isAiTabShown;
     if (trail.isOpen == shown) return;
     _syncing = true;
     try {

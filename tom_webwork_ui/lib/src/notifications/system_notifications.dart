@@ -310,7 +310,7 @@ class WebworkSystemNotifications {
   }
 
   void _show(WebworkNotification entry) {
-    final request = requestFor(entry);
+    final request = _requestFor(entry);
     if (request == null) return;
     _shown[entry.dedupeKey] = request.id;
     unawaited(notifier.show(request));
@@ -319,7 +319,7 @@ class WebworkSystemNotifications {
   /// What [entry] shows as, or null when it rings in the panel only: not a
   /// reminder or appointment, its source switched off for system
   /// notifications, within quiet hours, or no permission.
-  WebworkSystemNotificationRequest? requestFor(WebworkNotification entry) {
+  WebworkSystemNotificationRequest? _requestFor(WebworkNotification entry) {
     if (permission.value != WebworkSystemPermission.granted) return null;
     final category = switch (entry.kind) {
       WebworkNotificationKind.reminderDue => WebworkSystemCategories.reminder,

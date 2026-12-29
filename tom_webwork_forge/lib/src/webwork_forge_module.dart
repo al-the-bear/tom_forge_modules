@@ -1473,6 +1473,7 @@ class WebworkForgeModule extends ForgeModule
   /// content editor's kind, 07_woneb12) open in the section's own editor:
   /// rich text, spreadsheet, board and contacts, each offered by its body
   /// type ([contentTypeEditorChoices]).
+  @visibleForTesting
   static const singleSectionKinds = [
     WebworkBodyKind.richtext,
     WebworkBodyKind.spreadsheet,
@@ -1482,6 +1483,7 @@ class WebworkForgeModule extends ForgeModule
 
   /// The id of the editor choice of [kind]: `webwork.<kind>`, graded
   /// `editors.webwork<Kind>Editor`.
+  @visibleForTesting
   static String singleSectionChoiceId(WebworkBodyKind kind) =>
       'webwork.${kind.name}';
 
@@ -1529,6 +1531,7 @@ class WebworkForgeModule extends ForgeModule
   /// from there, any other only when it is a Webwork container by name and
   /// content ([webworkForgeClaim]). Null when nothing was opened as a
   /// section.
+  @visibleForTesting
   Future<ForgeWebworkSectionEditor?> openSingleSection(Uri uri) async {
     final app = _app;
     if (app == null) return null;

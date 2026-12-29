@@ -21,6 +21,7 @@
 /// a key: wave 1 configures none.
 library;
 
+import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:tom_basics/utilities.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';
 import 'package:yaml/yaml.dart' as yaml;
@@ -238,6 +239,7 @@ class WebworkAiSettings {
 
   /// This settings object with [location]'s folder rule replaced; null
   /// removes it, so "no rule" has one stored representation.
+  @visibleForTesting
   WebworkAiSettings withFolderEnabled(String location, bool? allowed) {
     final next = Map<String, bool>.from(folderEnabled);
     if (allowed == null) {

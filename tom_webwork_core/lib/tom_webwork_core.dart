@@ -58,7 +58,6 @@ export 'src/model/contacts.dart'
         webworkRemoveContact,
         webworkResolveContactRef;
 export 'src/model/board_projection.dart';
-export 'src/model/boards_overview.dart';
 export 'src/model/change_event.dart';
 export 'src/model/mutation.dart';
 export 'src/model/new_section_content.dart';

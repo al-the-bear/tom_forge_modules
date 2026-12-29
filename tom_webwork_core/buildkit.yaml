@@ -32,9 +32,6 @@ unreferenced:
       symbol: WebworkDocumentItemStore
       reason: "D2 §2.4: an open document as an item store, the source of a move between a document and another store (D2 §2.3 `moveItem`); its caller, the move dialog, comes with the views — the item index reads the document's items itself"
     - package: tom_webwork_core
-      symbol: WebworkItemOperations.updateItem
-      reason: "D2 §2.3 `updateItem`: any base or group field of an item by id; the item editors of the views write through it, and the woneb1b views ship later"
-    - package: tom_webwork_core
       symbol: WebworkItemOperations.fieldsLostMovingTo
       reason: "D2 §2.3/§2.4 `moveItem`: the fields a target store cannot hold, shown before a move; its dialog comes with the stores (05a_woneb3) and the views"
     - package: tom_webwork_core
@@ -43,9 +40,6 @@ unreferenced:
     - package: tom_webwork_core
       symbol: WebworkItemOperations.moveItemFrom
       reason: "D2 §2.3/§2.4 `moveItem`, the other direction: an item from a store into a document; its caller comes with the stores (05a_woneb3) and the views"
-    - package: tom_webwork_core
-      symbol: WebworkItemOperations.dependencyCycles
-      reason: "D2 §2.3: dependency cycles are accepted and reported; their reader, the D4 problems view, is not built"
     - package: tom_webwork_ai
       symbol: webworkPackageDesktopApp
       reason: "release tooling: the packaging each desktop root's tool/package_app.dart runs with `dart run`"

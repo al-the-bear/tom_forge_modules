@@ -934,7 +934,7 @@ class WebworkConfigurationGroups {
 
   /// The id of the advice under the sync targets' field
   /// ([ForgeSetting.advisor]).
-  static const plaintextTargetAdvisorId = 'webwork.sync.plaintextTarget';
+  static const _plaintextTargetAdvisorId = 'webwork.sync.plaintextTarget';
 
   /// D28 §10, said while a target is typed: sync encrypts nothing, so a
   /// plaintext bundle on a remote is as private as the remote. A warning
@@ -958,7 +958,7 @@ class WebworkConfigurationGroups {
   ForgeSettingHooks hooks() => ForgeSettingHooks(
     advisors: [
       ForgeCallbackAdvisor(
-        id: plaintextTargetAdvisorId,
+        id: _plaintextTargetAdvisorId,
         onAdvise: (context, _) => _advisePlaintextTarget(context),
       ),
     ],

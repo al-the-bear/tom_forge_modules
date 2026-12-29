@@ -5,14 +5,15 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, ValueNotifier, visibleForTesting;
 import 'package:tom_basics/diagnostics.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 
 /// Keeps the local copies ([WebworkLocalCopies]) of the documents with
 /// unsaved changes current.
 ///
-/// A change to a document schedules a write [firstDelay] later (about two
+/// A change to a document schedules a write [_firstDelay] later (about two
 /// seconds: the first keystrokes after a pause are kept quickly); while
 /// editing goes on, the next write follows [interval] after the last one
 /// (the device key `autosaveInterval`). A document that is clean when its
@@ -27,7 +28,6 @@ class WebworkAutosave {
     required this.copies,
     required this.handleOf,
     required this.interval,
-    this.firstDelay = const Duration(seconds: 2),
     this.diagnostics = const TomNullDiagnostics(),
   });
 
@@ -41,7 +41,7 @@ class WebworkAutosave {
   final Duration Function() interval;
 
   /// The time from the first change after a pause to its write.
-  final Duration firstDelay;
+  static const _firstDelay = Duration(seconds: 2);
 
   /// Where a failed write is reported. A write that fails is not retried by
   /// a timer of its own: the next change schedules the next attempt.
@@ -68,15 +68,16 @@ class WebworkAutosave {
   bool _disposed = false;
 
   /// Whether a write of [locator]'s copy is waiting.
+  @visibleForTesting
   bool isPending(String locator) => _timers.containsKey(locator);
 
-  /// [locator]'s document changed: its copy is written [firstDelay] after a
+  /// [locator]'s document changed: its copy is written [_firstDelay] after a
   /// pause in editing, else [interval] after the last write.
   void changed(String locator) {
     if (_disposed || _timers.containsKey(locator)) return;
     final last = _lastWrites[locator];
     final now = DateTime.now();
-    var delay = firstDelay;
+    var delay = _firstDelay;
     if (last != null) {
       final due = last.add(interval()).difference(now);
       if (due > delay) delay = due;

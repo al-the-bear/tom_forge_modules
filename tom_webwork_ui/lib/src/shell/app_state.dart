@@ -14,7 +14,6 @@ import '../problems/problem_sources.dart';
 import '../ai/ai_tab.dart' show WebworkAiTabLink;
 import '../configuration/webwork_configuration.dart' show WebworkConfiguration;
 import '../scripting/scripts_panel.dart' show webworkScriptsTabId;
-import '../output/session_log.dart';
 import '../problems/problems_panel.dart' show WebworkProblemFilter;
 import '../notifications/notifications_panel.dart' show WebworkReminderActions;
 
@@ -914,18 +913,18 @@ class WebworkAppState extends ChangeNotifier
   late final WebworkNotificationSources notificationSources =
       WebworkNotificationSources(this);
 
-  /// What a reminder's tile does: the [reminderClock] once started; null
+  /// What a reminder's tile does: the [_reminderClock] once started; null
   /// until then.
   WebworkReminderActions? reminderActions;
 
   /// D8 §11.2: the reminder clock over the loaded stores, once a root has
   /// started it ([startReminderClock]).
-  WebworkReminderClock? reminderClock;
+  WebworkReminderClock? _reminderClock;
 
   /// Starts the reminder clock and makes it the reminder actions: what
   /// rings is recorded and raised from now on.
   WebworkReminderClock startReminderClock() {
-    final clock = reminderClock ??= WebworkReminderClock(this);
+    final clock = _reminderClock ??= WebworkReminderClock(this);
     reminderActions = clock;
     clock.start();
     return clock;
@@ -1454,13 +1453,6 @@ class WebworkAppState extends ChangeNotifier
       locator: target.documentLocator,
       section: section,
     );
-  }
-
-  /// The session's diagnostics as the Output view reads them, when the root
-  /// bound a [WebworkSessionLog] as [diagnostics]; null otherwise.
-  WebworkSessionLog? get sessionLog {
-    final log = diagnostics;
-    return log is WebworkSessionLog ? log : null;
   }
 
   @override
@@ -2011,7 +2003,7 @@ class WebworkAppState extends ChangeNotifier
     areaDocuments.dispose();
     if (_badgeMade) dueRemindersBadge.dispose();
     if (_gatheringMade) gathering.dispose();
-    reminderClock?.dispose();
+    _reminderClock?.dispose();
     todoFileStores.dispose();
     todos.dispose();
     reminders.dispose();

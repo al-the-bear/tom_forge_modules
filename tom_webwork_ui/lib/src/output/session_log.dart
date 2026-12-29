@@ -15,11 +15,11 @@ class WebworkSessionLog extends ChangeNotifier implements TomDiagnostics {
   WebworkSessionLog({
     this.sink = const TomNullDiagnostics(),
     TomInMemoryDiagnostics? ring,
-  }) : ring = ring ?? TomInMemoryDiagnostics(capacity: defaultCapacity);
+  }) : ring = ring ?? TomInMemoryDiagnostics(capacity: _defaultCapacity);
 
   /// Events kept in memory: above the largest default channel bound, so a
   /// channel's own bound is what trims it.
-  static const defaultCapacity = 10000;
+  static const _defaultCapacity = 10000;
 
   /// Where every event also goes: the root's file sink, or nothing.
   final TomDiagnostics sink;

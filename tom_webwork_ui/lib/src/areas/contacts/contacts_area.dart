@@ -201,6 +201,7 @@ class WebworkContactsPanel extends StatelessWidget {
 
   static ValueKey<String> sourceKey(String key) =>
       ValueKey('webwork-contacts-source-$key');
+  @visibleForTesting
   static ValueKey<String> contactKey(String source, String uid) =>
       ValueKey('webwork-contacts-contact-$source-$uid');
   static ValueKey<String> addKey(String source, String uid) =>
@@ -421,8 +422,9 @@ class WebworkContactLinksPanel extends StatelessWidget {
   final WebworkAppState app;
 
   static const emptyKey = ValueKey('webwork-contacts-links-empty');
-  static ValueKey<String> mentionKey(String locator, String id) =>
+  static ValueKey<String> _mentionKey(String locator, String id) =>
       ValueKey('webwork-contacts-mention-$locator#$id');
+  @visibleForTesting
   static ValueKey<String> linkKey(String locator, String id) =>
       ValueKey('webwork-contacts-link-$locator#$id');
 
@@ -478,7 +480,7 @@ class WebworkContactLinksPanel extends StatelessWidget {
             ),
           for (final mention in mentions)
             ListTile(
-              key: mentionKey(mention.item.locator, mention.item.itemId),
+              key: _mentionKey(mention.item.locator, mention.item.itemId),
               dense: true,
               title: Text(mention.label),
               subtitle: Text(

@@ -175,7 +175,7 @@ class WebworkAreaGathering extends ChangeNotifier {
   Map<String, WebworkGatheringMode> get modes => Map.unmodifiable(_modes);
 
   /// Whether any area gathers every document.
-  bool get readsEveryDocument =>
+  bool get _readsEveryDocument =>
       _modes.values.contains(WebworkGatheringMode.everyDocument);
 
   /// The background reading is running.
@@ -194,7 +194,7 @@ class WebworkAreaGathering extends ChangeNotifier {
         if (value != WebworkGatheringMode.loaded) key: value,
     };
     notifyListeners();
-    if (readsEveryDocument) unawaited(refresh());
+    if (_readsEveryDocument) unawaited(refresh());
   }
 
   /// Sets [areaId]'s mode and keeps it; switching to every document starts
@@ -204,13 +204,13 @@ class WebworkAreaGathering extends ChangeNotifier {
 
   /// Sets every area's mode at once (Configuration's group).
   Future<bool> applyModes(Map<String, WebworkGatheringMode> modes) async {
-    final before = readsEveryDocument;
+    final before = _readsEveryDocument;
     _modes = {
       for (final MapEntry(:key, :value) in modes.entries)
         if (value != WebworkGatheringMode.loaded) key: value,
     };
     notifyListeners();
-    if (readsEveryDocument && !before) unawaited(refresh());
+    if (_readsEveryDocument && !before) unawaited(refresh());
     return await persistModes?.call(modes) ?? true;
   }
 
@@ -277,7 +277,7 @@ class WebworkAreaGathering extends ChangeNotifier {
     _known = known;
     _todoFiles = todoFiles;
     index.retainOnly(known);
-    if (!readsEveryDocument) return;
+    if (!_readsEveryDocument) return;
     for (final locator in known) {
       if (_disposed) return;
       final open = _app.workspace.documents[locator];
@@ -375,7 +375,7 @@ class WebworkAreaGathering extends ChangeNotifier {
   void _onWorkspace() {
     // An opened document's items are read live; the index takes its newest
     // state so they are current once it is closed again.
-    if (!readsEveryDocument) return;
+    if (!_readsEveryDocument) return;
     for (final MapEntry(:key, :value) in _app.workspace.documents.entries) {
       if (_known.contains(key) && index.documents[key] == null) {
         index.put(key, value);
@@ -387,7 +387,7 @@ class WebworkAreaGathering extends ChangeNotifier {
     final synced = _app.sync.aggregate.lastSyncedAt;
     if (synced == null || synced == _lastSync) return;
     _lastSync = synced;
-    if (_active && readsEveryDocument) unawaited(refresh());
+    if (_active && _readsEveryDocument) unawaited(refresh());
   }
 
   void _notify() {

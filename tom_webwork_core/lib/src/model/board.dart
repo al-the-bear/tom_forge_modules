@@ -6,6 +6,7 @@
 /// this file binds a `kanban` section to it and keeps Webwork's names.
 library;
 
+import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:tom_board/tom_board.dart';
 import 'package:tom_query/tom_query.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
@@ -60,6 +61,7 @@ abstract final class WebworkMatchKey {
 final MatchGrammar webworkMatchGrammar = boardMatchGrammar;
 
 /// A `match:` condition built from typed values rather than read from YAML.
+@visibleForTesting
 MatchCondition webworkMatchCondition({
   List<TomItemType> types = const [],
   List<String> categories = const [],
@@ -114,13 +116,6 @@ bool webworkBoardPinNamesItem(
   required String holderId,
   required String itemId,
 }) => boardAnchorNamesItem(anchor, holderId: holderId, itemId: itemId);
-
-/// A manual column's pin as format 2.0 writes it (format spec §7.4): `#<id>`
-/// for a section and for an item alike, since an id is unique across a
-/// document's sections and its light items (§3.7). Format 1's
-/// `#<section>!<item>` is read as the item and written in the new form.
-String webworkEncodeBoardAnchor(BoardAnchor anchor) =>
-    boardEncodeAnchor(anchor);
 
 /// A `kanban` section's body as a `tom_board` [Board], through the body
 /// codec of record ([BoardCodec]), and written back through the D2 §2.3

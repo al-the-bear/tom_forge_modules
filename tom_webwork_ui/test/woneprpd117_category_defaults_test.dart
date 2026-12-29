@@ -169,16 +169,16 @@ void main() {
             {'id': 'task-1', 'title': 'Write it', 'status': 'not-started'},
           ]),
       );
-      final overview = WebworkBoardsOverview.build(
-        documents: state.workspace.documents,
+      final effective = const WebworkCategoryResolver().effectiveByPrimaryPath(
+        document,
         documentDefaults: state.categoryDefaults,
       );
       expect(
-        overview.todos.single.categories,
+        effective[idLater],
         {'team'},
         reason:
-            'the Boards area resolves a row against the defaults the '
-            'board resolves its card against, so the two agree',
+            'a list resolves its rows against the defaults the board '
+            'resolves its card against, so the two agree',
       );
     });
 

@@ -199,9 +199,10 @@ more than one document at once:
   a save and "was persisted" is not a §8.2 change to the document. The **D2 §5
   search index** is followed (`WebworkSearch.follow`) rather than rebuilt on
   open, so an edit is findable with no close and reopen. And a converged
-  **`WebworkItemIndex`** is held per open document (`itemIndexFor`) and handed
-  to `WebworkBoardsOverview`, which would otherwise re-parse every C3 body of
-  every open document on a panel that rebuilds per keystroke. All three ride
+  **`WebworkItemIndex`** is held per open document (`itemIndexFor`) and read
+  by the item areas' gathering and the iCalendar export, which would otherwise
+  re-parse every C3 body of every open document on a panel that rebuilds per
+  keystroke. All three ride
   the **one** per-model subscription that also relays §8.4 conflicts and drives
   the repaint — D2 §8.2 says there is no other change-propagation channel, and
   a second one is maintained by convention and fails silently when a surface
@@ -1748,7 +1749,8 @@ from when it holds text. It is memory only. The events come from
 `WebworkSessionLog`, which each root binds as the app state's `diagnostics`:
 it forwards every event to the root's own sink (the rolling file on the
 desktop, Forge's Problems view in Webforge) and keeps `tom_basics`'
-`TomInMemoryDiagnostics` ring (`WebworkAppState.sessionLog`).
+`TomInMemoryDiagnostics` ring (`WebworkSessionLog.ring`), which the Output
+view reads.
 
 **Webwork's own view; `tom_forge_output_view` now fits it.** Webwork's
 channels need a bound with a line saying from when they hold text, filters by

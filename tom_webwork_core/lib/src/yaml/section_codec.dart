@@ -394,6 +394,7 @@ WebworkRef _parseRef(String ref, String sectionId) {
 /// before the indentation is reached is what makes the fragment ill-formed.
 /// The block's indentation is the explicit indicator when the header has one,
 /// else the first non-empty line's — as YAML infers it.
+@visibleForTesting
 int? webworkBlockScalarTabLine(String text) =>
     tomDocumentBlockScalarTabLine(text);
 

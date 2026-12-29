@@ -559,6 +559,7 @@ class ForgeWebworkSectionEditor extends ForgeWebworkEditor {
   final WebworkTab tab;
 
   /// The tab editor that draws the section — the standalone shell's.
+  @visibleForTesting
   late final WebworkTabEditor tabEditor;
 
   @override

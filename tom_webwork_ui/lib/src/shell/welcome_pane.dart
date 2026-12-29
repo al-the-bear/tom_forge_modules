@@ -35,9 +35,11 @@ class WebworkWelcomePane extends StatelessWidget {
 
   static const newKey = ValueKey('welcome-new');
   static const openKey = ValueKey('welcome-open');
+  @visibleForTesting
   static const registerKey = ValueKey('welcome-register-location');
 
   /// The row of a recent document.
+  @visibleForTesting
   static ValueKey<String> recentKey(String locator) =>
       ValueKey('welcome-recent-$locator');
 

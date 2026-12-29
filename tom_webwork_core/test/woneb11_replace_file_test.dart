@@ -26,7 +26,7 @@ Uint8List _bytes(int length, int seed) =>
 
 void main() {
   test('WONEB11-1: small bytes stay base64, large ones become an asset; one '
-      'undo step each; the same bytes change nothing [1227]', () {
+      'undo step each; the same bytes change nothing [1227]', () async {
     final document = _document();
     final history = WebworkUndoStack(document);
     addTearDown(history.dispose);
@@ -59,7 +59,7 @@ void main() {
     expect(document.assets.assets.containsKey(assetId), isTrue);
     expect(webworkReplaceFileBytes(afterLarge, large), isNull, reason: 'same');
 
-    history.undo();
+    await history.undo();
     expect(webworkFileBody(document.sections[_idFile]!)!.bytes, small);
   });
 

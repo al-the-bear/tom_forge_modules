@@ -5,14 +5,6 @@
 /// subscription the conflicts and the repaint already ride, drops it when the
 /// document closes, and rebuilds it when the folder's D11 store arrives or is
 /// replaced.
-///
-/// **What is deliberately not asserted here**, and the reason, so the gap is a
-/// decision rather than an oversight: that the Boards panel passes the held
-/// index rather than letting `WebworkBoardsOverview` build one. There is no
-/// behavioural discriminator — the fallback is *correct*, just slower — so a
-/// test for it could not fail, and a test that cannot fail is worse than none.
-/// The panel's own suite covers what the panel shows; the parameter is a
-/// performance obligation, documented where it is declared.
 library;
 
 import 'package:material_ui/material_ui.dart';

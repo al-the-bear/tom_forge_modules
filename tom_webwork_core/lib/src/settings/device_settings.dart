@@ -133,14 +133,12 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   /// (the default, absent) or every document of the registered locations
   /// through the device index ([WebworkGatheringMode]); a map of area id to
   /// mode name. Device-scoped: the index it reads is this device's.
-  @visibleForTesting
-  static const areaGatheringKey = 'areaGathering';
+  static const _areaGatheringKey = 'areaGathering';
 
   /// D4 §2.1: the documents opened most recently on this device, newest
   /// first, as locators — the Documents area's empty state lists them.
   /// Device-scoped like the layout: a locator is a place on this machine.
-  @visibleForTesting
-  static const recentDocumentsKey = 'recentDocuments';
+  static const _recentDocumentsKey = 'recentDocuments';
 
   /// How many [recentDocuments] are kept.
   static const recentDocumentsLimit = 10;
@@ -187,34 +185,35 @@ extension WebworkDeviceKeys on TomDeviceSettings {
 
   /// D4 §4.3, D3 §1.1: seconds between writes of the local copies of
   /// documents with unsaved changes while editing goes on.
-  static const autosaveIntervalKey = 'autosaveInterval';
+  static const _autosaveIntervalKey = 'autosaveInterval';
 
   /// [autosaveInterval]'s default, in seconds.
   static const defaultAutosaveSeconds = 5;
 
   /// [autosaveInterval]'s floor, in seconds.
-  static const minAutosaveSeconds = 1;
+  static const _minAutosaveSeconds = 1;
 
   /// D4 §4.3: the time between the autosave's writes while editing goes on:
-  /// [autosaveIntervalKey] in seconds, [defaultAutosaveSeconds] when this
+  /// [_autosaveIntervalKey] in seconds, [defaultAutosaveSeconds] when this
   /// device states none or something that is no number, never below
-  /// [minAutosaveSeconds].
+  /// [_minAutosaveSeconds].
   Duration get autosaveInterval {
-    final value = this[autosaveIntervalKey];
+    final value = this[_autosaveIntervalKey];
     final seconds = value is num ? value.toDouble() : defaultAutosaveSeconds;
     return Duration(
       milliseconds:
-          (seconds < minAutosaveSeconds ? minAutosaveSeconds : seconds) *
+          (seconds < _minAutosaveSeconds ? _minAutosaveSeconds : seconds) *
           1000 ~/
           1,
     );
   }
 
-  set autosaveInterval(Duration? interval) => this[autosaveIntervalKey] =
+  set autosaveInterval(Duration? interval) => this[_autosaveIntervalKey] =
       interval == null ? null : interval.inMilliseconds / 1000;
 
   /// D4 §2.11, D3 §1.1: per Output channel, how much it keeps — a map from
   /// channel id to `{lines, bytes}`, either left out for its default.
+  @visibleForTesting
   static const outputBoundsKey = 'outputBounds';
 
   /// The bound of Output channel [channel]: what this device states, the
@@ -324,7 +323,7 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   /// D4 §2.1: the documents opened most recently, newest first; a value
   /// that is no list of locators states none.
   List<String> get recentDocuments {
-    final value = this[recentDocumentsKey];
+    final value = this[_recentDocumentsKey];
     if (value is! List) return const [];
     return [
       for (final locator in value)
@@ -333,14 +332,14 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   }
 
   set recentDocuments(List<String> locators) =>
-      this[recentDocumentsKey] = locators.isEmpty
+      this[_recentDocumentsKey] = locators.isEmpty
       ? null
       : locators.take(recentDocumentsLimit).toList();
 
   /// Per item area, what it gathers; an area not named gathers the loaded
   /// stores. A value naming no mode states nothing.
   Map<String, WebworkGatheringMode> get areaGathering {
-    final value = this[areaGatheringKey];
+    final value = this[_areaGatheringKey];
     if (value is! Map) return const {};
     final out = <String, WebworkGatheringMode>{};
     for (final MapEntry(:key, :value) in value.entries) {
@@ -358,7 +357,7 @@ extension WebworkDeviceKeys on TomDeviceSettings {
       for (final MapEntry(:key, :value) in modes.entries)
         if (value != WebworkGatheringMode.loaded) key: value.name,
     };
-    this[areaGatheringKey] = written.isEmpty ? null : written;
+    this[_areaGatheringKey] = written.isEmpty ? null : written;
   }
 
   /// D4 §3.2: the overlay cluster's corner, or null when this device states

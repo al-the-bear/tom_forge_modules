@@ -369,7 +369,3 @@ ForgeAction _frame(WebworkAppState app, WebworkFrameAction frame) =>
       },
     );
 
-/// For a test: the kit action [id] of [app], as registered.
-@visibleForTesting
-ForgeAction? webworkKitAction(WebworkAppState app, String id) =>
-    app.kitApi.actionRegistry.getAction(id);

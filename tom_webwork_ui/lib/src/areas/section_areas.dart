@@ -444,7 +444,7 @@ class WebworkScriptRunsPanel extends StatelessWidget {
 
   final WebworkAppState app;
 
-  static ValueKey<String> runKey(int id) => ValueKey('webwork-script-run-$id');
+  static ValueKey<String> _runKey(int id) => ValueKey('webwork-script-run-$id');
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -465,7 +465,7 @@ class WebworkScriptRunsPanel extends StatelessWidget {
         children: [
           for (final run in runs)
             ListTile(
-              key: runKey(run.id),
+              key: _runKey(run.id),
               dense: true,
               selected: app.scripts.selectedRunId == run.id,
               leading: const Icon(Icons.play_arrow_outlined, size: 18),

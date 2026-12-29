@@ -8,6 +8,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:tom_calendar_model/tom_calendar_model.dart'
     show CalendarAlertLead, CalendarAppointment;
 import 'package:tom_core_sync/tom_core_sync.dart';
@@ -90,6 +91,7 @@ class WebworkNotificationSources {
 
   /// How often the appointments are looked at while an open document holds a
   /// calendar; with none, no timer runs.
+  @visibleForTesting
   final Duration tick;
 
   WebworkNotificationCenter get _center => app.notifications;

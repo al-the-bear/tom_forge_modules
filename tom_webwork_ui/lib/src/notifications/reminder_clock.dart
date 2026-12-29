@@ -20,6 +20,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:tom_core_storage/settings.dart' show TomIdentity;
 import 'package:tom_forge_kit/tom_forge_kit.dart' show ForgeTextScope;
 import 'package:tom_query/tom_query.dart' show TomIndexEntry;
@@ -74,6 +75,7 @@ class WebworkReminderClock implements WebworkReminderActions {
   /// Asks whether to complete a parent's [count] open subtasks too (D8
   /// §11.2): true, false (leave them), null (cancel). Bound by the shell
   /// over its context; unbound, they are left open.
+  @visibleForTesting
   Future<bool?> Function(int count)? askSubtasks;
 
   /// The question asked where the shell raises its dialogs
@@ -350,6 +352,7 @@ class WebworkReminderClock implements WebworkReminderActions {
   /// The nearest moments the loaded stores will ring at, at most [limit] —
   /// what a platform that schedules a bounded number of local notifications
   /// (iOS: 64, `10_woneb4`) is given — each with its source key.
+  @visibleForTesting
   List<(String, DateTime)> upcoming({DateTime? now, int limit = 64}) =>
       tomNearestRings(
         [

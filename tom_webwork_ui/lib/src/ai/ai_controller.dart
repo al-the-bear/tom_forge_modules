@@ -529,6 +529,7 @@ class WebworkAiController extends ChangeNotifier {
   LlmNodeResolution? get nodeDiscovery => _nodeDiscovery;
 
   /// Whether a Node search is in flight.
+  @visibleForTesting
   bool get isDiscoveringNode => _discoveringNode;
 
   /// Runs the Node search over the current settings and keeps the result.
@@ -536,6 +537,7 @@ class WebworkAiController extends ChangeNotifier {
   /// Never throws: a machine with no Node is the ordinary answer, and the
   /// resolution says so in its own words. A search that fails outright is
   /// kept as nothing found, which is what the user would be told anyway.
+  @visibleForTesting
   Future<void> refreshNode() async {
     final discover = discoverNode;
     if (discover == null || _discoveringNode) return;

@@ -8,6 +8,7 @@
 /// per section, D11 §7.2 per annotation item) and commits its container.
 library;
 
+import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'dart:async';
 
@@ -55,6 +56,7 @@ final class WebworkDocumentSyncUnit implements TomSyncUnit {
   /// Makes the document's current state the one the loop pushes — the
   /// user's explicit save — and wakes the engine to run a cycle at once.
   /// Until it lands the document is `dirty` (saved, not yet pushed).
+  @visibleForTesting
   void requestSave() {
     _hasLocalChanges = true;
     if (!_edits.isClosed) _edits.add(null);
