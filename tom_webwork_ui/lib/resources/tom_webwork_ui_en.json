@@ -1308,12 +1308,6 @@
         "clampedMessage": {
           "text": "Below the ${floor} s floor: polling every ${seconds} s."
         },
-        "plaintextMessage": {
-          "text": "${target}: plaintext bundle, anyone who can read the repository can read it. A .webwork.kdbx container is stored encrypted."
-        },
-        "plaintextAheadMessage": {
-          "text": "Sync encrypts nothing: for a plaintext bundle (.webwork, .webwork.zip), anyone who can read the repository can read it. A .webwork.kdbx container is stored encrypted."
-        },
         "relayMessage": {
           "text": "Relay account ${account} (configured elsewhere)."
         },
@@ -1325,6 +1319,9 @@
         },
         "availableSyncSwitch": {
           "label": "Available on this build"
+        },
+        "plaintextTargetMessage": {
+          "text": "${target} is a plaintext bundle: anyone who can read the repository can read it. A .webwork.kdbx container is stored encrypted."
         }
       },
       "webworkCollaborationPanel": {

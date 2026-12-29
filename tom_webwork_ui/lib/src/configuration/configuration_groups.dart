@@ -84,6 +84,8 @@ final webworkSyncDescription = ForgeConfigurationDescription(
           help: const ForgeText.id(
             'configuration.webworkSyncPanel.targetsField.helper',
           ),
+          // D28 §10, said under the field while a locator is typed.
+          advisor: 'webwork.sync.plaintextTarget',
           visibleWhen: const ForgeSettingCondition.isTrue('available.sync'),
         ),
         ForgeStringMapSetting(

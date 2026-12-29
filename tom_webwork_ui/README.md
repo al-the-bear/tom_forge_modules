@@ -920,13 +920,14 @@ wait shorter than the throttle wait is refused with the reason in the tile's
 state line, and each value's reset brings back its measured default. Without a
 sync target the tile's controls are absent and its state line says so.
 
-The sync tile's state line says what syncing a **plaintext bundle** means (D28
-§10): "anyone who can read the repository can read it". Sync encrypts nothing,
-so the sentence is said before any plaintext bundle is enabled, then for every
-open plaintext document that syncs and every plaintext target — never for a
-`.webwork.kdbx` container, whose stored bytes are ciphertext. A target that is a
-bare prefix names no document form and gets no sentence, since nothing true can
-be said about it (`webworkIsPlaintextSyncTarget`).
+The sync targets' field says what syncing a **plaintext bundle** means (D28
+§10) while a target is typed, before it is added: advice under its add field
+(the setting's advisor `webwork.sync.plaintextTarget`), "anyone who can read
+the repository can read it". Sync encrypts nothing, so the sentence is said for
+a locator naming a folder or ZIP bundle — never for a `.webwork.kdbx`
+container, whose stored bytes are ciphertext. A target that is a bare prefix
+names no document form and gets no sentence, since nothing true can be said
+about it (`webworkIsPlaintextSyncTarget`).
 
 The `preferences` group is the one that writes through **no feature
 controller**. Every other group reaches the controller that *uses* the value;

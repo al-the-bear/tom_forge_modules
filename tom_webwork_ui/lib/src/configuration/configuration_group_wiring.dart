@@ -315,7 +315,6 @@ class WebworkConfigurationGroups {
     final textScope = _textScope;
     final sync = app.sync;
     final settings = sync.settings;
-    final plaintext = _plaintextSynced();
     final items = <ForgeStatusItem>[
       if (settings.pollIntervalWasClamped)
         ForgeStatusItem(
@@ -326,24 +325,6 @@ class WebworkConfigurationGroups {
               'floor': WebworkSyncSettings.minPollInterval.inSeconds,
               'seconds': settings.pollInterval.inSeconds,
             },
-          ),
-        ),
-      // D28 §10, said for every plaintext bundle that syncs: sync encrypts
-      // nothing, so a bundle on a remote is as private as the remote.
-      for (final target in plaintext)
-        ForgeStatusItem(
-          level: ForgeStatusLevel.warning,
-          text: textScope.text(
-            'configuration.webworkSyncPanel.plaintextMessage.text',
-            params: {'target': target},
-          ),
-        ),
-      // Said before any plaintext bundle is enabled, too.
-      if (sync.isSyncing && plaintext.isEmpty)
-        ForgeStatusItem(
-          level: ForgeStatusLevel.info,
-          text: textScope.text(
-            'configuration.webworkSyncPanel.plaintextAheadMessage.text',
           ),
         ),
       if (settings.relayAccount case final account?)
@@ -382,27 +363,6 @@ class WebworkConfigurationGroups {
       message: message,
       items: items,
     );
-  }
-
-  /// The open documents that sync as plaintext bundles (the format their
-  /// save writes), then the plaintext targets not among them.
-  List<String> _plaintextSynced() {
-    if (!app.sync.isSyncing) return const [];
-    final settings = app.sync.settings;
-    final open = app.workspace.documents.keys.toList()..sort();
-    final documents = [
-      for (final locator in open)
-        if (settings.syncsLocator(locator) &&
-            !(app.workspace.handleFor(locator)?.format.isEncrypted ??
-                !webworkIsPlaintextSyncTarget(locator)))
-          locator,
-    ];
-    return [
-      ...documents,
-      for (final target in settings.targets.toList()..sort())
-        if (webworkIsPlaintextSyncTarget(target) && !documents.contains(target))
-          target,
-    ];
   }
 
   // AI ------------------------------------------------------------------------
@@ -972,8 +932,36 @@ class WebworkConfigurationGroups {
     onWatch: (_) => _follow(source, now),
   );
 
-  /// The actions, choices, detector and status lines the typed groups name.
+  /// The id of the advice under the sync targets' field
+  /// ([ForgeSetting.advisor]).
+  static const plaintextTargetAdvisorId = 'webwork.sync.plaintextTarget';
+
+  /// D28 §10, said while a target is typed: sync encrypts nothing, so a
+  /// plaintext bundle on a remote is as private as the remote. A warning
+  /// when the locator being typed (`context.key`) names a folder or ZIP
+  /// bundle; nothing for a `.webwork.kdbx` container, whose stored bytes are
+  /// ciphertext, or for a prefix that names no document form.
+  ForgeStatusInfo? _advisePlaintextTarget(ForgeSettingContext context) {
+    final locator = context.key?.trim() ?? '';
+    if (!webworkIsPlaintextSyncTarget(locator)) return null;
+    return ForgeStatusInfo(
+      level: ForgeStatusLevel.warning,
+      message: ForgeText.id(
+        'configuration.webworkSyncPanel.plaintextTargetMessage.text',
+        params: {'target': locator},
+      ),
+    );
+  }
+
+  /// The actions, choices, detector, status lines and advice the typed
+  /// groups name.
   ForgeSettingHooks hooks() => ForgeSettingHooks(
+    advisors: [
+      ForgeCallbackAdvisor(
+        id: plaintextTargetAdvisorId,
+        onAdvise: (context, _) => _advisePlaintextTarget(context),
+      ),
+    ],
     statuses: [
       _status(
         'webwork.sync.state',

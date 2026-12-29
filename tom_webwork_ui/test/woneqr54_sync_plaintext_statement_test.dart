@@ -2,15 +2,18 @@
 /// the sync settings say that anyone who can read the repository can read it.
 ///
 /// Sync encrypts nothing (D-D28-8): a bundle on a remote is exactly as private
-/// as the remote. The sync tile's state line says it before any plaintext
-/// bundle is enabled, and then for every open plaintext document that syncs
-/// and every plaintext target. It is said for
-/// the bundle forms and **not** for a `.webwork.kdbx` container, whose stored
-/// bytes are ciphertext and about which the sentence would be false.
+/// as the remote. The sync targets' field says it as advice under its add
+/// field while a plaintext locator is typed (`ForgeSetting.advisor`,
+/// `webwork.sync.plaintextTarget`), before the target is added. It is said
+/// for the bundle forms and **not** for a `.webwork.kdbx` container, whose
+/// stored bytes are ciphertext and about which the sentence would be false,
+/// nor for a prefix that names no document form. The tile's state line no
+/// longer carries it.
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tom_webwork_core/tom_webwork_core.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tom_configuration_ui/tom_configuration_ui.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 import 'woneb17_typed_settings_test.dart' as w17;
@@ -22,73 +25,85 @@ const _vault = 'github:acme/docs/vault.webwork.kdbx';
 const _statement = 'anyone who can read the repository can read it';
 const _sync = WebworkConfigurationIds.sync;
 
+Finder _targetsEntry() => find.byKey(
+  ValueKey(
+    'forge.configuration.setting.'
+    '${forgeSettingEntryKey(w17.settingOf(_sync, 'targets'))}',
+  ),
+);
+
+/// The targets' add field: the text field of the targets' entry.
+Finder _addField() => find
+    .descendant(of: _targetsEntry(), matching: find.byType(TextField))
+    .first;
+
+/// The advice under the targets' field.
+Finder _advice() =>
+    find.byKey(const ValueKey('forge.configuration.advice.targets'));
+
 void main() {
   testWidgets(
-    'WONEQR54-8-A: each open plaintext bundle that syncs is named in the '
-    'state line; the KDBX container is not [1005]',
+    'WONEQR54-8-A: a plaintext locator typed into the targets\' add field is '
+    'advised against under the field; a KDBX locator or a prefix is not; '
+    'nothing is added [1229]',
     (tester) async {
       final state = w12.buildState();
+      addTearDown(state.dispose);
+      await w17.pumpTile(tester, state, _sync);
+      await tester.ensureVisible(_addField());
+      await tester.pumpAndSettle();
+      expect(_advice(), findsNothing);
+
+      for (final locator in const [_folder, _zip]) {
+        await tester.enterText(_addField(), locator);
+        await tester.pump();
+        expect(_advice(), findsOneWidget, reason: locator);
+        expect(
+          find.descendant(
+            of: _advice(),
+            matching: find.textContaining('$locator is a plaintext bundle'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: _advice(),
+            matching: find.textContaining(_statement),
+          ),
+          findsOneWidget,
+        );
+      }
+
+      for (final locator in const [_vault, 'github:acme/docs/', '']) {
+        await tester.enterText(_addField(), locator);
+        await tester.pump();
+        expect(_advice(), findsNothing, reason: 'not advised: "$locator"');
+      }
+      expect(state.sync.settings.targets, isEmpty, reason: 'only typed');
+    },
+  );
+
+  testWidgets(
+    'WONEQR54-8-B: the state line does not say it, for an open plaintext '
+    'document or an enabled plaintext target [1229]',
+    (tester) async {
+      final state = w12.buildState(persistSettings: (_) async => true);
       addTearDown(state.dispose);
       for (final locator in const [_folder, _zip, _vault]) {
         state.workspace.openDocument(w12.opened(locator));
       }
       await w17.pumpTile(tester, state, _sync);
-
-      final lines = w17.said(await w17.stateOf(tester, state, _sync));
-      for (final locator in const [_folder, _zip]) {
-        expect(lines, contains('$locator: plaintext bundle, $_statement'));
-      }
-      expect(lines, isNot(contains(_vault)));
-      expect(
-        RegExp(_statement).allMatches(lines),
-        hasLength(2),
-        reason: 'once per plaintext document, and never for the vault',
-      );
-    },
-  );
-
-  testWidgets(
-    'WONEQR54-8-B: the state line says it before a target is added; a '
-    'plaintext target is named once enabled, a KDBX target or a prefix '
-    'never [1005]',
-    (tester) async {
-      final written = <WebworkSyncSettings>[];
-      final state = w12.buildState(
-        persistSettings: (settings) async {
-          written.add(settings);
-          return true;
-        },
-      );
-      addTearDown(state.dispose);
-      await w17.pumpTile(tester, state, _sync);
-      expect(
-        find.textContaining(_statement),
-        findsOneWidget,
-        reason: 'the help under the targets field, before any target',
-      );
-
-      await w17.setSetting(tester, state, _sync, 'targets', [
-        _vault,
-        'github:acme/docs/',
-      ]);
-      expect(
-        w17.said(await w17.stateOf(tester, state, _sync)),
-        isNot(contains('plaintext bundle, $_statement')),
-        reason: 'ciphertext, and a prefix that names no document form',
-      );
-
       await w17.setSetting(tester, state, _sync, 'targets', [_vault, _folder]);
       expect(state.sync.settings.targets, {_vault, _folder});
-      expect(written.last.targets, {_vault, _folder});
       expect(
         w17.said(await w17.stateOf(tester, state, _sync)),
-        contains('$_folder: plaintext bundle, $_statement'),
+        isNot(contains(_statement)),
       );
     },
   );
 
-  test('WONEQR54-8-C: the classification behind both — bundle forms yes, KDBX '
-      'and bare prefixes no [1005]', () {
+  test('WONEQR54-8-C: the classification behind the advice — bundle forms '
+      'yes, KDBX and bare prefixes no [1005]', () {
     expect(webworkIsPlaintextSyncTarget(_folder), isTrue);
     expect(webworkIsPlaintextSyncTarget(_zip), isTrue);
     expect(webworkIsPlaintextSyncTarget('/home/me/docs/plan.webwork'), isTrue);
