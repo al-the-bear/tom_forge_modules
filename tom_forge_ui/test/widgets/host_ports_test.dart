@@ -144,6 +144,8 @@ void main() {
       'md',
       'dart',
       'yaml',
+      'sheet',
+      'contacts',
     ]);
   });
 }

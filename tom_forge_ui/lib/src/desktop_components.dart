@@ -1,4 +1,5 @@
 import 'package:tom_forge_command_palette/tom_forge_command_palette.dart';
+import 'package:tom_forge_contacts_editor/tom_forge_contacts_editor.dart';
 import 'package:tom_forge_dart_editor/tom_forge_dart_editor.dart';
 import 'package:tom_forge_desktop_host/tom_forge_desktop_host.dart';
 import 'package:tom_forge_file_explorer/tom_forge_file_explorer.dart';
@@ -10,12 +11,13 @@ import 'package:tom_forge_problems_view/tom_forge_problems_view.dart';
 import 'package:tom_forge_quick_open/tom_forge_quick_open.dart';
 import 'package:tom_forge_revision_view/tom_forge_revision_view.dart';
 import 'package:tom_forge_search_view/tom_forge_search_view.dart';
+import 'package:tom_forge_sheet_editor/tom_forge_sheet_editor.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart';
 import 'package:tom_forge_terminal/tom_forge_terminal.dart';
 import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
 
-/// Forge on the desktop: the terminal, the Markdown, Dart and YAML editor
-/// types of the editor adapters, the platform keychain and the desktop host
+/// Forge on the desktop: the terminal, the Markdown, Dart, YAML, sheet
+/// (`.csv`) and contacts (`.vcf`) editor types of the editor adapters, the platform keychain and the desktop host
 /// (file dialogs, shells, folders) together, as [ForgeShellComponents]. Each
 /// editor type is made in the scope of its package's name, which Tom Forge
 /// mounts the package's texts and authorization declarations under.
@@ -27,6 +29,11 @@ final ForgeShellComponents forgeDesktopComponents =
               forgeInScope('tom_forge_md_editor', forgeMarkdownEditorType),
               forgeInScope('tom_forge_dart_editor', forgeDartEditorType),
               forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType),
+              forgeInScope('tom_forge_sheet_editor', forgeSheetEditorType),
+              forgeInScope(
+                'tom_forge_contacts_editor',
+                forgeContactsEditorType,
+              ),
             ],
           ),
         )

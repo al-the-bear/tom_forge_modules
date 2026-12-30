@@ -41,6 +41,10 @@ import 'package:tom_forge_terminal/tom_forge_terminal.dart';
 import 'package:tom_forge_dart_editor/tom_forge_dart_editor.dart';
 import 'package:tom_forge_md_editor/tom_forge_md_editor.dart';
 import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
+import 'package:tom_forge_sheet_editor/tom_forge_sheet_editor.dart'
+    show forgeSheetEditorType;
+import 'package:tom_forge_contacts_editor/tom_forge_contacts_editor.dart'
+    show forgeContactsEditorType;
 import 'package:tom_forge_platform_secrets/tom_forge_platform_secrets.dart';
 import 'package:tom_forge_desktop_host/tom_forge_desktop_host.dart';
 import 'package:tom_website_editor/tom_website_editor.dart';
@@ -357,10 +361,11 @@ class ForgeSuite {
 const forgeApplicationId = 'tom-forge';
 
 /// What Tom Forge hands its shells on the desktop: the terminal, the code
-/// editors, the platform keychain and the desktop host (file dialogs, shells,
-/// folders), composed from the shell parts. Each editor type is made in the
-/// scope of its package's name, which the application mounts the package
-/// under (`buildkit.yaml`).
+/// editors, the sheet (`.csv`) and contacts (`.vcf`) editors, the platform
+/// keychain and the desktop host (file dialogs, shells, folders), composed
+/// from the shell parts. Each editor type is made in the scope of its
+/// package's name, which the application mounts the package under
+/// (`buildkit.yaml`).
 final ForgeShellComponents _desktopComponents =
     forgeInScope('tom_forge_terminal', forgeTerminalComponents)
         .mergedWith(
@@ -369,6 +374,11 @@ final ForgeShellComponents _desktopComponents =
               forgeInScope('tom_forge_md_editor', forgeMarkdownEditorType),
               forgeInScope('tom_forge_dart_editor', forgeDartEditorType),
               forgeInScope('tom_forge_yaml_editor', forgeYamlEditorType),
+              forgeInScope('tom_forge_sheet_editor', forgeSheetEditorType),
+              forgeInScope(
+                'tom_forge_contacts_editor',
+                forgeContactsEditorType,
+              ),
             ],
           ),
         )
@@ -677,7 +687,7 @@ Future<ForgeSuite> composeForgeSuite({
       fileKinds: fileKinds,
       builders: fileEditorBuilders,
       alternatives: fileEditorAlternatives,
-      claims: (uri) => _fileEditorsClaim(shell, uri),
+      claims: (uri) => _fileEditorsClaim(shell, fileKinds, uri),
     ),
   );
   suite._register(suite.fileEditorsModule);
@@ -695,10 +705,17 @@ Future<ForgeSuite> composeForgeSuite({
 /// Whether the file editors open [uri]: not a file another module's editor
 /// takes (the website module's `tom.website-editor.yaml`), not an office
 /// file or a PDF (the office and PDF editors modules', even before they have
-/// an editor open; `.csv` stays the file editors'), not a Dart file
-/// (the shell's Dart editor), and not a file whose extension the user gave a
+/// an editor open), not a Dart file (the shell's Dart editor), not a file
+/// they would only open as plain text while an editor type of the shell
+/// takes its extension (the sheet editor's `.csv`, the contacts editor's
+/// `.vcf`; their own kinds — `.env`, todo files and [fileKinds], Markdown
+/// and YAML — stay theirs), and not a file whose extension the user gave a
 /// default editor of the shell's.
-bool _fileEditorsClaim(DefaultShellApi shell, Uri uri) {
+bool _fileEditorsClaim(
+  DefaultShellApi shell,
+  ForgeFileKindRegistry fileKinds,
+  Uri uri,
+) {
   // Every module, the kit modules (the office and PDF editors, the views)
   // with the shell's own.
   for (final module in shell.modules.allKitModules) {
@@ -720,6 +737,13 @@ bool _fileEditorsClaim(DefaultShellApi shell, Uri uri) {
   final extension = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
   if (extension == 'dart') return false;
   final layout = shell.layout as DefaultLayoutController;
+  final plainText =
+      forgeFileKindOf(name) == ForgeFileKind.text &&
+      fileKinds.kindOf(name) == null;
+  if (plainText &&
+      layout.editorTypes.any((type) => type.extensions.contains(extension))) {
+    return false;
+  }
   return layout.getFileTypeDefaultEditor(extension) == null;
 }
 

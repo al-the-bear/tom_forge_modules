@@ -66,6 +66,11 @@ dependencies:
     path: ../tom_forge_dart_editor
   tom_forge_yaml_editor:
     path: ../tom_forge_yaml_editor
+  # The sheet (.csv) and contacts (.vcf) editor adapters.
+  tom_forge_sheet_editor:
+    path: ../tom_forge_sheet_editor
+  tom_forge_contacts_editor:
+    path: ../tom_forge_contacts_editor
   tom_forge_file_editors:
     path: ../tom_forge_file_editors
   tom_website_editor:

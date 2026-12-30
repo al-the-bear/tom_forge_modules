@@ -29,12 +29,20 @@ another application.
   suite registers with it (`forgeSuiteFileKinds`). It is registered after the extensions' modules, so a module that
   opens its own files (a Webwork document) is asked first, and it leaves a
   file to another module's editor that takes it (`tom.website-editor.yaml`),
-  Dart files to the shell's Dart editor and an extension the user gave a
-  default editor to that editor. An extension replaces Forge's editor of a
+  Dart files to the shell's Dart editor, a file they would only open as
+  plain text to an editor type of the shell that takes its extension (the
+  sheet editor's `.csv`, the contacts editor's `.vcf`), and an extension the
+  user gave a default editor to that editor. An extension replaces Forge's editor of a
   kind through `ForgeSuiteExtension.fileEditorBuilders`, keyed by the kind's
   id (Webforge's rich Markdown editor under the Markdown kind's id, `markdown`), and offers another beside it for some files through
   `ForgeSuiteExtension.fileEditorAlternatives` — Open With lists both
   (Webforge's TomSpecs editor for spec documents).
+- **The editor types.** `ForgeSuiteLauncher` makes its shells with Forge's
+  desktop components: the terminal, the platform keychain, the desktop host
+  and the editor types of the Markdown, Dart, YAML, sheet (`.csv`,
+  `text/csv`; `tom_forge_sheet_editor`) and contacts (`.vcf`, `text/vcard`;
+  `tom_forge_contacts_editor`) adapters, each made in its package's scope.
+  The editor picker offers each by extension and content type.
 - **The office editors**, one kit module per route.
   `suite.officeLokModule` (`ForgeOfficeLokModule`, `tom_forge_office_lok`)
   opens `.docx .xlsx .pptx .odt .ods .odp` and the older `.doc .xls .ppt
@@ -48,8 +56,8 @@ another application.
   ZetaOffice*, and the file-type default when it names ZetaOffice). Both are
   registered after the quests module, LibreOfficeKit first, before the PDF
   editors and the extensions' modules; the file editors leave those files to
-  them, and `.csv` stays theirs (the office editors are offered for it under
-  *Open With*). `composeForgeSuite(officeLokModule:, officeZetaOfficeModule:)`
+  them; `.csv` opens in the sheet editor, the office editors offered for it
+  under *Open With*. `composeForgeSuite(officeLokModule:, officeZetaOfficeModule:)`
   takes other modules (a test's, whose detection starts no process). The
   passwords of protected office files are `suite.officePasswords`
   (`ForgeOfficePasswordHosts`, `tom_forge_office_lok`): the LibreOfficeKit

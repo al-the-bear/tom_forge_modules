@@ -131,6 +131,13 @@ void main() {
       await tester.tap(find.text('All (3)'));
       await tester.pump();
 
+      // The file's group and its source's sub-header come first: the last
+      // row may lie below the panel, built once the list scrolls to it.
+      await tester.dragUntilVisible(
+        find.text('Info gamma'),
+        find.text('Warning beta'),
+        const Offset(0, -40),
+      );
       expect(find.text('Info gamma'), findsOneWidget);
     });
 

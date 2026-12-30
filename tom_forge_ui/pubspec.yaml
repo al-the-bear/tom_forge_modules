@@ -30,6 +30,11 @@ dependencies:
     path: ../tom_forge_dart_editor
   tom_forge_yaml_editor:
     path: ../tom_forge_yaml_editor
+  # The sheet (.csv) and contacts (.vcf) editor adapters.
+  tom_forge_sheet_editor:
+    path: ../tom_forge_sheet_editor
+  tom_forge_contacts_editor:
+    path: ../tom_forge_contacts_editor
   # The views, packages of their own on the kit, re-exported with their
   # modules (forgeDesktopViewModules).
   tom_forge_file_explorer:
