@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `ForgeKitApi.handOnUri(from, uri)` and `forgeHandOnUri`: a module that claimed a file in `openUri` and finds it cannot open it hands it on to the modules registered after it, so every editor the composition has stays offered (the single-section documents module hands a document of several sections to Webwork's in Webforge); `DefaultKitApi` and the panel shell implement it (tom_forge forgeadapt2).
 - `ForgeFileSystemsExtra` and `forgeFileSystemFor(api, uri)`: file systems a module contributes beside the application's own, and the one holding a URI (the application's first). Forge's office and PDF modules ask it for their storage hook, so a file another application on the kit keeps — a Webwork document's file section in Webforge (webwork 07_woneb15) — opens in them.
 - The output types travel with the kit: `OutputMessageType` (part of `ForgeOutputChannel`'s signature, so a kit user can implement a channel), `ForgeOutputBound`, `ForgeOutputText`, `forgeBoundedOutput` and `forgeOutputLineBytes` (tom_forge forgeoutput1).
 - `ForgeConfigurationValues.adviceFor(setting, draft, key:)`: what the setting's advisor (`ForgeSetting.advisor`) says about a value being typed; null when it names none, the advisor is missing or throws, or it has nothing to say; never refuses or writes (tom_forge cfgadvice1).

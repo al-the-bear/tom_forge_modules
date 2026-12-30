@@ -84,6 +84,17 @@ another application.
   modules, so an extension's PDF editor adds a choice rather than replacing
   the default, and the file editors leave PDFs to them. An app that takes
   `tom_forge_pdf_pdfium` alone has no webview and no pdf.js (R6).
+- **Single-section Webwork documents.** `suite.sectionDocumentsModule`
+  (`ForgeSectionDocumentsModule`, `tom_forge_section_documents`) opens a
+  `.webwork` folder, `.webwork.zip` or `.webwork.kdbx` file of one section in
+  the editor of its kind (sheet, contacts, board) and saves it back into the
+  container. It is registered after the PDF editors and before the
+  extensions' modules: a document it cannot open in a kind (several
+  sections, another body type, a file of another storage) is handed on
+  (`ForgeKitApi.handOnUri`) to an extension that opens it — Webwork in
+  Webforge — and a single-section one offers the extension's editors for its
+  body type beside the kinds'. `composeForgeSuite(sectionDocumentKey:)`
+  answers a KDBX document's key instead of the key dialog.
 - `resolveForgeWorkspace(folder)` resolves a picked folder to its workspace
   root and state.
 - `ForgeSuiteLauncher(appName:, extensions:, workspace:, dartSummaryAssets:,

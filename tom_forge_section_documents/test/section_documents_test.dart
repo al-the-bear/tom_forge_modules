@@ -12,9 +12,10 @@
 /// - SD-3: the picker offers a content item only the kinds of its type, and
 ///   *Open With* every kind; a kind chosen for a document of another type
 ///   says so and opens nothing; a document of two sections is said so.
-/// - SD-4: a document of two sections is handed on to a module registered
-///   after this one that claims it too (Webforge's Webwork module), without
-///   the notice; a single-section document stays this module's.
+/// - SD-4: a document of two sections, of one section of a body type no
+///   kind takes, or one this module cannot read, is handed on to a module registered after this one that
+///   claims it too (Webforge's Webwork module), without the notice; a
+///   single-section document of a kind's type stays this module's.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -327,8 +328,8 @@ void main() {
       );
     });
 
-    test('SD-4: a document of two sections goes to the next claimant, a '
-        'single-section one stays [1230]', () async {
+    test('SD-4: a document of two sections or of a type no kind takes goes '
+        'to the next claimant, one of a kind\'s type stays [1230]', () async {
       final claimer = _Claimer();
       api.registerModule(claimer);
       final notices = api.notifications as DefaultNotificationManager;
@@ -355,6 +356,25 @@ void main() {
       expect(host.shown.map((e) => (e as ForgeEditorOfType).editorTypeId), [
         'sheetKind',
       ]);
+
+      // One section of a body type no kind takes: handed on as well.
+      final other = Uri.file('/w/other.webwork.zip');
+      await _store(fs, other, _document('application/x-other').parts);
+      expect(module.openUri(other), isTrue);
+      for (var i = 0; i < 100 && claimer.opened.length < 2; i++) {
+        await settle();
+      }
+      expect(claimer.opened, [two, other]);
+
+      // One this module cannot read (another module's format or storage).
+      final bad = Uri.file('/w/bad.webwork.zip');
+      await fs.write(bad, Uint8List.fromList('not a zip'.codeUnits));
+      expect(module.openUri(bad), isTrue);
+      for (var i = 0; i < 100 && claimer.opened.length < 3; i++) {
+        await settle();
+      }
+      expect(claimer.opened, [two, other, bad]);
+      expect(notices.history.value, isEmpty, reason: 'no notice');
     });
   });
 }

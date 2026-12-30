@@ -144,10 +144,16 @@ class ForgeSectionDocumentsModule extends ForgeKitModule {
   ];
 
   /// Reads [uri] and opens it through the editor picker as content of its
-  /// body type.
+  /// body type. A document of a body type none of this module's kinds takes
+  /// is handed on first to the modules registered after this one
+  /// (`ForgeKitApi.handOnUri`: in Webforge, Webwork opens it as a whole);
+  /// only when none takes it does the picker offer the other modules'
+  /// choices for the type, or the notice say that no editor opens it.
   Future<void> _route(ForgeKitApi api, Uri uri) async {
     final document = await _read(api, uri, handOn: true);
     if (document == null) return;
+    final ownKind = kinds.any((k) => k.bodyType == document.bodyType);
+    if (!ownKind && api.handOnUri(this, uri)) return;
     _pending[uri] = document;
     final item = ForgeContentItem(uri, contentType: document.bodyType);
     final answer = await api.editorPicker.choicesFor(item);
@@ -246,8 +252,9 @@ class ForgeSectionDocumentsModule extends ForgeKitModule {
   /// The single-section document at [uri], or null after saying why it is
   /// not one (or that it did not open). A cancelled key prompt says nothing.
   /// With [handOn] (a document claimed in [openUri]), one that is not a
-  /// single-section document is handed on to the modules registered after
-  /// this one (`ForgeKitApi.handOnUri`) before the notice is shown.
+  /// single-section document, or that this module cannot read, is handed on
+  /// to the modules registered after this one (`ForgeKitApi.handOnUri`)
+  /// before the notice is shown; a wrong key is said at once.
   Future<ForgeSectionDocument?> _read(
     ForgeKitApi api,
     Uri uri, {
@@ -284,6 +291,8 @@ class ForgeSectionDocumentsModule extends ForgeKitModule {
         ),
       );
     } on TomDocumentFormatException catch (e) {
+      // Another module may read it (a file system or format of its own).
+      if (handOn && api.handOnUri(this, uri)) return null;
       await api.notifications.showError(
         textScope.text(
           'notifications.unreadableMessage.text',
@@ -291,6 +300,7 @@ class ForgeSectionDocumentsModule extends ForgeKitModule {
         ),
       );
     } on Object catch (e) {
+      if (handOn && api.handOnUri(this, uri)) return null;
       await api.notifications.showError(
         textScope.text(
           'notifications.unreadableMessage.text',

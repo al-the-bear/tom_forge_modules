@@ -20,8 +20,11 @@ the section's body type. So:
 - the choice's grade holds: `read` opens the editor read-only, `none`
   withholds it.
 
-A document of more than one section, or of a body type no editor opens, is
-said so in a notice; a wrong key and an unreadable container too. Under
+A document of more than one section, of a body type none of the kinds takes,
+or one this module cannot read, is handed on to the modules registered after this one
+(`ForgeKitApi.handOnUri`): in Webforge, Webwork's own module opens it. Only
+when none takes it (and, for a body type, no other module's editor opens it)
+is it said so in a notice; a wrong key and an unreadable container too. Under
 *Open With* every kind is offered for a document; a kind chosen for a
 document of another type says so and opens nothing.
 
@@ -68,8 +71,9 @@ dialog reads its words below the module's scope: an application mounts
 `flutter test`: a document of each form opened and saved, a document of two
 sections, a cancelled and a wrong key; in a kit test host the module's
 claims, routing by body type, an open editor shown again, the key kept for
-the session, choices by type and under *Open With*, a kind of another type
-and a document of two sections.
+the session, choices by type and under *Open With*, a kind of another type,
+and a document of two sections, also one handed on to a module registered after
+this one.
 
 ## Dependencies
 

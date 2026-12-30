@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `forgeSectionDocumentsModule({navigatorKey, keyFor})`: the single-section
+  documents module with the sheet, contacts and board kinds, each made in
+  its package's scope; the assembled texts mount the module, its key dialog
+  and the board adapter.
 - `forgeDesktopComponents` also makes the sheet (`.csv`, `text/csv`;
   `tom_forge_sheet_editor`) and contacts (`.vcf`, `text/vcard`;
   `tom_forge_contacts_editor`) editor types, each in its package's scope; the

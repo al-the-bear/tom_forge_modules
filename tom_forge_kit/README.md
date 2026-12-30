@@ -24,7 +24,9 @@ unsaved work, diagnostics), the services (`fileSystem`, `output`,
 `actionRegistry`, `shortcuts`, `workspaceState`, `contextMenus`), the actions
 (`executeAction`, `isActionEnabled`, `undo`, `redo`), the editor settings, and
 `openFile`, which asks the modules first (`ForgeKitModule.openUri`) and then
-the editor host.
+the editor host, and `handOnUri(from, uri)`: a module that claimed a file it
+does not open after all (a container it cannot show) hands it on to the
+modules registered after it; the host's own text read never takes it.
 
 `DefaultKitApi` is the API of a host that is not the panel shell: the default
 services around the host's editor host, state store and file system, with a
