@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // WebsiteContentBrowser (§6a): the catalog tree + field/page detail pane. The
 // view holds no catalog state; it renders the [WebsiteContentController] and
 // drives the pin action on tap. These widget tests cover the disabled state,
@@ -22,7 +24,7 @@ websites:
       dir: "{websiteRoot}/content"
       # This suite exercises the typed-suffix inline editor on the `summary-md`
       # record field, so it configures that suffixed field explicitly rather than
-      # depending on the canonical default (which lists the unsuffixed §16
+      # depending on the canonical default (which lists the unsuffixed §7.4
       # copy-file front-matter keys `tagline`/`summary`/`enables`; forge web todo 14).
       editableFields: [tagline, summary-md]
   - id: beta
@@ -240,7 +242,7 @@ Future<(WebsiteContentController, _FakeContentFs)> _loadedSiteCopy() async {
   return (controller, fs);
 }
 
-/// Loads a website whose `content/copy/` holds the full §16 copy spread: the
+/// Loads a website whose `content/copy/` holds the full §7.4 copy spread: the
 /// site-level files, per-entity component/module/submodule/area copy, and one
 /// non-convention ("loose") file — so the enumeration tests can prove that
 /// every copy file reaches the §6a tree (none is silently dropped).

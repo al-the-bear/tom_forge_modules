@@ -1,4 +1,6 @@
-// WebsiteControlController dev-server lifecycle (§5, §9.5).
+// Section references: tom_website_editor_specification.md
+
+// WebsiteControlController dev-server lifecycle (§5).
 //
 // serveStart is a long-lived child process the controller owns: it is started
 // without blocking, tracked, stoppable, and restartable, and its stdout is

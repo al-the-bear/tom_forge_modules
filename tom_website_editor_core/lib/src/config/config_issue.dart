@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import '../core_text.dart';
 
 /// Severity of a configuration issue surfaced by the validator.

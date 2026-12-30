@@ -159,7 +159,7 @@ class ForgeAppModule extends ForgeModule {
   List<ForgeShortcutMenu> get shortcutMenus {
     final byId = {for (final a in _actions) a.id: a};
     return [
-      // Explorer shortcut menu (concept §11.4).
+      // Explorer shortcut menu (`forge_panel_shell_concept.md` §11.4).
       // Activated via Shift+Cmd+E (macOS) or Shift+Ctrl+E.
       ForgeShortcutMenu(
         triggerKey: LogicalKeyboardKey.keyE,

@@ -1,5 +1,7 @@
+// Section references: tom_website_editor_specification.md
+
 /// Which inline editor a content field routes to (§6a). The website's data uses
-/// typed name suffixes (enterprise spec §4.1): a `-md` field is Markdown, a
+/// typed name suffixes (§7.1): a `-md` field is Markdown, a
 /// `-json` field is JSON, everything else is a plain string.
 enum ContentEditorKind { markdown, json, string }
 

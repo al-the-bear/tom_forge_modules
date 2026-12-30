@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tom_flutter_ui/tom_flutter_ui.dart'
@@ -306,7 +308,7 @@ class _StructureExplorerBodyState extends State<_StructureExplorerBody> {
   }
 
   Future<void> _createIn(BuildContext context, StructureNode dir) async {
-    // The `copy/` section is the grouped node (§16). There a plain file name is
+    // The `copy/` section is the grouped node (§7.4). There a plain file name is
     // not enough — we offer the site-level copy files (home.md, news.md) as
     // one-tap quick-creates so the convention is discoverable, plus a free-form
     // name for everything else.
@@ -565,7 +567,7 @@ class _CopyCreateResult {
   final String? name;
 }
 
-/// The §16 copy-file creation dialog: site-level copy files (home.md, news.md)
+/// The §7.4 copy-file creation dialog: site-level copy files (home.md, news.md)
 /// as one-tap quick-creates (disabled when they already exist), plus a free-form
 /// name field for per-entity and other copy files.
 class _CopyCreateDialog extends StatefulWidget {

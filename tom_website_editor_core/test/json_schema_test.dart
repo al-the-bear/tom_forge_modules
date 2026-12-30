@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // JSON Schema for tom.website-editor.yaml — §6 of the specification.
 //
 // The Dart field-spec model is the single source of truth: the runtime

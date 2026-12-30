@@ -2,7 +2,7 @@
 
 **Date:** 2026-04-06 (proposed), 2026-04-07 (implemented Phase 1-3, updated)  
 **Status:** Implemented (Phase 1-3); Phase 4 pending  
-**Companion:** [forge_panel_shell_concept.md](forge_panel_shell_concept.md) (§8 Modules, §11 Shortcuts), [forge_editor_base.md](forge_editor_base.md) (§3 Proposed Architecture)
+**Companion:** [forge_panel_shell_concept.md](forge_panel_shell_concept.md) (`forge_panel_shell_concept.md` §8 Modules, `forge_panel_shell_concept.md` §11 Shortcuts), [forge_editor_base.md](forge_editor_base.md) (`forge_editor_base.md` §3 Proposed Architecture)
 
 ---
 
@@ -26,7 +26,7 @@ These problems compound with each new editor added to the system.
 ### 1.1 Affected Components
 
 | Component | Role | Current Shortcut Behavior |
-|-----------|------|--------------------------|
+| --- | --- | --- |
 | `DartCodeEditor` | Code editing with syntax highlighting | `Shortcuts` widget + `onKeyEvent`; 7 custom actions with shortcuts |
 | `MdEditor` | Markdown editing with preview | `Shortcuts` + `Actions` widgets; 9 custom actions with shortcuts |
 | `YamlSchemaEditor` | Tree-based YAML editing | `KeyboardListener.onKeyEvent`; 5 custom actions with shortcuts |
@@ -46,7 +46,7 @@ Editors **expose action descriptors** (what they can do) but **do not bind short
 All actions follow the naming pattern `<source>.<action>`:
 
 | Prefix | Source | Examples |
-|--------|--------|----------|
+| --- | --- | --- |
 | `forge.` | Shell (global operations) | `forge.toggleLeftPanel`, `forge.commandPalette`, `forge.saveAll` |
 | `forge.edit.` | Standard editing (all editors) | `forge.edit.cut`, `forge.edit.undo`, `forge.edit.moveLineUp` |
 | `dart.` | Dart editor | `dart.triggerCompletion`, `dart.toggleComment` |
@@ -54,7 +54,7 @@ All actions follow the naming pattern `<source>.<action>`:
 | `yaml.` | YAML editor | `yaml.addKey`, `yaml.toggleTextMode` |
 | `flow.` | Flow editor | `flow.addNode`, `flow.autoLayout` |
 
-The **prefix acts as a routing category**: when the shell dispatches an action, the prefix identifies which module/editor handles it. The Shortcut Editor (concept §11.6) and command palette group actions by prefix.
+The **prefix acts as a routing category**: when the shell dispatches an action, the prefix identifies which module/editor handles it. The Shortcut Editor (`forge_panel_shell_concept.md` §11.6) and command palette group actions by prefix.
 
 ### 2.1.2 Shortcut Scope
 
@@ -72,7 +72,7 @@ The shell (`TomForgeShellModule`) exposes its own actions through the same descr
 Shell action descriptors include:
 
 | Action ID | Label | Default Shortcut | Context |
-|-----------|-------|------------------|---------|
+| --- | --- | --- | --- |
 | `forge.commandPalette` | Command Palette | `Cmd+P` | Global |
 | `forge.commandPaletteFull` | Command Palette (Full) | `F1` | Global |
 | `forge.toggleLeftPanel` | Toggle Left Panel | `Cmd+L` | Global |
@@ -89,7 +89,7 @@ Shell action descriptors include:
 
 ### 2.2 Three-Layer Model
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────────┐
 │  Layer 1: Action Descriptors (editor-owned)                      │
 │                                                                  │
@@ -258,7 +258,7 @@ When `handleShortcuts` is `true` (standalone mode):
 The `handleShortcuts` flag together with `actionDescriptors` supports three distinct embedding scenarios:
 
 | Mode | `handleShortcuts` | Integration | Who binds shortcuts | Example |
-|------|-------------------|-------------|---------------------|---------|
+| --- | --- | --- | --- | --- |
 | **Standalone** | `true` | `*StandaloneIntegration` | Editor itself (from `suggestedShortcut`) | Editor widget used directly in any Flutter app |
 | **Embedded in custom host** | `true` or `false` | Custom `ForgeEditorIntegration` impl | Host reads `actionDescriptors`, binds as it sees fit; sets `handleShortcuts: false` if host owns keys | Editor embedded in Worktracker, Webwork, or any non-Forge tool |
 | **Shell-integrated** | `false` | `ShellEditorIntegration` | Forge shell exclusively | Editor running inside Tom Forge |
@@ -276,7 +276,7 @@ This makes editors fully reusable components that any Flutter application can in
 
 During module activation, the shell processes editor action descriptors:
 
-```
+```text
 Module.activate(shell)
   └─ for each editor in module.editors:
        └─ for each descriptor in editor.integration.actionDescriptors:
@@ -296,10 +296,10 @@ Instead, it reads descriptors from the editor and forwards `executeAction()` cal
 
 ### 2.7 Standard Editing Actions
 
-The standard editing actions use the `forge.edit.` prefix and are **required for all text-based editors**. The shell assigns default shortcuts from concept §11.1.3:
+The standard editing actions use the `forge.edit.` prefix and are **required for all text-based editors**. The shell assigns default shortcuts from `forge_panel_shell_concept.md` §11.1.3:
 
 | Action ID | Label | Default Shortcut | Context |
-|-----------|-------|------------------|---------|
+| --- | --- | --- | --- |
 | `forge.edit.cut` | Cut | `Cmd+X` | hasSelection |
 | `forge.edit.copy` | Copy | `Cmd+C` | hasSelection |
 | `forge.edit.paste` | Paste | `Cmd+V` | editable |
@@ -330,6 +330,7 @@ Tree-based editors (like the YAML tree editor) implement the subset that applies
 ### 3.1 Dart Editor (`tom_dart_editor`)
 
 **Current state:**
+
 - 7 custom actions defined in `DartEditorActions` with hardcoded shortcuts
 - `_registerActions()` in `DartCodeEditor` registers handlers with integration
 - `_buildShortcutMap()` converts actions to Flutter `Shortcuts` widget entries
@@ -338,7 +339,7 @@ Tree-based editors (like the YAML tree editor) implement the subset that applies
 **Changes needed:**
 
 | Area | Change |
-|------|--------|
+| --- | --- |
 | `DartEditorActions` | Retain only Dart-specific actions (triggerCompletion, openReference); deleteLine, duplicateLine, moveLineUp/Down, toggleComment moved to `StandardEditingActions` |
 | `DartCodeEditor._registerActions()` | Simplify to register handlers only (no shortcut map building) |
 | `DartCodeEditor._buildShortcutMap()` | Conditional: only build when `handleShortcuts == true` |
@@ -348,14 +349,15 @@ Tree-based editors (like the YAML tree editor) implement the subset that applies
 **Action descriptors (2 custom + 11 standard = 13 total):**
 
 | ID | Label | Category | Suggested Shortcut | Context |
-|----|-------|----------|--------------------|---------|
+| --- | --- | --- | --- | --- |
 | `dart.triggerCompletion` | Trigger Completion | Dart Editor | `Ctrl+Space` | editorFocused |
 | `dart.openReference` | Open Reference | Dart Editor | *(none)* | editorFocused |
-| + 11 standard editing actions (`forge.edit.*`) | | Standard | per §11.1.3 | varies |
+| + 11 standard editing actions (`forge.edit.*`) | | Standard | per `forge_panel_shell_concept.md` §11.1.3 | varies |
 
 ### 3.2 Markdown Editor (`tom_md_editor`)
 
 **Current state:**
+
 - 9 custom actions defined in `MdEditorActions` with hardcoded shortcuts
 - `MdEditor._registerActions()` registers handlers
 - Uses `Shortcuts`/`Actions` widgets for keyboard handling
@@ -363,7 +365,7 @@ Tree-based editors (like the YAML tree editor) implement the subset that applies
 **Changes needed:**
 
 | Area | Change |
-|------|--------|
+| --- | --- |
 | `MdEditorActions` | Convert to `EditorActionDescriptor` list |
 | `MdEditor._registerActions()` | Simplify to handler registration only |
 | `MdEditor.build()` | Conditional `Shortcuts`/`Actions` wrapping |
@@ -372,7 +374,7 @@ Tree-based editors (like the YAML tree editor) implement the subset that applies
 **Action descriptors (7 custom + 11 standard = 18 total):**
 
 | ID | Label | Category | Suggested Shortcut | Context |
-|----|-------|----------|--------------------|---------|
+| --- | --- | --- | --- | --- |
 | `md.toggleBold` | Toggle Bold | Markdown | `Ctrl+B` | editable |
 | `md.toggleItalic` | Toggle Italic | Markdown | `Ctrl+I` | editable |
 | `md.toggleCode` | Toggle Code | Markdown | `Ctrl+E` | editable |
@@ -380,13 +382,14 @@ Tree-based editors (like the YAML tree editor) implement the subset that applies
 | `md.insertTable` | Insert Table | Markdown | `Alt+T` | editable |
 | `md.insertHeading` | Insert Heading | Markdown | `Alt+H` | editable |
 | `md.toggleList` | Toggle List | Markdown | `Alt+L` | editable |
-| + 11 standard editing actions (`forge.edit.*`) | | Standard | per §11.1.3 | varies |
+| + 11 standard editing actions (`forge.edit.*`) | | Standard | per `forge_panel_shell_concept.md` §11.1.3 | varies |
 
 **Note:** `Cmd+B` is used for the Markdown Bold action (`md.toggleBold`) when the Markdown editor is focused. The shell's `forge.toggleBottomPanel` (`Cmd+B`) is a global action. The scope system (§2.1.2) resolves this: when a Markdown editor has focus, `Cmd+B` triggers Bold; otherwise it toggles the bottom panel. Users can rebind either action in the Shortcut Editor.
 
 ### 3.3 YAML Editor (`tom_yaml_editor`)
 
 **Current state:**
+
 - 5 custom actions defined in `YamlEditorActions` with hardcoded shortcuts
 - Only `undo/redo` registered in `YamlStandaloneIntegration.supportedActions`
 - Tree navigation (arrow keys, Enter, Escape, Tab) handled in `KeyboardListener.onKeyEvent` — these are **not actions** and remain editor-internal
@@ -395,7 +398,7 @@ Tree-based editors (like the YAML tree editor) implement the subset that applies
 **Changes needed:**
 
 | Area | Change |
-|------|--------|
+| --- | --- |
 | `YamlEditorActions` | Convert to `EditorActionDescriptor` list |
 | `YamlSchemaEditor` | Add `handleShortcuts` parameter; conditional key handling for action shortcuts vs. navigation |
 | `YamlStandaloneIntegration` | Add `actionDescriptors` getter with YAML + undo/redo descriptors |
@@ -403,7 +406,7 @@ Tree-based editors (like the YAML tree editor) implement the subset that applies
 **Action descriptors (3 custom + 2 standard = 5 total):**
 
 | ID | Label | Category | Suggested Shortcut | Context |
-|----|-------|----------|--------------------|---------|
+| --- | --- | --- | --- | --- |
 | `yaml.addKey` | Add Key | YAML Editor | `Ctrl+N` | editable |
 | `yaml.removeKey` | Remove Key | YAML Editor | `Ctrl+Delete` | editable |
 | `yaml.toggleTextMode` | Toggle Text Mode | YAML Editor | `Ctrl+T` | editorFocused |
@@ -485,6 +488,7 @@ class ShellEditorIntegration implements ForgeEditorIntegration {
 ```
 
 **Eliminated:**
+
 - `_editorInternalActions` set
 - `_resolveAction()` method and its hardcoded action pool
 - `_registerWithShell()` method
@@ -597,7 +601,7 @@ Externalize the shell's own shortcuts so they participate in the same system:
 
 ### 6.5 Phase 5: Update Documentation — Pending
 
-1. ✅ Updated `forge_panel_shell_concept.md` §8.2 (module contract), §11 (shortcuts)
+1. ✅ Updated `forge_panel_shell_concept.md` §8.2 (module contract) and `forge_panel_shell_concept.md` §11 (shortcuts)
 2. ✅ Updated `forge_editor_base.md` §5 (standard actions)
 3. Update `forge_feature_checklist.md` §10 (actions and shortcut framework)
 4. Update editor `how_to_embed.md` docs (standalone vs. shell mode)
@@ -611,7 +615,7 @@ Externalize the shell's own shortcuts so they participate in the same system:
 For each editor, verify both modes:
 
 | Test | `handleShortcuts: true` | `handleShortcuts: false` |
-|------|--------------------------|--------------------------|
+| --- | --- | --- |
 | Action execution via key press | Editor handles directly | No response (shell would handle) |
 | Action execution via `executeAction()` | Works | Works |
 | `isActionEnabled()` returns correct state | Works | Works |
@@ -621,7 +625,7 @@ For each editor, verify both modes:
 ### 7.2 Shell Integration Tests
 
 | Test | Expected |
-|------|----------|
+| --- | --- |
 | Module activation registers all descriptors | Shell has all action IDs |
 | User preferences override suggested shortcuts | Binding table reflects preferences |
 | Shell key event dispatches to focused editor | Editor receives `executeAction()` call |
@@ -634,14 +638,14 @@ For each editor, verify both modes:
 ## 8. Cross-Reference to Existing Documents
 
 | Document | Affected Section | Nature of Change |
-|----------|-----------------|------------------|
-| [forge_panel_shell_concept.md](forge_panel_shell_concept.md) | §8.2 Module Contract | Added `actionDescriptors` to module contract; shell is a module |
-| [forge_panel_shell_concept.md](forge_panel_shell_concept.md) | §11.1 Shortcut Architecture | Added action naming convention (§11.1.1), shell-as-action-source (§11.1.2), standard text editing actions (§11.1.3) |
-| [forge_panel_shell_concept.md](forge_panel_shell_concept.md) | §11.3 Shell Shortcuts | Separated shell shortcuts from text editing shortcuts; added `Cmd+B` for bottom panel; added action IDs |
-| [forge_panel_shell_concept.md](forge_panel_shell_concept.md) | §11.6 Shortcut Editor | Added scope selection (global vs editor-specific) |
-| [forge_editor_base.md](forge_editor_base.md) | §1.1 Design Principles | Reinforced "Action Registry" principle |
-| [forge_editor_base.md](forge_editor_base.md) | §3.3 Core Interfaces | Added `EditorActionDescriptor` specification |
-| [forge_editor_base.md](forge_editor_base.md) | §5 Standard Actions | Expanded required actions: added moveLineUp/Down, duplicateLine; aligned action IDs with `forge.edit.*` naming |
-| [forge_feature_checklist.md](forge_feature_checklist.md) | §10 Actions and Shortcut Framework | Add descriptor-based registration rows |
+| --- | --- | --- |
+| [forge_panel_shell_concept.md](forge_panel_shell_concept.md) | `forge_panel_shell_concept.md` §8.2 Module Contract | Added `actionDescriptors` to module contract; shell is a module |
+| [forge_panel_shell_concept.md](forge_panel_shell_concept.md) | `forge_panel_shell_concept.md` §11.1 Shortcut Architecture | Added action naming convention (`forge_panel_shell_concept.md` §11.1.1), shell-as-action-source (`forge_panel_shell_concept.md` §11.1.2), standard text editing actions (`forge_panel_shell_concept.md` §11.1.3) |
+| [forge_panel_shell_concept.md](forge_panel_shell_concept.md) | `forge_panel_shell_concept.md` §11.3 Shell Shortcuts | Separated shell shortcuts from text editing shortcuts; added `Cmd+B` for bottom panel; added action IDs |
+| [forge_panel_shell_concept.md](forge_panel_shell_concept.md) | `forge_panel_shell_concept.md` §11.6 Shortcut Editor | Added scope selection (global vs editor-specific) |
+| [forge_editor_base.md](forge_editor_base.md) | `forge_editor_base.md` §1.1 Design Principles | Reinforced "Action Registry" principle |
+| [forge_editor_base.md](forge_editor_base.md) | `forge_editor_base.md` §3.3 Core Interfaces | Added `EditorActionDescriptor` specification |
+| [forge_editor_base.md](forge_editor_base.md) | `forge_editor_base.md` §5 Standard Actions | Expanded required actions: added moveLineUp/Down, duplicateLine; aligned action IDs with `forge.edit.*` naming |
+| [forge_feature_checklist.md](forge_feature_checklist.md) | `forge_feature_checklist.md` §10 Actions and Shortcut Framework | Add descriptor-based registration rows |
 | [dart_editor_usage_guide.md](../../tom_dart_editor/doc/dart_editor_usage_guide.md) | Embedding section | Document `handleShortcuts` parameter |
 | [how_to_embed.md](../../tom_yaml_editor/doc/how_to_embed.md) | Integration section | Document `handleShortcuts` parameter |

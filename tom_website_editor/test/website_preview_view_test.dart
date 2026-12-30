@@ -1,5 +1,6 @@
-// WebsitePreviewView — the preview panel embedding the active website (§4,
-// §9.3).
+// Section references: tom_website_editor_specification.md
+
+// WebsitePreviewView — the preview panel embedding the active website (§4).
 //
 // The real webview (InAppWebView) needs a platform; these tests inject a stub
 // webview builder that renders the URL + reload token as text, so the view's

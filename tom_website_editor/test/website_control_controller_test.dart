@@ -1,6 +1,8 @@
+// Section references: tom_website_editor_specification.md
+
 // WebsiteControlController — renders one button per configured command, spawns
 // the external process for the active website, streams stdout/stderr into a
-// levelled log, and maps the exit code via the §7 taxonomy (§5, §9.4).
+// levelled log, and maps the exit code via the §7 taxonomy (§5).
 //
 // The controller wraps the shared [WebsiteEditorController]; process spawning is
 // delegated to an injected [WebsiteProcessRunner] so these tests never start a

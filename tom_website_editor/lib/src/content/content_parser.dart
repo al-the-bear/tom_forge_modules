@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'package:yaml/yaml.dart';
 
 import 'content_field.dart';

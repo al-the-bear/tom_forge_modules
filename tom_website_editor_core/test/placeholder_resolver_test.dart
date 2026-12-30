@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // PlaceholderResolver — §3 of the tom_website_editor specification.
 //
 // Covers resolution priority, recursion, cycle detection, max depth,

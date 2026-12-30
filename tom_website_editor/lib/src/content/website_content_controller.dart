@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -33,7 +35,7 @@ class ContentComponentDocument {
   final ContentRecord record;
 }
 
-/// A parsed external copy file (§16): its source [uri], the raw Markdown
+/// A parsed external copy file (§7.4): its source [uri], the raw Markdown
 /// [source] it was parsed from, and the front-matter + body [file] model.
 class ContentCopyDocument {
   const ContentCopyDocument({
@@ -56,7 +58,7 @@ class ContentCopyDocument {
 /// the raw Markdown [source] it was parsed from, and the front-matter + body
 /// [file] model. Pages carry `title` / `route` front-matter scalars (the
 /// `route` determines the page's URL) above a region-aware Markdown body, so
-/// they share the [ContentCopyFile] shape with §16 copy files.
+/// they share the [ContentCopyFile] shape with §7.4 copy files.
 class ContentPageDocument {
   const ContentPageDocument({
     required this.uri,
@@ -126,11 +128,11 @@ class WebsiteContentController extends ChangeNotifier {
   List<ContentComponentDocument> get components =>
       List.unmodifiable(_components);
 
-  /// The parsed external copy files (`copy/*.md`, §16), sorted by file path.
+  /// The parsed external copy files (`copy/*.md`, §7.4), sorted by file path.
   List<ContentCopyDocument> get copyFiles => List.unmodifiable(_copyFiles);
 
   /// The site-level copy files (`home.md`, `news.md`): standalone copy that does
-  /// not follow the per-entity `<C>_…` naming convention (§16). The §6a browser
+  /// not follow the per-entity `<C>_…` naming convention (§7.4). The §6a browser
   /// surfaces these together so the home page's editorial copy — including its
   /// news band — is reachable in one place. Sorted by file path.
   List<ContentCopyDocument> get siteLevelCopyFiles => List.unmodifiable([
@@ -628,7 +630,7 @@ class WebsiteContentController extends ChangeNotifier {
     return true;
   }
 
-  /// Persists a copy-file front-matter edit (§16): replaces field [name]'s value
+  /// Persists a copy-file front-matter edit (§7.4): replaces field [name]'s value
   /// with [value] in [document], writes the file back, and re-parses it in
   /// place. An unknown field or an unchanged value is a no-op (`false`); the
   /// body and every other front-matter line are preserved, so the edit survives
@@ -642,8 +644,8 @@ class WebsiteContentController extends ChangeNotifier {
     return _saveCopy(document, updated);
   }
 
-  /// Persists a copy-file body edit (§16): writes [document] with its body
-  /// replaced by [newBody] and re-parses it in place. The §6.2 managed regions
+  /// Persists a copy-file body edit (§7.4): writes [document] with its body
+  /// replaced by [newBody] and re-parses it in place. The §7.3 managed regions
   /// and their markers round-trip untouched; pair with [ContentPage.withRegionBody]
   /// to edit a single override region. A no-op edit returns `false`.
   Future<bool> setCopyBody(

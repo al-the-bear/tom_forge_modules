@@ -1,13 +1,18 @@
 # tom_website_editor
 
+<!-- section-refs: tom_website_editor_specification.md -->
+
+The specification is [`doc/tom_website_editor_specification.md`](doc/tom_website_editor_specification.md);
+the § references below are its sections.
+
 Tom Forge module for editing and driving `enterprise_flutter_web` websites. It
 wraps the pure-Dart [`tom_website_editor_core`](../tom_website_editor_core)
 (config + placeholders + registry) in a `ForgeModule` that describes the
 active-website selection, the configuration file's actions and its load
 status as configuration settings, which the forge shell shows as a tile.
 
-This package implements **steps 2, 3, 4, 5 and 6** (§9.2, §9.3, §9.4, §9.5,
-§9.6 / §6a) of the website editor's implementation plan,
+This package is the website editor's Forge module: the settings, the
+preview, the control panel, the dev server and the content browser (§6a),
 including the dedicated `WebsiteConfigEditor` (§6) that edits
 `tom.website-editor.yaml` itself and reloads the registry on save.
 
@@ -26,12 +31,12 @@ including the dedicated `WebsiteConfigEditor` (§6) that edits
 | `WebsiteControlView` | `ForgeView` (the control panel, §5) rendering the command buttons, a filterable message log with pinned errors, a website picker, and a status line (active website, error/warning counts, last-run time). |
 | `WebsiteProcessRunner` | Injectable seam (`WebsiteCommandSpec` → `WebsiteProcessHandle`) for spawning commands. The `DartIoWebsiteProcessRunner` default uses `Process.start`; tests inject a fake that replays output + an exit code. |
 | `WebsiteContentController` | `ChangeNotifier` wrapping the editor controller: builds the §6a content catalog (component → module → optional submodule, plus `site.yaml`, `pages/`, and the external `copy/*.md` files) from the active website's `content:` block through the injectable `WebsiteContentFs` seam, classifies each field managed vs editable, writes `# @manual` pins and copy-file edits back to disk, and disables itself for websites without a `content:` block. |
-| `ContentCopyFile` / `ContentCopyDocument` | Pure-Dart model for an external editorial copy file (§16): YAML front-matter + a region-aware Markdown body. Parses, round-trips byte-for-byte, edits a front-matter field or a body override region in place, and preserves the §6.2 managed regions + markers so a hand edit survives `generateContent`. No Flutter dependency. |
+| `ContentCopyFile` / `ContentCopyDocument` | Pure-Dart model for an external editorial copy file (§7.4): YAML front-matter + a region-aware Markdown body. Parses, round-trips byte-for-byte, edits a front-matter field or a body override region in place, and preserves the §7.3 managed regions + markers so a hand edit survives `generateContent`. No Flutter dependency. |
 | `WebsiteContentBrowser` | `ForgeView` (the content browser, §6a): the catalog tree on the left and a field/page detail pane on the right. Managed fields are read-only/badged with a pin affordance; curated / pinned fields route to the inline editor named by their typed suffix (`-md` → Markdown, `-json` → JSON, else plain string). Tapping a leaf opens its backing file through the injected `onOpenFile` seam (a record → its `components/<c>.yaml`, a page → `pages/<p>.md`, `site.yaml` → itself). |
 | `WebsiteContentFs` / `ForgeContentFs` | Narrow file-system seam (list/read/write/exists, plus typed `listEntries` for the structure tree) for the content layer; `ForgeContentFs` adapts the shell's `TomFileSystem`, while tests inject an in-memory fake. |
-| `WebsiteStructureController` | `ChangeNotifier` wrapping the editor controller: scans the active website's `content/` tree through the `WebsiteContentFs` seam and builds the §6b structure tree (`site.yaml`, `areas/`, `components/`, `copy/` [grouped by the §16 naming convention], `pages/`, recursive `diagrams/`). Each file node routes to an editor by extension (`.yaml` → YAML, `.md` → Markdown). Creates new copy files at the §16 convention path, and disables itself / surfaces placeholder errors like the content controller. |
+| `WebsiteStructureController` | `ChangeNotifier` wrapping the editor controller: scans the active website's `content/` tree through the `WebsiteContentFs` seam and builds the §6b structure tree (`site.yaml`, `areas/`, `components/`, `copy/` [grouped by the §7.4 naming convention], `pages/`, recursive `diagrams/`). Each file node routes to an editor by extension (`.yaml` → YAML, `.md` → Markdown). Creates new copy files at the §7.4 convention path, and disables itself / surfaces placeholder errors like the content controller. |
 | `WebsiteStructureExplorer` | `ForgeView` (the structure explorer, §6b): the filesystem-driven `content/` tree on the left and a detail pane on the right. Tapping a file node opens its backing file through the `onOpenFile` seam (wired by the module to `ForgeLayoutController.openFile`); the detail pane names the routed editor and offers an **Open in editor** button. |
-| `StructureNode` / `groupCopyFiles` / `copyFileName` | Pure-Dart structure-tree model and §16 copy-file naming helpers (parse/encode/group) used by the controller; no Flutter dependency, fully unit-tested. |
+| `StructureNode` / `groupCopyFiles` / `copyFileName` | Pure-Dart structure-tree model and §7.4 copy-file naming helpers (parse/encode/group) used by the controller; no Flutter dependency, fully unit-tested. |
 
 ## Texts and authorization
 
@@ -123,7 +128,7 @@ state, error/warning counts, and the last-run time; the log is filterable by
 level, and pinned errors stay visible even when their level is filtered out. **No
 website code is imported** — every action is a process (§1).
 
-## Dev-server lifecycle + auto-refresh (§9.5)
+## Dev-server lifecycle + auto-refresh (§5)
 
 `serveStart` is **not** a one-shot command: it is a long-lived child the
 controller owns. So it is driven by a dedicated lifecycle rather than
@@ -150,7 +155,7 @@ preview reloads on every rebuild. The matcher is injectable; the default
 (`WebsiteControlController.isRebuildCompleteLine`) is a **best-effort** regex over
 common reload cues (`reload`, `recompiled`, `serving at`, …). Confirming the
 exact `jaspr serve` rebuild marker against the live website is deferred to the
-§9.7 e2e step (gated on `enterprise_flutter_web`).
+end-to-end check against the live website (gated on `enterprise_flutter_web`).
 
 In the view, `serveStart` renders as a **start/stop toggle** (plus a restart
 button while running) instead of the generic command button.
@@ -196,7 +201,7 @@ content:
   components:     "components/*.yaml"        # glob, relative to dir
   site:           "site.yaml"               # relative to dir
   pages:          "pages/*.md"              # glob, relative to dir
-  editableFields: [tagline, summary, enables]   # unsuffixed §16 copy-file front-matter; overview is the body
+  editableFields: [tagline, summary, enables]   # unsuffixed §7.4 copy-file front-matter; overview is the body
   manualPin:      "# @manual"
 ```
 
@@ -214,12 +219,12 @@ a silent blank tree.
 
 **Managed vs editable fields.** A field is **editable** when its name is one of
 the website's curated `editableFields` (`tagline` / `summary` / `enables` — the
-unsuffixed §16 copy-file front-matter keys) **or** it carries the `# @manual`
+unsuffixed §7.4 copy-file front-matter keys) **or** it carries the `# @manual`
 pin; every other field is **generator-managed** and shown read-only (no inline
 editor, only the **Pin** affordance).
 
 **Inline editing + save.** The inline/full-editor boundary follows each field's
-**typed suffix** (enterprise spec §4.1):
+**typed suffix** (§7.1):
 
 - A **plain string** field binds a persistent `TextEditingController` and writes
   on submit through `WebsiteContentController.setFieldValue` →
@@ -273,15 +278,15 @@ the editable (override) bodies, and `serialize()` reproduces the source exactly,
 so generated regions and the markers themselves are never disturbed when an
 override region is edited.
 
-**External copy files (§16, front-matter + body).** Editorial copy now lives as
+**External copy files (§7.4, front-matter + body).** Editorial copy now lives as
 one Markdown file per component/module/submodule/area/home under `content/copy/`
-(website §16) — YAML front-matter (`tagline`, `summary`, `enables` — the
+(§7.4) — YAML front-matter (`tagline`, `summary`, `enables` — the
 canonical unsuffixed `editableFields`) plus a Markdown body that is the overview
 — rather than inline `-md` fields on a record. `ContentCopyFile.parse` splits the
 two halves: `frontMatter` exposes the editable fields (a typed `-md`/`-json`
 suffix still routes to the matching editor, but the live copy files use plain
 scalars), and `body` is a region-aware
-`ContentPage`, so the §6.2 `@tom:override` / `@tom:managed` markers and the
+`ContentPage`, so the §7.3 `@tom:override` / `@tom:managed` markers and the
 managed regions they protect round-trip untouched. `withFrontMatterValue(name,
 value)` edits one front-matter field line-precisely; `withBody(page)` (paired with
 `ContentPage.withRegionBody`) edits a body override region; `serialize()`
@@ -313,17 +318,18 @@ their file name matches. Clearing the box restores the full catalog.
 - **Live component field set.** The authoritative curated-field list and the
   exact component-YAML shape live in the website's module and component
   information document, which is not present in this checkout. The browser is built generically against the §2 defaults and
-  fixtures; reconciling the precise field set is deferred to §9.7.
-- **Exact page-region grammar.** The precise `@tom:override` / `@tom:managed`
-  marker grammar lives in the website's spec (enterprise §6.2), absent here. The
-  region classifier is injectable (`PageMarkerClassifier`) so the exact form can
-  be supplied without touching the region model; confirming it is deferred to
-  §9.7.
+  fixtures; reconciling the precise field set is deferred to the end-to-end check.
+- **Exact page-region grammar.** The default classifier keys off the
+  `@tom:override` / `@tom:managed` spellings; the website writes its regions in
+  the grammar §7.3 states (`$insert:tom.managed.<key>` /
+  `$insert:tom.override.<key>`). The region classifier is injectable
+  (`PageMarkerClassifier`) so the exact form can be supplied without touching
+  the region model.
 - **Rich inline-editor embedding + value write-back.** Editable fields render in
   the correct inline editor *by kind* now; binding `tom_yaml_editor`'s
   `YamlSchemaEditor` (record editing, against the live component JSON Schema) and
   `tom_md_editor` (page override regions) for two-way value persistence is
-  reconciled in §9.7, where the live schema lands.
+  reconciled in the end-to-end check, where the live schema lands.
 
 ## Structure explorer (§6b)
 
@@ -339,7 +345,7 @@ directories) and reuses the `content:` block — no extra configuration.
 - **`site.yaml`** — the site-level file (when present).
 - **`areas/`**, **`components/`**, **`pages/`** — directory sections listing the
   files matched by each config glob.
-- **`copy/`** — grouped by the **§16 naming convention** rather than shown flat:
+- **`copy/`** — grouped by the **§7.4 naming convention** rather than shown flat:
   `home.md`, `<A>_area.md`, `<C>_component.md`, `<C>_<M>_module.md`,
   `<C>_<M>_<S>_submodule.md` fold into a `component → module → submodule` tree
   plus an `areas` group and the `home` file. Files that don't follow the
@@ -359,7 +365,7 @@ seam. When `onOpenFile` is `null` (e.g. the view rendered in isolation) taps onl
 update the detail pane. Embedding the rich editor widgets *inline* (vs. routing
 to the shell's editor area) is deferred (see below).
 
-**New-file creation.** `createCopyFile(kind, parts: …)` encodes the §16 file name
+**New-file creation.** `createCopyFile(kind, parts: …)` encodes the §7.4 file name
 (`copyFileName`) and writes it at the convention path under `copy/` (e.g.
 `createCopyFile(CopyFileKind.component, parts: ['billing'])` →
 `copy/billing_component.md`), then refreshes so the new group appears. Arity is
@@ -392,7 +398,7 @@ inline error rather than a silent blank tree.
 
 - **Rich editor embedding.** File nodes route to the correct editor *by kind*
   now; binding the live `tom_yaml_editor` / `tom_md_editor` widgets into the
-  detail pane for in-place editing is reconciled in §9.7 alongside the content
+  detail pane for in-place editing is reconciled in the end-to-end check alongside the content
   browser's editor embedding.
 
 ## Config editor (§6)
@@ -430,7 +436,7 @@ component — and layers website-config semantics on top:
   `WebsiteEditorController.reload`, which rebuilds the registry. An invalid
   document is rejected by the registry, which keeps the last-good config.
 
-**Design decision (§7): YAML editor + schema, not a bespoke form.** The §6
+**Design decision: YAML editor + schema, not a bespoke form.** The §6
 spec asks for editing `tom.website-editor.yaml` (commands, content paths,
 `editableFields`) "with validation against the sample/contract". Rather than a
 hand-built form per field, the surface is the full `ForgeYamlEditor` plus the
@@ -443,7 +449,7 @@ config-specific value `WebsiteConfigEditor` adds over a plain YAML editor is
 exactly the three layers above: filename routing, the schema/placeholder
 diagnostics, and the save→reload hook.
 
-**Invalid edits surface as shell issues (§7 "done when").** The module creates a
+**Invalid edits surface as shell issues.** The module creates a
 `website-editor-config` diagnostic collection and forwards the editor's
 `configDiagnostics` into it on every edit (`WebsiteEditorModule`), so an invalid
 edit — e.g. a malformed `commands:` value — appears in the shell's diagnostic
@@ -489,7 +495,7 @@ flutter test
   standard editors), the one-time self-load (loaded clean, read-failure → empty
   clean), diagnostics recompute on edit, and the save → reload hook (markClean
   triggers reload, self-load does not) (TWE-CFGED-01..10).
-- `test/website_editor_module_test.dart` — the §7 in-shell surface: the module
+- `test/website_editor_module_test.dart` — the config editor's in-shell surface: the module
   forwards the config editor's diagnostics into the shell diagnostic manager, so
   editing the open config to an invalid command surfaces a shell issue, fixing it
   clears the issue, and `deactivate()` retracts it (TWE-MOD-01..04); plus the §5
@@ -527,7 +533,7 @@ flutter test
   (managed/unchanged no-op, pinned keeps marker), disabled-without-content,
   refresh reload, placeholder-failure surfacing (TWE-CTRL-01..06), and copy-file
   load + front-matter/body save surviving generate (TWE-CTRL-07).
-- `test/content/content_copy_file_test.dart` — the §16 copy-file model: parse
+- `test/content/content_copy_file_test.dart` — the §7.4 copy-file model: parse
   front-matter + body, editor-kind routing, byte-for-byte round-trip (with and
   without front-matter), front-matter-field edit (unknown-field no-op), and a
   body override-region edit preserving the managed region + markers
@@ -539,11 +545,11 @@ flutter test
   full editor, the search box narrowing the catalog, the managed-field
   provenance badge + tooltip, the placeholder-value generate-time hint, and the
   pinned-field pin-state tooltip (TWE-BROWSE-01..14).
-- `test/structure/copy_naming_test.dart` — §16 copy-file naming: parse/encode
+- `test/structure/copy_naming_test.dart` — §7.4 copy-file naming: parse/encode
   round-trip per kind, arity validation, non-convention files preserved, and the
   `component → module → submodule` grouping (CN-01..11).
 - `test/structure/website_structure_controller_test.dart` — disabled state, tree
-  mirroring `content/`, §16 copy grouping, editor-kind routing, convention-path
+  mirroring `content/`, §7.4 copy grouping, editor-kind routing, convention-path
   file creation, placeholder-failure surfacing (WSC-01..07), free-form
   create/delete/rename + rename validation (WSC-08..11), and the pure
   `filterStructureNodes` helper (WSC-FILTER-01..04).

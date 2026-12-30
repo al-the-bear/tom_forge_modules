@@ -1,4 +1,6 @@
-// WebsiteRegistry — the load/select/reload backbone of §9.2.
+// Section references: tom_website_editor_specification.md
+
+// WebsiteRegistry — the load/select/reload backbone of the website editor.
 //
 // Covers building the registry from config, active-website selection, and the
 // reload contract: a valid reload replaces the config (preserving the active

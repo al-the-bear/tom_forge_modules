@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import '../core_text.dart';
 
 /// Thrown when a `{placeholder}` cannot be resolved (§3): an unknown token, an

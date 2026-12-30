@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 /// Default argv prefix used to execute command templates when a config does
 /// not specify `defaults.shell`.
 const List<String> kDefaultShell = ['bash', '-lc'];
@@ -103,11 +105,11 @@ class WebsiteContentConfig {
 
   /// Glob (relative to [dir]) for editorial copy — one Markdown file per
   /// component/module/submodule/home whose front-matter carries the
-  /// hand-editable fields and whose body is the overview (website spec §16).
+  /// hand-editable fields and whose body is the overview (§7.4).
   final String copy;
 
   /// Glob (relative to [dir]) for auto-discovered area definitions
-  /// (website spec §17).
+  /// (§7.5).
   final String areas;
 
   /// Site-level copy file, relative to [dir].
@@ -129,10 +131,10 @@ class WebsiteContentConfig {
 /// Default [WebsiteContentConfig.components] glob.
 const String kDefaultContentComponents = 'components/*.yaml';
 
-/// Default [WebsiteContentConfig.copy] glob (website spec §16).
+/// Default [WebsiteContentConfig.copy] glob (§7.4).
 const String kDefaultContentCopy = 'copy/*.md';
 
-/// Default [WebsiteContentConfig.areas] glob (website spec §17).
+/// Default [WebsiteContentConfig.areas] glob (§7.5).
 const String kDefaultContentAreas = 'areas/*.md';
 
 /// Default [WebsiteContentConfig.site] file.
@@ -143,7 +145,7 @@ const String kDefaultContentPages = 'pages/*.md';
 
 /// Default [WebsiteContentConfig.editableFields] (§2 / §6a curated copy).
 ///
-/// These are the unsuffixed front-matter keys of the website §16 external copy
+/// These are the unsuffixed front-matter keys of §7.4 external copy
 /// files (`content/copy/*.md`) — the overview is the Markdown body, not an
 /// `overview-md` front-matter key. (Earlier revisions listed the now-defunct
 /// inline `-md` record fields `summary-md`/`overview-md`; see forge web todo 14.)

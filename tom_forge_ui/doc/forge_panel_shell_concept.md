@@ -3248,31 +3248,31 @@ For implementation-level details not covered in this concept document, see the c
 
 | Topic | Spec Section |
 | --- | --- |
-| Animation timing & curves | §2.1 |
-| Dimension constants | §2.2 |
-| Theme extension (`ForgeShellTheme`) | §2.3 |
-| Focus management | §2.4 |
-| Scroll behaviors | §2.5 |
-| Drag/drop visual feedback | §2.6 |
-| Error categories & UI | §3 |
-| Memory budgets & caching | §4.1, §4.4 |
-| Virtualization requirements | §4.2 |
-| Lazy loading patterns | §4.3 |
-| Debouncing/throttling | §4.5 |
-| Keyboard navigation | §5.1 |
-| Screen reader support | §5.2 |
-| High contrast mode | §5.3 |
-| Reduced motion | §5.4 |
-| JSON schemas for state files | §6 |
-| Shell lifecycle sequence | §7.1 |
-| Editor lifecycle sequence | §7.2 |
-| Event ordering guarantees | §7.3 |
-| Test strategy & patterns | §8 |
-| Cross-reference matrix | §9 |
-| Test modules implementation | §10 |
-| Editor integration (tom_md_editor) | §11.2 |
-| Editor integration (tom_dart_editor) | §11.3 |
-| Editor integration (tom_yaml_editor) | §11.4 |
-| Shared library requirements | §11.5 |
-| Integration test scenarios | §11.6 |
-| Implementation checklist | §11.7 |
+| Animation timing & curves | `forge_panel_shell_spec.md` §2.1 |
+| Dimension constants | `forge_panel_shell_spec.md` §2.2 |
+| Theme extension (`ForgeShellTheme`) | `forge_panel_shell_spec.md` §2.3 |
+| Focus management | `forge_panel_shell_spec.md` §2.4 |
+| Scroll behaviors | `forge_panel_shell_spec.md` §2.5 |
+| Drag/drop visual feedback | `forge_panel_shell_spec.md` §2.6 |
+| Error categories & UI | `forge_panel_shell_spec.md` §3 |
+| Memory budgets & caching | `forge_panel_shell_spec.md` §4.1, §4.4 |
+| Virtualization requirements | `forge_panel_shell_spec.md` §4.2 |
+| Lazy loading patterns | `forge_panel_shell_spec.md` §4.3 |
+| Debouncing/throttling | `forge_panel_shell_spec.md` §4.5 |
+| Keyboard navigation | `forge_panel_shell_spec.md` §5.1 |
+| Screen reader support | `forge_panel_shell_spec.md` §5.2 |
+| High contrast mode | `forge_panel_shell_spec.md` §5.3 |
+| Reduced motion | `forge_panel_shell_spec.md` §5.4 |
+| JSON schemas for state files | `forge_panel_shell_spec.md` §6 |
+| Shell lifecycle sequence | `forge_panel_shell_spec.md` §7.1 |
+| Editor lifecycle sequence | `forge_panel_shell_spec.md` §7.2 |
+| Event ordering guarantees | `forge_panel_shell_spec.md` §7.3 |
+| Test strategy & patterns | `forge_panel_shell_spec.md` §8 |
+| Cross-reference matrix | `forge_panel_shell_spec.md` §9 |
+| Test modules implementation | `forge_panel_shell_spec.md` §10 |
+| Editor integration (tom_md_editor) | `forge_panel_shell_spec.md` §11.2 |
+| Editor integration (tom_dart_editor) | `forge_panel_shell_spec.md` §11.3 |
+| Editor integration (tom_yaml_editor) | `forge_panel_shell_spec.md` §11.4 |
+| Shared library requirements | `forge_panel_shell_spec.md` §11.5 |
+| Integration test scenarios | `forge_panel_shell_spec.md` §11.6 |
+| Implementation checklist | `forge_panel_shell_spec.md` §11.7 |

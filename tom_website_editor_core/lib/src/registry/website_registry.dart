@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import '../config/config_issue.dart';
 import '../config/config_loader.dart';
 import '../model/website_editor_config.dart';

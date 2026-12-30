@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'package:flutter/foundation.dart';
 
 /// One hand-authored module group on a component (§9 item 1).

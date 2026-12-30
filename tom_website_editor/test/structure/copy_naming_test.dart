@@ -1,7 +1,9 @@
+// Section references: tom_website_editor_specification.md
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_website_editor/tom_website_editor.dart';
 
-/// Tests for the website §16 copy-file naming convention used by the §6b
+/// Tests for §7.4 copy-file naming convention used by the `tom_website_editor_specification.md` §6b
 /// structure explorer: `home.md`, `<A>_area.md`, `<C>_component.md`,
 /// `<C>_<M>_module.md`, `<C>_<M>_<S>_submodule.md`.
 void main() {
@@ -65,7 +67,7 @@ void main() {
   });
 
   group('copyFileName', () {
-    // CN-08: encode each kind back to the §16 filename.
+    // CN-08: encode each kind back to the §7.4 filename.
     test('CN-08: encodes each kind to the convention filename', () {
       expect(copyFileName(CopyFileKind.home), 'home.md');
       expect(copyFileName(CopyFileKind.news), 'news.md');

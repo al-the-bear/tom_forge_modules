@@ -1,13 +1,15 @@
-// ContentCopyFile (website §16 / editor §6a–§6b): an external editorial copy
+// Section references: tom_website_editor_specification.md
+
+// ContentCopyFile (§7.4 / `tom_website_editor_specification.md` §6a–§6b): an external editorial copy
 // file `content/copy/<…>.md` is YAML front-matter + a Markdown body. The model
 // parses the two halves, round-trips them byte-for-byte, edits a front-matter
-// field or a body override region in place, and leaves §6.2 managed/override
+// field or a body override region in place, and leaves §7.3 managed/override
 // markers (and the managed regions they protect) untouched — so a hand edit
 // survives the next `generateContent`.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_website_editor/tom_website_editor.dart';
 
-/// A copy file shaped like the live website §16 files: unsuffixed front-matter
+/// A copy file shaped like the live §7.4 files: unsuffixed front-matter
 /// keys (`tagline` / `summary` / `enables` — the canonical `editableFields`),
 /// an editable overview **body**, and a managed region the generator owns.
 const _copy = '''
@@ -42,7 +44,7 @@ void main() {
       final file = ContentCopyFile.parse(_copy);
       final names = file.frontMatter.map((f) => f.name).toList();
       expect(names, ['tagline', 'summary', 'enables']);
-      // The live §16 keys are unsuffixed scalars → plain-string routing; the
+      // The live §7.4 keys are unsuffixed scalars → plain-string routing; the
       // Markdown surface (the overview) is the body, not a front-matter field.
       final summary = file.frontMatter.firstWhere((f) => f.name == 'summary');
       expect(summary.editorKind, ContentEditorKind.string);

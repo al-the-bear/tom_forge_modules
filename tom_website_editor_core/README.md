@@ -1,7 +1,10 @@
 # tom_website_editor_core
 
+<!-- section-refs: tom_website_editor_specification.md -->
+
 Pure-Dart core for the `tom_website_editor` Tom Forge module. It loads and
-validates the `tom.website-editor.yaml` config (§2 of the specification) and
+validates the `tom.website-editor.yaml` config (§2 of the
+[specification](../tom_website_editor/doc/tom_website_editor_specification.md)) and
 resolves the `{placeholder}` templates it contains (§3). It has **no Forge or
 Flutter dependencies**, so it can be unit-tested and reused on its own.
 
@@ -58,7 +61,7 @@ websites:                        # required, at least one entry
 
 Unknown keys are rejected (typo guard) except within `paths`/`preview`
 (which accept extra string leaves). The optional `content:` block (§6a) has a
-fixed key set — `dir` (required) plus `components`, `copy` (§16), `areas` (§17),
+fixed key set — `dir` (required) plus `components`, `copy` (§7.4), `areas` (§7.5),
 `site`, `pages`, `editableFields`, `manualPin` — and likewise rejects unknown
 keys:
 
@@ -70,7 +73,7 @@ content:
   areas:          "areas/*.md"          # auto-discovered area definitions
   site:           "site.yaml"           # nav, categories, featured
   pages:          "pages/*.md"          # standalone pages
-  editableFields: [tagline, summary, enables]   # unsuffixed §16 copy-file front-matter; overview is the body
+  editableFields: [tagline, summary, enables]   # unsuffixed §7.4 copy-file front-matter; overview is the body
   manualPin:      "# @manual"
 ```
 

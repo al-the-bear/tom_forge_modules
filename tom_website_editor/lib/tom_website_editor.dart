@@ -2,8 +2,8 @@
 ///
 /// Wraps the pure-Dart `tom_website_editor_core` (config + placeholders +
 /// registry) in a [WebsiteEditorModule] that contributes the active-website
-/// selection / reload config panel to the forge shell (§9.2). The preview and
-/// control views (§9.3/§9.4) build on the shared [WebsiteEditorController].
+/// selection / reload config panel to the forge shell. The preview and
+/// control views build on the shared [WebsiteEditorController].
 library;
 
 export 'package:tom_website_editor_core/tom_website_editor_core.dart';

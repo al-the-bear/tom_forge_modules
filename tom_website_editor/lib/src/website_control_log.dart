@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'package:tom_forge_core/tom_forge_core.dart' show ForgeText;
 
 /// Severity of a [WebsiteLogEntry] in the control-panel message log (§5).

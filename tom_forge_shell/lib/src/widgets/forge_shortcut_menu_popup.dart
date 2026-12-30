@@ -1,3 +1,5 @@
+// Section references: forge_panel_shell_concept.md
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';

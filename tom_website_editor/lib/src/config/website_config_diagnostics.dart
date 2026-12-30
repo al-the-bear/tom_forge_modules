@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'package:tom_forge_core/tom_forge_core.dart';
 import 'package:tom_website_editor_core/tom_website_editor_core.dart';
 

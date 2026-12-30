@@ -1,6 +1,7 @@
+// Section references: tom_website_editor_specification.md
+
 // WebsitePreviewController — resolves the active website's preview URL and owns
-// the refresh / source-toggle / external-open state for the preview view (§4,
-// §9.3).
+// the refresh / source-toggle / external-open state for the preview view (§4).
 //
 // The controller wraps the shared [WebsiteEditorController]; URL resolution is
 // delegated to the proven PlaceholderResolver. These tests cover the preview

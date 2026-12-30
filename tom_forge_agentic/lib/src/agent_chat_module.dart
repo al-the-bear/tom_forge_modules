@@ -1,3 +1,5 @@
+// Section references: tom_specs_editor_specification.md
+
 import 'dart:async';
 
 import 'package:tom_core_agentic/tom_core_agentic.dart';

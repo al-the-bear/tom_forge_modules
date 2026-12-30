@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -155,7 +157,7 @@ class WebsiteControlController extends ChangeNotifier {
 
   /// Matches common dev-server "(re)build complete / reloading" stdout cues.
   /// Best-effort default; the precise `jaspr serve` marker is confirmed against
-  /// the live website in §9.7. Injectable via `rebuildMatcher`.
+  /// the live website in the end-to-end check. Injectable via `rebuildMatcher`.
   static final RegExp _defaultRebuildPattern = RegExp(
     r'reload|rebuilt|recompiled|compiled|serving at|served',
     caseSensitive: false,

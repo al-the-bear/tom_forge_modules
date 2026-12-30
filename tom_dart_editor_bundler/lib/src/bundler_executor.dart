@@ -49,7 +49,7 @@ class DartEditorBundlerExecutor extends CommandExecutor {
         log: verbose ? print : null,
       );
 
-      // Emit the scope-init helper Dart file (§6.3). Written from the full
+      // Emit the scope-init helper Dart file (`summary_scopes.md` §3.4). Written from the full
       // config (not the bundle filter) so the helper always registers every
       // declared scope, matching the assets a full build produces.
       final helper = writeScopeInitHelper(

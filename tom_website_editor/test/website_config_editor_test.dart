@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // WebsiteConfigEditor — the §6 first-class editor for tom.website-editor.yaml.
 //
 // The diagnostics logic is proven in config/website_config_diagnostics_test.dart;

@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 /// Pure-Dart core for the `tom_website_editor` forge module.
 ///
 /// Loads and validates `tom.website-editor.yaml` (§2) and resolves the

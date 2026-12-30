@@ -1,8 +1,10 @@
-// WebsiteStructureController (§6b): scans the active website's `content/` tree
+// Section references: tom_website_editor_specification.md
+
+// WebsiteStructureController (`tom_website_editor_specification.md` §6b): scans the active website's `content/` tree
 // through the [WebsiteContentFs] seam and builds a filesystem-driven structure
-// tree (site.yaml, areas/, components/, copy/ [grouped by §16], pages/,
+// tree (site.yaml, areas/, components/, copy/ [grouped by §7.4], pages/,
 // diagrams/). These tests cover the disabled state, the tree mirroring content/,
-// §16 copy grouping, editor-kind routing, new-file creation at the convention
+// §7.4 copy grouping, editor-kind routing, new-file creation at the convention
 // path, and placeholder-error surfacing.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_website_editor/tom_website_editor.dart';
@@ -173,8 +175,8 @@ void main() {
       expect(page.editorKind, FileEditorKind.markdown);
     });
 
-    // WSC-05: copy/ is grouped by the §16 naming convention.
-    test('WSC-05: copy files group by the §16 convention', () async {
+    // WSC-05: copy/ is grouped by the §7.4 naming convention.
+    test('WSC-05: copy files group by the §7.4 convention', () async {
       final (controller, _) = await _loaded(activeId: 'alpha');
       final copy = _section(controller, 'copy');
       final auth = copy.children.firstWhere((n) => n.label == 'auth');
@@ -184,7 +186,7 @@ void main() {
       expect(copy.children.map((n) => n.label), containsAll(['home', 'news']));
     });
 
-    // WSC-06: a new copy file lands at the §16 convention path under copy/.
+    // WSC-06: a new copy file lands at the §7.4 convention path under copy/.
     test('WSC-06: createCopyFile writes the convention path', () async {
       final (controller, fs) = await _loaded(activeId: 'alpha');
       final uri = await controller.createCopyFile(

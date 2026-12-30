@@ -9,7 +9,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'analyzer_with_packages.dart';
 
-/// Immutable descriptor of a named summary scope (spec §6.4).
+/// Immutable descriptor of a named summary scope (`summary_scopes.md` §4).
 ///
 /// Produced by `tom_dart_editor_bundler`'s generated `SummaryScopes` helper:
 /// each declared bundle becomes one `const SummaryScopeAsset` whose [name] is
@@ -52,7 +52,7 @@ class SummaryScopeAsset {
 ///
 /// `tom_dart_editor` editors of the same scope all resolve to one [SummaryScope]
 /// instance and build their own cheap [AnalysisDriverWithPackages] over the
-/// single shared [model] (spec §3.1 memory goal).
+/// single shared [model] (`summary_scopes.md` §2.1 memory goal).
 class SummaryScope {
   /// The descriptor this scope was registered from.
   final SummaryScopeAsset asset;
@@ -107,7 +107,7 @@ class SummaryScope {
 /// bytes without a real asset bundle.
 typedef SummaryAssetBytesLoader = Future<Uint8List> Function(String assetKey);
 
-/// Process-wide, name-keyed registry of parsed summary scopes (spec §6.4).
+/// Process-wide, name-keyed registry of parsed summary scopes (`summary_scopes.md` §4).
 ///
 /// `register(asset)` loads the `.sum` bytes (via [rootBundle] by default),
 /// parses them into a shared [ParsedSummaryModel] (releasing the byte buffers),

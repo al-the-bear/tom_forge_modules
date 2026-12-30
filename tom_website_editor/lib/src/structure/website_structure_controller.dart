@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -16,7 +18,7 @@ import 'website_structure_node.dart';
 /// catalog (component → module → submodule records), this explorer mirrors the
 /// directory layout itself: the `site.yaml` file, the `areas/`, `components/`,
 /// `pages/` directories listed by their config globs, the `copy/` directory
-/// grouped by the §16 naming convention ([groupCopyFiles]), and the recursive
+/// grouped by the §7.4 naming convention ([groupCopyFiles]), and the recursive
 /// `diagrams/` tree. Each file node routes to an editor by extension
 /// ([FileEditorKind]) — `.yaml` to `tom_yaml_editor`, `.md` to `tom_md_editor`.
 ///
@@ -111,7 +113,7 @@ class WebsiteStructureController extends ChangeNotifier {
     }
   }
 
-  /// Creates a new §16 copy file for [kind]/[parts] at its convention path under
+  /// Creates a new §7.4 copy file for [kind]/[parts] at its convention path under
   /// the `copy/` directory, writing a starter heading, then refreshes the tree.
   /// Returns the created file's [Uri].
   ///
@@ -195,7 +197,7 @@ class WebsiteStructureController extends ChangeNotifier {
     );
   }
 
-  /// The `copy/` section, grouped by the §16 naming convention, or `null` when
+  /// The `copy/` section, grouped by the §7.4 naming convention, or `null` when
   /// the directory is absent.
   Future<StructureNode?> _copySection(
       Uri dirUri, WebsiteContentConfig content) async {

@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // WebsiteContentController (§6a): builds the component catalog, site file, and
 // pages from the active website's `content:` block through an injectable
 // [WebsiteContentFs] seam, writes `# @manual` pins back to disk, and disables
@@ -329,8 +331,8 @@ void main() {
     });
   });
 
-  group('TWE-CCTL-07: copy files (§16 front-matter + body)', () {
-    // A live-shaped §16 copy file: unsuffixed `tagline` / `summary` / `enables`
+  group('TWE-CCTL-07: copy files (§7.4 front-matter + body)', () {
+    // A live-shaped §7.4 copy file: unsuffixed `tagline` / `summary` / `enables`
     // front-matter (the canonical editableFields) + the overview as the body.
     const copySource = '''
 ---
@@ -361,7 +363,7 @@ Generated rollup.
           'button_component.md');
       final loaded = controller.copyFiles.first.file;
       expect(loaded.frontMatterValue('tagline'), 'A clickable thing');
-      // The canonical §16 editableFields all round-trip from disk.
+      // The canonical §7.4 editableFields all round-trip from disk.
       expect(loaded.frontMatterValue('summary'), 'A button.');
       expect(loaded.frontMatterValue('enables'), 'forms, dialogs');
     });

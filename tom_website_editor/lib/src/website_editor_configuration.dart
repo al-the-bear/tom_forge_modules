@@ -8,7 +8,7 @@ import 'package:tom_website_editor_core/tom_website_editor_core.dart';
 import 'website_editor_controller.dart';
 import 'website_texts.dart';
 
-/// The website editor's settings (§9.2) as a configuration description: the
+/// The website editor's settings as a configuration description: the
 /// active website (which drives every other view), *Edit configuration* and
 /// *Reload configuration* for `tom.website-editor.yaml`, and the state of the
 /// last load with its issues.

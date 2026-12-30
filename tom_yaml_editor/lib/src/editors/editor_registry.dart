@@ -122,8 +122,9 @@ class EditorRegistry {
   /// Lets common shorthand key suffixes route to the canonical editor that is
   /// registered under its full name. For example a `summary-md` key extracts
   /// the suffix `md`, which maps here to the `markdown` editor so the typed
-  /// `-md` convention (spec §4.1) opens the inline Markdown editor without the
-  /// host having to register a separate `md` editor.
+  /// `-md` convention (the website content's `summary-md`, `overview-md`)
+  /// opens the inline Markdown editor without the host having to register a
+  /// separate `md` editor.
   static const Map<String, String> defaultAliases = {'md': 'markdown'};
 
   final Map<String, EditorSuffix> _editors;

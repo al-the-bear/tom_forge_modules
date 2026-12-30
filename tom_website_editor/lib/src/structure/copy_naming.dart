@@ -1,6 +1,8 @@
+// Section references: tom_website_editor_specification.md
+
 import 'website_structure_node.dart';
 
-/// The kind of an external editorial copy file (website §16).
+/// The kind of an external editorial copy file (§7.4).
 ///
 /// Copy lives as one Markdown file per component/module/submodule/area/home
 /// under `content/copy/`, named by a fixed convention:
@@ -51,7 +53,7 @@ class CopyName {
 
 /// The site-level copy kinds: standalone files that do not follow the
 /// per-entity `<C>_…` naming convention. They are surfaced together (above the
-/// per-entity tree) in both the §6a content browser and §6b structure explorer.
+/// per-entity tree) in both the `tom_website_editor_specification.md` §6a content browser and §6b structure explorer.
 const Set<CopyFileKind> siteLevelCopyKinds = {
   CopyFileKind.home,
   CopyFileKind.news,
@@ -66,7 +68,7 @@ const Map<String, (CopyFileKind, int)> _keywords = {
   'submodule': (CopyFileKind.submodule, 3),
 };
 
-/// Parses a §16 copy [fileName] (with its `.md` extension), or returns `null`
+/// Parses a §7.4 copy [fileName] (with its `.md` extension), or returns `null`
 /// when it does not follow the convention (so the caller can keep it as a plain
 /// file rather than dropping it).
 CopyName? parseCopyFileName(String fileName) {
@@ -89,7 +91,7 @@ CopyName? parseCopyFileName(String fileName) {
   return CopyName(kind, parts);
 }
 
-/// Encodes a §16 copy file name from its [kind] and slug [parts].
+/// Encodes a §7.4 copy file name from its [kind] and slug [parts].
 ///
 /// Throws [ArgumentError] when [parts] does not match the kind's arity, so a
 /// malformed new-file request fails loudly rather than writing a bad path.
@@ -124,7 +126,7 @@ void _requireParts(CopyFileKind kind, List<String> parts, int expected) {
   }
 }
 
-/// Groups a flat list of `content/copy/*.md` file [uris] into the §16
+/// Groups a flat list of `content/copy/*.md` file [uris] into the §7.4
 /// component → module → submodule tree, plus an `areas` group and the
 /// site-level `home` and `news` files. Files that do not follow the convention
 /// are surfaced verbatim as top-level file nodes (never dropped).

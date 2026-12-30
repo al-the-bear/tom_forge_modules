@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // DartIoWebsiteProcessRunner real-process behaviour (§5, §7).
 //
 // The control panel runs commands through `bash -lc`; long-lived commands

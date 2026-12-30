@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 
 import 'support/package_root.dart';
 
-/// The two fully-specified scopes from spec §6.3 (an sdk-only scope and a
+/// The two fully-specified scopes from `summary_scopes.md` §3.4 (an sdk-only scope and a
 /// package scope with implicit imports + allowed prefixes). Pinning these two
 /// reproduces the worked example in the spec verbatim.
 BundlerConfig _goldenConfig() => const BundlerConfig(
@@ -31,7 +31,7 @@ BundlerConfig _goldenConfig() => const BundlerConfig(
       ],
     );
 
-/// The exact source the golden config must produce — mirrors spec §6.3.
+/// The exact source the golden config must produce — mirrors `summary_scopes.md` §3.4.
 const String _goldenSource = '''
 // GENERATED — do not edit. Produced by tom_dart_editor_bundler.
 import 'package:tom_dart_analysis/tom_dart_analysis.dart';
@@ -68,7 +68,7 @@ abstract final class SummaryScopes {
 /// in `tom_dart_analysis`; this fixture proves the generated source *analyzes
 /// clean against the documented contract* without the analyzer.
 const String _tomDartAnalysisStub = '''
-/// Test stub mirroring the spec §6.4 descriptor + registry surface.
+/// Test stub mirroring the `summary_scopes.md` §4 descriptor + registry surface.
 class SummaryScopeAsset {
   final String name;
   final String sdkSummaryAsset;
@@ -93,7 +93,7 @@ class SummaryScopeRegistry {
 
 void main() {
   group('generateScopeInitHelper', () {
-    test('matches the spec §6.3 golden source exactly', () {
+    test('matches the `summary_scopes.md` §3.4 golden source exactly', () {
       expect(generateScopeInitHelper(_goldenConfig()), _goldenSource);
     });
 

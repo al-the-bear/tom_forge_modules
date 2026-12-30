@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'package:tom_basics/utilities.dart' show tomYamlToPlain;
 import 'package:yaml/yaml.dart';
 

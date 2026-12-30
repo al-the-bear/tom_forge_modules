@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -111,7 +113,7 @@ class _Selection {
         copy = null,
         site = true;
 
-  /// An external editorial copy file (`content/copy/*.md`, §16): a site-level
+  /// An external editorial copy file (`content/copy/*.md`, §7.4): a site-level
   /// file (`home.md` / `news.md`) or a per-entity / area copy file.
   const _Selection.copy(this.copy)
       : record = null,
@@ -392,7 +394,7 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
       }
     }
 
-    // Per-entity, area, and any non-convention ("loose") copy files (§16). The
+    // Per-entity, area, and any non-convention ("loose") copy files (§7.4). The
     // site-level home/news files are surfaced above; every remaining copy file
     // is enumerated here so no copy file in content/copy/ is ever dropped from
     // the browser (mirroring the §6b structure explorer's completeness). Each
@@ -1197,7 +1199,7 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
       uri.pathSegments.isEmpty ? uri.toString() : uri.pathSegments.last;
 
   /// The tree-tile icon for a non-site-level copy file, by its parsed [name]
-  /// (`null` for a file whose name does not follow the §16 convention).
+  /// (`null` for a file whose name does not follow the §7.4 convention).
   static IconData _copyKindIcon(CopyName? name) => switch (name?.kind) {
         CopyFileKind.area => Icons.dashboard_outlined,
         CopyFileKind.component => Icons.widgets_outlined,
@@ -1209,7 +1211,7 @@ class _ContentBrowserBodyState extends State<_ContentBrowserBody> {
   /// The tree-tile subtitle for a non-site-level copy file: names what entity
   /// the file is copy for (e.g. "Module copy · auth › login") so its target is
   /// visible without opening the pane. A non-convention name is labelled so it
-  /// is clearly surfaced rather than silently dropped (§16).
+  /// is clearly surfaced rather than silently dropped (§7.4).
   TomText _copyKindLabel(CopyName? name) {
     final scope = textScope.scope;
     if (name == null) {

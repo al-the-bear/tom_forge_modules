@@ -39,7 +39,7 @@ This document provides implementation-level specifications for the Tom Forge Pan
 
 ### Document Conventions
 
-- **[Concept §X.Y]** — Reference to concept document section
+- **Reference:** `forge_panel_shell_concept.md` §X.Y — the concept document's section this one implements
 - **MUST** / **MUST NOT** — Absolute requirements
 - **SHOULD** / **SHOULD NOT** — Strong recommendations
 - **MAY** — Optional behaviors
@@ -53,7 +53,7 @@ This document provides implementation-level specifications for the Tom Forge Pan
 All animations use Flutter's standard curves and consistent durations:
 
 | Animation | Duration | Curve | Notes |
-|-----------|----------|-------|-------|
+| --- | --- | --- | --- |
 | Panel collapse/expand | 200ms | `Curves.easeOutCubic` | Accordeon sections |
 | Panel resize (drag) | 0ms | — | Real-time, no animation |
 | Panel resize (double-click reset) | 150ms | `Curves.easeOut` | Snap to default size |
@@ -86,10 +86,10 @@ class ForgeAnimations {
 
 ### 2.2 Dimension Constants
 
-**Reference:** [Concept §2, §3]
+**Reference:** `forge_panel_shell_concept.md` §2, §3
 
 | Element | Dimension | Min | Max | Default |
-|---------|-----------|-----|-----|---------|
+| --- | --- | --- | --- | --- |
 | Left panel width | pixels | 180 | 600 | 280 |
 | Right panel width | pixels | 180 | 600 | 280 |
 | Bottom panel height | pixels | 100 | 500 | 200 |
@@ -141,7 +141,7 @@ class ForgeDimensions {
 
 ### 2.3 Theme Integration
 
-**Reference:** [Concept §16]
+**Reference:** `forge_panel_shell_concept.md` §16
 
 The shell MUST respect the application's `ThemeData` and provide shell-specific extensions:
 
@@ -227,7 +227,7 @@ ForgeShellTheme.light() = ForgeShellTheme(
 
 ### 2.4 Focus Management
 
-**Reference:** [Concept §4.2, §10.2]
+**Reference:** `forge_panel_shell_concept.md` §4.2, §10.2
 
 **Focus Ring Specification:**
 
@@ -238,7 +238,7 @@ ForgeShellTheme.light() = ForgeShellTheme(
 
 **Focus Order:**
 
-```
+```text
 1. Title bar: Nav buttons → Search field → Application dropdown
 2. Menu bar: Menu items (left to right)
 3. Left panel: Tab bar → Active tab content (sections top to bottom)
@@ -280,10 +280,10 @@ class ForgeFocusManager {
 
 ### 2.5 Scroll Behaviors
 
-**Reference:** [Concept §4.4]
+**Reference:** `forge_panel_shell_concept.md` §4.4
 
 | Context | Behavior |
-|---------|----------|
+| --- | --- |
 | Accordeon sections | `ClampingScrollPhysics`, no overscroll glow |
 | Explorer tree | `ClampingScrollPhysics`, keyboard scroll by line |
 | Editor content | Platform default (bouncing on macOS, clamping on others) |
@@ -312,7 +312,7 @@ class OutputScrollBehavior {
 
 ### 2.6 Drag and Drop Visual Feedback
 
-**Reference:** [Concept §5]
+**Reference:** `forge_panel_shell_concept.md` §5
 
 **Drag Proxy:**
 
@@ -340,7 +340,7 @@ class OutputScrollBehavior {
 ### 3.1 Error Categories
 
 | Category | Severity | User Feedback | Recovery |
-|----------|----------|---------------|----------|
+| --- | --- | --- | --- |
 | **File not found** | Warning | Inline banner in editor area | Offer to create or close |
 | **File read/write error** | Error | Modal dialog | Retry or cancel |
 | **Network timeout** | Warning | Status bar indicator + toast | Auto-retry 3x |
@@ -407,10 +407,10 @@ enum ForgeErrorDialogResult { primaryAction, secondaryAction, dismissed }
 
 ### 3.3 File Operation Errors
 
-**Reference:** [Concept §10.4 TomFileSystem]
+**Reference:** `forge_panel_shell_concept.md` §10.4 TomFileSystem
 
 | Operation | Error | Behavior |
-|-----------|-------|----------|
+| --- | --- | --- |
 | `read()` | FileNotFound | Throw `ForgeFileNotFoundException` |
 | `read()` | PermissionDenied | Throw `ForgePermissionException`, show toast |
 | `write()` | Disk full | Throw `ForgeDiskFullException`, show modal |
@@ -443,7 +443,7 @@ class ForgeConflictDialog {
 
 ### 3.4 Module Error Handling
 
-**Reference:** [Concept §8]
+**Reference:** `forge_panel_shell_concept.md` §8
 
 Module errors are isolated — one failing module MUST NOT crash the shell.
 
@@ -508,7 +508,7 @@ class ForgeRetryPolicy {
 ### 4.1 Memory Budgets
 
 | Resource | Budget | Action When Exceeded |
-|----------|--------|---------------------|
+| --- | --- | --- |
 | Open editors | 50 simultaneous | LRU close least-recently-focused |
 | Undo stack per editor | 100 entries / 10MB | Prune oldest entries |
 | File watchers | 1000 paths | Consolidate to parent directories |
@@ -543,10 +543,10 @@ class ForgeMemoryMonitor {
 
 ### 4.2 Virtualization Requirements
 
-**Reference:** [Concept §14]
+**Reference:** `forge_panel_shell_concept.md` §14
 
 | View | Virtualization | Threshold |
-|------|----------------|-----------|
+| --- | --- | --- |
 | Explorer tree | `SliverList` with `findChildIndexCallback` | Always |
 | Search results | `ListView.builder` | Always |
 | Problems list | `ListView.builder` | Always |
@@ -584,7 +584,7 @@ class VirtualizedTreeView extends StatelessWidget {
 **Deferred Loading Points:**
 
 | Resource | Load Trigger | Preload Window |
-|----------|--------------|----------------|
+| --- | --- | --- |
 | Editor content | Editor opened | — |
 | Module code | First access | — |
 | View content | Tab selected | Next tab in each panel |
@@ -678,7 +678,7 @@ class ComputedCache<T> {
 ### 4.5 Debouncing and Throttling
 
 | Event | Strategy | Delay |
-|-------|----------|-------|
+| --- | --- | --- |
 | Search input | Debounce | 200ms |
 | Explorer file filter | Debounce | 150ms |
 | Config change notification | Debounce | 100ms |
@@ -728,12 +728,12 @@ class ForgeThrottler {
 
 ### 5.1 Keyboard Navigation
 
-**Reference:** [Concept §11]
+**Reference:** `forge_panel_shell_concept.md` §11
 
 **Global Navigation:**
 
 | Shortcut | Action |
-|----------|--------|
+| --- | --- |
 | `F6` | Focus next panel |
 | `Shift+F6` | Focus previous panel |
 | `Ctrl+Tab` | Next editor |
@@ -744,7 +744,7 @@ class ForgeThrottler {
 **Panel-Specific Navigation:**
 
 | Context | Key | Action |
-|---------|-----|--------|
+| --- | --- | --- |
 | Tree view | `↑` / `↓` | Move selection |
 | Tree view | `←` | Collapse or go to parent |
 | Tree view | `→` | Expand or go to first child |
@@ -782,7 +782,7 @@ class ForgeSemantics {
 **Live Region Updates:**
 
 | Event | Announcement |
-|-------|--------------|
+| --- | --- |
 | File saved | "File saved: {filename}" |
 | Error occurred | "Error: {message}" |
 | Search completed | "{count} results found" |
@@ -1053,7 +1053,7 @@ Content stored as: `.forge/revisions/{uri-hash}/{timestamp}.content`
 
 ### 7.1 Shell Lifecycle
 
-```
+```text
 1. Shell constructor
    └─ Initialize controllers (sync)
    
@@ -1100,7 +1100,7 @@ Content stored as: `.forge/revisions/{uri-hash}/{timestamp}.content`
 
 ### 7.2 Editor Lifecycle
 
-```
+```text
 1. openEditor(uri) called
    └─ If editor for URI exists:
        └─ Focus existing editor
@@ -1216,7 +1216,7 @@ class ForgeConfigManager {
 ### 8.1 Test Categories
 
 | Category | Scope | Tools | Coverage Target |
-|----------|-------|-------|-----------------|
+| --- | --- | --- | --- |
 | **Unit** | Individual classes, functions | `package:test` | 90%+ |
 | **Widget** | UI components in isolation | `package:flutter_test` | 80%+ |
 | **Integration** | Multiple components together | `package:flutter_test` + mocks | 70%+ |
@@ -1473,7 +1473,7 @@ void main() {
 ### 8.5 E2E Test Scenarios
 
 | Scenario | Steps | Assertions |
-|----------|-------|------------|
+| --- | --- | --- |
 | **Startup** | Launch → Select workspace → Wait ready | Shell visible, explorer shows files |
 | **Open file** | Double-click file in explorer | Editor opens, tab created, content shown |
 | **Edit and save** | Type in editor → Cmd+S | Dirty indicator clears, file updated |
@@ -1538,10 +1538,10 @@ void main() {
 
 ### 8.7 Service-Specific Test Requirements
 
-**Reference:** [Concept §10.4]
+**Reference:** `forge_panel_shell_concept.md` §10.4
 
 | Service | Unit Tests | Integration Tests | Key Scenarios |
-|---------|------------|-------------------|---------------|
+| --- | --- | --- | --- |
 | `TomFileSystem` | Read/write/delete ops, path normalization | Multi-file operations, concurrent access | File conflict, permission errors |
 | `ForgeLayoutController` | Panel operations, resize bounds | Layout persistence → restore | Complex nested layout |
 | `ForgeDiagnosticManager` | CRUD operations, severity filtering | Multiple providers | Performance with 10K diagnostics |
@@ -1598,7 +1598,7 @@ class ForgeMocks {
 **Minimum Coverage by Package Area:**
 
 | Area | Line Coverage | Branch Coverage |
-|------|---------------|-----------------|
+| --- | --- | --- |
 | `shell/` | 85% | 80% |
 | `panels/` | 80% | 75% |
 | `components/` | 85% | 80% |
@@ -1622,42 +1622,42 @@ class ForgeMocks {
 ### 9.1 Concept Section to Spec Section
 
 | Concept Section | Spec Sections |
-|-----------------|---------------|
-| §1 Overview | §1, §7.1 |
-| §2 Window Structure | §2.2, §2.3, §6.1 |
-| §3 Accordeon Layout | §2.1, §2.2, §2.5, §5.1 |
-| §4 Components | §2.4, §3.3, §7.2, §8.3 |
-| §5 Drag and Drop | §2.6, §8.3 |
-| §6 Application Model | §6.1, §7.1 |
-| §7 Menu System | §5.1, §8.4 |
-| §8 Module System | §3.4, §7.1, §8.7 |
-| §9 Configuration System | §6.4, §7.4, §8.7 |
-| §10 System State API | §7.3, §8.2, §8.7 |
-| §11 Keyboard Shortcuts | §5.1, §8.7 |
-| §12 Auto-Save/Revisioning | §4.1, §6.5, §7.2, §8.4 |
-| §13 Startup Dialog | §7.1, §8.5 |
-| §14 Built-In Views | §4.2, §5.2, §8.5 |
-| §15 Status Bar | §2.2, §5.2 |
-| §16 Application Setup | §2.3, §6.4 |
-| §17 Implementation Architecture | §8.1, §8.8 |
-| §18 Implementation Phases | §8.7 |
+| --- | --- |
+| `forge_panel_shell_concept.md` §1 Overview | `forge_panel_shell_spec.md` §1, §7.1 |
+| `forge_panel_shell_concept.md` §2 Window Structure | `forge_panel_shell_spec.md` §2.2, §2.3, §6.1 |
+| `forge_panel_shell_concept.md` §3 Accordeon Layout | `forge_panel_shell_spec.md` §2.1, §2.2, §2.5, §5.1 |
+| `forge_panel_shell_concept.md` §4 Components | `forge_panel_shell_spec.md` §2.4, §3.3, §7.2, §8.3 |
+| `forge_panel_shell_concept.md` §5 Drag and Drop | `forge_panel_shell_spec.md` §2.6, §8.3 |
+| `forge_panel_shell_concept.md` §6 Application Model | `forge_panel_shell_spec.md` §6.1, §7.1 |
+| `forge_panel_shell_concept.md` §7 Menu System | `forge_panel_shell_spec.md` §5.1, §8.4 |
+| `forge_panel_shell_concept.md` §8 Module System | `forge_panel_shell_spec.md` §3.4, §7.1, §8.7 |
+| `forge_panel_shell_concept.md` §9 Configuration System | `forge_panel_shell_spec.md` §6.4, §7.4, §8.7 |
+| `forge_panel_shell_concept.md` §10 System State API | `forge_panel_shell_spec.md` §7.3, §8.2, §8.7 |
+| `forge_panel_shell_concept.md` §11 Keyboard Shortcuts | `forge_panel_shell_spec.md` §5.1, §8.7 |
+| `forge_panel_shell_concept.md` §12 Auto-Save/Revisioning | `forge_panel_shell_spec.md` §4.1, §6.5, §7.2, §8.4 |
+| `forge_panel_shell_concept.md` §13 Startup Dialog | `forge_panel_shell_spec.md` §7.1, §8.5 |
+| `forge_panel_shell_concept.md` §14 Built-In Views | `forge_panel_shell_spec.md` §4.2, §5.2, §8.5 |
+| `forge_panel_shell_concept.md` §15 Status Bar | `forge_panel_shell_spec.md` §2.2, §5.2 |
+| `forge_panel_shell_concept.md` §16 Application Setup | `forge_panel_shell_spec.md` §2.3, §6.4 |
+| `forge_panel_shell_concept.md` §17 Implementation Architecture | `forge_panel_shell_spec.md` §8.1, §8.8 |
+| `forge_panel_shell_concept.md` §18 Implementation Phases | `forge_panel_shell_spec.md` §8.7 |
 
 ### 9.2 Spec Section to Concept Section
 
 | Spec Section | Concept Sections |
-|--------------|------------------|
-| §2 Widget Implementation | §2, §3, §4, §5, §15 |
-| §3 Error Handling | §8, §10.4, §12 |
-| §4 Performance | §14, §10.4 |
-| §5 Accessibility | §4, §7, §11, §14 |
-| §6 State Persistence | §2, §4, §9, §12 |
-| §7 Event Ordering | §4, §8, §10, §12 |
+| --- | --- |
+| §2 Widget Implementation | `forge_panel_shell_concept.md` §2, §3, §4, §5, §15 |
+| §3 Error Handling | `forge_panel_shell_concept.md` §8, §10.4, §12 |
+| §4 Performance | `forge_panel_shell_concept.md` §14, §10.4 |
+| §5 Accessibility | `forge_panel_shell_concept.md` §4, §7, §11, §14 |
+| §6 State Persistence | `forge_panel_shell_concept.md` §2, §4, §9, §12 |
+| §7 Event Ordering | `forge_panel_shell_concept.md` §4, §8, §10, §12 |
 | §8 Test Strategy | All sections |
 
 ### 9.3 API to Test Location Matrix
 
-| API (Concept §10.4) | Test File |
-|---------------------|-----------|
+| API (`forge_panel_shell_concept.md` §10.4) | Test File |
+| --- | --- |
 | `TomFileSystem` | `test/services/file_system_test.dart` |
 | `ForgeLayoutController` | `test/services/layout_controller_test.dart` |
 | `ForgeOutputChannelManager` | `test/services/output_channel_test.dart` |
@@ -1723,7 +1723,7 @@ class ForgeStorageKeys {
 ## Appendix B: Error Codes
 
 | Code | Category | Message Template |
-|------|----------|------------------|
+| --- | --- | --- |
 | `FS001` | File System | File not found: {uri} |
 | `FS002` | File System | Permission denied: {uri} |
 | `FS003` | File System | Disk full |
@@ -1751,7 +1751,7 @@ This section defines the test modules used to validate the shell implementation 
 
 ### 10.1 Test Module Architecture
 
-```
+```text
 tom_forge_ui/
   lib/
     src/
@@ -2194,7 +2194,7 @@ This section specifies the modifications required to integrate existing Tom Forg
 ### 11.1 Integration Gap Summary
 
 | Editor | Target Contract | Gaps | Priority | Effort |
-|--------|-----------------|------|----------|--------|
+| --- | --- | --- | --- | --- |
 | `tom_md_editor` | `ForgeTextEditor` | 8 gaps | High | Medium |
 | `tom_dart_editor` | `ForgeTextEditor` | 9 gaps | High | Medium |
 | `tom_yaml_editor` | `ForgeSchemaEditor` | 6 gaps | Medium | Low |
@@ -2208,7 +2208,7 @@ This section specifies the modifications required to integrate existing Tom Forg
 #### Gap Analysis
 
 | # | Gap | Current State | Required Change | Effort |
-|---|-----|---------------|-----------------|--------|
+| --- | --- | --- | --- | --- |
 | 1 | **URI association** | Uses `markdown: String` or `MdDocumentProvider` | Add `uri` property, associate with file path | Low |
 | 2 | **canHandle/canHandleContent** | Not implemented | Accept `.md`, `.markdown`; inspect for DocSpec schema | Low |
 | 3 | **ForgeDocument interface** | Has `MdDocument` (section-based) | Create `ForgeMdDocument` adapter wrapping `MdDocument` | Medium |
@@ -2330,7 +2330,7 @@ class ForgeMdDocument implements ForgeDocument {
 #### Required Changes to `tom_md_editor`
 
 | File | Change | Description |
-|------|--------|-------------|
+| --- | --- | --- |
 | `md_raw_text_editor.dart` | Expose scroll position | Add callback/notifier for visible line range |
 | `md_editor_controller.dart` | Expose cursor position | Add `ValueNotifier<int> cursorOffset` |
 | `md_editor_controller.dart` | Selection tracking | Add `ValueNotifier<(int start, int end)?> selection` |
@@ -2345,7 +2345,7 @@ class ForgeMdDocument implements ForgeDocument {
 #### Gap Analysis
 
 | # | Gap | Current State | Required Change | Effort |
-|---|-----|---------------|-----------------|--------|
+| --- | --- | --- | --- | --- |
 | 1 | **URI association** | Not present | Add `uri` property | Low |
 | 2 | **canHandle/canHandleContent** | Not implemented | Accept `.dart` | Low |
 | 3 | **ForgeDocument interface** | Has `DartCodeController.userCode` | Create `ForgeDartDocument` adapter | Medium |
@@ -2419,7 +2419,7 @@ class ForgeDartEditor extends ForgeTextEditor {
 #### Required Changes to `tom_dart_editor`
 
 | File | Change | Description |
-|------|--------|-------------|
+| --- | --- | --- |
 | `dart_code_editor.dart` | Add cursor callback | `onCursorChanged: (int offset)` |
 | `dart_code_editor.dart` | Add selection callback | `onSelectionChanged: (int start, int end)` |
 | `dart_code_editor.dart` | Expose scroll position | `onVisibleRangeChanged: (int startLine, int endLine)` |
@@ -2434,7 +2434,7 @@ class ForgeDartEditor extends ForgeTextEditor {
 #### Gap Analysis
 
 | # | Gap | Current State | Required Change | Effort |
-|---|-----|---------------|-----------------|--------|
+| --- | --- | --- | --- | --- |
 | 1 | **URI association** | Not present | Add `uri` property | Low |
 | 2 | **canHandleContent** | Not implemented | Check for schema comments (`# schema:`) | Low |
 | 3 | **schemaLabel** | Has `YamlSchema` but no display label | Add `schemaLabel` from schema definition | Low |
@@ -2518,7 +2518,7 @@ class ForgeYamlEditor extends ForgeSchemaEditor {
 #### Required Changes to `tom_yaml_editor`
 
 | File | Change | Description |
-|------|--------|-------------|
+| --- | --- | --- |
 | `yaml_editor_controller.dart` | Dirty state notifier | Add `ValueListenable<bool> isDirty` computed from undo state |
 | `yaml_schema_editor.dart` | URI property | Add `Uri? uri` parameter/property |
 | `yaml_schema.dart` | Schema label | Ensure `YamlSchema.title` is populated |
@@ -2528,7 +2528,7 @@ class ForgeYamlEditor extends ForgeSchemaEditor {
 The shared library needs these additions to support shell integration:
 
 | Addition | Description | Used By |
-|----------|-------------|---------|
+| --- | --- | --- |
 | `ForgeDocumentAdapter` | Base class for adapting editor documents to `ForgeDocument` | All editors |
 | `ForgeValidationBridge` | Convert `ValidationError` to `ForgeDiagnostic` | YAML, Markdown editors |
 | `PositionConverter` | Convert between offset-based and line/column positions | All text editors |
@@ -2609,7 +2609,7 @@ class ForgeValidationBridge {
 These scenarios validate that adapted editors work correctly within the shell:
 
 | # | Scenario | Editors | Services Tested |
-|---|----------|---------|-----------------|
+| --- | --- | --- | --- |
 | 1 | Open `.md` file | ForgeMdEditor | FileSystem, Layout, SystemState |
 | 2 | Open `.dart` file | ForgeDartEditor | FileSystem, Layout, SystemState |
 | 3 | Open schema YAML | ForgeYamlEditor | FileSystem, Layout, canHandleContent |
@@ -2745,7 +2745,7 @@ void main() {
 
 ### 11.7 Implementation Checklist
 
-**Phase 1: Adapter Layer (Week 1)**
+#### Phase 1: Adapter Layer (Week 1)
 
 - [ ] Create `ForgeDocumentAdapter` base class in `tom_editors_shared`
 - [ ] Create `ForgeValidationBridge` in `tom_editors_shared`
@@ -2754,7 +2754,7 @@ void main() {
 - [ ] Implement `ForgeDartEditor` adapter skeleton
 - [ ] Implement `ForgeYamlEditor` adapter skeleton
 
-**Phase 2: Editor Modifications (Week 2)**
+#### Phase 2: Editor Modifications (Week 2)
 
 - [ ] `tom_md_editor`: Add cursor/selection/scroll notifiers
 - [ ] `tom_md_editor`: Expose decoration API
@@ -2764,7 +2764,7 @@ void main() {
 - [ ] `tom_yaml_editor`: Add URI property
 - [ ] `tom_yaml_editor`: Expose dirty state notifier
 
-**Phase 3: Integration Tests (Week 3)**
+#### Phase 3: Integration Tests (Week 3)
 
 - [ ] Set up test workspace generator
 - [ ] Implement editor open tests
@@ -2773,7 +2773,7 @@ void main() {
 - [ ] Implement multi-editor tests
 - [ ] Implement two-phase resolution tests
 
-**Phase 4: Shell Integration (Week 4)**
+#### Phase 4: Shell Integration (Week 4)
 
 - [ ] Register adapted editors in `TomForgeShellModule`
 - [ ] Wire up file resolution pipeline
@@ -2788,23 +2788,19 @@ void main() {
 ### 12.1 Concept to Spec Additions
 
 | Concept Section | New Spec Sections |
-|-----------------|-------------------|
-| §4 Components | §10 Test Modules, §11 Editor Integration |
-| §10.4 Service API | §10.2-10.5 Test implementations |
-| §8 Module System | §10.2 ForgeTestModule |
-| §17 Implementation | §11.7 Implementation Checklist |
-| §18 Implementation Phases | §11.7 ties to Phase 3-4 |
+| --- | --- |
+| `forge_panel_shell_concept.md` §4 Components | `forge_panel_shell_spec.md` §10 Test Modules, §11 Editor Integration |
+| `forge_panel_shell_concept.md` §10.4 Service API | `forge_panel_shell_spec.md` §10.2-10.5 Test implementations |
+| `forge_panel_shell_concept.md` §8 Module System | `forge_panel_shell_spec.md` §10.2 ForgeTestModule |
+| `forge_panel_shell_concept.md` §17 Implementation | `forge_panel_shell_spec.md` §11.7 Implementation Checklist |
+| `forge_panel_shell_concept.md` §18 Implementation Phases | `forge_panel_shell_spec.md` §11.7 ties to Phase 3-4 |
 
 ### 12.2 Editor Package to Spec Mapping
 
 | Package | Spec Sections |
-|---------|---------------|
+| --- | --- |
 | `tom_md_editor` | §11.2 |
 | `tom_dart_editor` | §11.3 |
 | `tom_yaml_editor` | §11.4 |
 | `tom_editors_shared` | §11.5 |
 | `tom_forge_ui` (test) | §10 |
-
----
-
-*End of Implementation Specification*

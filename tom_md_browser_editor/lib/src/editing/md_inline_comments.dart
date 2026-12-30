@@ -29,7 +29,7 @@ final _markScan = RegExp(
 );
 
 /// The attribution token of a mark the user makes: `{@alice <time>}`, or
-/// `{@<time>}` without a member id (the time is always recorded, §11.9.10).
+/// `{@<time>}` without a member id (the time is always recorded, SOM §11.9.10).
 String mdInlineToken(String? memberId, String time) =>
     memberId != null && memberId.isNotEmpty ? '{@$memberId $time}' : '{@$time}';
 

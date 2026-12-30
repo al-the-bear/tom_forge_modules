@@ -3,7 +3,7 @@
 ## Column Legend
 
 | Column | Description |
-|--------|-------------|
+| --- | --- |
 | **category** | Feature or behavior being tracked |
 | **per module?** | Whether this applies to each module individually |
 | **per component?** | Whether this applies to each component individually |
@@ -14,6 +14,7 @@
 | **implemented on** | Reference to documentation or implementation evidence |
 
 ### Status Key
+
 - `yes` = Confirmed working/present
 - `no` = Not implemented or not verified
 - `partial` = Partially implemented
@@ -21,12 +22,13 @@
 ---
 
 ## 1. Shell Architecture and Lifecycle
+
 This section is intended to cover the top-level Forge shell runtime model: startup, module activation/deactivation, shell service wiring, and lifecycle guarantees. Include checks at Forge level and per integrated module that depends on shell lifecycle hooks.
 
 - [x] Section implemented (completed on 2026-07-22)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Shell startup sequence (`constructor` -> `initState` -> `ready`) | no | no | no | yes | yes | n/a | documented in `forge_panel_shell_spec.md` (section 7.1) |
 | Module registration into shell registry during startup | yes | no | yes (module instantiation/registration) | yes | yes | n/a | documented in `forge_panel_shell_spec.md` (section 7.1) and `tom_forge_ui_testapp.md` (section 3.2) |
 | Sequential module activation in dependency order (`module.activate(api)`) | yes | no | yes (each module implements activation) | yes | yes | yes | documented in `forge_panel_shell_spec.md` (section 7.1) and `forge_panel_shell_concept.md` (module lifecycle) |
@@ -40,12 +42,13 @@ This section is intended to cover the top-level Forge shell runtime model: start
 | Startup boundary: modules registered at startup (no hot-load/unload flow in test app) | yes | no | no | yes (current scope) | yes | yes | documented in `tom_forge_ui_testapp.md` (non-goals + module structure) |
 
 ## 2. Workspace Model and File/Revision Boundaries
+
 This section is intended to cover workspace root handling, file-system scope, `.forge/` state/revision boundaries, and workspace-level assumptions. Include checks for core Forge behavior and module/component behavior when operating on workspace data.
 
 - [x] Section implemented (completed on 2025-07-23)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Workspace root is the primary runtime boundary (`workspaceRoot`/`workspaceRootUri`) | no | no | no | yes | yes | yes | `DefaultSystemState.workspaceRootPath`, `TestAppModule`/`ForgeAppModule` receive `workspaceRootUri`, file explorer uses root |
 | `.forge` workspace folder stores state and revisions in workspace scope | no | no | no | yes | yes | yes | `DefaultWorkspaceStateManager.initialize()` creates `.forge/` with `state/`, `revisions/`, `undo/` sub-dirs; wired in test app `main.dart` and scaffold lifecycle |
 | Workspace state stays local in both config modes (never in `~/.forge`) | no | no | no | yes | yes | n/a | `DefaultWorkspaceStateManager` always uses `{workspaceRoot}/.forge/`; `ForgePreferencesService` uses `getConfigDirectory()` for preferences only |
@@ -60,12 +63,13 @@ This section is intended to cover workspace root handling, file-system scope, `.
 | Test app workspace boundary uses seeded `TomMemoryFileSystem` virtual root | yes | yes | yes (module views/editors in test app) | yes (test app scope) | yes | yes | `DefaultShellApi.withDefaults(fileSystemSeed:...)` creates `TomMemoryFileSystem` |
 
 ## 3. Module Integration and Ownership Boundaries
+
 This section is intended to cover module contracts, registration, module-provided views/editors/actions/shortcuts, and module-to-shell ownership boundaries. Include checks for shell-level module orchestration and per-module conformance.
 
 - [x] Section implemented (completed on 2025-07-23)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Module contract defines lifecycle and contributions (`activate/deactivate`, editors, views, actions, shortcuts) | yes | no | yes | yes | yes | yes | `ForgeModule` abstract class with all contract methods; `TomForgeShellModule` and `TestAppModule` implement it |
 | Components are owned by exactly one module | yes | yes | yes | yes | yes | yes | modules maintain their own `_editors`, `_views` lists; editors registered via `TomForgeShellModule.registerMdEditor()` etc |
 | Shell discovers components through configured modules (no global component registry) | yes | yes | yes | yes | yes | yes | `DefaultModuleRegistry.allModules` iterates modules; `DefaultLayoutController` finds editors via `_moduleRegistry.allModules` |
@@ -80,12 +84,13 @@ This section is intended to cover module contracts, registration, module-provide
 | Module integration acceptance includes required actions/shortcuts/views/status items | yes | yes | yes | yes | yes | yes | `TestAppModule` demonstrates all: views, actions, shortcuts, statusBarItems contributions |
 
 ## 4. Component Model (Views and Editors)
+
 This section is intended to cover component contracts (`title`, `icon`, `buildMain`, `buildCopy`, size hints), view vs editor semantics, and component identity. Include checks at shell level and per component implementation in each module.
 
 - [x] Section implemented (completed on 2025-07-23)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Core `ForgeComponent` contract: observable `title`, optional `titleExtension`, `icon`, `isEditor`, `sizeHints`, `supportsMultiRender` | no | yes | yes | yes | yes | yes | `ForgeComponent` abstract class in `forge_component.dart` with all properties; all editors/views implement them |
 | Rendering contract split: `buildMain(context)` vs `buildCopy(context)` | no | yes | yes | yes | yes | yes | Both methods defined in `ForgeComponent`; all adapters implement both |
 | Component size hints contract (`minSize`, `preferredSize`, `maxSize`) guides layout behavior | no | yes | yes | yes | yes | yes | `ForgeComponentSizeHints` class; views use custom sizes (e.g., `ForgeProblemsView.sizeHints`) |
@@ -100,13 +105,14 @@ This section is intended to cover component contracts (`title`, `icon`, `buildMa
 | Integration scenario evidence validates editor/view component behavior by file type | yes | yes | yes | yes | yes | yes | File explorer opens .dart/.md/.yaml in appropriate editors via `canHandle` resolution |
 
 ## 5. Layout Topology and Panel Composition
+
 This section is intended to cover title bar, menu bar, left/right/middle/bottom panel structure, and status bar composition. Include checks for the Forge shell layout engine and per-module panel content integration.
 
 - [x] Section implemented (completed on 2025-07-23)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
-| Top-level shell frame includes title bar, menu bar, panel areas, and status bar | no | no | no | yes | yes | yes | `ForgeShellScaffold` implements Column with TitleBar, MenuBar, panels, StatusBar per concept §2 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Top-level shell frame includes title bar, menu bar, panel areas, and status bar | no | no | no | yes | yes | yes | `ForgeShellScaffold` implements Column with TitleBar, MenuBar, panels, StatusBar per `forge_panel_shell_concept.md` §2 |
 | Left panel topology: full-height side panel with vertical icon-strip tabs and accordeon content | no | yes | yes | yes | yes | yes | `ForgeSidePanelWidget` with `_buildVerticalIconStrip`, `_AccordeonLayout` |
 | Right panel mirrors left panel topology (icon strip + accordeon tabs) | no | yes | yes | yes | yes | yes | Same `ForgeSidePanelWidget` with `IconStripPosition.right` |
 | Middle topology supports 1-4 editor panels with per-panel editor tab bars | no | yes | yes | yes | yes | yes | `_buildMiddleArea` creates panels with `ForgeEditorTabBar` per panel |
@@ -120,12 +126,13 @@ This section is intended to cover title bar, menu bar, left/right/middle/bottom 
 | Implementation evidence: test app shell scaffold and panel/status widgets provide open/close/resize composition behavior | yes | yes | yes | yes | yes | yes | `ForgeShellScaffold` in test app with panel toggles, resize handles, status bar |
 
 ## 6. Panel Resizing and Splitter Behavior
+
 This section is intended to cover draggable splitters, min/max constraints, hover/drag affordances, and resize persistence expectations. Include checks for shell splitter mechanics and module/component behavior under panel size changes.
 
 - [x] Section implemented (completed on 2025-07-23)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Left panel width is user-adjustable via dedicated drag handle | no | no | no | yes | yes | n/a | `_ResizeHandle` in `forge_shell_scaffold.dart` with `_resizeLeftPanel` |
 | Right panel width is user-adjustable via dedicated drag handle | no | no | no | yes | yes | n/a | `_ResizeHandle` in `forge_shell_scaffold.dart` with `_resizeRightPanel` |
 | Bottom panel height is user-adjustable via top-edge drag handle | no | no | no | yes | yes | n/a | `_ResizeHandle` in `forge_shell_scaffold.dart` with `_resizeBottomPanel` |
@@ -140,12 +147,13 @@ This section is intended to cover draggable splitters, min/max constraints, hove
 | Test-app scope notes that restart persistence is intentionally not implemented there (while core concept specifies persistence) | no | no | no | yes (scope-specific) | yes | n/a | persistence not implemented (matches test-app non-goals documentation) |
 
 ## 7. Tab Systems and Editor/View Tab UX
+
 This section is intended to cover tab creation, activation, close behavior, hover feedback, dirty indicators, and tab overflow behavior in middle and auxiliary panels. Include checks for shell tab controls and per-component tab title/state updates.
 
 - [x] Section implemented (completed on 2025-07-23)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Distinct tab systems exist: middle editor tab bar and side/bottom panel tab bars | no | yes | yes | yes | yes | n/a | `ForgeEditorTabBar` for middle; `ForgeSidePanelWidget` icon strip + `ForgePanelWidget` horizontal tabs for side/bottom |
 | Tab creation on file open adds editor tab in active middle panel | yes | yes | yes | yes | yes | yes | `DefaultLayoutController.openFile` creates editor, adds to `_middlePanels`, sets active |
 | Tab activation selects one active component per panel | no | yes | yes | yes | yes | yes | `DefaultSystemState.activeEditor` + `setActiveEditor`; shell passes to `ForgeEditorTabBar.activeEditor` |
@@ -160,12 +168,13 @@ This section is intended to cover tab creation, activation, close behavior, hove
 | Implementation evidence includes dedicated tab widgets and tab-management controller logic | yes | yes | yes | yes | yes | yes | `ForgeEditorTabBar` widget; `DefaultLayoutController` with `closeEditor`, `openFile`, `splitMiddlePanel` |
 
 ## 8. Accordeon Section Behavior
+
 This section is intended to cover section expand/collapse rules, pinning, multi-open behavior, section sizing/sharing, and empty/drop placeholder behavior. Include checks for shell accordeon mechanics and per-view section compatibility.
 
 - [x] Section implemented (completed on 2025-07-24)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Accordeon is the section container model for left/right/bottom panel tabs | no | yes | yes | yes | yes | n/a | `_AccordeonLayout` and `_AccordeonSectionHeader` in `forge_panel_widget.dart` |
 | Section open/closed presentation is defined (triangle direction and title orientation) | no | no | no | yes | yes | n/a | `Icons.arrow_drop_down`/`arrow_right` based on `isExpanded`; title in UPPERCASE |
 | Default mutual exclusivity: opening one section collapses others in same tab | no | yes | yes | yes | yes | n/a | `_toggleSection` removes unpinned sections when opening: `_expandedSections.removeWhere((i) => !_pinnedSections.contains(i))` |
@@ -180,12 +189,13 @@ This section is intended to cover section expand/collapse rules, pinning, multi-
 | Implementation/test evidence exists for expand/collapse and pinned state behavior | yes | yes | yes | yes | yes | n/a | `_AccordeonLayout`, `_AccordeonSectionHeader` widgets with expand/pin/close/keyboard state management |
 
 ## 9. Drag-and-Drop Layout Operations
+
 This section is intended to cover drag move/copy semantics, drop zones, panel split creation, and UI-copy behavior (including SHIFT-copy flows). Include checks for shell drag/drop infrastructure and per-component/module support.
 
 - [x] Section implemented (completed on 2025-07-24, enhanced on 2025-07-25)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Core layout supports drag-and-drop rearrangement of components between panels | no | yes | yes | yes | yes | yes | `Draggable<TabDragData>` on tabs + `DragTarget<TabDragData>` on tab bars; move via `moveComponent`; shared `forge_drag_data.dart` types |
 | Regular drag performs move semantics (original location vacated) | no | yes | yes | yes | yes | yes | `onEditorDropped` calls `moveComponent(editor, panelIndex)` by default |
 | `SHIFT+drag` performs UI-copy semantics (original stays, copy created) | no | yes | yes | yes | yes | yes | `HardwareKeyboard.instance.logicalKeysPressed` detects SHIFT at drop; calls `copyComponent` |
@@ -200,12 +210,13 @@ This section is intended to cover drag move/copy semantics, drop zones, panel sp
 | Implementation/test evidence covers move and copy (`moveComponent`, `copyComponent`) and split flows | yes | yes | yes | yes | yes | yes | `moveComponent`/`copyComponent` in `DefaultLayoutController`; SHIFT-copy in tab bar drop; `splitMiddlePanel` with limit |
 
 ## 10. Actions and Shortcut Framework
+
 This section is intended to cover action registration, enable/visible state logic, shortcut binding/effective shortcut display, platform-specific modifier behavior, and conflict handling. Include checks at Forge action/shortcut manager level and per-module/per-component action sets.
 
 - [x] Section implemented (completed on 2025-07-24)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Action model is object-based (no string-ID routing) with explicit menu location and optional shortcut | yes | yes | yes | yes | yes | yes | `ForgeAction` class with `id`, `label`, `menu`, `defaultShortcut` fields; editors register via `_integration.registerAction()` |
 | Action execution pipeline supports undo object return and undo callback integration | yes | yes | yes | yes | yes | yes | `ForgeAction.execute` returns `Object?`; `undo` callback field; `DefaultUndoManager` with `UndoEntry`; editors have `_undoStack/_redoStack` |
 | Dynamic action state evaluation (`isEnabled`, `isVisible`) is re-evaluated against system state | yes | yes | yes | yes | yes | yes | `ForgeAction` has `isEnabled()` and `isVisible()` callbacks; editors use e.g., `isEnabled: () => _undoStack.isNotEmpty` |
@@ -215,27 +226,28 @@ This section is intended to cover action registration, enable/visible state logi
 | Runtime shortcut rebinding and reset-to-default are supported | yes | yes | yes | yes | yes | n/a | `ForgeShortcutManager.rebind()` and `resetToDefault()` implemented in `StubShortcutManager` |
 | Effective shortcut display source comes from `ForgeShortcutManager` bindings | no | no | no | yes | yes | n/a | `ForgeCommandPalette` calls `shellApi.shortcuts.getBinding(action.id)?.key` for effective shortcut display |
 | Platform-specific primary-modifier shortcut behavior is required (Cmd vs Ctrl) | no | no | no | yes | yes | yes | `ForgeShortcutKey.primaryModifier`; shell uses `defaultTargetPlatform == TargetPlatform.macOS` for `useMetaPrimary` |
-| Custom shortcut menus: `Shift+Cmd/Ctrl+<key>` opens popup from command palette with secondary keys (concept §11.4) | yes | yes | yes | yes | yes | yes | `ForgeShortcutMenu` data model with `triggerKey`, `label`, and `List<ForgeShortcutMenuEntry>`. `ForgeShortcutMenuPopup` widget anchored below title+menu bar, animated (150ms easeOutBack in, 100ms easeIn out). `ForgeModule.shortcutMenus` getter for module registration. `ForgeShortcutManager` extended with `openMenu()`, `handleMenuKey()`, `closeMenu()`, and `onMenuStateChanged` stream. Scaffold intercepts `Shift+Cmd/Ctrl+<key>` and routes follow-up keys to open menu. Explorer menu example (`Shift+Cmd+E`): `[R]` Toggle Explorer, `[N]` Save, `[D]` Save All, `[C]` Close All. Theme token `shortcutKeyBackground` added to `ForgeShellTheme` |
-| Only concept §11.3 standard shortcuts are pre-assigned — all other actions have no default shortcut (concept §11.2-11.3) | no | no | yes | yes | yes | yes | Only the 15 standard shortcuts from concept §11.3 are pre-assigned. All `Ctrl+Shift+*` direct-action bindings removed from `ForgeAppModule` and `TestAppModule`. All `Ctrl+K` chord bindings removed. macOS platform menu aligned: non-concept accelerators removed, undo/redo/save accelerators match §11.3. Editor action default metadata (`StandardEditingActions`, `DartEditorActions`) aligned with §11.3. Non-concept actions accessible via command palette |
-| Undo/redo keys follow the platform convention: Primary+Z undo, Shift+Primary+Z redo, Ctrl+Y redo on Windows/Linux; Delete Line on Shift+Primary+K (concept §11.1.3) | yes | yes | yes | yes | yes | yes | `StandardEditingActions` defaults and `alternateShortcuts`; bound by the shell at start; `edit.undo`/`edit.redo` run `forge.edit.undo`/`forge.edit.redo`; macOS menu accelerators read from the binding table; `wonecmpc18_undo_key_routing_test.dart` |
-| Concept standard shortcut `Cmd+F` (Find in focused component) is registered and wired | no | yes | yes | yes | yes | yes | `editor.find` action created in `ForgeAppModule` and `TestAppModule`; bound to `Cmd+F`/`Ctrl+F` per concept §11.3 |
-| Concept standard shortcut `Shift+Cmd+K` (Delete line) is registered and wired in text editors | no | yes | yes | yes | yes | yes | `forge.edit.deleteLine` bound by the shell to `Shift+Cmd+K`/`Shift+Ctrl+K` (concept §11.1.3); `editor.deleteLine` in `ForgeAppModule` and `TestAppModule` has no key of its own |
-| Concept standard shortcut `Cmd+L` (Toggle left panel) matches implementation | no | no | no | yes | yes | n/a | `Ctrl+L` / `Cmd+L` is registered in scaffold as `_ToggleLeftPanelIntent`; matches concept §11.3 |
-| Concept standard shortcut `Cmd+R` (Toggle right panel) matches implementation | no | no | no | yes | yes | n/a | `Ctrl+R` / `Cmd+R` is registered in scaffold as `_ToggleRightPanelIntent`; matches concept §11.3 |
-| Custom shortcut menus are registered by modules — each module can contribute one or more `Shift+Cmd/Ctrl+<letter>` trigger menus (concept §11.4) | yes | no | yes | yes | yes | yes | `ForgeModule.shortcutMenus` getter returns `List<ForgeShortcutMenu>` (default empty). `DefaultModuleRegistry.register()` calls `shortcutManager.registerMenu()` for each menu. `ForgeShortcutManager.allMenus` and `getMenuForTrigger()` provide menu lookup. Explorer menu registered by `ForgeAppModule` and `TestAppModule` with trigger `E` and entries R/N/D/C |
-| Implementation has only concept §11.3 standard shortcuts pre-assigned — extra bindings removed | no | no | yes | yes | yes | yes | All non-concept single-modifier and chord bindings removed from `ForgeAppModule` and `TestAppModule`; `Cmd+S` rebound to `file.saveAll` (concept §11.3: "Save all dirty editors"); scaffold `_executeSave()` calls `file.saveAll` directly |
+| Custom shortcut menus: `Shift+Cmd/Ctrl+<key>` opens popup from command palette with secondary keys (`forge_panel_shell_concept.md` §11.4) | yes | yes | yes | yes | yes | yes | `ForgeShortcutMenu` data model with `triggerKey`, `label`, and `List<ForgeShortcutMenuEntry>`. `ForgeShortcutMenuPopup` widget anchored below title+menu bar, animated (150ms easeOutBack in, 100ms easeIn out). `ForgeModule.shortcutMenus` getter for module registration. `ForgeShortcutManager` extended with `openMenu()`, `handleMenuKey()`, `closeMenu()`, and `onMenuStateChanged` stream. Scaffold intercepts `Shift+Cmd/Ctrl+<key>` and routes follow-up keys to open menu. Explorer menu example (`Shift+Cmd+E`): `[R]` Toggle Explorer, `[N]` Save, `[D]` Save All, `[C]` Close All. Theme token `shortcutKeyBackground` added to `ForgeShellTheme` |
+| Only `forge_panel_shell_concept.md` §11.3 standard shortcuts are pre-assigned — all other actions have no default shortcut (`forge_panel_shell_concept.md` §11.2 and `forge_panel_shell_concept.md` §11.3) | no | no | yes | yes | yes | yes | Only the 15 standard shortcuts from `forge_panel_shell_concept.md` §11.3 are pre-assigned. All `Ctrl+Shift+*` direct-action bindings removed from `ForgeAppModule` and `TestAppModule`. All `Ctrl+K` chord bindings removed. macOS platform menu aligned: non-concept accelerators removed, undo/redo/save accelerators match `forge_panel_shell_concept.md` §11.3. Editor action default metadata (`StandardEditingActions`, `DartEditorActions`) aligned with `forge_panel_shell_concept.md` §11.3. Non-concept actions accessible via command palette |
+| Undo/redo keys follow the platform convention: Primary+Z undo, Shift+Primary+Z redo, Ctrl+Y redo on Windows/Linux; Delete Line on Shift+Primary+K (`forge_panel_shell_concept.md` §11.1.3) | yes | yes | yes | yes | yes | yes | `StandardEditingActions` defaults and `alternateShortcuts`; bound by the shell at start; `edit.undo`/`edit.redo` run `forge.edit.undo`/`forge.edit.redo`; macOS menu accelerators read from the binding table; `wonecmpc18_undo_key_routing_test.dart` |
+| Concept standard shortcut `Cmd+F` (Find in focused component) is registered and wired | no | yes | yes | yes | yes | yes | `editor.find` action created in `ForgeAppModule` and `TestAppModule`; bound to `Cmd+F`/`Ctrl+F` per `forge_panel_shell_concept.md` §11.3 |
+| Concept standard shortcut `Shift+Cmd+K` (Delete line) is registered and wired in text editors | no | yes | yes | yes | yes | yes | `forge.edit.deleteLine` bound by the shell to `Shift+Cmd+K`/`Shift+Ctrl+K` (`forge_panel_shell_concept.md` §11.1.3); `editor.deleteLine` in `ForgeAppModule` and `TestAppModule` has no key of its own |
+| Concept standard shortcut `Cmd+L` (Toggle left panel) matches implementation | no | no | no | yes | yes | n/a | `Ctrl+L` / `Cmd+L` is registered in scaffold as `_ToggleLeftPanelIntent`; matches `forge_panel_shell_concept.md` §11.3 |
+| Concept standard shortcut `Cmd+R` (Toggle right panel) matches implementation | no | no | no | yes | yes | n/a | `Ctrl+R` / `Cmd+R` is registered in scaffold as `_ToggleRightPanelIntent`; matches `forge_panel_shell_concept.md` §11.3 |
+| Custom shortcut menus are registered by modules — each module can contribute one or more `Shift+Cmd/Ctrl+<letter>` trigger menus (`forge_panel_shell_concept.md` §11.4) | yes | no | yes | yes | yes | yes | `ForgeModule.shortcutMenus` getter returns `List<ForgeShortcutMenu>` (default empty). `DefaultModuleRegistry.register()` calls `shortcutManager.registerMenu()` for each menu. `ForgeShortcutManager.allMenus` and `getMenuForTrigger()` provide menu lookup. Explorer menu registered by `ForgeAppModule` and `TestAppModule` with trigger `E` and entries R/N/D/C |
+| Implementation has only `forge_panel_shell_concept.md` §11.3 standard shortcuts pre-assigned — extra bindings removed | no | no | yes | yes | yes | yes | All non-concept single-modifier and chord bindings removed from `ForgeAppModule` and `TestAppModule`; `Cmd+S` rebound to `file.saveAll` (`forge_panel_shell_concept.md` §11.3: "Save all dirty editors"); scaffold `_executeSave()` calls `file.saveAll` directly |
 | Duplicate action ID policy/conflict logging is part of framework hardening | yes | no | yes | yes | yes | n/a | `DefaultActionRegistry.registerAction` now logs duplicate IDs via `developer.log` before overwrite |
 | Shortcut editor UI allows users to view, search, and rebind keyboard shortcuts in a settings page | yes | yes | yes | yes | no | no | `ForgeShortcutManager` supports `rebind()` / `resetToDefault()` / `conflictsWith()` APIs, but no settings page or shortcut-editor dialog exists; users cannot discover or customize bindings |
 | Editor-area context menu surfaces cut/copy/paste/format and editor-specific actions on right-click | yes | yes | yes | yes | yes | yes | Shell-level right-click context menu implemented in `ForgeShellScaffold` for editor areas via `onSecondaryTapDown`; menu includes Cut/Copy/Paste (with fallback action IDs), Find, Replace, Format Document, and module/editor-contributed actions from `shell.getContextActionsFor(...)`; active editor is focused before menu execution for correct action routing |
 | Implementation/test evidence includes `ForgeShortcutManager` tests, platform shortcut tests, and parity matrix requirements | yes | no | yes | yes | yes | n/a | `forge_shortcut_manager_test.dart` (22 tests: binding management, chord state machine, event stream, display strings); `phase_b_shortcut_platform_test.dart` covers platform shortcuts |
 
 ## 11. Navigation and Command Surfaces
+
 This section is intended to cover menu bar, command palette, title-bar search entry behavior, back/forward navigation hooks, and command parity across entry points. Include checks for shell command routing and per-module command exposure.
 
 - [x] Section implemented (completed on 2025-07-24)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Title-bar search field doubles as quick command/search entry surface | no | no | no | yes | partial | n/a | `_buildTitleBar` has search icon + text container but displays app title only; not functional search field |
 | Command palette is a first-class global entry point (`F1`, `Cmd+P`) | no | no | no | yes | yes | n/a | `ForgeCommandPalette` fully implemented; `Cmd+P`/`Ctrl+P` + `F1` all bound to `_CommandPaletteIntent` |
 | Menu bar is fixed top-level structure with module/component-populated entries | yes | yes | yes | yes | partial | n/a | `ForgeMenuBar` implemented with File/Edit/View/Help; modules do not dynamically populate menu entries |
@@ -251,12 +263,13 @@ This section is intended to cover menu bar, command palette, title-bar search en
 | `Tools` menu surface populated from modules with module-contributed tool actions | yes | yes | yes | yes | yes | yes | `ForgeMenuBar` builds Tools entries from module actions (`ForgeMenuLocation.tools`), `ForgeShellScaffold` mirrors this in platform menus, and module tool actions are exercised in `forge_menu_bar_test.dart` |
 
 ## 12. Focus Management and Accessibility
+
 This section is intended to cover keyboard navigation order, focus visibility, focus trapping in modal surfaces, screen-reader semantics, and hit-target usability. Include checks for shell accessibility baseline and per component/module accessibility conformance.
 
 - [x] Section implemented (completed on 2025-07-24)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | System state exposes focused component, panel location, and focus-derived editor/selection context | yes | yes | yes | yes | yes | yes | `DefaultSystemState` exposes `focusedComponent`, `focusedPanelLocation`, `focusedSelectedText`; editors set via `setFocusedComponent` |
 | Focus lifecycle emits explicit events (`onFocusChanged`, selection-change + window-focus signals) | yes | yes | yes | yes | yes | yes | `onFocusChanged` stream (FocusChangeEvent), `onWindowFocusChanged` stream, `onSelectionChanged` stream all implemented |
 | Keyboard focus navigation APIs are defined (`focusNextPanel`, `focusPreviousPanel`, `focusActiveComponent`, `focusComponent`) | yes | yes | yes | yes | yes | n/a | Panel focus via Cmd+1/2/3/4; `focusNextPanel()`/`focusPreviousPanel()` cycle visible panels (Ctrl+]/[); implemented in `ForgeSystemState`→`DefaultSystemState` |
@@ -271,12 +284,13 @@ This section is intended to cover keyboard navigation order, focus visibility, f
 | Integration/test evidence includes high-contrast widget tests and parity validation checkpoints | yes | no | yes | yes | yes | no | 21 accessibility tests in `accessibility_test.dart`: focus navigation, ForgeFocusIndicator, ForgeShellTheme focusRing, ForgeAccessibility, tab/section semantics, command palette focus trapping |
 
 ## 13. Theme, Visual Language, and Interaction Feedback
+
 This section is intended to cover shell theming hooks, color/contrast expectations, active/hover/drag visual states, and consistency of feedback patterns. Include checks for global Forge theming and per-module/component visual integration.
 
 - [x] Section implemented (completed on 2025-07-25)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Shell theme is exposed as a dedicated extension (`ForgeShellTheme`) with shell-level visual tokens | yes | no | yes | yes | yes | n/a | `ForgeShellTheme` ThemeExtension with dark/light/highContrast factory constructors and `forMode(ThemeMode)` utility; tokens: panelSurface, panelDivider, activeTab, dropZoneHighlight/Valid/Invalid, sectionHeader, statusBarBackground; wired into test app MaterialApp via `ThemeData.extensions` |
 | Theme configuration is part of persisted shell/application settings (`ThemeConfig theme`) | yes | yes | yes | yes | yes | yes | `ForgePreferencesService` stores `ThemeMode` via `_keyThemeMode` (dark/light/system); getter/setter with `notifyListeners()`; `_loadThemeMode()` loads from SharedPreferences on startup; saved in `save()` |
 | Appearance controls are part of command/navigation surface (`View` menu includes appearance) | no | no | no | yes | yes | yes | `ForgeMenuBar` View menu includes Appearance submenu with Dark Theme / Light Theme / High Contrast entries; check-mark indicates current mode; wired to `ForgePreferencesService.themeMode` via `onThemeModeChanged` callback |
@@ -291,12 +305,13 @@ This section is intended to cover shell theming hooks, color/contrast expectatio
 | Theme and visual-language implementation evidence includes golden tests for default/dark/high-contrast shells | no | no | no | yes | no | no | documented in `forge_panel_shell_spec.md` golden tests (`shell_default`, `shell_dark`, `shell_high_contrast`); golden test execution deferred to dedicated test infrastructure |
 
 ## 14. Dialogs, Notifications, and User Prompts
+
 This section is intended to cover quick-pick/input dialogs, open/save dialogs, toast notifications, and user confirmation flows. Include checks for shell service behavior and module/component usage patterns.
 
 - [x] Section implemented (completed on 2025-07-24)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Dialog, notification, and progress services are first-class shell APIs (`dialogs`, `notifications`, `progress`) | yes | no | yes | yes | yes | yes | `ForgeShellApi` exposes `dialogs`/`notifications`/`progress`; scaffold `_wireDialogCallbacks()` connects `DefaultDialogManager` callbacks to `ForgeQuickPickOverlay`, `ForgeInputBoxOverlay`, and `FilePicker`; notification overlay wired directly |
 | Action flow supports user-driven dialogs for input/selection/file operations via dialog manager | yes | yes | yes | yes | yes | yes | `go.line` uses `showInputBox`, `editor.changeLanguageMode` uses `showQuickPick`, `file.new`/`file.open`/`file.saveAs` use `showInputBox`/`showOpenDialog`/`showSaveDialog`; status bar items wired to dialog actions |
 | Quick pick interaction is defined (`showQuickPick`) for selection prompts | yes | yes | yes | yes | yes | yes | `ForgeQuickPickOverlay` widget with search filtering, keyboard navigation (Up/Down/Enter/Escape), highlight tracking; wired via `DefaultDialogManager.onQuickPick` callback in scaffold; used by `editor.changeLanguageMode` action |
@@ -311,12 +326,13 @@ This section is intended to cover quick-pick/input dialogs, open/save dialogs, t
 | Test coverage expectations exist for dialog/notification/progress managers | yes | no | yes | yes | yes | yes | `DefaultDialogManager` unit tests (callback delegation, fallback behavior, error handling) in `tom_forge_ui_test.dart`; `DefaultNotificationManager` tests in core; `DefaultProgressManager` tests in core |
 
 ## 15. Explorer and Workspace Search
+
 This section is intended to cover file explorer loading behavior, path handling, reveal/open flows, search query execution, search result navigation, and large-workspace responsiveness. Include checks at shell service level and per-module view behavior.
 
 - [x] Section implemented 2025-07-27 — explorer sets hover/selection on system state, two-phase resolution (canHandleContent) invoked in default branch, file decorations consumed and rendered, search query synced to system state with debounce, match highlighting and result counts added, Open With infrastructure with pending editor choice notifier
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Explorer and Search are defined as shell module views with explicit responsibilities | yes | yes | yes | yes | yes | yes | `TestAppModule` registers `ForgeFileExplorerView` and `ForgeSearchView`; views are surfaced in shell panels via module view list |
 | Explorer supports workspace file tree operations (open/rename/delete) and double-click open behavior | yes | yes | yes | yes | yes | yes | `ForgeFileExplorerView` loads tree, double-click opens files, right-click context menu with Rename/Delete/New File/New Folder; rename via File.rename, delete via fileSystem.delete |
 | Explorer selection/hover state is exposed in system state for context-driven behaviors | yes | yes | yes | yes | yes | yes | `_FileExplorerContentState` tracks `_selectedUri`/`_hoveredUri`, sets `systemState.setSelectedExplorerItems`/`setHoveredExplorerItem` on tap/hover; visual highlight for selected and hovered rows |
@@ -331,12 +347,13 @@ This section is intended to cover file explorer loading behavior, path handling,
 | Test coverage expectations include `ForgeSearchManager` service tests and explorer/open-file E2E flows | yes | yes | yes | yes | partial | partial | `tom_forge_core_test.dart` includes `DefaultSearchManager` unit tests (`search`, `searchStream`, filters); UI tests cover open-file flows, but no dedicated explorer E2E flow found |
 
 ## 16. Diagnostics, Problems, and Output Channels
+
 This section is intended to cover diagnostic collection lifecycle, problem presentation, output channel behavior, and synchronization with editor/system state. Include checks for shell managers and per-module diagnostic/output producers.
 
 - [x] Section fully implemented — DiagnosticManager auto-bridges to SystemState via allNotifier listener, reactive problems view with severity filter and count badge, click-to-navigate with line/column, output auto-scroll with user-position preservation, timestamps toggle, ring buffer with 1000-line limit, integrated error/output reporting in test module, ring buffer and timestamp tests added
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Shell API exposes dedicated diagnostics and output managers (`diagnostics`, `output`) | yes | no | yes | yes | yes | yes | `ForgeShellApi` exposes `diagnostics` and `output`; `DefaultShellApi.withDefaultsAndFileSystem` wires `DefaultDiagnosticManager` and `DefaultOutputChannelManager`; auto-bridge listener syncs diagnostics to `DefaultSystemState` |
 | Problems and Output are first-class shell views (aggregated diagnostics + channel logs) | yes | yes | yes | yes | yes | yes | `TestAppModule` registers `ForgeProblemsView` and `ForgeOutputView`; views are mounted in bottom panel tabs; `ForgeProblemsView` is reactive via `allNotifier` listener, shows severity filter bar and count badge in title |
 | Diagnostic lifecycle supports named collections via `createCollection` for producer isolation | yes | yes | yes | yes | yes | yes | `DefaultDiagnosticManager.createCollection` and `DefaultDiagnosticCollection` exist; `TestAppModule` creates `test-ide` collection and populates sample diagnostics across multiple files |
@@ -351,12 +368,13 @@ This section is intended to cover diagnostic collection lifecycle, problem prese
 | Test coverage expectations include diagnostic manager, output channel manager, and Problems-view integration tests | yes | no | yes | yes | yes | yes | `tom_forge_core_test.dart` covers `DefaultDiagnosticManager`, `DefaultOutputChannelManager`, ring buffer line limits, timestamp rendering, `OutputLine` metadata; allNotifier and CRUD tests |
 
 ## 17. Status Bar and Context Signaling
+
 This section is intended to cover status bar item contribution, placement, update cadence, and context-sensitive values (cursor/language/diagnostics/etc.). Include checks for shell aggregation and per-module/component status item quality.
 
 - [x] Section fully implemented — ForgeStatusBarWidget is a StatefulWidget subscribing to focus/editor/diagnostic/progress events, filters by isActive(), cursor syncs from ForgeTextEditor.cursorPosition, progress indicator renders inline, all tap handlers wired, dedicated test file with 10 tests
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Shell API exposes a dedicated status-bar controller (`ForgeStatusBarController`) | yes | no | yes | yes | yes | no | `ForgeShellApi` exposes `statusBar`; `DefaultShellApi.withDefaultsAndFileSystem` wires `DefaultStatusBarController` |
 | Status items are module-contributed (`ForgeModule.statusBarItems`) and shell-aggregated | yes | yes | yes | yes | yes | partial | `ForgeModule.statusBarItems` contribution point + `DefaultStatusBarController` aggregates module items; test module contributes multiple items |
 | Status item visibility is context-driven via `isActive(ForgeSystemState)` callbacks | yes | yes | yes | yes | yes | yes | `StatusBarItem.isActive` callback filters items in `_ForgeStatusBarWidgetState.build()`; widget subscribes to onFocusChanged/onEditorsChanged/onDiagnosticsChanged and rebuilds on every state change |
@@ -371,12 +389,13 @@ This section is intended to cover status bar item contribution, placement, updat
 | Test coverage expectations include dedicated status bar controller tests and widget segments | yes | no | yes | yes | yes | no | `forge_status_bar_test.dart` with 10 tests: controller aggregation, priority sorting, multi-module merge, isActive filtering, dynamic rebuild on focus change, progress indicator, tap handlers, ValueListenable live updates |
 
 ## 18. Terminal, Process, and Runtime Tooling Integration
+
 This section is intended to cover terminal manager behavior, terminal lifecycle events, process/output integration, and module usage of runtime tooling services. Include checks for shell terminal infrastructure and module-level runtime interactions.
 
 - [x] Section fully implemented — terminal manager with multi-tab UI, process+output channel integration, execution monitor, environment openExternal with testable history, 25 core tests + 25 wiring tests; all terminal/runtime services wired to editors via actions (`terminal.runActiveFile`, `terminal.sendCommand`, `build.run`, `build.stop`, `help.openUrl`), scaffold terminal lifecycle callbacks, and execution monitor integration
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Shell API exposes runtime tooling services (`terminals`, `clipboard`, `environment`) | yes | no | yes | yes | yes | n/a | `ForgeShellApi` exposes `terminals`, `clipboard`, and `environment`; `DefaultShellApi.withDefaultsAndFileSystem` wires `DefaultTerminalManager`, `DefaultClipboard`, and `DefaultEnvironment`; verified wired and functional |
 | Terminal view is a first-class shell module surface with bottom-panel integration | yes | yes | yes | yes | yes | n/a | `ForgeTerminalView` registered in `TestAppModule._buildViews()`; wired as third bottom-panel tab (Problems, Output, Terminal) in `main.dart`; `view.toggleTerminal` action + `Ctrl+\`` shortcut; default terminal created on module activation |
 | Terminal backend model is PTY-based on desktop with support for multiple terminal tabs | no | yes | yes | yes | yes | yes | `DefaultTerminalManager`/`DefaultTerminal` with in-memory stub and simulated responses; `onOutput` stream for real-time output; clickable tabs with active indicator + close button; `setActive()` to switch terminals; wired to editors via `terminal.runActiveFile` action (F5) which creates/reuses terminal, sends run command, and tracks execution |
@@ -391,12 +410,13 @@ This section is intended to cover terminal manager behavior, terminal lifecycle 
 | Test coverage expectations include terminal manager service tests and long-running-command scenarios | yes | no | yes | yes | yes | yes | 25 core tests in `terminal_and_execution_test.dart` + 25 wiring tests in `terminal_wiring_test.dart`: terminal creation, lifecycle events, sendText, show/close, execution monitor start/complete/cancel, openExternal, output channel integration, action registration, shortcut bindings, menu location assignment; all terminal/runtime actions verified with active editor and execution monitor |
 
 ## 19. Editor Base Contracts and Text Editing Core
+
 This section is intended to cover `ForgeEditor`/`ForgeTextEditor`/`ForgeDocument` contracts, text operations, selection/cursor/visible range reporting, and editor integration bridge behavior. Include checks for shared Forge editor base and each integrated editor module.
 
 - [x] Section fully implemented — two-phase resolution refactored to run canHandle/canHandleContent before extension switch, ForgeDocumentAdapter wired in adapters with version tracking and onDidChange streams, multi-selection stores all ranges, dirty/selection system-state integration wired, 36 tests
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Base editor contract (`ForgeEditor`) defines URI identity and file-resolution hooks | yes | yes | yes | yes | yes | yes | `ForgeEditor` defines URI + `canHandle`/`canHandleContent`; adapters implement URI handling; `DefaultLayoutController._createEditor` runs generic resolver FIRST (phase 1 + 2) before extension switch |
 | Two-phase file resolution (`canHandle` + `canHandleContent`) is part of core editor opening model | yes | yes | yes | yes | yes | yes | `DefaultLayoutController._createEditor` executes phase-1 (canHandle) and phase-2 (canHandleContent) BEFORE falling through to known-extension switch; tested in `editor_contracts_test.dart` |
 | Text editor base (`ForgeTextEditor`) requires document + cursor/selection observables | yes | yes | yes | yes | yes | yes | `ForgeTextEditor` contract implemented by `ForgeMdEditor` and `ForgeDartEditor` with document/cursor/selection/visible range notifiers |
@@ -413,12 +433,13 @@ This section is intended to cover `ForgeEditor`/`ForgeTextEditor`/`ForgeDocument
 | System-state integration ties editor base contracts to `activeEditor`, `dirtyEditors`, and selection-change events | yes | yes | yes | yes | yes | yes | `DefaultSystemState.addOpenEditor` wires isDirty listener → `onDirtyStateChanged` stream; `setActiveEditor` wires selection listener → `onSelectionChanged`/`onTextSelectionChanged` streams; cleanup on remove/switch |
 
 ## 20. Text Settings, Context Discovery, and Configuration Injection
+
 This section is intended to cover `ForgeTextSettings`, context discovery (`ForgeTextContext`), per-editor-type settings, and runtime settings propagation. Include checks for shell persistence/injection and per-editor adaptation behavior.
 
 - [x] Section implemented 2025-02-12 — updateOptions now propagates to underlying editor widgets via buildMain theme construction, typed getModuleConfig API added, TestConfigManager implemented, file-types configuration UI added
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Text editor option contract is standardized through `ForgeTextEditorOptions` in base API | yes | yes | yes | yes | yes | yes | `ForgeTextEditorOptions` is defined in core and exposed through `ForgeTextEditor.options/updateOptions`; md/dart forge adapters implement it |
 | Per-editor runtime option mutation is defined (`updateOptions`) for live settings propagation | yes | yes | yes | yes | yes | yes | `updateOptions` on md/dart adapters stores options and buildMain applies them via `_buildThemeFromOptions()` method that constructs editor theme with fontFamily/fontSize/lineHeight; shell calls `_propagateSettingsToActiveEditors()` to push settings to active editors |
 | Editor adaptation requires mapping existing editor settings to `ForgeTextEditorOptions` | yes | yes | yes | yes | yes | yes | scaffold `_propagateSettingsToActiveEditors` maps all ForgeTextSettings properties (fontFamily, fontSize, lineHeight, showLineNumbers, highlightCurrentLine, tabSize, insertSpaces, wordWrap) to ForgeTextEditorOptions |
@@ -434,12 +455,13 @@ This section is intended to cover `ForgeTextSettings`, context discovery (`Forge
 | Configuration dialog exposes all text editor toggles (line numbers, word wrap, highlight current line) as user-settable UI controls | yes | yes | yes | yes | no | no | `ForgeTextEditorOptions` defines `showLineNumbers`, `wordWrap`, `highlightCurrentLine` and `_propagateSettingsToActiveEditors` maps them, but the configuration dialog UI only exposes font family, font size, and tab size; toggle controls for line numbers, word wrap, and highlight current line are missing from the settings page |
 
 ## 21. Undo/Redo, Dirty State, and Save Lifecycle
+
 This section is intended to cover undo/redo behavior, dirty tracking semantics, save/save-all/will-save/did-save event flow, and consistency across editors. Include checks for shell-level state handling and per-editor implementation consistency.
 
 - [x] Section implemented 2025-02-13 — dirty state tracking, save lifecycle with markClean/getContent, auto-save timer with focus-loss trigger, save-all flow, onDirtyStateChanged wiring all complete; undo persistence blocked (UndoEntry uses callbacks that cannot be serialized)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Editor base contract includes dirty-state observables (`isDirty`) shared across editor types | yes | yes | yes | yes | yes | yes | `ForgeEditor` requires `isDirty`; md/dart/yaml adapters expose dirty listenables (`forge_editor.dart`, `forge_md_editor.dart`, `forge_dart_editor.dart`, `forge_yaml_editor.dart`) |
 | System state tracks dirty editors and publishes dirty-state change events | yes | yes | yes | yes | yes | yes | `DefaultSystemState.addOpenEditor` (lines 232-237) wires `isDirty` listener and calls `_onDirtyStateChanged.add()` when dirty state changes |
 | Save lifecycle streams are defined (`onWillSave`, `onDidSave`) for pre/post-save integration | yes | yes | yes | yes | yes | yes | `TomFileSystem` exposes streams; `ForgeEditor.markClean()` and `getContent()` wired in save action to write content and clear dirty state |
@@ -453,16 +475,17 @@ This section is intended to cover undo/redo behavior, dirty tracking semantics, 
 | Save path creates revision snapshots and clears dirty state when persisted content changes | yes | yes | yes | yes | partial | yes | Save action calls `editor.markClean()` to clear dirty state; revision snapshots not implemented |
 | Test coverage expectations include undo manager tests plus dirty/save regression checks | yes | no | yes | yes | yes | yes | `service_unit_test.dart` covers composite grouping (atomic, nested, empty, endWithoutBegin, clear), memory budget pruning, UndoEvent stream (push/undo/redo/clear events), UndoEntry serializable data; dirty/save lifecycle tests covered by existing save-stream tests |
 | Editor histories stay with their editors: no editor pushes into the shell `ForgeUndoManager`, which holds shell actions only; the undo keys and `Edit > Undo/Redo` reach the active editor through `forge.edit.undo`/`forge.edit.redo` | yes | yes | yes | yes | yes | yes | `DefaultShellApi` registers the standard editing actions and binds their keys at start; `executeAction` routes `forge.edit.*` to the active editor; `Edit > Undo/Redo` disabled with no active editor; covered by `wonecmpc18_undo_key_routing_test.dart`, `plain_text_editor_undo_test.dart` and `tom_forge_app/test/edit_menu_undo_test.dart` |
-| Composite undo grouping allows multiple related text operations to be undone as one step | yes | yes | yes | yes | yes | yes | `ForgeUndoManager` abstract adds `beginUndoGroup()`/`endUndoGroup()` with label support; `DefaultUndoManager` implements nesting-aware grouping (inner groups don't commit, only outermost); `CompositeUndoEntry` undoes entries in reverse, redoes in forward order; memory budget enforced via `maxEntries` (default 100, per spec §4.1); `UndoEvent` stream emits pushed/undone/redone/cleared events; `ForgeEditorIntegration` exposes `beginUndoGroup()`/`endUndoGroup()` with no-op defaults; `ShellEditorIntegration` delegates to `DefaultUndoManager` |
+| Composite undo grouping allows multiple related text operations to be undone as one step | yes | yes | yes | yes | yes | yes | `ForgeUndoManager` abstract adds `beginUndoGroup()`/`endUndoGroup()` with label support; `DefaultUndoManager` implements nesting-aware grouping (inner groups don't commit, only outermost); `CompositeUndoEntry` undoes entries in reverse, redoes in forward order; memory budget enforced via `maxEntries` (default 100, per `forge_panel_shell_spec.md` §4.1); `UndoEvent` stream emits pushed/undone/redone/cleared events; `ForgeEditorIntegration` exposes `beginUndoGroup()`/`endUndoGroup()` with no-op defaults; `ShellEditorIntegration` delegates to `DefaultUndoManager` |
 | Format document action performs actual code formatting via editor adapter or language service | yes | yes | yes | yes | no | no | `edit.formatDocument` action is registered but currently shows a notification "Format triggered for {title}"; no actual formatting is performed on the document content. Note: format document is a **custom shortcut menu secondary action** — it must NOT have a pre-assigned direct shortcut or chord (current `Ctrl+K → Ctrl+F` binding must be removed) |
 
 ## 22. File Type Resolution and Fallback Opening
+
 This section is intended to cover `canHandle`/`canHandleContent` resolution, editor selection by URI/content, unknown-type fallback behavior, and file-open error handling. Include checks for shell resolver behavior and per-editor/module resolver contributions.
 
 - [x] Section implemented — canHandleContent phase-2 invoked in _createEditor, Open-with dialog UI, ForgePlainTextEditor fallback (2025-06-04)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | File-type resolution is contract-driven at editor level (`canHandle`, `canHandleContent`) | yes | yes | yes | yes | yes | yes | core/editor contracts define both phases and adapters implement `canHandle`; runtime resolver uses both phases in _createEditor |
 | Resolver is explicitly two-phase (URI-first, content-inspection second) | yes | yes | yes | yes | yes | yes | `DefaultLayoutController._createEditor` implements 3-phase resolution: Phase 1 (canHandle), Phase 2 (canHandleContent for inspect), Phase 3 (extension fallback) |
 | Decision result model is standardized (`accept`, `reject`, `inspect`) | yes | yes | yes | yes | yes | yes | standardized `FileHandlingResult` enum exists in core and is used by editors/resolver |
@@ -477,12 +500,13 @@ This section is intended to cover `canHandle`/`canHandleContent` resolution, edi
 | Test expectations include Open-with behavior verification and resolver path checks | yes | no | yes | yes | partial | partial | integration tests verify adapter `canHandle` resolution; Open-with dialog and ForgePlainTextEditor not yet covered by dedicated tests |
 
 ## 23. Advanced Data Services (Decorations, Outline, Virtual Documents, Workspace Edits)
+
 This section is intended to cover decoration pipelines, outline provider integration, virtual document providers, and multi-file workspace edit application. Include checks for shell service APIs and per-module/component usage coverage.
 
 - [x] Section implemented — file decorations wired to explorer refresh, virtual document providers consumed at runtime via layout controller, outline onDidChange wired to refresh, workspace edits atomic with rollback (2025-01-12)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Text-decoration pipeline is part of editor contract (`setDecorations`, `clearDecorations`) | yes | yes | yes | yes | yes | yes | `ForgeTextEditor` defines decoration APIs and md/dart forge adapters implement set/clear decoration flows with integration test coverage |
 | Decoration model is typed and extensible (`ForgeDecorationType`, keyed ranges, gutter/icon/overview support) | yes | yes | yes | yes | yes | partial | core typed model includes key/underline/background/overview-ruler fields; current adapter wiring uses a subset of rendering capabilities |
 | Explorer file decoration service exists with provider registration and URI-scoped evaluation | yes | yes | yes | yes | yes | yes | `DefaultFileDecorationManager` aggregates provider `onDidChange` streams; `ForgeFileExplorerView` subscribes and rebuilds tree on decoration invalidation |
@@ -497,12 +521,13 @@ This section is intended to cover decoration pipelines, outline provider integra
 | Test coverage expectations include dedicated tests for file decorations, virtual documents, and outline managers | yes | no | yes | yes | yes | yes | `advanced_data_services_test.dart` in tom_forge_ui_test: 21 tests covering file decoration manager (5), virtual document manager (5), outline manager (4), workspace edit atomics (7) |
 
 ## 24. Application Model and Multi-Application Switching
+
 This section is intended to cover application definitions, switching behavior, in-memory retention of inactive applications, and app-specific layout/action contexts. Include checks for global Forge behavior and module/component behavior across application switches.
 
 - [x] Section implemented — multi-app demo with Full IDE and Minimal apps, switching lifecycle with ApplicationChangeEvent, per-app persistence to .forge/state/apps/, inactive app state preserved in memory (2026-03-30)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | ForgeApplication model defines named app-level layout and metadata | no | no | no | yes | yes | n/a | `ForgeApplication` in `forge_application.dart` with a stable id, title, icon, layout, kind and payload |
 | Multiple applications exist in one shell instance | no | no | no | yes | yes | n/a | Test app creates "Full IDE" and "Minimal" applications stored in `DefaultSystemState._applications` |
 | Application switcher dropdown selects active application | no | no | no | yes | yes | n/a | `PopupMenuButton<ForgeApplication>` in `forge_shell_scaffold.dart` lists `shell.applications.all` with a check mark on the active one and activates the selected one in the registry; the scaffold follows the registry, so renames, additions and removals show at once |
@@ -522,12 +547,13 @@ This section is intended to cover application definitions, switching behavior, i
 | App switch lifecycle is represented in shell event stream and architecture | no | yes | yes (components react to app switch/focus) | yes | yes | yes | `ApplicationChangeEvent` added to forge_events.dart; `onApplicationChanged` stream in ForgeSystemState; emitted on every activation (`ForgeApplicationRegistry.activate`, the first `add`, a `remove` of the active one) |
 
 ## 25. State Persistence and Recovery
+
 This section is intended to cover persistence of shell settings, per-editor settings, panel/application state expectations, and recovery behavior after restart. Include checks for shell persistence services and per-module persistence responsibilities.
 
 - [x] Section fully implemented — `.forge/state/` persistence wired at startup and shutdown, config persistence to `.forge/config.json`, per-app layout save/restore, persistent module storage, revision restore, undo history persistence hooks
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Workspace state storage model is defined under `<workspace>/.forge/` (layout, open editors, revisions, undo history) | yes | yes | yes | yes | yes | yes | `DefaultWorkspaceStateManager` has full I/O for `.forge/state/*` files; scaffold `_saveWorkspaceState()` and `_saveAllEditorStates()` persist on shutdown; `_listenForEditorChanges()` saves/restores per-editor state on open/close with undo history |
 | Startup recovery sequence restores config and state (`.forge/config.json`, `.forge/state/applications.json`, `.forge/state/apps/`) | yes | yes | yes | yes | yes | yes | `DefaultShellApi.restoreApplications()` recreates the applications; `ForgeShellScaffold._restoreLayoutState()` reads each open panel application's layout (`_restoreApplicationLayouts`), or the preferences' layout without a workspace; `_restoreWorkspaceState()` loads config from `.forge/config.json` |
 | Configuration is merged from code defaults plus persisted overrides at startup | yes | yes | yes | yes | yes | yes | `ForgePreferencesService` merges editor text settings; `DefaultConfigManager.loadFromJson()` restores module configs from `.forge/config.json` at startup |
@@ -542,12 +568,13 @@ This section is intended to cover persistence of shell settings, per-editor sett
 | Current test app baseline still declares restart persistence as not yet implemented (gap for integration completion) | yes | yes | yes | yes | yes | yes | Test app initializes `.forge/` before shell creation, uses `PersistentModuleStorage`, restores last active app from `active-app.txt`, saves workspace path to preferences for next-launch recovery |
 
 ## 26. Error Handling and Recovery Patterns
+
 This section is intended to cover error classification, user-facing recovery feedback, fallback behavior, and non-fatal degradation patterns. Include checks for shell-level resilience and per-module/component error hygiene.
 
 - [x] Error handling and recovery patterns fully implemented — ForgeErrorCodes taxonomy, ForgeRetryPolicy utility, module failure isolation with diagnostics/notifications/output, config fallback-to-defaults, file I/O error handling with retry+notification, ED002 fallback diagnostic, Problems view aggregation with severity filtering and click-to-navigate, notification service with info/warning/error channels and action APIs, module error isolation tests
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Error scenarios are explicitly classified with severity and user-facing recovery guidance (error/warning + retry/fallback/edit/manual actions) | yes | yes | yes | yes | yes | yes | `ForgeErrorCodes` in `forge_error_codes.dart` defines FS/MD/CF/ED/SH/UI codes with `categoryFor()` helper; `ForgeRetryPolicy` in `forge_retry_policy.dart` provides `withBackoff()` and `withImmediateRetry()` strategies; `DefaultModuleRegistry._reportModuleError()` emits diagnostic+notification+output |
 | File I/O failures define explicit UX patterns (modal/toast) and recovery actions (retry/cancel) | yes | yes | yes | yes | yes | yes | `TestAppModule` `file.save` action uses `ForgeRetryPolicy.withImmediateRetry()` with notification on failure and diagnostic emission via `_emitFileErrorDiagnostic()`; `ForgeShellScaffold._executeSave()` catches errors and shows notification toast |
 | Network timeout path specifies non-fatal behavior with status indication and auto-retry policy | yes | yes | yes | yes | yes | no | `ForgeRetryPolicy.withImmediateRetry()` handles `TimeoutException` by default; `ForgeRetryPolicy.withBackoff()` supports configurable `maxAttempts`, `initialDelay`, `backoffMultiplier`, and `shouldRetry` predicate |
@@ -562,12 +589,13 @@ This section is intended to cover error classification, user-facing recovery fee
 | Test expectations include explicit module error scenario validation (toast + Problems entry while other modules keep working) | yes | no | yes | yes | yes | no | `module_error_isolation_test.dart` validates: broken module → `ModuleState.error` while good module stays active; diagnostic emitted with MD001 code; notification fired; output channel populated; `deactivateAll()` isolates deactivation failures |
 
 ## 27. Performance and Scalability
+
 This section is intended to cover responsiveness budgets, lazy loading/virtualization strategy, expensive-operation isolation, and large-workspace behavior. Include checks for shell infrastructure and per-module/component performance hotspots.
 
 - [x] Section fully implemented — performance contracts, LRU editor closure, watcher consolidation, search/image LRU caches, budget monitoring, generation-based caching, uniform autosave, event batching, diagnostic scalability, concurrent-access control, multi-app resource management
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Performance strategy section defines explicit contracts for memory, lazy loading, and virtualization | yes | yes | yes | yes | yes | yes | `ForgePerformanceConfig` defines budgets for editors, watchers, search cache, image cache, diagnostics, concurrency, autosave; wired through `ForgeConfig.performance` into `DefaultShellApi` |
 | Open-editor scalability target is defined with LRU closure policy for least-recently-focused editors | yes | yes | yes | yes | yes | yes | `DefaultLayoutController` tracks `_editorLastFocused` timestamps; `_evictLruEditors()` closes least-recently-focused non-dirty editors when count exceeds `maxOpenEditors` (default 20) |
 | File watching scales with the tree, not with the files | yes | no | yes | yes | yes | yes | `TomLocalFileSystem.watch()` is one recursive platform watch on macOS and Windows and one watch per folder on Linux (`TomDirectoryWatches`), never entering a folder the caller's `descend` excludes |
@@ -582,12 +610,13 @@ This section is intended to cover responsiveness budgets, lazy loading/virtualiz
 | Multi-application shell model keeps apps alive in memory; this is an intentional performance tradeoff requiring resource management | yes | yes | yes | yes | yes | yes | `DefaultSystemState` tracks `_applicationLastActive` timestamps; `_evictStaleApplicationStates()` removes least-recently-active non-current app states when count exceeds `maxApplicationStates` (default 10) |
 
 ## 28. Testing and Quality Gates
+
 This section is intended to cover unit/widget/integration/E2E test expectations, analyzer/test gates, regression scope, and promotion criteria from staging to production app. Include checks for framework-level quality gates and per-module/component test coverage.
 
 - [x] Section implemented — test strategy with layer enum, coverage targets, golden tests, service/widget/integration tests, quality gates, promotion/merge/milestone gates, and staging runtime contract
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Test strategy explicitly spans unit, widget, integration, E2E, and golden layers | yes | yes | yes | yes | yes | yes | `ForgeTestLayer` enum in `forge_quality_gate.dart` |
 | Coverage targets are defined per test layer (unit 90%+, widget 80%+, integration 70%+) | yes | yes | yes | yes | yes | yes | `ForgeCoverageTargets` in `forge_quality_gate.dart` |
 | Golden regression testing is part of quality gates (`matchesGoldenFile` for key screens/themes) | no | yes | yes | yes | yes | yes | 4 golden tests in `shell_golden_test.dart` (dark/light/high-contrast/status-bar) |
@@ -602,12 +631,13 @@ This section is intended to cover unit/widget/integration/E2E test expectations,
 | Test app acts as near-production staging runtime used to validate shell interfaces and integrated behavior before promotion | yes | yes | yes | yes | yes | yes | `ForgeStagingRuntimeContract` in `forge_quality_gate.dart` with 5 staging verification criteria |
 
 ## 29. Feature Matrix by Scope (Forge vs Module vs Component)
+
 This section is intended to provide a cross-cutting checklist matrix for every feature area, explicitly separating: (a) Forge core responsibility, (b) module-level implementation responsibility, and (c) component-level behavior responsibility.
 
-- [x] Section fully implemented — owner-module resolution fixed, typed shell module members added, DartOutlineProvider and ModifiedFileDecorationProvider wired through modules, module-scoped persistence exercised via forModule(), cross-module get<T>() access demonstrated, ForgeAppModule at production parity with TestAppModule; 26 new tests (21 UI + 5 app)
+- [x] Section fully implemented — owner-module resolution fixed, typed shell module members added, DartOutlineProvider and ModifiedFileDecorationProvider wired through modules, module-scoped persistence exercised via forModule(), cross-module `get<T>()` access demonstrated, ForgeAppModule at production parity with TestAppModule; 26 new tests (21 UI + 5 app)
 
 | category | per module? | per component? | to be implemented in modules? | documented? | demo implemented? | wired to editors? | implemented on |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | Shell framework owns panel/layout/focus/menu/shortcut orchestration as core runtime responsibility | no | no | no | yes | yes | yes | `DefaultShellApi`, `DefaultLayoutController` orchestrate all panels, focus, menus, shortcuts; owner-module resolution fixed to prefer `TomForgeShellModule` for built-in editor types |
 | Modules are the primary packaging unit for functionality (components + actions + shortcuts + context menus) | yes | no | yes | yes | yes | yes | `TomForgeShellModule` owns editor adapters with `supportedExtensions` metadata and typed `dartEditors`/`mdEditors`/`yamlEditors` getters; `TestAppModule` and `ForgeAppModule` own views, actions, shortcuts, status bar items |
 | Components are owned by modules and exposed as direct typed members (no string IDs/registries) | yes | yes | yes | yes | yes | yes | Shell module exposes typed editor lists via `dartEditors`, `mdEditors`, `yamlEditors` getters; app modules expose typed view/action/shortcut lists; no string-based lookups required |
@@ -631,14 +661,14 @@ This section groups the 33 incomplete checklist rows into implementation steps o
 
 - [x] Done
 
-Rebind shortcuts to match concept §11.3 exactly. No new UI — only binding changes in `test_app_module.dart`, `forge_app_module.dart`, and `forge_shell_scaffold.dart`.
+Rebind shortcuts to match `forge_panel_shell_concept.md` §11.3 exactly. No new UI — only binding changes in `test_app_module.dart`, `forge_app_module.dart`, and `forge_shell_scaffold.dart`.
 
 | Line | Section | Row |
-|------|---------|-----|
-| L220 | §10 | Undo/redo keys: `Cmd+Z` undo, `Shift+Cmd+Z` redo, `Ctrl+Y` redo on Windows/Linux (concept §11.1.3) |
+| --- | --- | --- |
+| L220 | §10 | Undo/redo keys: `Cmd+Z` undo, `Shift+Cmd+Z` redo, `Ctrl+Y` redo on Windows/Linux (`forge_panel_shell_concept.md` §11.1.3) |
 | L221 | §10 | Add `Cmd+F` shortcut bound to `editor.find` action |
 | L222 | §10 | Delete Line on `Shift+Cmd+K` (`forge.edit.deleteLine`) |
-| L226 | §10 | Remove extra single-modifier bindings not in concept §11.3; rebind `Cmd+S` to saveAll |
+| L226 | §10 | Remove extra single-modifier bindings not in `forge_panel_shell_concept.md` §11.3; rebind `Cmd+S` to saveAll |
 
 **Depends on:** nothing
 **Unlocks:** Step 2 (clean shortcut state needed before adding menus)
@@ -650,8 +680,8 @@ Rebind shortcuts to match concept §11.3 exactly. No new UI — only binding cha
 Remove all `Ctrl+Shift+*` direct-action bindings and the `Ctrl+K` chord prefix. Actions remain accessible via command palette. This clears the `Shift+Cmd/Ctrl+*` namespace for custom shortcut menus.
 
 | Line | Section | Row |
-|------|---------|-----|
-| L219 | §10 | Only concept §11.3 standard shortcuts are pre-assigned — all others have no default shortcut |
+| --- | --- | --- |
+| L219 | §10 | Only `forge_panel_shell_concept.md` §11.3 standard shortcuts are pre-assigned — all others have no default shortcut |
 
 **Depends on:** Step 1
 **Unlocks:** Step 3 (clean namespace for menu system)
@@ -660,10 +690,10 @@ Remove all `Ctrl+Shift+*` direct-action bindings and the `Ctrl+K` chord prefix. 
 
 - [x] Done
 
-New architecture: `ForgeShortcutMenu` data model, `ForgeShortcutMenuPopup` widget anchored to command palette area, module registration API, `?` help key. Implement Explorer menu example from concept §11.4 (`Shift+Cmd+E` → R/N/D/C).
+New architecture: `ForgeShortcutMenu` data model, `ForgeShortcutMenuPopup` widget anchored to command palette area, module registration API, `?` help key. Implement Explorer menu example from `forge_panel_shell_concept.md` §11.4 (`Shift+Cmd+E` → R/N/D/C).
 
 | Line | Section | Row |
-|------|---------|-----|
+| --- | --- | --- |
 | L218 | §10 | Custom shortcut menus: `Shift+Cmd/Ctrl+<key>` popup from command palette |
 | L225 | §10 | Module-contributed `Shift+Cmd/Ctrl+<letter>` trigger menus |
 
@@ -677,8 +707,8 @@ New architecture: `ForgeShortcutMenu` data model, `ForgeShortcutMenuPopup` widge
 Keep each editor's history in the editor and the shell `ForgeUndoManager` for shell actions. Add `beginUndoGroup()`/`endUndoGroup()` API. Define `.forge/undo/` and `.forge/revisions/` persistence artifacts. Add undo manager regression tests.
 
 | Line | Section | Row |
-|------|---------|-----|
-| L56  | §2  | Undo history persisted under `.forge/undo/{uri-hash}/` |
+| --- | --- | --- |
+| L56 | §2 | Undo history persisted under `.forge/undo/{uri-hash}/` |
 | L452 | §21 | Undo/redo persistence and revision artifacts under `.forge/undo` and `.forge/revisions` |
 | L454 | §21 | Undo manager tests plus dirty/save regression checks |
 | L455 | §21 | Text edit undo bridge: editors push `UndoEntry` to shell `ForgeUndoManager` |
@@ -694,7 +724,7 @@ Keep each editor's history in the editor and the shell `ForgeUndoManager` for sh
 New widgets: right-click context menu on editor area (`cut`/`copy`/`paste`/`format`/editor-specific actions) and in-editor find/replace bar with next/prev/replace/replaceAll.
 
 | Line | Section | Row |
-|------|---------|-----|
+| --- | --- | --- |
 | L229 | §10 | Editor-area context menu on right-click |
 | L408 | §19 | In-editor find/replace bar UI with interactive search |
 
@@ -708,7 +738,7 @@ New widgets: right-click context menu on editor area (`cut`/`copy`/`paste`/`form
 Connect already-built status bar controller, alignment zones, priority ordering, and module-scoped persistence to editor integration paths. These are demo=yes/wired=no — the code exists, it just needs plumbing to editors.
 
 | Line | Section | Row |
-|------|---------|-----|
+| --- | --- | --- |
 | L360 | §17 | Wire `ForgeStatusBarController` to editors |
 | L364 | §17 | Wire placement model alignment zones to editor status items |
 | L365 | §17 | Wire ordering-by-priority within alignment zones |
@@ -726,7 +756,7 @@ Connect already-built status bar controller, alignment zones, priority ordering,
 Connect module activation failure isolation, error-state marking, diagnostics emission, retry utility, and error scenario test expectations to editor integration.
 
 | Line | Section | Row |
-|------|---------|-----|
+| --- | --- | --- |
 | L548 | §26 | Wire network timeout non-fatal path with status indication |
 | L549 | §26 | Wire module activation failure isolation to editor context |
 | L550 | §26 | Wire module failure recovery diagnostics to editor notifications |
@@ -743,7 +773,7 @@ Connect module activation failure isolation, error-state marking, diagnostics em
 Add high-contrast widget tests, golden tests for theme parity, and status bar controller/widget segment tests.
 
 | Line | Section | Row |
-|------|---------|-----|
+| --- | --- | --- |
 | L271 | §12 | High-contrast widget tests and parity validation checkpoints |
 | L291 | §13 | Golden tests for default/dark/high-contrast themes |
 | L371 | §17 | Dedicated status bar controller tests and widget segment tests |
@@ -758,7 +788,7 @@ Add high-contrast widget tests, golden tests for theme parity, and status bar co
 Shortcut editor settings page, configuration dialog editor toggles (line numbers, word wrap, highlight current line), file type override path, format document implementation.
 
 | Line | Section | Row |
-|------|---------|-----|
+| --- | --- | --- |
 | L228 | §10 | Shortcut editor UI (view, search, rebind keyboard shortcuts) |
 | L434 | §20 | Configuration dialog editor toggles |
 | L457 | §21 | Format document action performs actual formatting (custom menu secondary action) |
@@ -774,8 +804,8 @@ Shortcut editor settings page, configuration dialog editor toggles (line numbers
 Tools menu surface and panel layout persistence.
 
 | Line | Section | Row |
-|------|---------|-----|
-| L138 | §6  | Panel size and layout changes persist through layout persistence |
+| --- | --- | --- |
+| L138 | §6 | Panel size and layout changes persist through layout persistence |
 | L251 | §11 | `Tools` menu surface populated from modules |
 
 **Depends on:** Step 3 (Tools menu may reference shortcut menus)
@@ -783,7 +813,7 @@ Tools menu surface and panel layout persistence.
 
 ### Dependency Graph
 
-```
+```text
 Step 1 (shortcut bindings)
   → Step 2 (remove non-concept shortcuts)
     → Step 3 (custom shortcut menu system)

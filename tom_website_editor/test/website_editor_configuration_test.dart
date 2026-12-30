@@ -1,4 +1,4 @@
-// The website editor's settings (§9.2) as a configuration description,
+// The website editor's settings as a configuration description,
 // driven through a real WebsiteEditorController over a stub reader: the
 // registered websites are the active website's choices (label preferred),
 // choosing one selects it, the reload action re-reads and applies the

@@ -345,7 +345,7 @@ class SummaryBackedDartAnalysisAdapter {
     // Both modes resolve sources through this adapter's overlay filesystem, so
     // the only file the driver can see is the in-memory snippet.
     // Scope mode: build a fresh, lightweight driver over the registry's shared
-    // parsed store (no re-parse) — this is the §3.1 multi-instance memory win.
+    // parsed store (no re-parse) — this is the `summary_scopes.md` §2.1 multi-instance memory win.
     final resolvedScope = _resolvedScope;
     if (resolvedScope != null) {
       return resolvedScope.createDriver(resourceProvider: _resourceProvider);

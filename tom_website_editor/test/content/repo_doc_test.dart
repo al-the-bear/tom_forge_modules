@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // Repo-sourced doc model (§9 item 5): the case-/extension-tolerant file picker
 // that mirrors the website's repo_docs_loader, and the kind metadata the badge
 // rows use. Pure-Dart — no Flutter or file system.

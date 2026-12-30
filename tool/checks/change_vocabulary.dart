@@ -1,3 +1,5 @@
+// Section references: D2
+
 // The D4rt rule `webwork.change-vocabulary` (declared in the agent
 // container's buildkit_master.yaml, scope tom_ai/modules_forge, the repository;
 // kept beside the repository's packages as tom_core keeps its rule scripts):

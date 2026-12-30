@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 /// A reference to a text of this package's resource file
 /// (`lib/resources/tom_website_editor_core_en.json`): an [id] relative to the
 /// package and the [params] its `${name}` placeholders are filled with.

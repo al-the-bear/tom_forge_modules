@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'package:flutter/foundation.dart';
 import 'package:tom_website_editor_core/tom_website_editor_core.dart';
 
@@ -8,7 +10,7 @@ import 'package:tom_website_editor_core/tom_website_editor_core.dart';
 typedef WebsiteConfigReader = Future<String> Function();
 
 /// Owns the [WebsiteRegistry] and surfaces the active-website selection and the
-/// reload contract to the UI (§9.2).
+/// reload contract to the UI.
 ///
 /// The registry itself enforces the load/select/reload semantics (§6); this
 /// controller adds the async config-source plumbing and change notifications so

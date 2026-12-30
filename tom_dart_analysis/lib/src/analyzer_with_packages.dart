@@ -76,7 +76,7 @@ AnalysisDriverWithPackages createAnalysisDriverWithPackages({
 /// ([SummaryBasedDartSdk] + [SummaryDataStore]) is the costly step; an
 /// [AnalysisDriver] built over an already-parsed model is comparatively cheap.
 /// Holding the parsed model once and building *N* light drivers over it (one
-/// per editor) is the memory win behind the summary-scope registry (spec §3.1):
+/// per editor) is the memory win behind the summary-scope registry (`summary_scopes.md` §2.1):
 /// the byte buffers are consumed here and only the shared parsed structures are
 /// retained.
 class ParsedSummaryModel {

@@ -1,6 +1,6 @@
 /// tom_dart_editor_bundler — configuration model + parser.
 ///
-/// Typed representation of the `dart-editor-bundler` block (spec §6.1) that a
+/// Typed representation of the `dart-editor-bundler` block (`summary_scopes.md` §3.1) that a
 /// consuming Flutter app declares in its `buildkit.yaml`. The markdown spec is
 /// the human-readable schema; this model is the parsed, validated source of
 /// truth the bundler operates on.
@@ -31,7 +31,7 @@ class BundlerConfigException implements Exception {
   }
 }
 
-/// One summary scope — a named analysis surface (spec §6.1, per-bundle fields).
+/// One summary scope — a named analysis surface (`summary_scopes.md` §3.1, per-bundle fields).
 class SummaryBundleSpec {
   /// Recognised per-bundle keys; anything else is treated as a typo.
   static const Set<String> knownKeys = {
@@ -119,7 +119,7 @@ class SummaryBundleSpec {
   }
 }
 
-/// Parsed `dart-editor-bundler` configuration (spec §6.1).
+/// Parsed `dart-editor-bundler` configuration (`summary_scopes.md` §3.1).
 class BundlerConfig {
   /// Default output directory for generated `.sum` assets.
   static const String defaultOutDir = 'assets/summaries';

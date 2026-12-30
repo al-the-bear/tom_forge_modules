@@ -1,4 +1,4 @@
-/// tom_dart_editor_bundler — generated scope-init helper writer (spec §6.3).
+/// tom_dart_editor_bundler — generated scope-init helper writer (`summary_scopes.md` §3.4).
 ///
 /// Emits the `generated-helper` Dart file the consuming app imports and calls
 /// once at startup: an `abstract final class SummaryScopes` exposing a `const`
@@ -29,7 +29,7 @@ class HelperWriteResult {
   const HelperWriteResult({required this.path, required this.scopeCount});
 }
 
-/// Renders the scope-init helper Dart source for [config] (spec §6.3).
+/// Renders the scope-init helper Dart source for [config] (`summary_scopes.md` §3.4).
 ///
 /// Pure and deterministic — the same config always yields byte-identical
 /// output, which is what the golden-file test pins. Asset keys are read off

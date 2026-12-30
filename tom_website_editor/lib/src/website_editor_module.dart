@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'dart:async';
 
 import 'package:tom_forge_kit/tom_forge_kit.dart';
@@ -22,7 +24,7 @@ import 'website_texts.dart';
 
 /// Forge module that loads `tom.website-editor.yaml` and describes the
 /// website selection, the configuration file's actions and its load status
-/// (§9.2, [WebsiteEditorConfiguration]).
+/// ([WebsiteEditorConfiguration]).
 ///
 /// The module is intentionally thin: the registry semantics live in
 /// `tom_website_editor_core` and the reload/selection state lives in
@@ -30,7 +32,7 @@ import 'website_texts.dart';
 /// at the workspace root, wires the controller's reader to the shell file
 /// system, and kicks off the initial load.
 ///
-/// The preview view (§9.3), control view (§9.4), content/structure browsers
+/// The preview view, control view, content/structure browsers
 /// (§6a/§6b), and the dedicated [WebsiteConfigEditor] (§6) are all contributed
 /// here on the shared [controller].
 ///
@@ -81,14 +83,14 @@ class WebsiteEditorModule extends ForgeModule
   /// The filesystem structure controller (§6b), available after [activate].
   WebsiteStructureController? get structureController => _structureController;
 
-  /// The embedded site preview (§9.3), available after [activate].
+  /// The embedded site preview, available after [activate].
   ///
   /// Exposed individually so a host shell can place each surface in the panel
   /// that fits its shape (e.g. the wide preview across the bottom, the
   /// management views in a side panel) rather than parsing [views] by title.
   WebsitePreviewView? get previewView => _previewView;
 
-  /// The dev-server / generator control panel (§9.4), available after [activate].
+  /// The dev-server / generator control panel, available after [activate].
   WebsiteControlView? get controlView => _controlView;
 
   /// The content catalog browser (§6a), available after [activate].
@@ -138,7 +140,7 @@ class WebsiteEditorModule extends ForgeModule
       editor: controller,
       runner: _runner,
       // Auto-refresh the embedded preview when the dev server signals a
-      // completed rebuild (§5, §9.5).
+      // completed rebuild (§5).
       onRebuildComplete: previewController.refresh,
       // After a control-panel generate run, refresh the content tree and the
       // structure explorer from disk so they reflect what the generator wrote

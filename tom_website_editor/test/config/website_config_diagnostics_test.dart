@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // websiteConfigDiagnostics — the schema + placeholder diagnostics the §6
 // WebsiteConfigEditor surfaces.
 //

@@ -661,7 +661,7 @@ Future<ForgeSuite> composeForgeSuite({
     .._registerKitModule(suite._quickOpenModule)
     .._registerKitModule(suite._commandPaletteModule)
     .._registerKitModule(suite._terminalModule)
-    // The website editor (§9): the site preview, the dev-server / generator
+    // The website editor: the site preview, the dev-server / generator
     // panel and the content catalog. It disables itself when the workspace
     // has no tom.website-editor.yaml.
     .._register(suite._websiteModule)

@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 /// Whether a page region is generator-managed (read-only) or a hand-owned
 /// override (editable) — §6a override/managed insert-marker regions.
 enum ContentRegionKind { managed, editable }
@@ -5,10 +7,10 @@ enum ContentRegionKind { managed, editable }
 /// Decides a marker line's region kind, or `null` when the line is not a marker.
 ///
 /// The default ([defaultPageMarker]) keys off the `@tom:override` /
-/// `@tom:managed` insert markers named in §6a. The exact marker grammar lives in
-/// the website's spec (enterprise §6.2) and is reconciled in the §9.7 e2e step;
-/// the predicate is injectable so the precise form can be supplied without
-/// touching the region model.
+/// `@tom:managed` spellings named in §6a; the website writes its regions in the
+/// grammar §7.3 states (`$insert:tom.managed.<key>` /
+/// `$insert:tom.override.<key>`). The predicate is injectable so the precise
+/// form can be supplied without touching the region model.
 typedef PageMarkerClassifier = ContentRegionKind? Function(String line);
 
 /// Default marker classifier: a line mentioning `@tom:override` opens an

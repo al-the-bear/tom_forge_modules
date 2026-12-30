@@ -1,3 +1,5 @@
+// Section references: forge_panel_shell_concept.md
+
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter/services.dart';
 

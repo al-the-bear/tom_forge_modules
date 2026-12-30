@@ -4,7 +4,7 @@
 // is limited to its backend table — "no other behavior forks per platform". D33
 // §3.6 turns that into an obligation on this package: "Every D3 target MUST be
 // verified to build with it before §3 is considered done; targets where it does
-// not build fall back to §3.7." §3.7 is therefore the answer to a *measured*
+// not build fall back to §3.7." D33 §3.7 is therefore the answer to a *measured*
 // failure, not a standing exemption — which makes the measurement load-bearing.
 //
 // WHY A REAL BUILD AND NOT A GREP. The obvious cheap instrument is to scan the

@@ -1,10 +1,12 @@
+// Section references: tom_website_editor_specification.md
+
 import 'package:yaml/yaml.dart';
 
 import 'content_field.dart';
 import 'content_page.dart';
 import 'content_parser.dart' show setFieldLineValue;
 
-/// One editable front-matter field of a copy file (§16): its YAML [name], the
+/// One editable front-matter field of a copy file (§7.4): its YAML [name], the
 /// current [value] as display text, and its zero-based [sourceLine] within the
 /// front-matter block (for line-precise edits).
 class CopyFrontMatterField {
@@ -28,14 +30,14 @@ class CopyFrontMatterField {
   ContentEditorKind get editorKind => contentEditorKindForField(name);
 }
 
-/// An external editorial copy file `content/copy/<…>.md` (website §16): YAML
+/// An external editorial copy file `content/copy/<…>.md` (§7.4): YAML
 /// front-matter delimited by `---` lines, followed by a Markdown [body].
 ///
 /// The front-matter carries the curated copy fields (`tagline`, `summary`,
 /// `enables`, … — the unsuffixed `kDefaultEditableFields`) and the body is the
-/// overview — the §6a editable surface, living in the file rather than as inline
+/// overview — the `tom_website_editor_specification.md` §6a editable surface, living in the file rather than as inline
 /// YAML `-md` on a record. The body is
-/// a region-aware [ContentPage], so the §6.2 `@tom:override` / `@tom:managed`
+/// a region-aware [ContentPage], so the §7.3 `@tom:override` / `@tom:managed`
 /// insert markers and the managed regions they protect round-trip untouched
 /// when an override region is edited.
 ///
@@ -54,7 +56,7 @@ class ContentCopyFile {
   /// edits are line-precise and untouched lines round-trip exactly.
   final String _frontMatterText;
 
-  /// The Markdown body, split into managed/override regions (§6.2).
+  /// The Markdown body, split into managed/override regions (§7.3).
   final ContentPage body;
 
   /// `true` when the file opens with a `---` front-matter block.

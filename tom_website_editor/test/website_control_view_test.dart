@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // WebsiteControlView — the control panel (§5): one button per configured
 // command, a levelled/filterable message log, and a status line. The view holds
 // no state; it renders the [WebsiteControlController] and drives it on tap.

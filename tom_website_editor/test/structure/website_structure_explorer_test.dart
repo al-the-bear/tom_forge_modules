@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // WebsiteStructureExplorer (§6b): the filesystem-driven content/ tree + a detail
 // pane naming the editor a selected file routes to. The view holds no tree
 // state; it renders the [WebsiteStructureController]. These widget tests cover
@@ -156,7 +158,7 @@ void main() {
     expect(find.text('site.yaml'), findsOneWidget);
     expect(find.text('components'), findsOneWidget);
     expect(find.text('button.yaml'), findsOneWidget);
-    // Copy is grouped by §16: the component group and the home file appear.
+    // Copy is grouped by §7.4: the component group and the home file appear.
     expect(find.text('auth'), findsOneWidget);
     expect(find.text('home'), findsOneWidget);
   });
@@ -270,7 +272,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('about.md'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('home')); // copy/home.md (grouped §16)
+    await tester.tap(find.text('home')); // copy/home.md (grouped §7.4)
     await tester.pumpAndSettle();
 
     expect(opened, [

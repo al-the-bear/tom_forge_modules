@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 /// The website config editor under Forge's undo conformance harness
 /// (`package:tom_forge_ui_testing/tom_forge_ui_testing.dart`): every document
 /// editor runs the same six checks

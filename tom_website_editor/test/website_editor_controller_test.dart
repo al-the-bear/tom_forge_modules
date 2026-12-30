@@ -1,4 +1,6 @@
-// WebsiteEditorController — the async/notify layer over WebsiteRegistry (§9.2).
+// Section references: tom_website_editor_specification.md
+
+// WebsiteEditorController — the async/notify layer over WebsiteRegistry.
 //
 // The registry semantics (load/select/reload/last-good) are proven in
 // tom_website_editor_core; these tests cover the controller's added behaviour:

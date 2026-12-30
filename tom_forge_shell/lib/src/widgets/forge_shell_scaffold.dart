@@ -1,3 +1,5 @@
+// Section references: forge_panel_shell_concept.md
+
 import 'dart:async';
 import 'dart:ui' show AppExitResponse, AppExitType;
 

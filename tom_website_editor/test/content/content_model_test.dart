@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // Content model (§6a): typed-suffix editor routing, span-precise record
 // parsing + field classification (managed vs editable vs pinned), the
 // `# @manual` pin read/write, and the override/managed page-region round-trip.

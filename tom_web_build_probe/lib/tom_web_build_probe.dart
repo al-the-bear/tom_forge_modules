@@ -81,7 +81,7 @@ void registerWebBuildTest({
       reason: 'flutter build web failed for ${p.basename(appDir.path)}, so '
           'this package does not satisfy the D33 §3.6 obligation for the D3 §5 '
           'web target. The compiler names the import chain below — take it to '
-          '§3.6 as a platform-matrix fact if it is a real impossibility, and '
+          'D33 §3.6 as a platform-matrix fact if it is a real impossibility, and '
           'fix it if it is ours. Do not delete this test.'
           '${because == null ? '' : '\n$because'}\n'
           'stdout:\n${result.stdout}\nstderr:\n${result.stderr}',

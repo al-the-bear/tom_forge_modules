@@ -268,7 +268,7 @@ scope is SDK-only — smaller bundle, no spurious Flutter completions.
 
 ## Multi-instance memory model
 
-Scopes exist to keep memory flat as editors multiply (spec §3.1). The `.sum`
+Scopes exist to keep memory flat as editors multiply (`summary_scopes.md` §2.1). The `.sum`
 bytes for a scope are parsed **once** into a shared `ParsedSummaryModel` held by
 the `SummaryScopeRegistry`; `register()` is idempotent and ref-counted. Every
 editor created with the same `scope:` shares that one parsed store and only adds

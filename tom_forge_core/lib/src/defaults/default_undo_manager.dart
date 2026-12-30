@@ -19,7 +19,8 @@ class UndoEntry {
   ///
   /// When non-null, workspace state managers can persist and restore undo
   /// history using this data. The map should follow the undo-stack schema
-  /// defined in the spec (§6.3).
+  /// defined in the panel shell specification
+  /// (`forge_panel_shell_spec.md` §6.3).
   final Map<String, dynamic>? data;
 
   const UndoEntry({
@@ -68,7 +69,7 @@ class CompositeUndoEntry extends UndoEntry {
 /// A [TomUndoStack] of [UndoEntry] with composite grouping via
 /// [beginUndoGroup]/[endUndoGroup].
 ///
-/// Memory budget: max [maxEntries] entries per stack (spec §4.1: 100).
+/// Memory budget: max [maxEntries] entries per stack (`forge_panel_shell_spec.md` §4.1: 100).
 ///
 /// **An entry whose application throws stays where it was** — the stack's
 /// guarantee: if the operation throws, the entry is still on the stack it was
@@ -77,7 +78,7 @@ class CompositeUndoEntry extends UndoEntry {
 class DefaultUndoManager implements ForgeUndoManager {
   static bool debugEnabled = false;
 
-  /// Maximum number of undo entries to keep (spec §4.1).
+  /// Maximum number of undo entries to keep (`forge_panel_shell_spec.md` §4.1).
   final int maxEntries;
 
   final TomUndoStack<UndoEntry> _stack;

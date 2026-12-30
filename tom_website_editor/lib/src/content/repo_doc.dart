@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 /// Repo-sourced documents the data-model view surfaces read-only (§9 item 5).
 ///
 /// A component's / module's `README`, `LICENSE`, and `release.md` live in the

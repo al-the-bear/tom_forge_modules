@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // Config loading + validation — §2 of the tom_website_editor specification.
 import 'dart:io';
 
@@ -72,7 +74,7 @@ websites:
         () {
       // Single source of truth: the sample's curated content fields must equal
       // the package default `kDefaultEditableFields`, which the spec §2 sample
-      // and §6a prose mirror. This guards the §11 reconciliation against drift.
+      // and §6a prose mirror. This guards the editable-field reconciliation against drift.
       final file = File(_canonicalSamplePath);
       final result = loadWebsiteEditorConfig(file.readAsStringSync());
       final content = result.config!.websites.first.content;
@@ -80,7 +82,7 @@ websites:
           reason: 'the canonical sample must declare a content: block');
       expect(content!.editableFields, kDefaultEditableFields,
           reason: 'sample editableFields must equal the canonical default');
-      // The canonical list is the unsuffixed §16 copy-file front-matter keys
+      // The canonical list is the unsuffixed §7.4 copy-file front-matter keys
       // (overview lives in the body, not an `overview-md` key) — forge web todo 14.
       expect(content.editableFields, ['tagline', 'summary', 'enables']);
     });

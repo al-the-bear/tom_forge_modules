@@ -1,5 +1,7 @@
 # Tom Forge vs VS Code — API Comparison
 
+<!-- section-refs: forge_panel_shell_concept.md -->
+
 **Project:** tom_forge_ui  
 **Date:** 2026-03-24  
 **Based on:** Concept v6 (API completeness: decorations, multi-selection, workspace edit, virtual docs, outline, search, secrets)  

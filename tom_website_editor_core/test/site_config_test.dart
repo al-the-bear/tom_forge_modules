@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 // SiteConfig (§9 todo 4): a structured, validated view of a website's
 // `content/site.yaml`. The home page's `featured` component is optional —
 // an empty `home.featured:` means "no featured component" (the components

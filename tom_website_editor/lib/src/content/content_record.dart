@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'content_field.dart';
 import 'content_group.dart';
 

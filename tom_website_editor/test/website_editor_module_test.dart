@@ -1,6 +1,8 @@
+// Section references: tom_website_editor_specification.md
+
 // WebsiteEditorModule — the §6 in-shell config-editing surface.
 //
-// The config-editor decision (§7): there is NO bespoke form editor for
+// The config-editor decision: there is NO bespoke form editor for
 // `tom.website-editor.yaml`. The module contributes a [WebsiteConfigEditor]
 // built on the standard [ForgeYamlEditor] (full YAML editing, folding, undo,
 // save) and layers the config-specific diagnostics + save→reload on top. The
@@ -8,7 +10,7 @@
 // config/website_config_diagnostics_test.dart; the editor's own recompute / self
 // -load / reload hooks in website_config_editor_test.dart.
 //
-// These tests pin the missing link item §7 calls for: the module **forwards**
+// These tests pin the config editor's missing link: the module **forwards**
 // those diagnostics into the shell's diagnostic manager, so editing the open
 // config to something invalid (an invalid command) surfaces as a shell issue —
 // the "invalid edits surface as issues" definition of done.

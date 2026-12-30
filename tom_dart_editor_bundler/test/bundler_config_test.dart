@@ -1,7 +1,7 @@
 import 'package:tom_dart_editor_bundler/tom_dart_editor_bundler.dart';
 import 'package:test/test.dart';
 
-/// The §6.1 example config, as it would appear in a consuming app's
+/// The `summary_scopes.md` §3.1 example config, as it would appear in a consuming app's
 /// buildkit.yaml under the `dart-editor-bundler` key.
 const _validBuildkit = '''
 dart-editor-bundler:

@@ -24,7 +24,7 @@ import 'board_section_kind.dart';
 /// The board is the section's kanban body, read with `tom_board`'s
 /// [BoardCodec]: condition columns (a `match:` condition in
 /// [boardMatchGrammar]) and manual columns (pinned cards). The cards are the
-/// section's inline items (its light items, format spec §3.7). Adding,
+/// section's inline items (its light items, D1 §3.7). Adding,
 /// renaming and removing columns, editing a condition, pinning a card and
 /// dropping a card into a condition column — which changes the item's status
 /// or priority so that it matches ([BoardDrop]) and un-pins it — are each
@@ -93,7 +93,7 @@ class ForgeBoardEditor extends ForgeEditor implements ForgeEditorOfType {
   final _titleExtension = ValueNotifier<String?>(null);
 
   /// The board as it is now. A pin naming one of the section's items by its
-  /// own id (`#<item>`, format spec §7.4) is the item of this section, so
+  /// own id (`#<item>`, D1 §7.4) is the item of this section, so
   /// it pins that item's card; it is written back as it was read
   /// ([boardEncodeAnchor]).
   Board get board {

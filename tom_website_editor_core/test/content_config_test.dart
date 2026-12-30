@@ -1,4 +1,6 @@
-// The per-website `content:` block (§6a): loader parsing + schema/validator
+// Section references: tom_website_editor_specification.md
+
+// The per-website `content:` block (`tom_website_editor_specification.md` §6a): loader parsing + schema/validator
 // agreement (single source of truth). A website omits `content:` to disable
 // the content browser; when present, `dir` is the only required key.
 import 'package:tom_website_editor_core/tom_website_editor_core.dart';
@@ -58,9 +60,9 @@ void main() {
       expect(result.config!.websites.single.content, isNull);
     });
 
-    test('TWEC-CONT-07: parses the copy/areas globs (live §16/§17 shape)', () {
-      // The live enterprise_flutter_web config adds editorial `copy` (spec §16)
-      // and auto-discovered `areas` (spec §17) globs alongside components/pages.
+    test('TWEC-CONT-07: parses the copy/areas globs (live §7.4/§7.5 shape)', () {
+      // The live enterprise_flutter_web config adds editorial `copy` (§7.4)
+      // and auto-discovered `areas` (§7.5) globs alongside components/pages.
       final result = loadWebsiteEditorConfig(_withContent('''
     content:
       dir: "{websiteRoot}/content"

@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 /// The kind of a node in the §6b website-structure tree.
 enum StructureNodeKind {
   /// A real filesystem directory (e.g. `components/`, or a grouped component).

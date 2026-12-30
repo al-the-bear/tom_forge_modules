@@ -73,7 +73,7 @@ class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
     authorizationReadOnly.addListener(_changed);
   }
 
-  /// The body form of a spreadsheet section (format spec §7.2).
+  /// The body form of a spreadsheet section (D1 §7.2).
   static const _sections = SheetCodec();
 
   /// The single-section document this editor shows, or null for a CSV file.

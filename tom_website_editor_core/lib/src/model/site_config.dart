@@ -1,3 +1,5 @@
+// Section references: tom_website_editor_specification.md
+
 import 'package:tom_basics/utilities.dart' show tomYamlToPlain;
 import 'package:yaml/yaml.dart';
 
@@ -5,7 +7,7 @@ import '../config/config_issue.dart';
 import '../core_text.dart';
 import '../config/site_validator.dart';
 
-/// A structured, validated view of a website's `content/site.yaml` (§4.3).
+/// A structured, validated view of a website's `content/site.yaml` (§7.2).
 ///
 /// The file is hand-authored and holds the site's nav, categories, and
 /// home-page fields. This model surfaces the scalars the editor edits today —
