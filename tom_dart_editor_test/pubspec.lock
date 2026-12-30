@@ -577,10 +577,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_core_kernel_base
-      sha256: abf9b27ada08502bcc2281b955e5cd0420cae36608828eaf40b5f6112aa3320e
+      sha256: d176be98a2737d8cc37e1f95dc3c4ddba8e3f4882b80d434a79a935bbb39c8a6
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.1"
+    version: "1.5.2"
   tom_dart_analysis:
     dependency: "direct main"
     description:
@@ -639,7 +639,7 @@ packages:
       path: "../../modules/tom_text_highlight"
       relative: true
     source: path
-    version: "0.3.0"
+    version: "0.3.1"
   tom_ui_controls:
     dependency: transitive
     description:
@@ -653,7 +653,7 @@ packages:
       path: "../../modules/tom_ui_support"
       relative: true
     source: path
-    version: "0.2.0"
+    version: "0.2.1"
   tom_undo:
     dependency: transitive
     description:
