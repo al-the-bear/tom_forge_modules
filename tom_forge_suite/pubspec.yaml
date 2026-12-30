@@ -71,6 +71,12 @@ dependencies:
     path: ../tom_forge_sheet_editor
   tom_forge_contacts_editor:
     path: ../tom_forge_contacts_editor
+  # Single-section Webwork documents: the module and the board kind (the
+  # sheet and contacts kinds are the adapters' above).
+  tom_forge_section_documents:
+    path: ../tom_forge_section_documents
+  tom_forge_board_editor:
+    path: ../tom_forge_board_editor
   tom_forge_file_editors:
     path: ../tom_forge_file_editors
   tom_website_editor:
@@ -110,6 +116,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   # The package's text and authorization coverage tests.
   tom_resource_testing: ^0.8.2
+  # The single-section documents' composition test writes its documents.
+  tom_document_format:
+    path: ../../modules/tom_document_format
 
 flutter:
   uses-material-design: true

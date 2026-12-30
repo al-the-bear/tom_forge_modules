@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart' show GlobalKey, NavigatorState;
+import 'package:tom_forge_board_editor/tom_forge_board_editor.dart';
 import 'package:tom_forge_command_palette/tom_forge_command_palette.dart';
 import 'package:tom_forge_contacts_editor/tom_forge_contacts_editor.dart';
 import 'package:tom_forge_dart_editor/tom_forge_dart_editor.dart';
@@ -11,6 +13,7 @@ import 'package:tom_forge_problems_view/tom_forge_problems_view.dart';
 import 'package:tom_forge_quick_open/tom_forge_quick_open.dart';
 import 'package:tom_forge_revision_view/tom_forge_revision_view.dart';
 import 'package:tom_forge_search_view/tom_forge_search_view.dart';
+import 'package:tom_forge_section_documents/tom_forge_section_documents.dart';
 import 'package:tom_forge_sheet_editor/tom_forge_sheet_editor.dart';
 import 'package:tom_forge_shell/tom_forge_shell.dart';
 import 'package:tom_forge_terminal/tom_forge_terminal.dart';
@@ -78,3 +81,31 @@ List<ForgeKitModule> forgeDesktopViewModules({Uri? workspaceRootUri}) => [
   forgeInScope('commandPalette', forgeCommandPaletteModule),
   forgeInScope('tom_forge_terminal', forgeTerminalModule),
 ];
+
+/// The single-section Webwork documents module (`tom_forge_section_documents`):
+/// a `.webwork` folder, `.webwork.zip` or `.webwork.kdbx` whose root holds
+/// one section opens in the sheet, contacts or board kind, through the
+/// editor picker by its body type. Each kind is made in its own package's
+/// scope (not inside the module's), the module in
+/// `tom_forge_section_documents`'s; a KDBX document's key dialog is shown
+/// over [navigatorKey] (the application's), unless [keyFor] answers it. A
+/// host registers it before the modules of an application composed into
+/// Forge, so a document of more than one section is handed on to them.
+ForgeSectionDocumentsModule forgeSectionDocumentsModule({
+  GlobalKey<NavigatorState>? navigatorKey,
+  ForgeSectionDocumentKey? keyFor,
+}) {
+  final kinds = [
+    forgeInScope('tom_forge_sheet_editor', forgeSheetSectionKind),
+    forgeInScope('tom_forge_contacts_editor', forgeContactsSectionKind),
+    forgeInScope('tom_forge_board_editor', forgeBoardSectionKind),
+  ];
+  return forgeInScope(
+    'tom_forge_section_documents',
+    () => ForgeSectionDocumentsModule(
+      kinds: kinds,
+      keyFor: keyFor,
+      navigatorKey: navigatorKey,
+    ),
+  );
+}

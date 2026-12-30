@@ -12,6 +12,9 @@
 /// - SD-3: the picker offers a content item only the kinds of its type, and
 ///   *Open With* every kind; a kind chosen for a document of another type
 ///   says so and opens nothing; a document of two sections is said so.
+/// - SD-4: a document of two sections is handed on to a module registered
+///   after this one that claims it too (Webforge's Webwork module), without
+///   the notice; a single-section document stays this module's.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -109,6 +112,40 @@ ForgeSectionKind _kind(String id, String bodyType) => ForgeSectionKind(
   icon: const IconData(0xe001),
   create: (request) => _KindEditor(request, id),
 );
+
+/// A module registered after the documents module that claims every
+/// `.webwork*` file too, as Webforge's Webwork module does.
+class _Claimer extends ForgeKitModule {
+  final List<Uri> opened = [];
+
+  @override
+  String get displayName => 'Claimer';
+
+  @override
+  void activate(ForgeKitApi api) {}
+
+  @override
+  void deactivate() {}
+
+  @override
+  List<ForgeEditor> get editors => const [];
+
+  @override
+  List<ForgeView> get views => const [];
+
+  @override
+  List<ForgeAction> get actions => const [];
+
+  @override
+  List<ForgeShortcutBinding> get shortcuts => const [];
+
+  @override
+  bool openUri(Uri uri) {
+    if (!uri.path.contains('.webwork')) return false;
+    opened.add(uri);
+    return true;
+  }
+}
 
 /// An editor host that records the editors it is asked to show.
 class _Host implements ForgeEditorHost {
@@ -288,6 +325,36 @@ void main() {
         notices.history.value.first.message,
         contains('holds more than one section'),
       );
+    });
+
+    test('SD-4: a document of two sections goes to the next claimant, a '
+        'single-section one stays [1230]', () async {
+      final claimer = _Claimer();
+      api.registerModule(claimer);
+      final notices = api.notifications as DefaultNotificationManager;
+      final two = Uri.file('/w/two.webwork.zip');
+      final sheet = Uri.file('/w/s.webwork.zip');
+      await _store(fs, two, _twoSections());
+      await _store(
+        fs,
+        sheet,
+        _document(TomDocumentBodyTypes.spreadsheet).parts,
+      );
+
+      expect(module.openUri(two), isTrue);
+      for (var i = 0; i < 100 && claimer.opened.isEmpty; i++) {
+        await settle();
+      }
+      expect(claimer.opened, [two]);
+      expect(host.shown, isEmpty);
+      expect(notices.history.value, isEmpty, reason: 'no notice');
+
+      expect(module.openUri(sheet), isTrue);
+      await settle();
+      expect(claimer.opened, [two], reason: 'not handed on');
+      expect(host.shown.map((e) => (e as ForgeEditorOfType).editorTypeId), [
+        'sheetKind',
+      ]);
     });
   });
 }

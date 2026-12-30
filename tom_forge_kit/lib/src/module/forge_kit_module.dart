@@ -76,7 +76,9 @@ abstract class ForgeKitModule {
   /// ([ForgeKitApi.openFile]): a document that is not one string — a
   /// directory bundle, an encrypted container, an archive — cannot survive
   /// the text read. A module that opens it creates its own editor and hands it
-  /// to the host's editor host. The default claims nothing.
+  /// to the host's editor host. The default claims nothing. A module that
+  /// claimed [uri] and then finds it cannot open it hands it on to the next
+  /// claimants ([ForgeKitApi.handOnUri]).
   bool openUri(Uri uri) => false;
 
   /// The editors this module has for [uri], as an **Open With** choice
@@ -194,4 +196,24 @@ abstract final class ForgeModuleExtras {
 extension ForgeKitModuleExtras on ForgeKitModule {
   /// The module's extras; empty when it has none.
   List<ForgeModuleExtra> get extras => ForgeModuleExtras.of(this);
+}
+
+/// What [ForgeKitApi.handOnUri] does over [modules], in their registration
+/// order: asks each module registered after [from] to open [uri]
+/// ([ForgeKitModule.openUri]) and answers whether one claimed it. A [from]
+/// that is not among [modules] hands on to none.
+bool forgeHandOnUri(
+  Iterable<ForgeKitModule> modules,
+  ForgeKitModule from,
+  Uri uri,
+) {
+  var after = false;
+  for (final module in modules) {
+    if (identical(module, from)) {
+      after = true;
+    } else if (after && module.openUri(uri)) {
+      return true;
+    }
+  }
+  return false;
 }

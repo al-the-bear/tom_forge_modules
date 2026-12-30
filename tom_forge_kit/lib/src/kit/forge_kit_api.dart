@@ -3,6 +3,7 @@ import 'package:tom_editors_shared/text_types.dart' show ForgeTextSettings;
 import 'package:tom_file_system/tom_file_system.dart' show TomFileSystem;
 
 import '../actions/forge_action.dart';
+import '../module/forge_kit_module.dart';
 import '../services/forge_action_registry.dart';
 import '../services/forge_clipboard.dart';
 import '../services/forge_config_manager.dart';
@@ -147,4 +148,14 @@ abstract class ForgeKitApi {
   /// the [editorHost], with [placement] as its hint where the editor goes
   /// (`ForgeEditorHost.openEditorFor`); answers whether something opened it.
   Future<bool> openFile(Uri uri, {Object? placement});
+
+  /// Hands [uri] on from [from] to the modules registered after it: a module
+  /// that claimed [uri] in its `openUri` and then finds it cannot open it (a
+  /// Webwork document of more than one section, for the single-section
+  /// documents module) asks the next claimants in registration order, so
+  /// every module that can open a file still gets the chance. Answers
+  /// whether one of them claimed it. It never falls through to the
+  /// [editorHost] or to reading [uri] as text: a file a module claims is
+  /// often one that would not survive that (a folder bundle, an archive).
+  bool handOnUri(ForgeKitModule from, Uri uri);
 }

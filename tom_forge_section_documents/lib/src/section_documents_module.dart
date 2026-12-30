@@ -146,7 +146,7 @@ class ForgeSectionDocumentsModule extends ForgeKitModule {
   /// Reads [uri] and opens it through the editor picker as content of its
   /// body type.
   Future<void> _route(ForgeKitApi api, Uri uri) async {
-    final document = await _read(api, uri);
+    final document = await _read(api, uri, handOn: true);
     if (document == null) return;
     _pending[uri] = document;
     final item = ForgeContentItem(uri, contentType: document.bodyType);
@@ -245,7 +245,14 @@ class ForgeSectionDocumentsModule extends ForgeKitModule {
 
   /// The single-section document at [uri], or null after saying why it is
   /// not one (or that it did not open). A cancelled key prompt says nothing.
-  Future<ForgeSectionDocument?> _read(ForgeKitApi api, Uri uri) async {
+  /// With [handOn] (a document claimed in [openUri]), one that is not a
+  /// single-section document is handed on to the modules registered after
+  /// this one (`ForgeKitApi.handOnUri`) before the notice is shown.
+  Future<ForgeSectionDocument?> _read(
+    ForgeKitApi api,
+    Uri uri, {
+    bool handOn = false,
+  }) async {
     final file = _name(uri);
     try {
       final document = await ForgeSectionDocument.open(
@@ -253,6 +260,10 @@ class ForgeSectionDocumentsModule extends ForgeKitModule {
         uri,
         keyFor: _key,
       );
+      // A document this module claimed but cannot open (more than one
+      // section) goes to the modules registered after it — Webforge's
+      // Webwork module opens it as a whole; the notice only when none does.
+      if (document == null && handOn && api.handOnUri(this, uri)) return null;
       if (document == null) {
         await api.notifications.showWarning(
           textScope.text(

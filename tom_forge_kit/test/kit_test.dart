@@ -162,6 +162,18 @@ class _Module extends ForgeKitModule {
   }
 }
 
+class _First extends _Module {
+  _First({super.claims});
+}
+
+class _Second extends _Module {
+  _Second({super.claims});
+}
+
+class _Third extends _Module {
+  _Third({super.claims});
+}
+
 class _ModuleWithExtras extends _Module implements ForgeModuleExtrasProvider {
   @override
   List<ForgeModuleExtra> get ownExtras => const [
@@ -213,6 +225,29 @@ void main() {
         expect(host.calls, isEmpty);
       },
     );
+
+    test('a module hands a file it claimed on to the modules registered '
+        'after it, never to the host', () async {
+      // Three module types: the registry keeps one module per type.
+      final first = _First(claims: {'/doc.pkg'});
+      final second = _Second(claims: {'/doc.pkg'});
+      final third = _Third(claims: {'/doc.pkg'});
+      api
+        ..registerModule(first)
+        ..registerModule(second)
+        ..registerModule(third);
+
+      expect(api.handOnUri(first, Uri.file('/doc.pkg')), isTrue);
+      expect(first.opened, isEmpty);
+      expect(second.opened, [Uri.file('/doc.pkg')]);
+      expect(third.opened, isEmpty, reason: 'the first claimant takes it');
+
+      // The last module, or one nobody after it claims for: no one, and the
+      // host does not read the file.
+      expect(api.handOnUri(third, Uri.file('/doc.pkg')), isFalse);
+      expect(api.handOnUri(first, Uri.file('/other.pkg')), isFalse);
+      expect(host.calls, isEmpty);
+    });
 
     test('then the editor host, which chooses and shows the editor', () async {
       api.registerModule(_Module(claims: {'/other'}));

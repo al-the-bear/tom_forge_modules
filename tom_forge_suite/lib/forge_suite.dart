@@ -14,6 +14,10 @@ export 'src/forge_launch.dart';
 // The office password host over the Tom Secrets Manager the suite asks
 // last (`composeForgeSuite`, `officeSecretsPasswords`).
 export 'src/office_secrets_host.dart';
+// Single-section Webwork documents (`suite.sectionDocumentsModule`) and the
+// key a KDBX document is opened with (`composeForgeSuite(sectionDocumentKey:)`).
+export 'package:tom_forge_section_documents/tom_forge_section_documents.dart'
+    show ForgeSectionDocumentKey, ForgeSectionDocumentsModule;
 
 export 'package:tom_office_secrets/tom_office_secrets.dart'
     show TomSecretsOfficePasswords, TomSecretsOfficeNeverStore;

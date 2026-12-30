@@ -631,6 +631,10 @@ class DefaultShellApi
     return await editorHost.openEditorFor(uri, placement: placement) != null;
   }
 
+  @override
+  bool handOnUri(ForgeKitModule from, Uri uri) =>
+      forgeHandOnUri(modules.allKitModules, from, uri);
+
   /// Opens [uri] as the layout opens what the user picks
   /// ([ForgeLayoutController.openFile]: the active middle panel, the
   /// navigation history, the editor moved to [line] and [column]).

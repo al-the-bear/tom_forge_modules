@@ -42,9 +42,13 @@ import 'package:tom_forge_dart_editor/tom_forge_dart_editor.dart';
 import 'package:tom_forge_md_editor/tom_forge_md_editor.dart';
 import 'package:tom_forge_yaml_editor/tom_forge_yaml_editor.dart';
 import 'package:tom_forge_sheet_editor/tom_forge_sheet_editor.dart'
-    show forgeSheetEditorType;
+    show forgeSheetEditorType, forgeSheetSectionKind;
 import 'package:tom_forge_contacts_editor/tom_forge_contacts_editor.dart'
-    show forgeContactsEditorType;
+    show forgeContactsEditorType, forgeContactsSectionKind;
+import 'package:tom_forge_board_editor/tom_forge_board_editor.dart'
+    show forgeBoardSectionKind;
+import 'package:tom_forge_section_documents/tom_forge_section_documents.dart'
+    show ForgeSectionDocumentKey, ForgeSectionDocumentsModule;
 import 'package:tom_forge_platform_secrets/tom_forge_platform_secrets.dart';
 import 'package:tom_forge_desktop_host/tom_forge_desktop_host.dart';
 import 'package:tom_website_editor/tom_website_editor.dart';
@@ -175,6 +179,11 @@ enum ForgeSuiteModule {
   /// The pdf.js PDF view (`tom_forge_pdf_pdfjs`).
   pdfJs,
 
+  /// Single-section Webwork documents (`tom_forge_section_documents`): a
+  /// `.webwork` folder, `.webwork.zip` or `.webwork.kdbx` whose root holds
+  /// one section, in the sheet, contacts or board kind.
+  sectionDocuments,
+
   /// The Markdown file kind ([forgeMarkdownFileKind]) in the file editors.
   markdownFileKind,
 
@@ -198,6 +207,7 @@ enum ForgeSuiteModule {
     officeZetaOffice,
     pdfium,
     pdfJs,
+    sectionDocuments,
     markdownFileKind,
     yamlFileKind,
   };
@@ -266,6 +276,7 @@ class ForgeSuite {
   ForgeZetaOfficeModule? _officeZetaOfficeModule;
   ForgePdfiumModule? _pdfiumModule;
   ForgePdfJsModule? _pdfJsModule;
+  ForgeSectionDocumentsModule? _sectionDocumentsModule;
 
   /// The views, packages of their own, each a kit module placed by its hint:
   /// the file explorer and the Search view over the app module's workspace
@@ -331,6 +342,12 @@ class ForgeSuite {
   ForgePdfJsModule get pdfJsModule =>
       _module(_pdfJsModule, ForgeSuiteModule.pdfJs);
 
+  /// Single-section Webwork documents (`tom_forge_section_documents`) in the
+  /// sheet, contacts and board kinds; it hands a document of more than one
+  /// section on to the extensions' modules (Webforge's Webwork module).
+  ForgeSectionDocumentsModule get sectionDocumentsModule =>
+      _module(_sectionDocumentsModule, ForgeSuiteModule.sectionDocuments);
+
   /// The tom_forge application (Forge's own panel layout).
   late final ForgeApplication forgeApplication;
 
@@ -384,6 +401,30 @@ final ForgeShellComponents _desktopComponents =
         )
         .mergedWith(forgePlatformSecretComponents)
         .mergedWith(forgeDesktopHostComponents);
+
+/// The single-section Webwork documents module: the sheet, contacts and
+/// board kinds, each made in its own package's scope (not inside the
+/// module's), the module in `tom_forge_section_documents`'s; a KDBX
+/// document's key answered by [keyFor], else asked in the key dialog over
+/// [navigatorKey].
+ForgeSectionDocumentsModule _sectionDocumentsModuleOf(
+  GlobalKey<NavigatorState>? navigatorKey,
+  ForgeSectionDocumentKey? keyFor,
+) {
+  final kinds = [
+    forgeInScope('tom_forge_sheet_editor', forgeSheetSectionKind),
+    forgeInScope('tom_forge_contacts_editor', forgeContactsSectionKind),
+    forgeInScope('tom_forge_board_editor', forgeBoardSectionKind),
+  ];
+  return forgeInScope(
+    'tom_forge_section_documents',
+    () => ForgeSectionDocumentsModule(
+      kinds: kinds,
+      keyFor: keyFor,
+      navigatorKey: navigatorKey,
+    ),
+  );
+}
 
 /// The file kinds Tom Forge hands its file editors module, beside the
 /// module's own `.env`, todo-file and plain-text kinds: the Markdown and YAML
@@ -459,6 +500,10 @@ void useForgeCodeHighlighting() => registerHighlightJsLanguages();
 /// system, its never list in the shell's state store), so a password an
 /// application keeps itself is asked first; false leaves it out (a test, a
 /// build without the secrets manager).
+///
+/// [sectionDocumentKey] answers a single-section `.webwork.kdbx` document's
+/// key (`ForgeSuiteModule.sectionDocuments`); without it the module asks in
+/// its key dialog over [navigatorKey].
 Future<ForgeSuite> composeForgeSuite({
   required DefaultShellApi shell,
   required String workspaceRoot,
@@ -471,6 +516,7 @@ Future<ForgeSuite> composeForgeSuite({
   ForgeZetaOfficeModule? officeZetaOfficeModule,
   ForgeOfficePasswordHosts? officePasswords,
   bool officeSecretsPasswords = true,
+  ForgeSectionDocumentKey? sectionDocumentKey,
 }) async {
   final passwords = officePasswords ?? ForgeOfficePasswordHosts();
   final selected = Set<ForgeSuiteModule>.unmodifiable(modules);
@@ -597,6 +643,9 @@ Future<ForgeSuite> composeForgeSuite({
               windowFocusRegained: focusRegained,
             ),
           )
+        : null
+    .._sectionDocumentsModule = has(ForgeSuiteModule.sectionDocuments)
+        ? _sectionDocumentsModuleOf(navigatorKey, sectionDocumentKey)
         : null;
   suite
     .._register(suite.shellModule)
@@ -632,7 +681,13 @@ Future<ForgeSuite> composeForgeSuite({
     // extension's PDF editor adds a choice, it does not replace the default)
     // and so before the file editors.
     .._registerKitModule(suite._pdfiumModule)
-    .._registerKitModule(suite._pdfJsModule);
+    .._registerKitModule(suite._pdfJsModule)
+    // Single-section Webwork documents: before the extensions' modules, so
+    // a single-section document goes through the editor picker (the kinds
+    // and an extension's own editors for its body type, the user's default
+    // deciding), and one of more than one section is handed on to them
+    // (Webforge's Webwork module opens it as a whole).
+    .._registerKitModule(suite._sectionDocumentsModule);
 
   suite.forgeApplication = _forgeApplication(suite);
   shell.applications.add(suite.forgeApplication);
@@ -705,7 +760,8 @@ Future<ForgeSuite> composeForgeSuite({
 /// Whether the file editors open [uri]: not a file another module's editor
 /// takes (the website module's `tom.website-editor.yaml`), not an office
 /// file or a PDF (the office and PDF editors modules', even before they have
-/// an editor open), not a Dart file (the shell's Dart editor), not a file
+/// an editor open), not a Webwork document (the single-section documents
+/// module's, also one it hands on), not a Dart file (the shell's Dart editor), not a file
 /// they would only open as plain text while an editor type of the shell
 /// takes its extension (the sheet editor's `.csv`, the contacts editor's
 /// `.vcf`; their own kinds — `.env`, todo files and [fileKinds], Markdown
@@ -723,6 +779,11 @@ bool _fileEditorsClaim(
     if (module is ForgeZetaOfficeModule && module.handles(uri)) return false;
     if (module is ForgePdfiumModule && module.handles(uri)) return false;
     if (module is ForgePdfJsModule && module.handles(uri)) return false;
+    // A Webwork document (a folder, an archive, an encrypted container):
+    // the documents module's, also when it hands one on — never as text.
+    if (module is ForgeSectionDocumentsModule && module.handles(uri)) {
+      return false;
+    }
     // The shell module lists the shell's own open editors, and the file
     // editors module its own: neither takes a file away.
     if (module is TomForgeShellModule || module is ForgeFileEditorsModule) {

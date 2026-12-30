@@ -35,6 +35,11 @@ dependencies:
     path: ../tom_forge_sheet_editor
   tom_forge_contacts_editor:
     path: ../tom_forge_contacts_editor
+  # Single-section Webwork documents: the module and the board kind.
+  tom_forge_section_documents:
+    path: ../tom_forge_section_documents
+  tom_forge_board_editor:
+    path: ../tom_forge_board_editor
   # The views, packages of their own on the kit, re-exported with their
   # modules (forgeDesktopViewModules).
   tom_forge_file_explorer:

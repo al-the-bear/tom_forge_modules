@@ -3732,6 +3732,395 @@
       }
     }
   },
+  "tom_forge_section_documents": {
+    "module": {
+      "nameText": {
+        "label": "Single-Section Documents"
+      }
+    },
+    "notifications": {
+      "notSingleSectionMessage": {
+        "text": "${file} holds more than one section; open it in Webwork."
+      },
+      "noEditorMessage": {
+        "text": "No editor here opens the section of ${file} (${type})."
+      },
+      "otherKindMessage": {
+        "text": "${file} holds a section of type ${type}, which the ${editor} does not open."
+      },
+      "wrongKeyMessage": {
+        "text": "The key does not open ${file}."
+      },
+      "unreadableMessage": {
+        "text": "${file} cannot be read: ${detail}"
+      },
+      "changedMessage": {
+        "text": "${file} changed since it was opened, so it was not saved. Close it and open it again."
+      },
+      "saveFailedMessage": {
+        "text": "${file} was not saved: ${detail}"
+      }
+    },
+    "keys": {
+      "reasonText": {
+        "label": "The document is encrypted. Enter its key."
+      }
+    },
+    "tom_credentials_ui": {
+      "common": {
+        "cancelButton": {
+          "label": "Cancel"
+        }
+      },
+      "key": {
+        "keyDialog": {
+          "title": "Key required"
+        },
+        "unlockButton": {
+          "label": "Unlock"
+        }
+      },
+      "fields": {
+        "passphraseField": {
+          "label": "Passphrase"
+        },
+        "showPassphraseIconButton": {
+          "tooltip": "Show passphrase"
+        },
+        "hidePassphraseIconButton": {
+          "tooltip": "Hide passphrase"
+        },
+        "keyFileText": {
+          "label": "Key file"
+        },
+        "noKeyFileText": {
+          "label": "none"
+        },
+        "clearKeyFileIconButton": {
+          "tooltip": "Use no key file"
+        },
+        "chooseKeyFileButton": {
+          "label": "Choose…"
+        },
+        "rememberCheckbox": {
+          "label": "Remember for this file",
+          "subtitle": "Kept as a per-file key in your settings."
+        }
+      },
+      "step": {
+        "keyText": {
+          "label": "Key"
+        },
+        "defaultKeyTile": {
+          "label": "My default key"
+        },
+        "noDefaultKeyText": {
+          "label": "No default key is set."
+        },
+        "ownKeyTile": {
+          "label": "A key for this file only"
+        }
+      },
+      "token": {
+        "addTokenDialog": {
+          "title": "Add an access token"
+        },
+        "tokenDialog": {
+          "title": "Access token for ${host}"
+        },
+        "rejectedTokenDialog": {
+          "title": "${host} refused the access token"
+        },
+        "addExplanationText": {
+          "label": "Documents on a remote host are read and written with a personal access token that can read and write the repository's contents."
+        },
+        "explanationText": {
+          "label": "Documents on ${host} are read and written with a personal access token that can read and write the repository's contents."
+        },
+        "rejectedExplanationText": {
+          "label": "The token held for ${host} was refused — it may have expired or been revoked. Enter a new one to try again."
+        },
+        "hostField": {
+          "label": "Host",
+          "hint": "github.com"
+        },
+        "tokenField": {
+          "label": "Token"
+        },
+        "accountField": {
+          "label": "Account (optional)"
+        },
+        "useTokenButton": {
+          "label": "Use this token"
+        }
+      },
+      "signIn": {
+        "signInButton": {
+          "label": "Sign in",
+          "tooltip": "Sign in to ${host}%{if ${note}}. ${note}%{endif}"
+        },
+        "signedInButton": {
+          "label": "${who}",
+          "tooltip": "%{if ${note}}${who}. ${note}%{else}Signed in as ${who}%{endif}"
+        },
+        "whoText": {
+          "label": "%{if ${account}}${account}@%{endif}${host}"
+        },
+        "signedInToText": {
+          "label": "Signed in to:"
+        },
+        "accountText": {
+          "label": "Account:"
+        },
+        "keptText": {
+          "label": "Kept:"
+        },
+        "keptInSettingsText": {
+          "label": "In your settings, until you revoke it."
+        },
+        "replaceMenuItem": {
+          "label": "Replace the token…"
+        },
+        "signOutMenuItem": {
+          "label": "Sign out"
+        }
+      }
+    }
+  },
+  "tom_forge_board_editor": {
+    "editors": {
+      "boardDocumentEditor": {
+        "title": "Board Editor (document)",
+        "description": "Edit the kanban board of a single-section Webwork document",
+        "untitledText": {
+          "label": "Board"
+        }
+      }
+    },
+    "board": {
+      "facets": {
+        "typeText": {
+          "label": "Item type"
+        },
+        "categoryText": {
+          "label": "Category"
+        },
+        "statusText": {
+          "label": "Status"
+        },
+        "priorityText": {
+          "label": "Priority"
+        },
+        "dueText": {
+          "label": "Due"
+        },
+        "tagText": {
+          "label": "Tag"
+        }
+      }
+    },
+    "tom_board_ui": {
+      "common": {
+        "cancelButton": {
+          "label": "Cancel"
+        }
+      },
+      "board": {
+        "addColumnButton": {
+          "label": "Add column"
+        }
+      },
+      "column": {
+        "optionsSelect": {
+          "tooltip": "Column options"
+        },
+        "renameMenuItem": {
+          "label": "Rename…"
+        },
+        "pinMenuItem": {
+          "label": "Pin…"
+        },
+        "conditionMenuItem": {
+          "label": "Edit condition…"
+        },
+        "toConditionMenuItem": {
+          "label": "Make condition-driven…"
+        },
+        "toManualMenuItem": {
+          "label": "Make manual…"
+        },
+        "deleteMenuItem": {
+          "label": "Delete…"
+        },
+        "sourceOrderMenuItem": {
+          "label": "Sort: source order"
+        },
+        "sortMenuItem": {
+          "label": "Sort: ${key}"
+        }
+      },
+      "card": {
+        "moveMenuItem": {
+          "label": "Move to…"
+        },
+        "unresolvedText": {
+          "label": "Unresolved card"
+        }
+      },
+      "moveCard": {
+        "moveDialog": {
+          "title": "Move “${card}” to"
+        },
+        "columnOption": {
+          "label": "${column}"
+        },
+        "hereOption": {
+          "label": "${column} (here)"
+        }
+      },
+      "columnName": {
+        "newColumnDialog": {
+          "title": "New column"
+        },
+        "renameColumnDialog": {
+          "title": "Rename column"
+        },
+        "nameField": {
+          "label": "Column name"
+        },
+        "okButton": {
+          "label": "OK"
+        }
+      },
+      "deleteColumn": {
+        "deleteDialog": {
+          "title": "Delete “${column}”?"
+        },
+        "manualText": {
+          "label": "The column's pinned cards return to the condition columns that match them. The records and items themselves are not deleted."
+        },
+        "conditionText": {
+          "label": "The column's cards remain where they are stored; only this view of them is removed."
+        },
+        "deleteButton": {
+          "label": "Delete"
+        }
+      },
+      "convertColumn": {
+        "toManualDialog": {
+          "title": "Make manual?"
+        },
+        "toConditionDialog": {
+          "title": "Make condition-driven?"
+        },
+        "toManualText": {
+          "label": "The column's condition is discarded and it starts empty; cards are then pinned into it by hand."
+        },
+        "toConditionText": {
+          "label": "The column's pinned order is discarded and its cards are chosen by a condition instead. The default condition matches nothing until you edit it."
+        },
+        "convertButton": {
+          "label": "Convert"
+        }
+      },
+      "condition": {
+        "conditionDialog": {
+          "title": "Condition of “${column}”"
+        },
+        "introText": {
+          "label": "A card is shown when it matches every row that has a choice, and any one choice within a row. Choosing a value of an item facet shows items rather than records."
+        },
+        "valueChip": {
+          "label": "Value"
+        },
+        "valueField": {
+          "label": "Add a value",
+          "hint": "Type it and press Enter"
+        },
+        "anyDateChip": {
+          "label": "any"
+        },
+        "dateChip": {
+          "label": "Date"
+        },
+        "windowChip": {
+          "label": "%{if ${from}}from ${from|date:short}%{endif}%{if ${from}}%{if ${to}} %{endif}%{endif}%{if ${to}}to ${to|date:short}%{endif}"
+        },
+        "emptyText": {
+          "label": "With no choice made the column shows no cards."
+        },
+        "saveButton": {
+          "label": "Save"
+        }
+      },
+      "pin": {
+        "pinDialog": {
+          "title": "Pin into “${column}”"
+        },
+        "filterSearchField": {
+          "hint": "Filter by title"
+        },
+        "noMatchText": {
+          "label": "Nothing on this board matches."
+        },
+        "recordTile": {
+          "label": "Record"
+        },
+        "alreadyHereText": {
+          "label": "${description} · already here — moves to the end"
+        },
+        "pinnedElsewhereText": {
+          "label": "${description} · pinned in “${column}” — moves here"
+        }
+      },
+      "refusals": {
+        "ownOrderMessage": {
+          "text": "“${column}” orders its cards %{if ${sort}}by ${sort}%{else}as they appear in the source%{endif}; they cannot be reordered by hand. Pin the card into a manual column to place it yourself."
+        },
+        "onlyItemsMessage": {
+          "text": "Only items carry the facets a condition column edits."
+        },
+        "manualColumnMessage": {
+          "text": "A manual column pins the card rather than editing it."
+        },
+        "noConditionMessage": {
+          "text": "“${column}” has no condition yet, so it shows no cards; edit its condition from the column menu first."
+        },
+        "stillNoMatchMessage": {
+          "text": "This card cannot be moved into “${column}”: the column's condition would still not match it, and no further change is derivable from the condition."
+        }
+      },
+      "history": {
+        "pinCardMessage": {
+          "text": "Pin card"
+        },
+        "addColumnMessage": {
+          "text": "Add column"
+        },
+        "renameColumnMessage": {
+          "text": "Rename column"
+        },
+        "deleteColumnMessage": {
+          "text": "Delete column"
+        },
+        "convertColumnMessage": {
+          "text": "Convert column"
+        },
+        "sortColumnMessage": {
+          "text": "Set column sort"
+        },
+        "reorderColumnsMessage": {
+          "text": "Reorder columns"
+        },
+        "editConditionMessage": {
+          "text": "Edit column condition"
+        },
+        "pinRecordMessage": {
+          "text": "Pin record"
+        }
+      }
+    }
+  },
   "tom_file_editors": {
     "common": {
       "notPermittedText": {

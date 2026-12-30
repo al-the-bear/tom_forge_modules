@@ -338,6 +338,10 @@ class DefaultKitApi implements ForgeKitApi, ForgeKitModulesHost {
     return await editorHost.openEditorFor(uri, placement: placement) != null;
   }
 
+  @override
+  bool handOnUri(ForgeKitModule from, Uri uri) =>
+      forgeHandOnUri(modules.allKitModules, from, uri);
+
   /// Opens [uri] in a new editor of [type]: reads it as text from
   /// [fileSystem], makes the editor (owned by an application-level module of
   /// the kit's) and shows it through [editorHost]; answers the editor.
