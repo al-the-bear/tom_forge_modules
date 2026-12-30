@@ -18,6 +18,15 @@ ENV PATH=/opt/flutter/bin:$PATH
 RUN git config --global --add safe.directory /opt/flutter \
     && flutter config --no-analytics --enable-linux-desktop >/dev/null \
     && flutter precache --linux
+# super_native_extensions (the clipboard and drag-and-drop) builds its native
+# library with Rust through its build hook (native_toolchain_rust), with the
+# toolchain its rust-toolchain.toml pins; installed here so a run does not
+# download it.
+ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:$PATH
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal \
+      --default-toolchain 1.97.1 \
+    && rustup target add --toolchain 1.97.1 \
+      aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu
 # flutter_inappwebview_linux renders through WPE WebKit.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       libwpewebkit-2.0-dev libwpebackend-fdo-1.0-dev libwpe-1.0-dev libepoxy-dev \

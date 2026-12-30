@@ -13,22 +13,46 @@
 #
 # Started by hand, like every check in this repository. Needs Docker and the
 # Flutter this checkout builds with.
-set -e
+set -eo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PKG="$(cd "$HERE/../.." && pwd)"
-ROOT="$(cd "$PKG/../.." && pwd)"
+# The workspace container root: the package is tom_ai/modules_forge/<package>.
+ROOT="$(cd "$PKG/../../.." && pwd)"
 OUT="$PKG/testlog/platform_check"
 mkdir -p "$OUT"
 
 FLUTTER_VERSION="$(flutter --version 2>/dev/null | sed -n 's/^Flutter \([^ ]*\).*/\1/p')"
 echo "Flutter $FLUTTER_VERSION"
 python3 "$HERE/closure.py" "$ROOT" \
-  "$ROOT/app_webwork/tom_webwork_workspace" "$ROOT/app_webwork/tom_webwork_app" \
+  "$PKG" "$ROOT/app_webwork/tom_webwork_app" \
   > "$OUT/closure.txt"
+[ -s "$OUT/closure.txt" ] || { echo "closure.py found no packages" >&2; exit 1; }
 
 docker build -q --build-arg FLUTTER_VERSION="$FLUTTER_VERSION" \
   -t webwork-platform-linux "$HERE/linux" >/dev/null
 echo "== linux"
-docker run --rm -v "$ROOT":/src:ro -v "$OUT":/check:ro \
-  -v "$HERE/linux":/platform:ro webwork-platform-linux \
-  sh /platform/check.sh 2>&1 | tee "$OUT/linux.log"
+# The packages travel as one archive copied into the container, the payload
+# beside it: reading them through a bind mount costs a round trip per file on
+# Docker for Mac (about two files a second, measured 2026-12-30), and a
+# `docker cp` needs no file sharing at all. The archive holds each package's
+# files git does not ignore, as a clone has them: a pattern such as `build`
+# would also drop committed assets (pdf.js's `build/` folder).
+(cd "$ROOT" && while read -r entry; do
+  if [ -f "$entry" ]; then
+    echo "$entry"
+  else
+    git -C "$entry" ls-files --cached --others --exclude-standard |
+      while read -r file; do
+        if [ -e "$entry/$file" ] || [ -L "$entry/$file" ]; then
+          echo "$entry/$file"
+        fi
+      done
+  fi
+done < "$OUT/closure.txt") > "$OUT/files.txt"
+(cd "$ROOT" && COPYFILE_DISABLE=1 tar -cf "$OUT/packages.tar" --no-xattrs \
+  -T "$OUT/files.txt")
+CONTAINER="$(docker create webwork-platform-linux bash /platform/check.sh)"
+trap 'docker rm -f "$CONTAINER" >/dev/null 2>&1; rm -f "$OUT/packages.tar" "$OUT/files.txt"' EXIT
+docker cp "$HERE/linux" "$CONTAINER:/platform"
+docker cp "$OUT/packages.tar" "$CONTAINER:/packages.tar"
+docker start -a "$CONTAINER" 2>&1 | tee "$OUT/linux.log"

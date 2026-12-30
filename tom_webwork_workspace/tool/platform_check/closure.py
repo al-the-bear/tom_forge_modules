@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Prints the directories, relative to ROOT, that PACKAGES reach through
 `path:` dependencies (pubspec.yaml and pubspec_overrides.yaml, dev
-dependencies included) — what a container needs to resolve them.
+dependencies included) — what a container needs to resolve them — and the
+landmarks their suites find their roots by: each package's repository marker
+(`tom_repository.yaml`) and the workspace marker (`buildkit_master.yaml`).
 
     closure.py ROOT PACKAGE_DIR...
 """
@@ -38,8 +40,20 @@ def main():
             continue
         seen.add(package)
         todo.extend(path_deps(package))
-    for package in sorted(seen):
-        print(os.path.relpath(package, root))
+    markers = set()
+    for package in seen:
+        directory = package
+        while directory.startswith(root) and directory != root:
+            marker = os.path.join(directory, "tom_repository.yaml")
+            if os.path.exists(marker):
+                markers.add(marker)
+                break
+            directory = os.path.dirname(directory)
+    workspace = os.path.join(root, "buildkit_master.yaml")
+    if os.path.exists(workspace):
+        markers.add(workspace)
+    for entry in sorted(seen | markers):
+        print(os.path.relpath(entry, root))
 
 
 if __name__ == "__main__":
