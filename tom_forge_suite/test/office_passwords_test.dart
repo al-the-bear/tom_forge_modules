@@ -7,10 +7,12 @@
 /// office editor's prompt gets the extension's keeper and names its place.
 ///
 /// - SOP-1: the suite-built module takes `ForgeSuite.officePasswords`, with
-///   the hosts given to the composition first and the extension's after;
+///   the hosts given to the composition first, the extension's after, and
+///   the Tom Secrets Manager's host last;
 /// - SOP-2: a file the extension keeps is named by its place, and its
 ///   password comes from it, is told whether it fitted and is remembered
-///   there; a file it does not keep is named by no place and asks the user.
+///   there; a file it does not keep is named by no place and asks the user;
+/// - SOP-3: `officeSecretsPasswords: false` leaves the secrets host out.
 ///
 /// Composed on the real clock (`test`, not `testWidgets`): the built module
 /// detects LibreOffice with short processes when it is activated.
@@ -126,7 +128,10 @@ void main() {
     final passwords = suite.officeLokModule.passwords;
 
     expect(passwords, same(suite.officePasswords));
-    expect(suite.officePasswords.hosts, [forge, extension]);
+    final hosts = suite.officePasswords.hosts;
+    expect(hosts, hasLength(3));
+    expect(hosts.take(2), [forge, extension]);
+    expect(hosts.last, isA<TomSecretsOfficePasswords>());
   });
 
   test('SOP-2: the extension keeps its files: their place for the prompt, '
@@ -161,4 +166,34 @@ void main() {
       isNull,
     );
   });
+
+  test(
+    'SOP-3: officeSecretsPasswords: false leaves the secrets host out',
+    () async {
+      final other = DefaultShellApi.withDefaults(
+        fileSystemSeed: const {},
+        appName: 'office passwords without secrets',
+        navigatorKey: GlobalKey<NavigatorState>(),
+        stateStore: ForgeMemoryStateStore(),
+        components: forgeInScope('tom_forge_terminal', forgeTerminalComponents),
+      );
+      addTearDown(other.dispose);
+      final without = await composeForgeSuite(
+        shell: other,
+        workspaceRoot: '/',
+        restoreApplications: false,
+        modules: {ForgeSuiteModule.officeLok},
+        extensions: [
+          ForgeSuiteExtension(officePasswords: (_) => [_Keeper()]),
+        ],
+        officeSecretsPasswords: false,
+      );
+
+      expect(
+        without.officePasswords.hosts.whereType<TomSecretsOfficePasswords>(),
+        isEmpty,
+      );
+      expect(without.officePasswords.hosts, hasLength(1));
+    },
+  );
 }

@@ -59,7 +59,15 @@ another application.
   `ForgeSuiteExtension.officePasswords`, once its modules are registered (so
   a host reaches its module's state; Webforge: the Webwork session's KDBX
   documents); `composeForgeSuite(officePasswords:)` names the hosts object,
-  so a module given through `officeLokModule` is made with the same.
+  so a module given through `officeLokModule` is made with the same. The
+  Tom Secrets Manager's host (`TomSecretsOfficePasswords`,
+  `tom_office_secrets`, made by `forgeOfficeSecretsPasswords`) is asked
+  last, after the extensions' hosts, so an application's own password wins:
+  it fills a password the manager holds for a file and offers to save a
+  typed one after the file opened. It reads a file's bytes from the shell's
+  file system and keeps the files answered *Never for this file* in the
+  shell's state store (`forge.officeSecrets.never`);
+  `composeForgeSuite(officeSecretsPasswords: false)` leaves it out.
 - **The PDF editors**, one kit module per engine. `suite.pdfiumModule`
   (`ForgePdfiumModule`, `tom_forge_pdf_pdfium`) opens every `.pdf` in the
   PDFium editor (the default); `suite.pdfJsModule` (`ForgePdfJsModule`,

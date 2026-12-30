@@ -83,6 +83,12 @@ dependencies:
     path: ../tom_forge_office_lok
   tom_forge_office_zetaoffice:
     path: ../tom_forge_office_zetaoffice
+  # The office password host over the Tom Secrets Manager, asked last
+  # (`composeForgeSuite`, `officeSecretsPasswords`). By path, as the office
+  # editor takes `tom_office_passwords`: the published package would bring a
+  # second, hosted copy of it.
+  tom_office_secrets:
+    path: ../../modules/tom_office_secrets
   tom_forge_pdf_pdfium:
     path: ../tom_forge_pdf_pdfium
   tom_forge_pdf_pdfjs:

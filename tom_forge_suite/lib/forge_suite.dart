@@ -11,6 +11,12 @@ export 'src/app.dart' show ForgeApp;
 export 'src/forge_app_module.dart' show ForgeAppModule;
 export 'src/forge_suite.dart';
 export 'src/forge_launch.dart';
+// The office password host over the Tom Secrets Manager the suite asks
+// last (`composeForgeSuite`, `officeSecretsPasswords`).
+export 'src/office_secrets_host.dart';
+
+export 'package:tom_office_secrets/tom_office_secrets.dart'
+    show TomSecretsOfficePasswords, TomSecretsOfficeNeverStore;
 // The office editors, one module per route: LibreOfficeKit
 // (`suite.officeLokModule`, the default) and ZetaOffice
 // (`suite.officeZetaOfficeModule`).

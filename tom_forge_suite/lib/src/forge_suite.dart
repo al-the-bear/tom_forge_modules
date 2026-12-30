@@ -49,6 +49,7 @@ import 'package:tom_highlight_js/tom_highlight_js.dart'
 
 import 'app.dart';
 import 'forge_app_module.dart';
+import 'office_secrets_host.dart';
 
 /// The asset of the Tom Forge application's assembled English texts
 /// (`tom_forge_app`'s `buildkit :tom-resources`, from the mounts in its
@@ -442,7 +443,12 @@ void useForgeCodeHighlighting() => registerHighlightJsLanguages();
 ///
 /// [officePasswords] are the password hosts of protected office files
 /// ([ForgeSuite.officePasswords]; by default empty); the extensions add
-/// theirs once their modules are registered.
+/// theirs once their modules are registered. With [officeSecretsPasswords]
+/// (the default) the Tom Secrets Manager's host comes last
+/// (`forgeOfficeSecretsPasswords`: a file's bytes from the shell's file
+/// system, its never list in the shell's state store), so a password an
+/// application keeps itself is asked first; false leaves it out (a test, a
+/// build without the secrets manager).
 Future<ForgeSuite> composeForgeSuite({
   required DefaultShellApi shell,
   required String workspaceRoot,
@@ -454,6 +460,7 @@ Future<ForgeSuite> composeForgeSuite({
   ForgeOfficeLokModule? officeLokModule,
   ForgeZetaOfficeModule? officeZetaOfficeModule,
   ForgeOfficePasswordHosts? officePasswords,
+  bool officeSecretsPasswords = true,
 }) async {
   final passwords = officePasswords ?? ForgeOfficePasswordHosts();
   final selected = Set<ForgeSuiteModule>.unmodifiable(modules);
@@ -634,6 +641,16 @@ Future<ForgeSuite> composeForgeSuite({
             const <TomOfficePasswords>[]) {
       passwords.add(host);
     }
+  }
+  // The secrets manager last: an application's own password (a KDBX
+  // Webwork document's) wins over the manager's.
+  if (officeSecretsPasswords && has(ForgeSuiteModule.officeLok)) {
+    passwords.add(
+      forgeOfficeSecretsPasswords(
+        fileSystem: shell.fileSystem,
+        stateStore: shell.stateStore,
+      ),
+    );
   }
   // After the extensions' modules, so a module that opens its own files (a
   // Webwork document) is asked first.
