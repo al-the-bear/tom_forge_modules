@@ -829,7 +829,7 @@ void main() {
         'calls away each fire after an await; a mounted check and a context '
         'handed to the awaited call do not [0930]', () {
       const widget =
-          "import 'package:flutter/material.dart';\n"
+          "import 'package:material_ui/material_ui.dart';\n"
           'class W extends StatefulWidget {\n'
           '  const W({super.key});\n'
           '  @override\n'
@@ -893,7 +893,7 @@ void main() {
             '}\n',
         // Not a State: the lint sees this one.
         'tom_webwork_ui/lib/src/flow.dart':
-            "import 'package:flutter/material.dart';\n"
+            "import 'package:material_ui/material_ui.dart';\n"
             'Future<void> run(BuildContext context) async {\n'
             '  await Future<void>.delayed(Duration.zero);\n'
             '  Theme.of(context);\n'

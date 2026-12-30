@@ -244,8 +244,12 @@ class WebworkEventsOutputChannel extends WebworkOutputPresentedChannel {
   WebworkEventsOutputChannel(super.app, super.kind)
     : assert(kind != WebworkOutputChannel.scripts);
 
+  /// The tool bar's controls, for the tests that drive them.
+  @visibleForTesting
   static const levelSelectKey = Key('webwork-output-level');
+  @visibleForTesting
   static const operationFieldKey = Key('webwork-output-operation');
+  @visibleForTesting
   static const openLogKey = Key('webwork-output-open-log');
 
   /// The least important level shown.
