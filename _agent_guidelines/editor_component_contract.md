@@ -15,7 +15,7 @@ checked across the repository; each rule below names its check.
 An editor component works without the shell.
 
 | Rule | What it means | Check |
-| ---- | ------------- | ----- |
+| --- | --- | --- |
 | Controller and widget | A controller owns the document (`MdEditorController`, `YamlEditorController`, `DartCodeController`); the widget renders it. A host creates the controller, keeps it, and gives it to as many widgets as it shows | — |
 | Shell-free | The package does not depend on `tom_forge_ui`; the shell wraps the component in an adapter | `platform_layering_test.dart` PL-2 |
 | One history per document | Edits go on the controller's `TomUndoStack` (`tom_undo`; text edits as `TextUndoEntry` from `tom_editors_shared`); typing is grouped by `forgeTypingPause`; the text field's own undo is off (`ForgeEditorOwnsUndo`); dirty is measured against a `ForgeSavedMarker` — the history contract, `tom_forge_ui/_agent_guidelines/editor_history_contract.md` | the conformance runs of its shell editor (§2) |
@@ -68,7 +68,7 @@ with the todo that removes the skip. The register of document editors and
 their runs is in the contract test (EC-1, EC-2):
 
 | Document editor | Package | Conformance run |
-| --------------- | ------- | --------------- |
+| --- | --- | --- |
 | `ForgeMdEditor`, `ForgeDartEditor`, `ForgeYamlEditor` | `tom_forge_ui` | `tom_forge_ui/test/undo/adapters_undo_conformance_test.dart` |
 | `ForgePlainTextEditor` | `tom_forge_plain_text_editor` | `tom_forge_plain_text_editor/test/undo_conformance_test.dart` (and in `tom_forge_ui`'s run beside the other adapters) |
 | `ForgeMarkdownFileEditor`, `ForgeYamlFileEditor`, `ForgeEnvFileEditor`, `ForgeTodoFileEditor` | `tom_forge_file_editors` | `tom_forge_file_editors/test/undo_conformance_test.dart` |
@@ -81,6 +81,21 @@ their runs is in the contract test (EC-1, EC-2):
 | `ForgeZetaOfficeEditor` | `tom_forge_office_zetaoffice` | `tom_forge_office_zetaoffice/test/undo_conformance_test.dart` (skips with reasons in its README) |
 | `ForgeWebworkSectionEditor` | `tom_webwork_forge` | `tom_webwork_forge/test/wonecmpc31_section_editor_conformance_test.dart` |
 | `ForgeWebworkEditor` | `tom_webwork_forge` | covered by `ForgeWebworkSectionEditor`'s run: the section editor extends it and adds only the one section it renders |
+| `ForgeSheetEditor` | `tom_forge_sheet_editor` | `tom_forge_sheet_editor/test/undo_conformance_test.dart` (the caret check skipped: a grid has a selected cell, not a text caret) |
+| `ForgeContactsEditor` | `tom_forge_contacts_editor` | `tom_forge_contacts_editor/test/undo_conformance_test.dart` (the caret check skipped: contacts are edited in a form) |
+| `ForgeBoardEditor` | `tom_forge_board_editor` | `tom_forge_board_editor/test/undo_conformance_test.dart` (the caret and replaced-content checks skipped: a board has no caret, and a single-section document is not text) |
+
+A check may also be skipped for good where it does not apply to the editor
+(a caret in an editor without text); the skip says why.
+
+A **host** is an editor that frames another editor: its undo and redo go to
+the framed editor's history, its dirty mark is that document's, and saving
+is the document's. It runs no harness of its own; the contract test
+registers it with the run that covers what it frames (EC-1, EC-2):
+
+| Host | Package | What it frames |
+| --- | --- | --- |
+| `WebworkTabEditor` | `tom_webwork_ui` | a Documents-area tab: the section editor (`ForgeWebworkSectionEditor`'s run), a file's editor through the Workspace host, a view or the Settings page |
 
 Test doubles in `tom_forge_ui_testing` (`ForgeTestTextEditor`) are
 not part of the register.
@@ -96,13 +111,14 @@ never dirty. Its URI names it in a scheme of its own (`agent:`, `specs:`,
 `forge-view:`); it is no file. A surface has no history to conform to.
 
 | Surface | Package |
-| ------- | ------- |
+| --- | --- |
 | `PromptQueueEditor`, `PromptTrailEditor` | `tom_forge_agentic` |
 | `PhaseSurfaceEditor`, `PhaseOverviewEditor`, `PlaceholderEditor`, `ConfigListEditor`, `ConfigObjectEditor` | `tom_specs_editor` |
 | the shell's view-as-tab adapter | `tom_forge_ui` |
+| `WebworkPlaceholderEditor` (a tab a start could not reopen) | `tom_webwork_ui` |
 
 EC-1 fails for a `ForgeEditor` that is neither a surface nor in the
-register of document editors: a new editor is placed on purpose.
+register of document editors or hosts: a new editor is placed on purpose.
 
 ## 4. Assembling editors into a tool
 

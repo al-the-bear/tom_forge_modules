@@ -339,8 +339,9 @@ Widget webworkPaneTabBody(
 /// restore never prompts): it says why, and offers to locate the document
 /// (the open flow, which asks as every open does) or to close the tab. A tab
 /// of an encrypted document whose key this device does not hold is [locked]
-/// (D4 §4.3): it offers to enter the key, and opens once it is entered.
-class WebworkPlaceholderEditor extends ForgeEditor {
+/// (D4 §4.3): it offers to enter the key, and opens once it is entered. It
+/// holds no document (a surface): it declines every file and is never dirty.
+class WebworkPlaceholderEditor extends ForgeSurfaceEditor {
   WebworkPlaceholderEditor({
     required this.uri,
     required this.reason,
@@ -374,20 +375,7 @@ class WebworkPlaceholderEditor extends ForgeEditor {
   static final ValueNotifier<String?> _none = ValueNotifier(null);
 
   @override
-  ValueListenable<bool> get isDirty => _clean;
-  static final ValueNotifier<bool> _clean = ValueNotifier(false);
-
-  @override
-  void markClean() {}
-
-  @override
   IconData get icon => locked ? Icons.lock_outline : Icons.link_off_outlined;
-
-  @override
-  ForgeComponentSizeHints get sizeHints => const ForgeComponentSizeHints();
-
-  @override
-  FileHandlingResult canHandle(Uri uri) => FileHandlingResult.reject;
 
   @override
   Widget buildMain(BuildContext context) => _PlaceholderBody(editor: this);
