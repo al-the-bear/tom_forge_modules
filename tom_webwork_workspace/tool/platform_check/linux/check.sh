@@ -1,11 +1,10 @@
 #!/bin/bash
-# Inside the container. The packages the two targets reach (closure.py, run
-# on the host) arrive as the archive /packages.tar and are unpacked into
-# /work, so this run's build state never reaches the host's checkout.
+# Inside the container, started by tom_webwork_app's test profile
+# workspace-linux (`testkit -p WWAPP :test --profile workspace-linux`): the
+# packages the two targets reach are unpacked at /src (testkit copies them in
+# as an archive, closure: true), this payload is at /platform.
 set -eo pipefail
-mkdir -p /work
-tar -xf /packages.tar -C /work
-cd /work
+cd /src
 
 echo "== tom_webwork_workspace: flutter test"
 (cd tom_ai/modules_forge/tom_webwork_workspace && flutter pub get >/dev/null && flutter test --reporter compact 2>&1 | tail -15)

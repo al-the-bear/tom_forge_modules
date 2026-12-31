@@ -11,8 +11,11 @@
 ///  (3) The walk names the folders it does not enter, which is what the
 ///      watch is told.
 ///
-/// The same behaviours on Linux and Windows themselves are checked by
-/// `tool/platform_check/run.sh`, in containers.
+/// The same behaviours on Linux itself are checked in a container by
+/// tom_webwork_app's test profile `workspace-linux`
+/// (`testkit -p WWAPP :test --profile workspace-linux`), the file system
+/// underneath on Linux and Windows by tom_file_system's `linux` and `windows`
+/// profiles.
 // Waits for filesystem events: the longest bound this file states is ten
 // seconds per event.
 @Timeout(Duration(seconds: 60))

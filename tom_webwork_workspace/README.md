@@ -54,14 +54,17 @@ in the editing area like a section is.
 
 ## Checking it on Linux
 
-`tool/platform_check/run.sh` runs the browser on Linux without any machine
-but the one it is started on, in Docker: Flutter in a Linux container runs
-this package's suite and the desktop app itself under Xvfb
+`tom_webwork_app`'s test profile `workspace-linux` runs the browser on Linux
+without any machine but the one it is started on, in Docker
+(`testkit -p WWAPP :test --profile workspace-linux`): Flutter in a Linux
+container runs this package's suite and the desktop app itself under Xvfb
 (`tom_webwork_app/integration_test/wonetestb15_workspace_platform_test.dart`)
 — the GTK folder picker answered with `xdotool`, a file deleted from the tree
 found in the trash, a file written outside the app reaching the tree, and each
-preset. It is started by hand and writes its logs to
-`testlog/platform_check/`.
+preset. The image and the container's scripts are this package's
+`tool/platform_check/linux/`; the profile copies in the packages the app
+reaches and keeps the container's output in
+`tom_webwork_app/testlog/families/platform_workspace-linux/`.
 
 The file system underneath is checked on Linux and on Windows (under Wine) by
 `tom_file_system`'s own `linux` and `windows` test profiles
