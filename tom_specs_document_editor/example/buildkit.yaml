@@ -8,7 +8,7 @@
 # Browser component's, under the scope the document editor constructs it in
 # (`tom_md_browser_editor`), and the Dart editor's, under the scope a code
 # field constructs it in (`tom_dart_editor`).
-project_id: SPECDOCEDEX
+project_id: SPDOCEX
 tom-resources:
   languages: [en]
   mounts:
