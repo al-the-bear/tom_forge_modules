@@ -726,10 +726,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_core_kernel_base
-      sha256: d176be98a2737d8cc37e1f95dc3c4ddba8e3f4882b80d434a79a935bbb39c8a6
+      sha256: efdcaa991ff7bb64d52a0b605a24affba452ed4bdb79832f9227db9e67188f12
       url: "https://pub.dev"
     source: hosted
-    version: "1.5.2"
+    version: "1.6.0"
   tom_doc_scanner:
     dependency: transitive
     description:
