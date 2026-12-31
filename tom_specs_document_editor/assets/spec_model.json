@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-29T14:53:08.134377Z",
+  "generatedAt": "2026-12-31T07:02:54.510489Z",
   "metaSchemaVersion": 1,
   "modelVersion": 1,
-  "modelVersionLabel": "1.29.0+70.77a83af3",
-  "classCount": 1299,
+  "modelVersionLabel": "1.30.0+71.95c619ab",
+  "classCount": 1300,
   "rootCount": 15,
-  "modelHash": "440b29abe5d21aed2c3d31b26ff4b12e1b1afd96406a71b429132b1b0fc283f0",
+  "modelHash": "622b66931591caf2cfb53928336300212526807af0752b9b85de852f68e00498",
   "containerRoot": "DocSpecsProject",
   "roots": [
     {
@@ -251,7 +251,7 @@
     "AcceptanceCriteriaSummary": {
       "name": "AcceptanceCriteriaSummary",
       "sectionId": "ACCRSU",
-      "doc": "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan, which this summary references\nexplicitly via [detailedCriteria]: one list of record, the summary referring\nto it.",
+      "doc": "11.7. Acceptance Criteria Summary.\n\nThe acceptance *framework* and summary for the project: the acceptance\nprocess/authority/scope, the must-pass criteria, and the quality-gate\nchecklist. The full enumerated, traceable acceptance criteria are NOT\nre-declared here — they live in the canonical [AcceptanceCriteriaList]\n(ACRITL / QAP-CRI) under the acceptance plan; [criteriaSummary] names each\nof them with a shortened statement: one list of record, the summary\nreferring to it.",
       "detailedIn": "D10QualityAcceptancePlan",
       "standardReferences": {
         "standards": [
@@ -307,13 +307,13 @@
           "name": "content",
           "kind": "content",
           "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
-          "help": "Introduce the acceptance framework before the must-pass, quality-gate and detailed-criteria subsections below. Cover who accepts, and on what evidence.",
+          "help": "Introduce the acceptance framework before the must-pass, quality-gate and criteria-summary subsections below. Cover who accepts, and on what evidence.",
           "serializationOrder": 0,
           "annotations": [
             {
               "name": "ContentHelp",
               "arguments": {
-                "guidance": "Introduce the acceptance framework before the must-pass, quality-gate and detailed-criteria subsections below. Cover who accepts, and on what evidence."
+                "guidance": "Introduce the acceptance framework before the must-pass, quality-gate and criteria-summary subsections below. Cover who accepts, and on what evidence."
               }
             },
             {
@@ -457,15 +457,55 @@
           "type": "QualityGateChecklist"
         },
         {
-          "name": "detailedCriteria",
-          "kind": "complex",
-          "doc": "Canonical, enumerated acceptance criteria (the explicit link to the list\nof record).\n\nA copy of the acceptance criteria the acceptance plan holds (the QAP-CRI\nseed; in the Quality & Acceptance Plan its root's acceptance criteria):\nit is not edited here — `deriveFields` writes it from the holder, and\nthe rendition marks it as a copy (S1, `@SameAs`).",
+          "name": "criteriaSummary",
+          "kind": "list",
+          "doc": "The acceptance criteria in short, one entry per criterion of the list of\nrecord.\n\nThe acceptance plan holds the criteria (`ACRITL`, in the Quality &\nAcceptance Plan at its root); each entry here names one of them by\n`criterionId` and says it in a shortened form, so the summary is not a\ncopy. The list summarizes every criterion exactly once.",
+          "help": "Add one entry per acceptance criterion of the list of record, naming it and stating it in short.",
+          "sectionId": "ACSUM-ITEM-LST",
+          "sectionIdPattern": "ACSUM-ITEM-xxx",
+          "standardReferences": {
+            "standards": [
+              "ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria"
+            ],
+            "connotation": "Lists every acceptance criterion in short, each naming its criterion of record."
+          },
           "serializationOrder": 5,
           "annotations": [
             {
-              "name": "SameAs",
+              "name": "StandardReferences",
               "arguments": {
-                "note": "S1: the acceptance plan holds the acceptance criteria; the summary carries their copy."
+                "standards": [
+                  "ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria"
+                ],
+                "connotation": "Lists every acceptance criterion in short, each naming its criterion of record."
+              }
+            },
+            {
+              "name": "SectionId",
+              "arguments": {
+                "id": "ACSUM-ITEM-LST"
+              }
+            },
+            {
+              "name": "SectionIdPattern",
+              "arguments": {
+                "pattern": "ACSUM-ITEM-xxx"
+              }
+            },
+            {
+              "name": "ContentHelp",
+              "arguments": {
+                "guidance": "Add one entry per acceptance criterion of the list of record, naming it and stating it in short."
+              }
+            },
+            {
+              "name": "SummaryOf",
+              "arguments": {
+                "detail": "DACEN-ITEM-LST",
+                "match": "ACSUM.criterionId",
+                "relation": "LinkRelation.equal",
+                "repeats": {},
+                "note": "the summary names every acceptance criterion of the list of record"
               }
             },
             {
@@ -475,7 +515,8 @@
               }
             }
           ],
-          "type": "AcceptanceCriteriaList"
+          "elementType": "AcceptanceCriterionSummaryEntry",
+          "elementIsComplex": true
         },
         {
           "name": "acceptanceTestSummary",
@@ -644,6 +685,75 @@
               "name": "origin",
               "label": "Origin",
               "hint": "Only on a clarification: the release and the defect change item that added it, `<version>:CHI-ITEM-<n>` (`1.4.1:CHI-ITEM-2`). Kept across releases and the history reset.",
+              "type": "String",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    "AcceptanceCriterionSummaryEntry": {
+      "name": "AcceptanceCriterionSummaryEntry",
+      "sectionId": "ACSUM",
+      "doc": "An acceptance criterion in short (form).\n\nNames one criterion of the list of record (`DACEN-ITEM-…`) and states it\nin a shortened form; the criterion itself, its verification and evidence\nstay with the list of record.",
+      "standardReferences": {
+        "standards": [
+          "ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria"
+        ],
+        "connotation": "States one acceptance criterion in short, naming the criterion of record."
+      },
+      "annotations": [
+        {
+          "name": "StandardReferences",
+          "arguments": {
+            "standards": [
+              "ISO/IEC 25040:2011 — the product quality evaluation concludes by judging the product against defined acceptance criteria"
+            ],
+            "connotation": "States one acceptance criterion in short, naming the criterion of record."
+          }
+        },
+        {
+          "name": "SectionId",
+          "arguments": {
+            "id": "ACSUM"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "content",
+          "kind": "form",
+          "doc": "The section's body content. For a `@Form`-annotated member this is the\nform's **preamble** — the free text before the first field line (SOM\n§11.4 rule 7); the field values themselves live in the section's `form`.",
+          "serializationOrder": 0,
+          "annotations": [
+            {
+              "name": "Form",
+              "arguments": {
+                "fields": []
+              }
+            },
+            {
+              "name": "SerializationOrder",
+              "arguments": {
+                "order": 0
+              }
+            }
+          ],
+          "formFields": [
+            {
+              "name": "criterionId",
+              "label": "Criterion",
+              "hint": "The acceptance criterion this entry summarizes — a criterion section id of the list of record (DACEN-ITEM-…)",
+              "type": "String",
+              "required": true,
+              "refersTo": [
+                "DACEN.@sectionId"
+              ]
+            },
+            {
+              "name": "summary",
+              "label": "Summary",
+              "hint": "The criterion in short; the full statement stays with it",
               "type": "String",
               "required": false
             }
@@ -116352,13 +116462,34 @@
               "refersTo": [
                 "FPE.@sectionId"
               ]
+            },
+            {
+              "name": "stage",
+              "label": "Stage",
+              "hint": "Derived from the feature's target stage (FESTAS.targetStage); change the stage at the feature, not here.",
+              "type": "String",
+              "required": false,
+              "refersTo": [
+                "STAGE.@sectionId"
+              ],
+              "derivedFrom": {
+                "kind": "lookup",
+                "source": "FPE",
+                "take": [
+                  "FESTAS.targetStage"
+                ],
+                "key": "FPE.@sectionId",
+                "by": "FSM.featureId",
+                "map": {},
+                "note": "the feature holds its stage; the matrix shows it"
+              }
             }
           ]
         },
         {
           "name": "assignment",
           "kind": "form",
-          "doc": "The phase within its stage the feature is delivered in. The stage\nitself is the feature's (`FESTAS.targetStage`), reached through\n[content]'s `featureId`; the matrix does not restate it.",
+          "doc": "The phase within its stage the feature is delivered in. The stage\nitself is the feature's (`FESTAS.targetStage`); the entry's `stage` is\nits copy, derived through [content]'s `featureId`.",
           "sectionId": "FSMA",
           "standardReferences": {
             "standards": [
@@ -198184,7 +198315,7 @@
     "PrototypeFeatureSubset": {
       "name": "PrototypeFeatureSubset",
       "sectionId": "PRFESU",
-      "doc": "10.13.2. Selected Feature Subset.\n\nFeatures included in the prototype.\n\nLinks: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`\nnames `PFE`, one-way.",
+      "doc": "10.13.2. Selected Feature Subset.\n\nFeatures included in the prototype.\n\nLinks: `PFSS.includedFeatures` names `PFE`, one-way; `PFSS.excludedFeatures`\nnames the feature register (`FPE`, or a requirement `FRE`), one-way — a\nfeature the prototype leaves out has no prototype feature entry to name.",
       "standardReferences": {
         "standards": [
           "ISO 9241-210:2019 — a representative subset of features is prototyped so the riskiest and most valuable parts are evaluated first"
@@ -198344,11 +198475,12 @@
             {
               "name": "excludedFeatures",
               "label": "Excluded Features",
-              "hint": "Features not in the prototype — prototype feature section ids (PFE-FEAT-…), comma-separated",
+              "hint": "Features not in the prototype — feature register section ids (FPE-ITEM-…), comma-separated",
               "type": "String",
               "required": false,
               "refersTo": [
-                "PFE.@sectionId"
+                "FPE.@sectionId",
+                "FRE.@sectionId"
               ],
               "multiple": true
             },
