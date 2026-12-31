@@ -87,8 +87,8 @@ Every content generator (`generateContent`, `generateApi`, `extractDesign`,
 `generateAll`, `statusReport`) also accepts `--dry-run` — appended by the editor to
 offer a **safe probe** that computes and reports (the drift report included) without
 writing. `generateAll`/`index_docs`/`generateApi` additionally accept `--reflect` to
-generate missing analyzer/API dumps (the `generateApi` command produces the website
-spec §20 API documentation — libraries/declarations/members + doc comments). The
+generate missing analyzer/API dumps (the `generateApi` command produces the website's
+API documentation — libraries/declarations/members + doc comments). The
 optional `smoke` command runs the whole §7 contract non-destructively. These flags are
 part of the §7 contract, not editor logic.
 

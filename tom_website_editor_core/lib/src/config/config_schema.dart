@@ -86,9 +86,9 @@ const ObjectSpec _contentSpec = ObjectSpec(
     'components': StringSpec(
         description: 'Glob (relative to dir) for catalog records.'),
     'copy': StringSpec(
-        description: 'Glob (relative to dir) for editorial copy files (§16).'),
+        description: 'Glob (relative to dir) for editorial copy files (§7.4).'),
     'areas': StringSpec(
-        description: 'Glob (relative to dir) for area definitions (§17).'),
+        description: 'Glob (relative to dir) for area definitions (§7.5).'),
     'site': StringSpec(description: 'Site-level copy file, relative to dir.'),
     'pages': StringSpec(
         description: 'Glob (relative to dir) for standalone pages.'),
