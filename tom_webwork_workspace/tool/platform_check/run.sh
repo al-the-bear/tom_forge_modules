@@ -12,7 +12,9 @@
 # own `tool/platform_check/run.sh`.
 #
 # Started by hand, like every check in this repository. Needs Docker and the
-# Flutter this checkout builds with.
+# Flutter this checkout builds with. The image webwork-platform-linux is only
+# for this run: it is removed by name when the run ends, passed or failed (the
+# build cache keeps its layers, so the next build is quick).
 set -eo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PKG="$(cd "$HERE/../.." && pwd)"
@@ -30,6 +32,7 @@ python3 "$HERE/closure.py" "$ROOT" \
 
 docker build -q --build-arg FLUTTER_VERSION="$FLUTTER_VERSION" \
   -t webwork-platform-linux "$HERE/linux" >/dev/null
+trap 'docker rmi webwork-platform-linux >/dev/null 2>&1' EXIT
 echo "== linux"
 # The packages travel as one archive copied into the container, the payload
 # beside it: reading them through a bind mount costs a round trip per file on
@@ -52,7 +55,7 @@ done < "$OUT/closure.txt") > "$OUT/files.txt"
 (cd "$ROOT" && COPYFILE_DISABLE=1 tar -cf "$OUT/packages.tar" --no-xattrs \
   -T "$OUT/files.txt")
 CONTAINER="$(docker create webwork-platform-linux bash /platform/check.sh)"
-trap 'docker rm -f "$CONTAINER" >/dev/null 2>&1; rm -f "$OUT/packages.tar" "$OUT/files.txt"' EXIT
+trap 'docker rm -f "$CONTAINER" >/dev/null 2>&1; docker rmi webwork-platform-linux >/dev/null 2>&1; rm -f "$OUT/packages.tar" "$OUT/files.txt"' EXIT
 docker cp "$HERE/linux" "$CONTAINER:/platform"
 docker cp "$OUT/packages.tar" "$CONTAINER:/packages.tar"
 docker start -a "$CONTAINER" 2>&1 | tee "$OUT/linux.log"
