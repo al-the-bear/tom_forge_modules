@@ -1,5 +1,5 @@
-/// woneqr58 (2, 4, 5, 6) — the §8 seam audits nothing ran, and the two new
-/// ones.
+/// woneqr58 (2, 4, 5, 6) — the seam audits of the Webwork specification,
+/// section 8, nothing ran, and the two new ones.
 ///
 /// Four audits ran only when somebody ran `check_package_seams.dart`:
 /// S8-A, S11, S28 and (in part) D35-2. An audit nobody runs is a rule nobody

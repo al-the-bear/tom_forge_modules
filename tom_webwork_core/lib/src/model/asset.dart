@@ -31,13 +31,13 @@ enum WebworkAssetKind {
 }
 
 /// The kind of an asset that holds a foreign section's file (format spec
-/// §7.13): any MIME type, stored with the extension `bin`.
+/// D1 §7.13): any MIME type, stored with the extension `bin`.
 const webworkFileAssetKind = 'file';
 
 /// The asset types a Webwork document accepts (D1 §5.6:
 /// `png/jpg/gif/bmp/webp/svg`), with the file extension and the
 /// [WebworkAssetKind] each implies; every other MIME type is a file asset
-/// ([webworkFileAssetKind], §7.13), which only a foreign section's `{asset}`
+/// ([webworkFileAssetKind], D1 §7.13), which only a foreign section's `{asset}`
 /// body names — an image block takes only the image kinds.
 const webworkAssetTypes = TomAssetTypes({
   'image/png': (extension: 'png', kind: 'bitmap'),
@@ -49,8 +49,8 @@ const webworkAssetTypes = TomAssetTypes({
 }, otherKind: webworkFileAssetKind);
 
 /// The asset ids [sections] reference — through `webwork_image` blocks, and
-/// a foreign section's `{asset}` body (§7.13) — the §3.3 live set when given
-/// the live sections.
+/// a foreign section's `{asset}` body (D1 §7.13) — the D21 §3.3 live set when
+/// given the live sections.
 ///
 /// A walk over the whole content tree rather than a rich-text projection, so
 /// a block is counted wherever a body nests one: the rule is "referenced by a
@@ -87,13 +87,14 @@ Set<String> webworkReferencedAssetIds(Iterable<WebworkSection> sections) {
 /// satisfy D21 §2.2.
 ///
 /// Exactly one of `asset` / `url`; `kind` is `bitmap` or `vector`; a `url` is
-/// absolute http(s); a vector image is an embedded asset (§2.3 — an external
-/// URL is always a bitmap in 1.0). `width`, `height` and `align` are not
-/// checked: §2.2 clamps them and never invalidates the node for them.
+/// absolute http(s); a vector image is an embedded asset (D21 §2.3 — an
+/// external URL is always a bitmap in 1.0). `width`, `height` and `align` are
+/// not checked: D21 §2.2 clamps them and never invalidates the node for them.
 ///
-/// The answer decides only how the block is **shown** — the §2.2 placeholder
-/// with its raw attributes. Nothing removes the node or rewrites its data, so
-/// a block a later build understands differently survives this one.
+/// The answer decides only how the block is **shown** — the D21 §2.2
+/// placeholder with its raw attributes. Nothing removes the node or rewrites
+/// its data, so a block a later build understands differently survives this
+/// one.
 ForgeText? webworkImageBlockProblem(Map<Object?, Object?> attributes) {
   final asset = attributes['asset'];
   final url = attributes['url'];

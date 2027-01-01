@@ -10,6 +10,8 @@
 /// conflict removes the record while leaving the retained state in history.
 library;
 
+// Section references: D1
+
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'package:test/test.dart';
 import 'package:tom_core_storage/tom_core_storage.dart';

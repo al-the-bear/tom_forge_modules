@@ -3,7 +3,7 @@
 ///
 /// woneprp10 proved the cycle and woneprp11 proved the batched tick, but both
 /// were written when a sync unit could only be a document and every container
-/// opened. §9 says two more things:
+/// opened. D28 §9 says two more things:
 ///
 /// - **A** *"Each open document … is an independent sync unit with its own
 ///   state and cadence."* Independence is a claim about **interference**, so

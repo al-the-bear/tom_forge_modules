@@ -123,7 +123,7 @@ final class WebworkOfficePasswords {
   String toString() => 'WebworkOfficePasswords(${_bySection.length} sections)';
 }
 
-/// The merged passwords of two copies of a document (§8.3), section by
+/// The merged passwords of two copies of a document (D1 §8.3), section by
 /// section: one side's when only it has the section's passwords or both have
 /// the same; the winner's ([oursWins]) when both have different ones. The
 /// base is not consulted: a sync base is a snapshot that never holds secrets,

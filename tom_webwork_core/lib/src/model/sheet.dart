@@ -13,9 +13,10 @@ import 'section.dart';
 import '../formula/sheet_references.dart';
 import 'user_message.dart';
 
-/// How a §5.3 section cell stores its section: the `$ref` string is a
-/// [WebworkRef]. `SheetCodec(embedded: webworkSheetEmbeddedCodec)` is the §5.3
-/// cell mapping — exactly one of `value`, `formula` or `$ref`.
+/// How a section cell stores its section: the `$ref` string is a
+/// [WebworkRef]. `SheetCodec(embedded: webworkSheetEmbeddedCodec)` is the cell
+/// mapping of the Webwork strategy, section 5.3 — exactly one of `value`,
+/// `formula` or `$ref`.
 final SheetEmbeddedCodec webworkSheetEmbeddedCodec = SheetEmbeddedCodec(
   decode: WebworkRef.parse,
   encode: (embedded) => (embedded as WebworkRef).encode(),
@@ -30,10 +31,10 @@ extension WebworkSheetCellRef on FormulaCell {
   };
 }
 
-/// Codec between a `tom_sheet` [Sheet] and the §5.3 spreadsheet `content`
-/// map of a section: the module's [SheetCodec] with a section cell's `$ref`
-/// read as a [WebworkRef], plus what only a section knows — reading and
-/// storing a section's body, and the D5 §7 projection.
+/// Codec between a `tom_sheet` [Sheet] and the spreadsheet `content` map of a
+/// section (the Webwork strategy, section 5.3): the module's [SheetCodec] with
+/// a section cell's `$ref` read as a [WebworkRef], plus what only a section
+/// knows — reading and storing a section's body, and the D5 §7 projection.
 ///
 /// Emission is deterministic (columns in listed order, cells sorted by
 /// column-then-row) so saves through [tomEmitYamlDocument] are byte-identical.
@@ -44,7 +45,7 @@ class WebworkSheetCodec {
     embedded: webworkSheetEmbeddedCodec,
   );
 
-  /// Reads a §7.2 `content` map.
+  /// Reads a D1 §7.2 `content` map.
   ///
   /// D7 §1.1 makes a column's key its positional letters, so a `columns` list
   /// whose keys do not run `A`, `B`, … in order is a malformed body and is
@@ -77,7 +78,7 @@ class WebworkSheetCodec {
     }
   }
 
-  /// Emits [sheet] as a §7.2 `content` map.
+  /// Emits [sheet] as a D1 §7.2 `content` map.
   ///
   /// `columns` covers every cell: a column a cell sits in but [sheet] does
   /// not declare is emitted bare (`{key}`), with the ones before it, because a
@@ -106,7 +107,7 @@ class WebworkSheetCodec {
   /// The D5 §7 projection: a table of **computed values, not formulas**.
   ///
   /// Computing them is the whole reason the formula engine lives in
-  /// `tom_webwork_core` rather than in the Flutter spreadsheet package. §7's
+  /// `tom_webwork_core` rather than in the Flutter spreadsheet package. D5 §7's
   /// single serializer runs headless — in an export backend, in a print job,
   /// in an agent tool — and a serializer that could not evaluate would have had
   /// to emit `=A1*2` and call it a table.
@@ -174,7 +175,7 @@ class WebworkSheetCodec {
   }
 
   /// [project] over a `spreadsheet` section — the [WebworkSectionProjection]
-  /// the §7 registry binds. A section cell's target is named through the
+  /// the D5 §7 registry binds. A section cell's target is named through the
   /// context's own document and resolver, as the visitor would name it.
   List<WebworkSerializedBlock> projectBody(WebworkProjectionContext context) =>
       project(

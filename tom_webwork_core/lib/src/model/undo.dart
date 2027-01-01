@@ -46,20 +46,20 @@ const webworkUndoHistoryDepth = 1000;
 
 /// The D2 §7 undo history for one document.
 ///
-/// §7 says to **reuse the `tom_forge_core` contract rather than define one**,
-/// so this is not a stack: it is a [WebworkMutationRecorder] that turns the
-/// inverses a document already computes into [UndoEntry] values and hands them
-/// to a [ForgeUndoManager]. Everything a consumer asks of a history — `undo()`,
-/// `redo()`, the `canUndo`/`canRedo` listenables, the `onUndoEvent` stream,
-/// composite grouping, the entry budget — is the manager's, unchanged, so a
-/// Forge-hosted editor and the standalone shell read the same interface.
+/// D2 §7 says to **reuse the `tom_forge_core` contract rather than define
+/// one**, so this is not a stack: it is a [WebworkMutationRecorder] that turns
+/// the inverses a document already computes into [UndoEntry] values and hands
+/// them to a [ForgeUndoManager]. Everything a consumer asks of a history —
+/// `undo()`, `redo()`, the `canUndo`/`canRedo` listenables, the `onUndoEvent`
+/// stream, composite grouping, the entry budget — is the manager's, unchanged,
+/// so a Forge-hosted editor and the standalone shell read the same interface.
 ///
 /// What is Webwork's, and what this class exists for, is the **redo**.
 /// [WebworkMutation] has an inverse and no forward form, deliberately: an edit's
 /// forward form is the edit, which has already happened, and storing it twice
 /// would mean two encodings of one fact. The redo is instead *derived* — undoing
-/// through the §2.3 API produces inverses of its own, and those are exactly the
-/// steps that re-apply the edit. [WebworkDocument.captureInverses] collects
+/// through the D2 §2.3 API produces inverses of its own, and those are exactly
+/// the steps that re-apply the edit. [WebworkDocument.captureInverses] collects
 /// them; this class alternates.
 ///
 /// The consequence is that undo and redo are literally the same call
@@ -68,16 +68,17 @@ const webworkUndoHistoryDepth = 1000;
 ///
 /// ## Scope
 ///
-/// One stack per open document, held for the session. §7 makes the history
+/// One stack per open document, held for the session. D2 §7 makes the history
 /// **in-session only and never persisted**, and explicitly makes it span saves:
 /// [WebworkDocument.markClean] does not touch this, so undoing past a save
-/// re-dirties the document (§8.1) — which follows for free, because an undo is
-/// performed through the ordinary mutation API and every mutation sets `dirty`.
+/// re-dirties the document (D2 §8.1) — which follows for free, because an undo
+/// is performed through the ordinary mutation API and every mutation sets
+/// `dirty`.
 class WebworkUndoStack implements WebworkMutationRecorder {
   /// The document this history belongs to.
   final WebworkDocument document;
 
-  /// The reused §7 contract. Exposed rather than re-wrapped: a consumer that
+  /// The reused D2 §7 contract. Exposed rather than re-wrapped: a consumer that
   /// wants `canUndo` wants Forge's listenable, not a copy of it that can drift.
   final DefaultUndoManager manager;
 
@@ -186,8 +187,9 @@ class WebworkUndoStack implements WebworkMutationRecorder {
 
   /// Drops the whole history — a document being closed, or replaced wholesale.
   ///
-  /// Not called on save: §7 makes the history span saves, and a stack cleared
-  /// at every save is a stack that is empty whenever a user reaches for it.
+  /// Not called on save: D2 §7 makes the history span saves, and a stack
+  /// cleared at every save is a stack that is empty whenever a user reaches for
+  /// it.
   void clear() {
     manager.clear();
     _seenSaves = document.saveCount;
@@ -567,11 +569,11 @@ WebworkDiagnosticNotice webworkAnnotationReversalNotice({
 /// The D3 §7 finding for an annotation write that was applied locally and
 /// refused or lost on the way to its backend.
 ///
-/// One producer for both directions — the §8.1 panel's write and the reversal
-/// of one — because a user who is told a comment could not be filed and not
-/// told the same of its undo has been told half of what happened.
+/// One producer for both directions — the D11 §8.1 panel's write and the
+/// reversal of one — because a user who is told a comment could not be filed
+/// and not told the same of its undo has been told half of what happened.
 ///
-/// Carries locators and a class name, never the annotation's content: §7.1
+/// Carries locators and a class name, never the annotation's content: D3 §7.1
 /// forbids putting what a person wrote into a log that may be attached to a
 /// bug report.
 WebworkDiagnosticNotice webworkAnnotationDeliveryNotice({

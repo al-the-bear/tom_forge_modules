@@ -22,13 +22,14 @@ import '../yaml/section_codec.dart';
 
 /// KDBX container serializer (`mydoc.webwork.kdbx`, AuthPass on-disk format).
 ///
-/// Section ↔ entry mapping (strategy §5.1, symmetric with the bundle):
+/// Section ↔ entry mapping (the Webwork strategy, section 5.1, symmetric with
+/// the bundle):
 ///
 /// * entry UUID = section id (for an id that is not a UUID, its UUIDv5 with
-///   the id in string field `webwork.id`, §2.3); entry Title = headline;
+///   the id in string field `webwork.id`, D1 §2.3); entry Title = headline;
 ///   native Tags = categories; native Times = created/updated;
 /// * string field `webwork.type` = the part kind: `item`, or `password` for
-///   a password section (§6.2);
+///   a password section (D1 §6.2);
 /// * string field `webwork.content` = the **same YAML fragment** the bundle
 ///   would write to the section file — except for password sections, which
 ///   use only native KDBX fields (UserName/Password/URL) and carry **no**
@@ -39,7 +40,7 @@ import '../yaml/section_codec.dart';
 ///   the KDBX side the same per-section history the bundle's `.history/`
 ///   provides — entry custom-data writes would bypass history;
 /// * meta custom-data: `webwork.rootEntry`, `webwork.formatVersion`,
-///   `webwork.version`, `webwork.conflicts` (§8.4).
+///   `webwork.version`, `webwork.conflicts` (D1 §8.4).
 ///
 /// This library entry point (`tom_webwork_kdbx.dart`) is the only place the
 /// KDBX layer (`tom_kdbx_store`) is imported — the plaintext path stays
@@ -48,17 +49,17 @@ class WebworkKdbxStore {
   static final keyType = TomKdbxDocumentLayout.keyType;
   static final keyContent = TomKdbxDocumentLayout.keyContent;
 
-  /// The id of a section whose id is not a UUID (§2.3); absent otherwise.
+  /// The id of a section whose id is not a UUID (D1 §2.3); absent otherwise.
   static final keyId = TomKdbxDocumentLayout.keyId;
 
-  /// The part kinds of `webwork.type` (§6.2): every item part, and a
+  /// The part kinds of `webwork.type` (D1 §6.2): every item part, and a
   /// password item.
   static const _partKindItem = TomKdbxDocumentLayout.partKindItem;
   static const _partKindPassword = TomKdbxDocumentLayout.partKindPassword;
 
-  /// The UUIDv5 namespace of §2.3's entry UUID for a non-UUID id.
+  /// The UUIDv5 namespace of D1 §2.3's entry UUID for a non-UUID id.
 
-  /// The entry UUID of section [id] (§2.3): the id when it is a UUID, else
+  /// The entry UUID of section [id] (D1 §2.3): the id when it is a UUID, else
   /// UUIDv5(`_idNamespace`, id) over the id's UTF-8 bytes.
   @visibleForTesting
   static String entryUuidOf(String id) => TomKdbxDocumentLayout.entryUuidOf(id);
@@ -73,27 +74,27 @@ class WebworkKdbxStore {
   static const keyVersion = TomKdbxDocumentLayout.keyVersion;
 
   /// The native KDBX `Notes` string field — a password section's
-  /// `content.notes` (§6.2, §7.6). The KDBX layer names no constant for it,
-  /// so it is spelled here once.
+  /// `content.notes` (D1 §6.2, D1 §7.6). The KDBX layer names no constant for
+  /// it, so it is spelled here once.
   static final keyNotes = KdbxKey('Notes');
 
-  /// The §8.4 unresolved-conflict list, as a canonical YAML fragment.
+  /// The D1 §8.4 unresolved-conflict list, as a canonical YAML fragment.
   ///
   /// Meta custom-data, not an entry: the list is document-scoped, like the
-  /// three keys above it. §6.2's "`webwork.*` must be entry *string* fields"
+  /// three keys above it. D1 §6.2's "`webwork.*` must be entry *string* fields"
   /// rule exists so that per-entry writes push a history snapshot, and this
   /// value belongs to no entry — it is the index *into* those histories.
   @visibleForTesting
   static const keyConflicts = TomKdbxDocumentLayout.keyConflicts;
 
-  /// The reserved asset-store entry (§6.6, D21): every asset's bytes as a
+  /// The reserved asset-store entry (D1 §6.6, D21): every asset's bytes as a
   /// binary attachment keyed by its id, and the metadata map as its
   /// `webwork.content`.
   @visibleForTesting
   static const assetsEntryUuid = TomKdbxDocumentLayout.assetsEntryUuid;
 
-  /// The §6.6 asset layout: every asset's bytes a binary of the reserved entry
-  /// [assetsEntryUuid], keyed by id, its metadata map that entry's
+  /// The D1 §6.6 asset layout: every asset's bytes a binary of the reserved
+  /// entry [assetsEntryUuid], keyed by id, its metadata map that entry's
   /// `webwork.content`, its history the append-only history area (D21 §3.3).
   static final _assets = TomKdbxAssetEntry(
     types: webworkAssetTypes,
@@ -103,26 +104,26 @@ class WebworkKdbxStore {
     markers: {keyType: assetsEntryType},
   );
 
-  /// The reserved preferences entry (§6.7). Its `webwork.content` is the
+  /// The reserved preferences entry (D1 §6.7). Its `webwork.content` is the
   /// document's `preferences:` mapping as a canonical fragment — byte-identical
   /// with the bundle manifest block's value.
   @visibleForTesting
   static const preferencesEntryUuid = TomKdbxDocumentLayout.preferencesEntryUuid;
 
-  /// Title of the reserved preferences entry (§6.7). The Title of a section
+  /// Title of the reserved preferences entry (D1 §6.7). The Title of a section
   /// entry is its headline; a reserved entry has no headline, so the fixed
   /// string is there purely so a KDBX browser shows something meaningful.
   @visibleForTesting
   static const preferencesEntryTitle = TomKdbxDocumentLayout.preferencesEntryTitle;
 
   /// `webwork.type` values that mark a **reserved** entry: document-scoped data
-  /// rather than a section (§6.4).
+  /// rather than a section (D1 §6.4).
   @visibleForTesting
   static const preferencesEntryType = TomKdbxDocumentLayout.preferencesEntryType;
   @visibleForTesting
   static const assetsEntryType = TomKdbxDocumentLayout.assetsEntryType;
 
-  /// The reserved office-passwords entry (§6.8; webwork 07_woneb17): the
+  /// The reserved office-passwords entry (D1 §6.8; webwork 07_woneb17): the
   /// remembered passwords of the document's protected office file sections,
   /// one memory-protected string field each, `open:<section id>` and
   /// `modify:<section id>`.
@@ -148,8 +149,8 @@ class WebworkKdbxStore {
   };
 
   /// Whether [entry] is **not** a Webwork section — a reserved document-scoped
-  /// entry (§6.4/§6.6/§6.7) or a foreign entry some other KDBX application put
-  /// in the file.
+  /// entry (D1 §6.4/§6.6/§6.7) or a foreign entry some other KDBX application
+  /// put in the file.
   ///
   /// The discriminator is deliberately *the absence of a section type*, not
   /// membership of [_reservedEntryTypes]: a wave-1 build must skip a wave-2
@@ -202,7 +203,7 @@ class WebworkKdbxStore {
   final KdbxFormat format;
   final WebworkSectionCodec codec;
 
-  /// The §10 migrations a read applies to a container in an older major.
+  /// The D1 §10 migrations a read applies to a container in an older major.
   final WebworkFormatMigrations migrations;
 
   WebworkKdbxStore({
@@ -242,13 +243,13 @@ class WebworkKdbxStore {
   /// differs.
   ///
   /// `webwork.formatVersion` is stamped [WebworkDocument.currentFormatVersion]
-  /// (a writer always writes its own version, §10); a [file] already declaring
-  /// a newer major is refused with a [WebworkVersionException] naming
+  /// (a writer always writes its own version, D1 §10); a [file] already
+  /// declaring a newer major is refused with a [WebworkVersionException] naming
   /// [locator] rather than overwritten.
   ///
   /// Refused before the file is touched, with a [WebworkFormatException]
   /// naming [locator]: a document whose root is not one of its sections
-  /// (§2.1), and a section whose fragment fails the §3.4 round trip
+  /// (D1 §2.1), and a section whose fragment fails the D1 §3.4 round trip
   /// ([WebworkSectionCodec.encodeChecked]).
   void writeInto(
     WebworkDocument doc,
@@ -298,10 +299,10 @@ class WebworkKdbxStore {
 
     final live = <String, KdbxEntry>{};
     for (final section in doc.sections.values) {
-      // A section can come *back*: §8.3 rule 3 makes an edit beat a deletion,
-      // so a device that deleted a section and then merged the other side's
-      // edit must find the entry it recycled — which the record store restores
-      // rather than minting a second entry with the same UUID.
+      // A section can come *back*: D1 §8.3 rule 3 makes an edit beat a
+      // deletion, so a device that deleted a section and then merged the other
+      // side's edit must find the entry it recycled — which the record store
+      // restores rather than minting a second entry with the same UUID.
       final entry =
           existing.remove(section.id) ??
           records.restoreOrCreate(entryUuidOf(section.id));
@@ -371,7 +372,7 @@ class WebworkKdbxStore {
   }
 
   /// Every fragment this write may store, keyed by section id (and by
-  /// `history:<id>` for [extraHistory]), each checked against the §3.4 round
+  /// `history:<id>` for [extraHistory]), each checked against the D1 §3.4 round
   /// trip **before** the file is touched — so a refusal leaves it as it was. A
   /// section whose root-group entry already holds exactly its fragment is not
   /// re-checked: it is not rewritten.
@@ -403,7 +404,7 @@ class WebworkKdbxStore {
     return fragments;
   }
 
-  /// §2.1: the refusal of a document whose root is not a section — the same
+  /// D1 §2.1: the refusal of a document whose root is not a section — the same
   /// sentence as the bundle store's.
   static WebworkFormatException _rootNotASection(
     String rootId,
@@ -414,15 +415,15 @@ class WebworkKdbxStore {
     location: locator,
   );
 
-  /// Brings [doc]'s §8.4 records up to date against this file, and writes them
-  /// to [keyConflicts].
+  /// Brings [doc]'s D1 §8.4 records up to date against this file, and writes
+  /// them to [keyConflicts].
   ///
   /// The mode-b `loser` is the **entry-history index** rather than a path,
   /// because that is how a KDBX entry addresses its own past. The three ways a
   /// record gets one mirror the bundle's exactly — a snapshot this write
   /// already pushed ([retainedIndexes]), the index the record already names if
   /// it still resolves, or the loser the record carries, pushed now. The third
-  /// is what carries a record through a §9 conversion from mode a, where the
+  /// is what carries a record through a D1 §9 conversion from mode a, where the
   /// same loser was named by path.
   ///
   /// Indexes stay valid across writes because `KdbxEntry.history` is
@@ -453,7 +454,7 @@ class WebworkKdbxStore {
         if (retained == null) {
           // Nothing left to name: the record's snapshot was already gone when
           // this document was loaded. Dropping it is the only thing a writer
-          // can do — §8.4's entry *is* a pointer at a retained state — but
+          // can do — D1 §8.4's entry *is* a pointer at a retained state — but
           // dropping it silently would let a section stop being unsettled with
           // no trace, so the save says so (D1 §9.6).
           warnings.add(_unwritableConflict(record.key));
@@ -475,9 +476,10 @@ class WebworkKdbxStore {
     }
     // Nothing unresolved: the key **goes away**, rather than staying behind
     // holding a blank. Mode a omits `conflicts:` from the manifest when there
-    // is nothing to say, and §9 asks the two serializations to spell "nothing"
-    // alike — a key reading `webwork.conflicts: ` in a KDBX browser, TomPass or
-    // the D14 inspect app invites the reader to wonder what it means.
+    // is nothing to say, and D1 §9 asks the two serializations to spell
+    // "nothing" alike — a key reading `webwork.conflicts: ` in a KDBX browser,
+    // TomPass or the D14 inspect app invites the reader to wonder what it
+    // means.
     //
     // `remove` returns null when the key was not there, so a document that
     // never conflicted is untouched without asking first.
@@ -485,7 +487,7 @@ class WebworkKdbxStore {
   }
 
   /// Drops all but the newest [depth] snapshots of each entry (D1 §8.2), and
-  /// re-points every §8.4 record at where its snapshot ended up.
+  /// re-points every D1 §8.4 record at where its snapshot ended up.
   ///
   /// **The renumbering is the whole difficulty**, and why the history store
   /// answers the locators it moved. Mode a names a snapshot by a path,
@@ -497,7 +499,7 @@ class WebworkKdbxStore {
   /// showing none.
   ///
   /// The protected index is kept wherever it falls, even below the depth: a
-  /// record is a pointer at a retained state (§8.4), and honouring the bound
+  /// record is a pointer at a retained state (D1 §8.4), and honouring the bound
   /// by breaking the pointer trades a size guarantee for a correctness one.
   void _pruneHistory(
     WebworkDocument doc,
@@ -506,8 +508,8 @@ class WebworkKdbxStore {
     Map<String, KdbxEntry> live,
     int depth,
   ) {
-    // A recycled entry cannot be named by a §8.4 record — a record anchors on
-    // a section the document still has — so only live records are protected.
+    // A recycled entry cannot be named by a D1 §8.4 record — a record anchors
+    // on a section the document still has — so only live records are protected.
     final byEntry = {for (final id in live.keys) entryUuidOf(id): id};
     final moved = history.prune(
       depth: depth,
@@ -527,7 +529,7 @@ class WebworkKdbxStore {
   }
 
   /// The D1 §8.2 history of [records]: every section entry's
-  /// `KdbxEntry.history`, the asset entry's left append-only (§6.6) — like the
+  /// `KdbxEntry.history`, the asset entry's left append-only (D1 §6.6) — like the
   /// bundle's `.history/.assets/`, pruning it would orphan an image a retained
   /// section snapshot still names.
   static TomKdbxHistoryStore _historyOf(TomKdbxRecordStore records) =>
@@ -558,7 +560,7 @@ class WebworkKdbxStore {
     meta[keyConflicts] = tomEmitCanonicalFragment(conflictRecords);
   }
 
-  /// What a save says when a §8.4 record cannot be written.
+  /// What a save says when a D1 §8.4 record cannot be written.
   ///
   /// The same sentence in both serializations, because it reports the same
   /// loss: a section the document remembered as unsettled has stopped being
@@ -568,7 +570,7 @@ class WebworkKdbxStore {
       'Unresolved conflict on section $sectionId is no longer recorded: its '
       'superseded state was missing from the container it was read from.';
 
-  /// Writes the §6.7 reserved preferences entry from [doc]'s preferences.
+  /// Writes the D1 §6.7 reserved preferences entry from [doc]'s preferences.
   ///
   /// The entry carries **only** `webwork.type` / `webwork.content` and a fixed
   /// Title: it is not a section, so it has no categories, no times worth
@@ -597,10 +599,10 @@ class WebworkKdbxStore {
   }
 
   /// Writes the remembered office passwords of the document's live sections
-  /// onto the reserved entry (§6.8): one memory-protected field per password,
-  /// a field no longer remembered removed; the entry removed when none is
-  /// left. An unchanged password is not written again, so a save that changed
-  /// none leaves the entry's history alone.
+  /// onto the reserved entry (D1 §6.8): one memory-protected field per
+  /// password, a field no longer remembered removed; the entry removed when
+  /// none is left. An unchanged password is not written again, so a save that
+  /// changed none leaves the entry's history alone.
   void _writeOfficePasswords(
     WebworkDocument doc,
     TomKdbxRecordStore records,
@@ -633,7 +635,7 @@ class WebworkKdbxStore {
     }
   }
 
-  /// The remembered office passwords of the reserved entry [entry] (§6.8),
+  /// The remembered office passwords of the reserved entry [entry] (D1 §6.8),
   /// each wrapped in a [TomProtectedValue] the moment it is read.
   static WebworkOfficePasswords _readOfficePasswords(KdbxEntry entry) {
     var passwords = WebworkOfficePasswords.empty;
@@ -736,9 +738,9 @@ class WebworkKdbxStore {
   }
 
   /// Whether [entry] already holds [section] exactly — Title, Tags, the four
-  /// §2.1 text fields, the secret by digest, and the Times — so that a save
+  /// D10 §2.1 text fields, the secret by digest, and the Times — so that a save
   /// which touched another section does not push a history snapshot onto
-  /// this entry (§6.3 step 3, "skip the write when unchanged").
+  /// this entry (D1 §6.3 step 3, "skip the write when unchanged").
   bool _passwordEntryHolds(
     KdbxEntry entry,
     WebworkSection section,
@@ -766,9 +768,9 @@ class WebworkKdbxStore {
   ///
   /// A `webwork.formatVersion` with a newer major than this build reads is
   /// refused with a [WebworkVersionException] naming both versions and
-  /// [locator] (§10); a newer minor loads. An older major is migrated through
-  /// [migrations] on every fragment read, and the document comes back in the
-  /// current format with [WebworkDocument.migratedFrom] set; the next
+  /// [locator] (D1 §10); a newer minor loads. An older major is migrated
+  /// through [migrations] on every fragment read, and the document comes back
+  /// in the current format with [WebworkDocument.migratedFrom] set; the next
   /// [writeInto] rewrites each changed entry, which pushes its pre-migration
   /// state to the entry history.
   ///
@@ -779,9 +781,9 @@ class WebworkKdbxStore {
   /// the missing key, rather than opened as an empty document or read under a
   /// version it never stated. Every container this store writes carries both.
   ///
-  /// `webwork.rootEntry` must name a root-group section entry (§2.1); one that
-  /// does not is refused with a [WebworkFormatException] naming [locator].
-  /// Section ids are normalized to canonical lower case (§2.3).
+  /// `webwork.rootEntry` must name a root-group section entry (D1 §2.1); one
+  /// that does not is refused with a [WebworkFormatException] naming [locator].
+  /// Section ids are normalized to canonical lower case (D1 §2.3).
   WebworkDocument read(KdbxFile file, {String? locator}) {
     final meta = file.body.meta.customData;
     final missing = [
@@ -868,7 +870,7 @@ class WebworkKdbxStore {
   }
 
   /// Parses [keyConflicts] and rehydrates each record's losing state out of the
-  /// entry history index it names (§8.4).
+  /// entry history index it names (D1 §8.4).
   ///
   /// A record whose section or history index no longer resolves is **kept**,
   /// with a null `retained`, rather than dropped. The two modes used to
@@ -893,7 +895,7 @@ class WebworkKdbxStore {
     if (decoded is! List) {
       throw WebworkFormatException(
         '$keyConflicts must be a list, found ${decoded.runtimeType} — not a '
-        'conforming §8.4 record',
+        'conforming D1 §8.4 record',
         location: locator,
       );
     }
@@ -1006,7 +1008,7 @@ class WebworkKdbxStore {
     );
   }
 
-  /// Whether [key] is one Webwork writes on a password entry (§6.2): the
+  /// Whether [key] is one Webwork writes on a password entry (D1 §6.2): the
   /// five native fields and every `webwork.*` field. Anything else is foreign.
   static bool _ownsPasswordField(KdbxKey key) =>
       key == KdbxKeyCommon.TITLE ||
@@ -1026,13 +1028,13 @@ class WebworkKdbxStore {
   // There is deliberately **no** container-level merge here. Two divergent
   // `.webwork.kdbx` copies reconcile the way two divergent bundles do — read
   // both, `webworkMergeDocuments` against the common ancestor, [writeInto] the result
-  // — which is what makes §8.3 one contract rather than a rule for mode a and a
-  // library call for mode b.
+  // — which is what makes D1 §8.3 one contract rather than a rule for mode a
+  // and a library call for mode b.
   //
   // `KdbxFile.merge` is not that contract, and the gap is measured rather than
   // assumed: it is two-way, so it cannot tell a deletion from an
-  // absence and lets a deletion outrank an edit (§8.3 rule 3 forbids that
-  // outright); it settles genuine disagreements silently, leaving no §8.4
+  // absence and lets a deletion outrank an edit (D1 §8.3 rule 3 forbids that
+  // outright); it settles genuine disagreements silently, leaving no D1 §8.4
   // record and never raising the D5 §5 view; and it reconciles *entries*, so
   // the document-scoped meta custom-data — `webwork.version` (rule 4) and
   // `webwork.conflicts` — does not merge at all.

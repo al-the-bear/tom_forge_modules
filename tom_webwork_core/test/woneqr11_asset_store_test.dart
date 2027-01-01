@@ -4,12 +4,12 @@
 /// What the tests hold, in the order D21 states it: identity is the SHA-256
 /// of the bytes and identical bytes are one asset (§3.1); the bundle and the
 /// KDBX container hold the same assets under the same ids and convert into
-/// each other byte for byte (§3.2); an asset lives while a live section names
-/// it, is retired into the history area by a save and never inline, and
-/// comes back from there when an undo names it again (§3.3); a missing asset
-/// is a placeholder and a corrupted one an error. Plus the `webwork_image`
-/// block's one-of rule and the D5 §7 rule that the print IR carries a
-/// reference and never bytes.
+/// each other byte for byte (D21 §3.2); an asset lives while a live section
+/// names it, is retired into the history area by a save and never inline, and
+/// comes back from there when an undo names it again (D21 §3.3); a missing
+/// asset is a placeholder and a corrupted one an error. Plus the
+/// `webwork_image` block's one-of rule and the D5 §7 rule that the print IR
+/// carries a reference and never bytes.
 library;
 
 import 'dart:convert';
@@ -91,7 +91,7 @@ Map<String, Object?> get emptyBody => {
 Future<KdbxFile> sealed(WebworkKdbxStore store, WebworkDocument doc) async =>
     store.load(await store.saveBytes(store.create(doc, key)), key);
 
-/// The §6.6 reserved entry, found the way a reader must find it: by type.
+/// The D1 §6.6 reserved entry, found the way a reader must find it: by type.
 KdbxEntry assetEntry(KdbxFile file) => file.body.rootGroup.entries.firstWhere(
   (e) =>
       e.getString(WebworkKdbxStore.keyType)?.getText() ==
@@ -101,7 +101,7 @@ KdbxEntry assetEntry(KdbxFile file) => file.body.rootGroup.entries.firstWhere(
 void main() {
   const bundles = WebworkBundleStore();
 
-  group('§3.1 identity', () {
+  group('D21 §3.1 identity', () {
     test('WONEQR11-1: an asset id is the SHA-256 of its bytes, and identical '
         'bytes are one asset however often they are ingested [1001]', () {
       final store = TomAssetStore(types: webworkAssetTypes);
@@ -122,8 +122,8 @@ void main() {
     });
 
     test('WONEQR11-2: a type that is no image kind is a file asset (format '
-        'spec §7.13), not an image; a size over the ceiling is refused before '
-        'anything is stored (§3.4) [1001]', () {
+        'spec D1 §7.13), not an image; a size over the ceiling is refused before '
+        'anything is stored (D21 §3.4) [1001]', () {
       final store = TomAssetStore(types: webworkAssetTypes);
       final tiff = store.ingest(
         pngBytes(),
@@ -145,7 +145,7 @@ void main() {
     });
   });
 
-  group('§3.2 symmetric serialization', () {
+  group('D21 §3.2 symmetric serialization', () {
     test('WONEQR11-3: a bundle keeps the bytes under assets/<id>.<ext> and the '
         'binding in the manifest; a reload reads them lazily and verifies them '
         '[1001]', () async {
@@ -279,7 +279,7 @@ void main() {
     });
   });
 
-  group('§3.3 lifecycle', () {
+  group('D21 §3.3 lifecycle', () {
     test('WONEQR11-8: deleting the block retires nothing until the save — an '
         'undo before it finds the asset still there [1001]', () async {
       final (doc, asset) = imageDoc();

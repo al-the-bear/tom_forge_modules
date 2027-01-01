@@ -168,7 +168,7 @@ Map<WebworkChangeKind, WebworkChangeEvent> _emitAll() {
 
   unawaited(subscription.cancel());
 
-  // The stream is synchronous (§8.2), so everything is already here. If that
+  // The stream is synchronous (D2 §8.2), so everything is already here. If that
   // ever stops being true this reads as a missing kind rather than as a race.
   expect(
     seen.keys.toSet(),

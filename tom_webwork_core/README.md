@@ -30,7 +30,7 @@ W1 depends on none of the others.
 **Merging is one contract, not one per format.** `webworkMergeDocuments` (D1 §8.3) is
 the only document merge: both serializations read into the shared model,
 merge per item id against the common ancestor, and write the result back. The kdbx-native `KdbxFile.merge` is deliberately unused — it is two-way
-(so a deletion can outrank an edit, which §8.3 rule 3 forbids), it settles
+(so a deletion can outrank an edit, which D1 §8.3 rule 3 forbids), it settles
 genuine disagreements silently (no conflict record, no merge view), and it
 reconciles *entries*, so document-scoped meta custom-data does not merge at all.
 `MergeContext` is therefore not re-exported from `tom_webwork_kdbx.dart`. What
@@ -53,7 +53,7 @@ retained — for a light item, on its holder. Derived values (`blocking`,
 Preferences and carried records are taken whole from the winning manifest,
 assets are the union. Conflicts are
 `TomMergeConflict<WebworkSection>` (`webworkSectionConflict` builds one for a
-triple any caller holds, through `WebworkSectionRecordCodec`), §8.4 records
+triple any caller holds, through `WebworkSectionRecordCodec`), D1 §8.4 records
 `TomConflictRecord<WebworkSection>`,
 and both stores keep history through `tom_core_sync`'s history port — the
 bundle through `TomMediumHistoryStore`, the KDBX container through
@@ -64,14 +64,14 @@ five settle silently: unchanged, taken from one side, the same change on both,
 and **a deletion on one side against an edit on the other** — the edit stands
 (a light item kept so goes back at the end of its holder), and since a
 deletion has no state
-to retain there is no loser for `.history/`, no §8.4 record and nothing a
+to retain there is no loser for `.history/`, no D1 §8.4 record and nothing a
 three-way view could compare, so the merge returns no conflict and the sync
 engine never moves the document to `conflicted`. A conflict, a §8.4 record and
 the D5 §5 view are for two edits that disagree in one field, settled to the
 newer `updated` (ours on a tie) with the loser retained. `webworkSectionConflict` still
 accepts a missing side, for a caller outside the merge that holds such a triple.
 
-Only copies of one document merge (§8.3 rule 4): inputs whose root sections
+Only copies of one document merge (D1 §8.3 rule 4): inputs whose root sections
 differ, or whose `formatVersion`s have different majors, are refused with
 `TomMergeRefusedException` before any item is compared. The store's
 save-time re-merge and the sync unit's pull pass the refusal on — a save fails
@@ -97,7 +97,7 @@ it — with `WebworkVersionException`, whose message names both versions and the
 container's locator; a newer minor loads, and an older major is migrated on
 load (see "What a load and a save check" below). Every save writes
 `WebworkDocument.currentFormatVersion`, whatever version the document was read
-in. A bundle save whose sections would share one file name (§5.2) fails with
+in. A bundle save whose sections would share one file name (D1 §5.2) fails with
 `WebworkNameCollisionException`, naming both section ids, before it writes
 anything.
 
@@ -161,8 +161,8 @@ cards and smart lists (`webworkSmartListItems`, also the smart list's print
 projection) are evaluated over it. A smart list's filters have one
 evaluation, `webworkSmartListFiltersAdmit`, which the Reminders and Todos
 areas also run over the items they gather, with `webworkSmartListCondition`
-and `webworkSmartListSorted`. `WebworkEventIndex` aggregates §5.3 calendar bodies and §6.1
-sidecar appointments and expands recurrences live (§4.2). The consumers that
+and `webworkSmartListSorted`. `WebworkEventIndex` aggregates calendar bodies and sidecar appointments
+(the Webwork strategy, sections 5.3 and 6.1) and expands recurrences live (§4.2). The consumers that
 settle the question have no widget tree: the D9 §6.2 iCalendar export is driven
 from `tom_webwork_ui`, which may not name a content-type package, and the
 D19/D20 planners are plain Dart.
@@ -217,7 +217,7 @@ component the model cannot hold — a timed `DTEND`, `DURATION` or `EXDATE` on
 an all-day event — and lists it as `skippedComponent`; the rest of the file is
 imported. An all-day `DURATION` takes the same exclusive→inclusive step as
 `DTEND`, so `P1D` is one day. A **`RECURRENCE-ID` override** is imported the
-§4.4 way rather than read as a second copy of its series: its occurrence joins
+D9 §4.4 way rather than read as a second copy of its series: its occurrence joins
 the series' `EXDATE`, and the override becomes a standalone appointment whose
 id is a v5 UUID of the series `UID` and the occurrence (fresh, and the same on
 a re-import). The report names it as `detachedOccurrence`. When the series is
@@ -242,7 +242,7 @@ BYMONTHDAY=<d>`, is accepted when the month and day are the start's — the
 caller passes the start (`tryParse(rule, start:)`), and the rule parses to
 plain `FREQ=YEARLY`, so an Apple birthday recurs every year. The appointment
 re-reads its rule when its start moves. A refused
-rule is kept verbatim and the series shows its base occurrence (§4.3), which is
+rule is kept verbatim and the series shows its base occurrence (D9 §4.3), which is
 what the editor's custom-recurrence badge announces.
 
 **A calendar prints its occurrences (D9 §8.2).** `WebworkCalendarCodec.project`
@@ -260,14 +260,14 @@ D9 §3's: `eventsOn` partitions by **UTC** day, which is right for storage, and
 `eventsOnDayIn(date, frame)` by the day a user is looking at (§3.2), read in
 the frame given, which is what a calendar grid needs — an event at 23:00 in
 UTC+8 is stored on the previous UTC day. All-day events are exempt (§3.3) and
-are matched against their date in both. The §4.2 expander is untouched and
+are matched against their date in both. The D9 §4.2 expander is untouched and
 stays UTC-only; the framed query computes the UTC window the day occupies in
 its frame and asks the expander about that. `CalendarClock` pairs a "now" with
 the frame an editor reads days in: `CalendarClock.system` is the device's clock
 and zone, and `CalendarClock.fixed` stops it at an instant and an offset.
 
 **How an appointment's time is said** is one function, `calendarDescribeTimes`
-(D9 §3.5): UTC always; the wall clock of the place it was created in,
+(D9 §3 rule 5): UTC always; the wall clock of the place it was created in,
 when the appointment's `createdIn` offset records one; and the device's, when
 the caller is a screen and passes its frame. The D5 §7 projection passes none,
 so print, copy, a published site and an agent tool write the same text on
@@ -290,7 +290,7 @@ section:
   `updateCategories` / `updateContent` / `updatePresentation` /
   `updateTemplate` / `setChildren` — the section keeps its identity, and a
   field that already agrees writes nothing — a chosen deletion through
-  `deleteSection`, and the §8.4 record's retirement last, in the same group.
+  `deleteSection`, and the D1 §8.4 record's retirement last, in the same group.
   The written version takes the resolution's moment as its `updated`: a
   resolution is an edit. `webworkSectionConflict` makes a conflict from
   any `(base, ours, theirs)` a caller holds, choosing the winner as the merge
@@ -328,7 +328,7 @@ where a write belongs: a caller changes a todo by id and the index routes it
 to its store — a document item through its section's children, an anchored
 todo through the sidecar store's D11 §3.5 edit, another store's item through
 that store — returning a `WebworkTodoEdit` whose variant carries the right
-inverse for that store. The index itself stays derived, and **converges from the §8.2
+inverse for that store. The index itself stays derived, and **converges from the D2 §8.2
 stream**: a write never patches an entry, and `applyEvent` folds an event in by
 re-reading the section the event names — the event says *which* section changed
 and nothing about what it now holds, so the section stays the authority. Both
@@ -376,8 +376,8 @@ fails there.
 
 It **computes no inverse of its own**. A list item write goes through
 `WebworkTodoCodec.storeListInSection`, which writes the list's inline children
-through `webworkWriteChildren` into the owning document's §2.3 `setChildren` — so the inverse (a
-`WebworkChildrenEdit`), the `updated` bump, the dirty flag, the §8.2
+through `webworkWriteChildren` into the owning document's D2 §2.3 `setChildren` — so the inverse (a
+`WebworkChildrenEdit`), the `updated` bump, the dirty flag, the D2 §8.2
 event and the recorder entry are all the API's, produced once where the write
 happens. The index passes that inverse on, and passes on **null** the same way:
 `apply` returns `WebworkTodoEdit?`, because "nothing changed" is an answer the
@@ -385,7 +385,7 @@ API already gives and synthesising an edit to avoid it would hand a caller an
 undo entry for a write nobody made.
 
 The collaboration route carries the same guard, and there it is not tidiness. A
-collaboration todo's `updated` stamp is what §7.2 reconciles on, so rewriting an
+collaboration todo's `updated` stamp is what D11 §7.2 reconciles on, so rewriting an
 unchanged todo would move the device ahead of a remote edit it never saw — a
 merge won by touching something and changing nothing — and the store's change
 event would cost a D28 sync cycle for a write with no content.
@@ -411,7 +411,7 @@ committed carried, and no others; `load` replays what the queue holds onto
 the state it read and marks those sections as waiting, keeping the state as
 read for the unit's first merge to classify against. A store that writes its
 own container appends nothing. The queue is a **directory of the folder's
-own**, distinct from the Issues backend's §7.3 queue
+own**, distinct from the Issues backend's D11 §7.3 queue
 (`TomAnnotationQueue.unpushed`), holding one file per entry named by a
 key the appending journal mints (`<queuedAt µs>-<instance>-<counter>`): the
 queue has more than one writer by construction, and a one-file queue numbered
@@ -442,13 +442,13 @@ on the same folder loads **zero buckets**, and no annotation content was
 destroyed. Both sidecar forms snapshot the container into
 `.history/collaboration/<stamp>.retired.webwork.{yaml,kdbx}` — the KDBX one as
 the container's bytes, so its per-bucket history survives — and then delete
-the live file, so §4.1 discovery no longer finds it; the issue store
+the live file, so D11 §4.1 discovery no longer finds it; the issue store
 neutralises each body marker and drops the family + section labels — per issue
 through the public `retireIssue`, which the scale suite also uses to cap its
-corpus. No content is destroyed — §5 asks an operator to verify a
+corpus. No content is destroyed — D11 §5 asks an operator to verify a
 report, and a verification whose only outcome is irreversible is not a
 verification. An un-retired source is simply **inert**, since a folder's
-backend comes from the §5 pin rather than from §4.1 discovery.
+backend comes from the D11 §5 pin rather than from D11 §4.1 discovery.
 `tomRetireMigrationSource` takes the section ids the folder's **open**
 documents hold and refuses a retirement out of GitHub Issues that carried any
 other section (`TomMigrationExtentRefused`, naming the count): an Issues
@@ -519,7 +519,7 @@ does not start where the path is with an `ArgumentError`.
 which a setting keyed by storage location applies to a folder: the longest
 covering location wins, matched on a path boundary (a rule on `…/team` does not
 reach `…/teammates`). Both location-keyed groups use it — `collaboration`
-(D11 §4.2, §5) and the D13 §4.2 folder layer `WebworkAiSettings.folderEnabled`,
+(D11 §4.2, §5) and the D13 §4 rule 2 folder layer `WebworkAiSettings.folderEnabled`,
 which `webworkAiSwitchFor` resolves between the global switch and the
 document's own opt-out, narrowing only.
 
@@ -546,7 +546,7 @@ section's D1 §8.4 conflict record: `recordConflict` and `resolveConflict` are
 §2.3 writes like any other, so resolving a conflict is undone together with the
 section write it confirmed. A write that changes nothing returns `null`: it emits no event
 and records no history, since an undo entry that undoes nothing costs a keypress
-to discover, and §8.3 reconciles on `updated`, so a stamp bumped by a no-op is
+to discover, and D1 §8.3 reconciles on `updated`, so a stamp bumped by a no-op is
 a merge outcome changed by a no-op.
 
 `WebworkUndoStack` (D2 §7) is a thin adapter over `tom_forge_core`'s
@@ -603,7 +603,7 @@ serializes).
 **Construction is not a write.** `WebworkDocument.of(rootId:, sections:)` builds
 a document from sections — a new document, a scratch document, a test fixture —
 before anything subscribes to it, so nothing is emitted, dirtied or recorded.
-After that every change goes through the §2.3 operations. The writes that
+After that every change goes through the D2 §2.3 operations. The writes that
 record nothing — `adoptSection`, `adoptConflicts`, `adoptPreferences` and
 `adoptPartLoadError` (the stores' load path), `restoreSectionFields`,
 `restoreChildren` and `restorePreferenceGroup` (the bodies of an undo) and
@@ -631,7 +631,7 @@ these files only".
 
 It has a second half, which is the same property seen from the other end: no
 `lib/` file outside `mutation.dart` and `document.dart` may **construct** a
-`WebworkMutation`. An inverse minted anywhere else describes a write the §2.3
+`WebworkMutation`. An inverse minted anywhere else describes a write the D2 §2.3
 API never performed, and the API is the only place that has the information at
 the moment it is true. `WebworkItemIndex` did exactly that until `woneprpc19` —
 it synthesised a capture for its no-op branch purely to satisfy a non-null
@@ -825,7 +825,7 @@ construct one, because a backend holding the walker is one edit away from a
 second walk with a second profile, and two profiles is how print output comes
 to differ from copy-paste output. The emitters are pointedly *not* banned —
 consuming the published IR is the design, and the type projections run the
-plain-text emitter over their own blocks for §3.1 search extraction.
+plain-text emitter over their own blocks for D8 §3.1 search extraction.
 
 The D11 one is worth a sentence because it is the one entry-point confinement
 cannot cover. Two of the three stores sit behind non-default entry points, so
@@ -841,7 +841,7 @@ fails the audit instead of emptying it.
 The same rule covers `TomCollaborationContainerCodec`, one level down: a
 codec decides which *file* a folder's annotations converge through (D11 §2), so
 a shell that built the plaintext one for a folder holding an encrypted container
-would create a second collaboration file beside the first — the §4.1
+would create a second collaboration file beside the first — the D11 §4.1
 both-present state, manufactured. S26 does not reach it either, for the same
 reason: the plaintext codec is in the default barrel because a plaintext-only
 build needs it.
@@ -878,7 +878,7 @@ refused, naming what it is computed from), `addExtension` /
 `removeExtension` (in place, the id kept; a container with children is not
 removed), `addMembership` / `removeMembership` / `updateMembershipOrder`
 (in a list, journal or mindmap), `growItem` / `shrinkItem` (format spec
-§3.7: the description becomes a Markdown or rich-text body, the slot keeps
+D1 §3.7: the description becomes a Markdown or rich-text body, the slot keeps
 the place) and `moveItem` / `moveItemFrom` (between the document and a
 `TomItemStore`, the fields the target cannot hold confirmed by the caller).
 
@@ -932,7 +932,7 @@ which `model/board.dart` names `webworkMatchGrammar`, reads as typed values
 through the `WebworkMatchFacets` extension and builds with
 `webworkMatchCondition`. The board sort keys are `tom_query` `MatchSortKey`s
 (`BoardSortKeys`, named `WebworkBoardSortKeys`), their direction fixed by the
-key (§5.3), and the body's codec is `tom_board`'s `BoardCodec`
+key (D8 §5.3), and the body's codec is `tom_board`'s `BoardCodec`
 (`WebworkBoardCodec` binds it to a section), so a Forge board adapter reads
 and writes a board as Webwork does.
 
@@ -981,7 +981,7 @@ each block at its own indent and never adds the embed's.
 ## What is unsaved, and what a refusal says
 
 **The document knows which sections are unsaved.**
-`WebworkDocument.unsavedSectionIds` is collected from the document's own §8.2
+`WebworkDocument.unsavedSectionIds` is collected from the document's own D2 §8.2
 events — user and undo writes, not loads or merges — and reset by `markClean`
 exactly when `dirty` is, so every write path feeds it without knowing it
 exists. It is what the D4 §4.5 close prompt lists. A removed section stays in
@@ -1109,9 +1109,9 @@ kind for loads as `WebworkBodyKind.foreign`: `typeName` is the type it was
 read with,
 `opaqueFragment` the text it was read from, and the codec writes that text
 back **byte for byte** — so a section a later build wrote survives a load and a
-save, in a bundle and in a KDBX container, and across a §9 conversion. Only
+save, in a bundle and in a KDBX container, and across a D1 §9 conversion. Only
 `id` is required of it; `headline`, `categories` and the stamps are read where
-they have the §3.1 shape, and `children` are not read at all. In a KDBX
+they have the D1 §3.1 shape, and `children` are not read at all. In a KDBX
 container an entry of an unknown `webwork.type` (a later wave's reserved
 entry) stays a non-part, skipped and kept.
 `foreign` is an enum member, not a separate model, so every table keyed on the
@@ -1139,10 +1139,10 @@ the line.
 **Case is never identity.** Every section UUID a store reads — manifest keys
 and `root`, a fragment's `id`, the UUID part of a `$ref`, the KDBX
 `webwork.rootEntry`, the ids of `conflicts:` records — comes back in canonical
-lower case (`webworkCanonicalSectionId`, §2.3). Only a UUID-shaped value is
+lower case (`webworkCanonicalSectionId`, D1 §2.3). Only a UUID-shaped value is
 touched. `WebworkRef.parse` splits at the **last** `#`, and rejects a missing
 `#` or an empty UUID with a `FormatException`; inside a fragment that rejection
-is a `WebworkFormatException` whose `sectionId` names the section (§4.1).
+is a `WebworkFormatException` whose `sectionId` names the section (D1 §4.1).
 
 **The fragment is the todo model's own form.** A section's fragment and a
 light item's inline entry are the item in the flat form a workspace
@@ -1187,14 +1187,14 @@ first write.
 writes — a bundle file, a `.history/` snapshot, a KDBX `webwork.content` — goes
 through `WebworkSectionCodec.encodeChecked`, which decodes and re-encodes it and
 throws a `WebworkFormatException` naming the section when the bytes differ
-(§3.4). The checks run before the container is touched. A part whose stored
+(D1 §3.4). The checks run before the container is touched. A part whose stored
 bytes already equal its fragment is not rewritten and not re-checked.
 
 **Password notes are native.** A password section's `content.notes` is written
 to the KDBX entry's `Notes` string field and read back from it
-(`WebworkKdbxStore.keyNotes`), beside UserName, Password and URL (§6.2, §7.6).
+(`WebworkKdbxStore.keyNotes`), beside UserName, Password and URL (D1 §6.2, D1 §7.6).
 
-**Directory ↔ ZIP is a file copy** (§9.2). `webworkRepackageBundle(from, to)` copies
+**Directory ↔ ZIP is a file copy** (D1 §9.2). `webworkRepackageBundle(from, to)` copies
 every file of a bundle — manifest, sections, `assets/`, `.history/` — byte for
 byte into an empty medium; nothing is decoded and `version` does not move. It
 refuses a source with no manifest and a non-empty target. The directory pair
@@ -1233,7 +1233,7 @@ conclude:)` is the model primitive a Save as runs in: the prepared edit is kept
 only if `settle` answers, and is withdrawn otherwise — dirty state included,
 when nothing else wrote meanwhile.
 
-**An older major is migrated on load** (§10). Both stores take a
+**An older major is migrated on load** (D1 §10). Both stores take a
 `WebworkFormatMigrations` registry (`WebworkFormatMigrations.none` by default:
 format 2.0 is current and format 1 has no step to it, so a format-1 container
 is refused) of `WebworkFormatMigration`s, one per major step,
@@ -1322,7 +1322,7 @@ A document's embedded graphics live in `WebworkDocument.assets`, a
 MIME type as a **file** asset (`webworkFileAssetKind`, stored as
 `<id>.bin`): a foreign section's file above 1 MiB that is not text
 (`webworkFileAssetThresholdBytes`, `webworkFileBecomesAsset`) is held there
-and its body is `{asset: <id>}` (§7.13) — `webworkAddFileSection` writes it,
+and its body is `{asset: <id>}` (D1 §7.13) — `webworkAddFileSection` writes it,
 `webworkFileAssetId` reads it, and the live set counts it. The id is the
 lowercase hex SHA-256 of the exact bytes (`tomSha256Hex`, the product's one
 hash), so identical bytes are one asset however many `webwork_image` blocks
@@ -1345,12 +1345,12 @@ layout its storage package provides — `tom_core_storage`'s
 `TomAssetBundleLayout` and `tom_kdbx_store`'s `TomKdbxAssetEntry`; Webwork
 supplies only which ids its sections reference:
 
-| | Bundle (§5.6) | KDBX (§6.6) |
+| | Bundle (D1 §5.6) | KDBX (D1 §6.6) |
 | --- | --- | --- |
 | Live bytes | `assets/<id>.<ext>` | binaries on the reserved entry `…-000000000021`, keyed by id |
 | Metadata | manifest `assets:` map `id → {file, mime, kind, bytes}` | the entry's `webwork.content`, `id → {mime, kind, bytes}` |
 | Retired bytes | `.history/.assets/<id>.<ext>` | the entry's history — one snapshot per save that changed the set |
-| Retention | append-only (outside §8.2's depth) | the entry is exempt from §8.2 pruning |
+| Retention | append-only (outside D1 §8.2's depth) | the entry is exempt from D1 §8.2 pruning |
 
 Converting moves the bytes file ↔ binary with the id unchanged. A bundle's
 bytes are read **when first needed** — opening a GitHub bundle downloads no
@@ -1359,7 +1359,7 @@ image, and saving back into the same container writes none, since an existing
 on that first read; a KDBX container already holds them decrypted, so it
 verifies on load. Either way a mismatch is `TomAssetCorruptException`,
 while an asset that is simply **absent** resolves as `TomAssetMissing` —
-the §2.2 placeholder, never a load failure. `resolve` answers live, then
+the D21 §2.2 placeholder, never a load failure. `resolve` answers live, then
 historical, then missing.
 
 A section that arrives from another document — `webworkIntegrateReferences` (in `tom_webwork_structure`, W3), a
@@ -1510,7 +1510,7 @@ honest answer is a clear refusal.
 
 **`maxObjectBytes` has a consumer.** `TomObjectCeiling` is D21 §3.4's
 `min(configured, backend)`, and `WebworkDocumentStore.objectCeilingFor` is the
-ceiling §4.3 step 2 hands `TomAssetStore.ingest` — it resolves
+ceiling D21 §4.3 step 2 hands `TomAssetStore.ingest` — it resolves
 `storageFor(locator)`, so "the document's own backend" is
 structural rather than a caller's discipline and two documents open side by side
 legitimately have different ceilings. A **null** backend ceiling means "no limit
@@ -1706,12 +1706,12 @@ means a listener runs **inside** somebody's write, so the rule every
 subscriber keeps is that nothing re-enters a store mutation; the engine ends
 the chain by publishing its status on an *async* controller.
 
-A unit's three jobs — pull, §7.2 merge, CAS commit — are **form-independent**.
+A unit's three jobs — pull, D11 §7.2 merge, CAS commit — are **form-independent**.
 Only the bytes are not, so that is the seam:
 `TomCollaborationContainerCodec` turns a container's bytes into a
 `TomCollaboration` and back. The plaintext and the encrypted sidecar are
 therefore the same unit with a different codec rather than two units, which is
-what puts an encrypted folder on the §4 scheduler at all. Before it, the
+what puts an encrypted folder on the D28 §4 scheduler at all. Before it, the
 encrypted form was converged only by `WebworkKdbxAnnotationStore`'s own
 compare-and-swap — never broken, but invisible to the scheduler, and a mechanism
 the scheduler cannot see never **pulls**: a remote annotation arrived only when
@@ -1813,7 +1813,7 @@ in that time, and is retired by the first read that meets it.
 Core owns the **scripting contract** and none of its implementation: the D32
 §4.1 `ScriptHost` port, the DOM and its command stream, the §4.3 permission
 model (`ScriptProfile`, `ScriptPermissions`, the narrowing-only
-`webworkResolveScriptPermissions`) and the §7.6 `ScriptRunRecord`. All of it describes
+`webworkResolveScriptPermissions`) and the D32 §7.6 `ScriptRunRecord`. All of it describes
 what a run *is*; the D4rt implementation lives in `tom_webwork_scripts`, which is
 the only package in the product that may name an interpreter.
 
@@ -1865,9 +1865,9 @@ Beneath it sits the **D3 §7 diagnostics port**, which core depends on rather
 than defines: `tom_basics`' `package:tom_basics/diagnostics.dart`, an entry
 point that imports nothing (the `tom_basics` barrel reaches `http`, so S26 bans
 it here). `TomDiagnostics` has the
-four §7.1 levels, and `TomDiagnosticEvent` carrying a UTC timestamp, a
+four D3 §7.1 levels, and `TomDiagnosticEvent` carrying a UTC timestamp, a
 dotted operation name and a **structured** field map — structured rather than
-pre-formatted, because §7.1 makes redaction structural and a string that has
+pre-formatted, because D3 §7.1 makes redaction structural and a string that has
 already interpolated its arguments can no longer tell a locator from a password.
 Two sinks need no platform: `TomNullDiagnostics`, a const discard that is the *default*
 rather than a nullable field (so no build carries a null check at a log site,
@@ -1878,7 +1878,7 @@ the one script-run emitter: its level follows the *outcome* and never the
 narrowing, and it carries a `sourceHash` rather than the program, so a run stays
 identifiable in a log that can still be attached to a bug report.
 
-The §7.1 **rolling device-local file** is the third sink,
+The D3 §7.1 **rolling device-local file** is the third sink,
 `TomFileDiagnostics`, in `package:tom_basics/diagnostics_io.dart` because it
 needs `dart:io` and the default barrel must still link under dart2js. Four
 things about it are decisions rather than plumbing. It writes **one JSON object
@@ -1893,7 +1893,7 @@ Windows rule and the order that satisfies it is checked where the suite runs.
 A refused write **stops** the sink and keeps the reason (`failure`): it
 cannot tell a transient fault from a full disk, and retrying per line turns the
 second into a stall on every operation that logs. And its `path` is settable,
-because §7.1 puts the location in *device* settings and those are read after the
+because D3 §7.1 puts the location in *device* settings and those are read after the
 first frame — so a root builds the sink at its own default and repoints it if
 the device states another. `TomDeviceSettings.diagnosticsLogPath` is that
 key. `minimumLevel` is settable for the same reason and lives beside it as
@@ -2036,7 +2036,7 @@ the AI context, the agent tools, diagnostics and the document writers for any of
 those accessors — so a surface that wanted to show a secret would first have to
 name one.
 
-**The §1.2 group table is an open registry (seam S23), and the store is not
+**The D3 §1.2 group table is an open registry (seam S23), and the store is not
 where it lives.** The store offers three things and nothing else: access to a
 group, access to an entry within it, and the sole-entry `webwork.content`
 fragment accessor that the YAML-shaped groups are built on. It contains no group
@@ -2068,7 +2068,7 @@ wave-4 publish and authoring flow is the first surface to read the group.
 The `ai` group (`WebworkAiSettings`) carries the D13 §9 keys: `hostedWorkspace`
 (the workspace pin), `enabled` (the master switch, default on), `folderEnabled`
 (per-location rules, longest prefix on a path boundary), `semanticSearch`
-(the §6 switch, default off) and `nodePath` (the Node.js the standalone AI
+(the D13 §6 switch, default off) and `nodePath` (the Node.js the standalone AI
 server runs on; absent for "discover one" — `tom_llm`'s `llmDiscoverNode`, the search
 over `PATH`, nvm, Homebrew and `/usr/local` that takes the first Node at or
 above `llmRequiredNodeMajorVersion`, is in the default barrel behind the
@@ -2087,7 +2087,7 @@ URL-keyed creator on the store. Each instead builds its entry from the store's
 already-generic surface, so adding all four groups cost **zero** edits to
 `kdbx_settings_store.dart`.
 
-**The §1.4 bootstrap** answers how a device comes to hold a key for a container
+**The D3 §1.4 bootstrap** answers how a device comes to hold a key for a container
 that holds all the other keys. Exactly one secret per device: 32 minted random
 bytes in the platform secret store (`TomSecretStore`), with only its
 *handle* in the plaintext device file. Minting, storing and recording are
@@ -2117,7 +2117,7 @@ link the KDBX layer, and the shell never does; `wonecodeprpd7_key_port_test.dart
 walks the shell's and the content packages' import closures across packages to
 keep it so, and the two roots', which both register the codec, as its control. `TomKeyMaterial` keeps `isEmpty` and
 `isResolvable` apart because a `keys` entry stores a key file's *locator*, never
-its bytes (§1.3), so material read back from settings routinely names a file it
+its bytes (D3 §1.3), so material read back from settings routinely names a file it
 has not opened; that is what lets a start-up skip such an entry rather than
 throw on it.
 
@@ -2149,15 +2149,15 @@ sections:
   keyed by `CellAddress` — and its row and column operation is `tom_sheet`'s
   `SheetShift`; core adds the shift's history label (`label`) and
   `webworkSheetNamesSection`, which says whether a reference's sheet string
-  names a given section. A §5.3 `$ref` cell is an **embedded** cell whose payload is the
+  names a given section. A `$ref` cell (the Webwork strategy, section 5.3) is an **embedded** cell whose payload is the
   `WebworkRef` it names, read back through the `ref` extension; the engine never
   looks inside it, so a section cell reads `#VALUE!` as a scalar and is skipped
   by an aggregate (D7 §4.4). The §5.3 cell mapping is
   `tom_sheet`'s `SheetCodec` with `webworkSheetEmbeddedCodec` reading a `$ref`
   as a `WebworkRef`; the `WebworkSheetCodec` reads and writes the whole body over it
   and refuses a `columns` list whose keys are
-  not their positions' letters (§1.1) with a `WebworkFormatException` naming the
-  section. A sheet's search text (`webworkSectionPlainText`) is the §7
+  not their positions' letters (D7 §1.1) with a `WebworkFormatException` naming the
+  section. A sheet's search text (`webworkSectionPlainText`) is the D7 §7
   projection: literal values and formula sources, row-major and tab-separated.
 - **References.** `WebworkSheetReferences` is core's `FormulaReferenceResolver`:
   a D7 §2.3 reference (`='#<uuid>'!B2`) is a D1 §4 unified reference, resolved

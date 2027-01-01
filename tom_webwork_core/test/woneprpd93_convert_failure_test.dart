@@ -5,7 +5,7 @@
 /// The panel tells an operator "the collaboration file was left as it was,
 /// and the folder is still open on it". The converter writes the target,
 /// then removes the source; nothing asserted what a removal that failed
-/// left behind — and it left **both** files, which §4.1 resolves to the
+/// left behind — and it left **both** files, which D11 §4.1 resolves to the
 /// encrypted one, so the sentence was false in both halves. A failed
 /// removal now takes the target back out.
 library;
@@ -133,7 +133,7 @@ void main() {
 
   test('D93-03: a source that cannot be removed after the target was written '
       'takes the target back out, so the folder is as it was [0930]', () async {
-    // The measured case: without the rollback both files remained and §4.1
+    // The measured case: without the rollback both files remained and D11 §4.1
     // handed the folder to the encrypted one — "left as it was" false twice.
     storage.deleteFails.add(TomCollaborationForm.yaml.locatorIn(TomAnnotationScope(folder, names: webworkCollaborationNames)));
     await expectLater(convert(), throwsA(isA<TomStorageException>()));
@@ -156,6 +156,10 @@ void main() {
     expect(File(yamlPath()).existsSync(), isTrue);
     expect(File(kdbxPath()).existsSync(), isTrue);
     final found = await tomDiscoverCollaboration(storage: storage, scope: scope());
-    expect(found.bothPresent, isTrue, reason: 'what §4.1 reports on re-open');
+    expect(
+      found.bothPresent,
+      isTrue,
+      reason: 'what D11 §4.1 reports on re-open',
+    );
   });
 }

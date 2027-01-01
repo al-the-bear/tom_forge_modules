@@ -26,32 +26,33 @@ class WebworkPreferences {
   /// The scripting narrowing map (D32 §4.3).
   static const scriptingGroup = 'scripting';
 
-  /// The D13 §4.2 per-document AI opt-out.
+  /// The D13 §4 rule 2 per-document AI opt-out.
   ///
   /// Carries one key, [aiEnabledKey], and the same narrowing rule the scripting
   /// group has: a document may switch AI **off**, never on. That falls out of
-  /// the algebra rather than needing a check — §4.2 makes the effective state
-  /// an AND, so a document stating `true` against a settings layer stating
-  /// `false` still yields `false`. Writing `true` is therefore permitted and
-  /// narrows nothing; it is the default.
+  /// the algebra rather than needing a check — D13 §4 rule 2 makes the
+  /// effective state an AND, so a document stating `true` against a settings
+  /// layer stating `false` still yields `false`. Writing `true` is therefore
+  /// permitted and narrows nothing; it is the default.
   static const aiGroup = 'ai';
 
   /// The one key [aiGroup] defines.
   static const aiEnabledKey = 'enabled';
 
   /// Groups **this build** understands. The registry is open: a group outside
-  /// this set is preserved verbatim rather than dropped (§5.7), but it may not
-  /// be written or removed through the mutation API, because this build cannot
-  /// know what a valid value for it looks like.
+  /// this set is preserved verbatim rather than dropped (D1 §5.7), but it may
+  /// not be written or removed through the mutation API, because this build
+  /// cannot know what a valid value for it looks like.
   static const knownGroups = <String>{scriptingGroup, aiGroup};
 
-  /// Whether this document permits AI at all (D13 §4.2).
+  /// Whether this document permits AI at all (D13 §4 rule 2).
   ///
-  /// **Absent is true**, which is §4.2's stated default: a document that says
-  /// nothing has not opted out. A non-boolean value is treated as *opted out*
-  /// rather than ignored — an unreadable privacy flag is the one case where
-  /// falling back to the permissive default would be the wrong way to be
-  /// wrong, and §5.7 requires the value be preserved rather than corrected.
+  /// **Absent is true**, which is D13 §4 rule 2's stated default: a document
+  /// that says nothing has not opted out. A non-boolean value is treated as
+  /// *opted out* rather than ignored — an unreadable privacy flag is the one
+  /// case where falling back to the permissive default would be the wrong way
+  /// to be wrong, and D1 §5.7 requires the value be preserved rather than
+  /// corrected.
   bool get aiEnabled {
     final group = this[aiGroup];
     if (group == null || !group.containsKey(aiEnabledKey)) return true;
@@ -97,7 +98,7 @@ class WebworkPreferences {
     return WebworkPreferences._({for (final key in sorted) key: groups[key]!});
   }
 
-  /// Parses a canonical fragment (the KDBX §6.7 `webwork.content` value).
+  /// Parses a canonical fragment (the KDBX D1 §6.7 `webwork.content` value).
   /// An empty or blank fragment is the empty mapping.
   factory WebworkPreferences.decode(String fragment, {String? location}) {
     if (fragment.trim().isEmpty) return empty;
@@ -135,7 +136,7 @@ class WebworkPreferences {
           entry.key: tomDeepSortKeys(entry.value),
       };
 
-  /// The canonical fragment (§3.4, sorted keys) — the KDBX §6.7
+  /// The canonical fragment (D1 §3.4, sorted keys) — the KDBX D1 §6.7
   /// `webwork.content` value, byte-identical with the manifest block's value.
   /// The empty mapping encodes to the empty string, which is the signal to omit
   /// the manifest key and the reserved entry entirely.

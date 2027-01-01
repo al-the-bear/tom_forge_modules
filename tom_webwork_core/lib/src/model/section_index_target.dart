@@ -2,7 +2,7 @@ import 'change_event.dart';
 import 'document.dart';
 import 'section.dart';
 
-/// What a §8.2 event asks a **section-cached index** to re-read.
+/// What a D2 §8.2 event asks a **section-cached index** to re-read.
 ///
 /// [id] is the section the event named; [section] is what the document holds
 /// for it now, or null when it holds nothing — which an index reads as "drop
@@ -25,8 +25,8 @@ typedef WebworkSectionIndexTarget = ({String id, WebworkSection? section});
 ///  * **Ask the partition, never the id.** D2 §8.2 splits every kind into
 ///    section-scoped and document-scoped, and the two are not the same
 ///    question as "does this carry a section": `conflictsChanged` is
-///    document-scoped *and* names one, because a §8.4 record is anchored on a
-///    section while nothing about that section changed.
+///    document-scoped *and* names one, because a D1 §8.4 record is anchored on
+///    a section while nothing about that section changed.
 ///  * **`childrenChanged` and `itemChanged` move only a list's items.** A
 ///    list's items are its inline children (D1 §7.3), so an edit to
 ///    them is a `childrenChanged` (an item added, removed or moved) or an

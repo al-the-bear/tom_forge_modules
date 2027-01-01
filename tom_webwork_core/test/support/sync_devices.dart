@@ -73,7 +73,7 @@ WebworkDocument seedDoc() => buildDoc([
 ///
 /// Serialized rather than compared field by field, because D28 §6's claim is
 /// that the two devices hold **byte-identical** documents — the manifest with
-/// its `version`, its `preferences` and its §8.4 `conflicts:`, every section
+/// its `version`, its `preferences` and its D1 §8.4 `conflicts:`, every section
 /// fragment, and the `.history/` snapshot a conflict record names. A section
 /// map comparison passes for two devices that disagree on any of those.
 ///
@@ -81,7 +81,7 @@ WebworkDocument seedDoc() => buildDoc([
 /// the document: a device's own container also holds the history *it* wrote,
 /// which is a record of what happened on that device and not part of the
 /// document both of them now hold. A clone is serialized, because the bundle
-/// writer stamps the snapshot path onto each §8.4 record it emits.
+/// writer stamps the snapshot path onto each D1 §8.4 record it emits.
 Future<Map<String, Uint8List>> documentBytes(WebworkDocument doc) async {
   final medium = TomMemoryBundleMedium();
   await const WebworkBundleStore().save(doc.clone(), medium, now: t0);
@@ -183,7 +183,7 @@ class Device {
   /// [editUnsaved] edits without saving.
   ///
   /// The stamp is then pinned through the restore path ([restateSection]),
-  /// because §8.3 reconciles on `updated` and a sync test that took the wall
+  /// because D1 §8.3 reconciles on `updated` and a sync test that took the wall
   /// clock would be asserting against the machine it runs on rather than
   /// against the ordering contract. Only the stamp differs by then, so that
   /// second write emits nothing and records nothing — the `user` event from
@@ -211,7 +211,7 @@ class Device {
   /// The user's explicit save: the document's state is the one to push.
   void save() => unit.requestSave();
 
-  /// Adds a pre-stamped section through §2.3 `attachSection`, which is the
+  /// Adds a pre-stamped section through D2 §2.3 `attachSection`, which is the
   /// creation path an editor uses and which emits origin `user`.
   ///
   /// Not the load path: that one is the stores' alone (S8), it emits origin

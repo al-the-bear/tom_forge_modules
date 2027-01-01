@@ -95,7 +95,7 @@ class WebworkIndexSections {
       return [for (final t in section.types()) t.wire];
     }
     final document = section.document;
-    // A section no document holds is its own root: §3.1's mode rules applied
+    // A section no document holds is its own root: D2 §3.1's mode rules applied
     // to an empty inheritance, exactly what an orphan resolves to inside a
     // document. The stored list is not the answer — `+x` / `-y` are
     // operations, not category names.

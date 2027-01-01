@@ -1,8 +1,8 @@
 /// woneprp5 — the core entry points' dependency seams, enforced.
 ///
 /// `tom_webwork_core` carries dependencies its default entry point must not
-/// link: the KDBX layer (`tom_kdbx_store` over `tom_kpasslib` — strategy §2.1
-/// constraint 4), `tom_github_api` + an
+/// link: the KDBX layer (`tom_kdbx_store` over `tom_kpasslib` — the Webwork
+/// strategy, section 2.1, constraint 4), `tom_github_api` + an
 /// HTTP stack (overarching spec §5, obligation **S26**: *core stays
 /// network-free*), and `dart:io` (D3 §5 — a library that imports it does not
 /// link under dart2js at all, so the web platform depends on its absence).

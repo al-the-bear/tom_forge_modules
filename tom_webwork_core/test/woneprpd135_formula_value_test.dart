@@ -6,7 +6,7 @@
 ///   [FormulaEmbedded], never the `#VALUE!` a formula reading it computes;
 /// * the D7 §4.3 tokens are written in **one** place, which a source scan
 ///   holds rather than a comment promising it;
-/// * the namespace carries the whole §5.2 list, operators and constructors
+/// * the namespace carries the whole D34 §5.2 list, operators and constructors
 ///   included, and an operator propagates an error it is handed.
 library;
 

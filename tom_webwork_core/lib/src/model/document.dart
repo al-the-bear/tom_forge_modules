@@ -41,9 +41,9 @@ import 'user_message.dart';
 ///
 /// Each operation does four things, always together: it applies, it bumps
 /// [WebworkSection.updated] when a section's own state changed, it emits the
-/// matching §8.2 event, and it contributes a **per-step inverse** (§7). The
-/// inverses go to the innermost open group, or to [recorder] when none is
-/// open. The document keeps no undo *stack*: §7 assigns that to
+/// matching D2 §8.2 event, and it contributes a **per-step inverse** (D2 §7).
+/// The inverses go to the innermost open group, or to [recorder] when none is
+/// open. The document keeps no undo *stack*: D2 §7 assigns that to
 /// `tom_forge_core`'s `ForgeUndoManager`, and holding one here would mean two
 /// answers to "what is undoable".
 class WebworkDocument {
@@ -102,7 +102,7 @@ class WebworkDocument {
 
   final List<WebworkMutationGroup> _openGroups = [];
 
-  /// §8.4 records of conflicts nobody has resolved yet, keyed by section.
+  /// D1 §8.4 records of conflicts nobody has resolved yet, keyed by section.
   ///
   /// One record per section: a second unresolved conflict on the same section
   /// supersedes the first, because the live section already holds the newer
@@ -169,7 +169,7 @@ class WebworkDocument {
   /// inverse or the dirty flag to report; it is the one place sections enter a
   /// document without the mutation API, and the reason [adoptSection] can be
   /// confined to the stores. Once constructed, every change goes through the
-  /// §2.3 operations.
+  /// D2 §2.3 operations.
   ///
   /// Two sections with one id are an [ArgumentError].
   factory WebworkDocument.of({
@@ -223,7 +223,7 @@ class WebworkDocument {
   /// names.
   ///
   /// [dirty] is document-scoped and says only *that* something changed; this
-  /// says *where*. It is collected from the §8.2 events this document emits,
+  /// says *where*. It is collected from the D2 §8.2 events this document emits,
   /// so every write path feeds it without knowing it exists, and it is reset
   /// by [markClean] exactly when [dirty] is. `load` and `merge` events are
   /// not user work and are not counted. A preferences change is not a
@@ -247,7 +247,7 @@ class WebworkDocument {
   /// to tell whether anything else wrote while it waited.
   int _writes = 0;
 
-  // ── §7 grouping ─────────────────────────────────────────────────────────
+  // ── D2 §7 grouping ──────────────────────────────────────────────────────
 
   /// Opens a composite group; every inverse produced until the matching
   /// [endGroup] becomes a step of it. Groups nest.
@@ -274,7 +274,7 @@ class WebworkDocument {
     return group;
   }
 
-  /// Runs [body] as one group (§7), rolling it back **newest-first** and
+  /// Runs [body] as one group (D2 §7), rolling it back **newest-first** and
   /// recording nothing if it throws.
   ///
   /// This is the D32 §3.1 script-run and D35 §3 agent-run contract: a run that
@@ -443,12 +443,12 @@ class WebworkDocument {
   /// can do that the change stream still reports and the undo history does not.
   ///
   /// There is exactly one caller, [WebworkMutation.undo], and exactly one
-  /// reason. A restoration is performed *through* the §2.3 API, so each of its
-  /// steps computes an inverse of its own: the inverse of the inverse, which is
-  /// the redo. §7 assigns redo to the undo stack, which already holds the
-  /// mutation being undone — so recording it here would mean the first undo
-  /// deposits an entry whose undo re-applies the edit, and the history becomes
-  /// a two-cycle the user cannot get past.
+  /// reason. A restoration is performed *through* the D2 §2.3 API, so each of
+  /// its steps computes an inverse of its own: the inverse of the inverse,
+  /// which is the redo. D2 §7 assigns redo to the undo stack, which already
+  /// holds the mutation being undone — so recording it here would mean the
+  /// first undo deposits an entry whose undo re-applies the edit, and the
+  /// history becomes a two-cycle the user cannot get past.
   ///
   /// It is a counter rather than a flag because a group's replay re-enters it
   /// once per step, and the outermost frame is the one that owns the state.
@@ -608,7 +608,7 @@ class WebworkDocument {
     recorder?.record(mutation);
   }
 
-  // ── §2.3 structure ──────────────────────────────────────────────────────
+  // ── D2 §2.3 structure ───────────────────────────────────────────────────
 
   /// Adopts [section] as stored state — the stores' load path and the merge's
   /// assembly of its result document. Not a user mutation, so it leaves
@@ -704,7 +704,7 @@ class WebworkDocument {
   }
 
   /// Creates a section, optionally inserting an internal child slot for it at
-  /// `(parentId, index)` — §2.3 `createSection`.
+  /// `(parentId, index)` — D2 §2.3 `createSection`.
   ///
   /// Returns the new section. `created`/`updated` are now (UTC). With no
   /// [content] the section gets [webworkNewSectionContent] for its type — a
@@ -770,8 +770,9 @@ class WebworkDocument {
     return section;
   }
 
-  /// Adds a detached [section] to this document — §2.3's other creation path,
-  /// used by integrate (§3.5), by merge, and by the undo of a deletion.
+  /// Adds a detached [section] to this document — D2 §2.3's other creation
+  /// path, used by integrate (the Webwork strategy, section 3.5), by merge, and
+  /// by the undo of a deletion.
   ///
   /// Does **not** create a child slot: whether the new section is reachable is
   /// the caller's structural decision, and a slot invented here would be a
@@ -832,15 +833,15 @@ class WebworkDocument {
     return section;
   }
 
-  /// §2.3 `deleteSection`: removes the section **and every internal child slot
-  /// referencing it**. External documents' refs to it become broken — they are
-  /// theirs to keep (D1 §4.3).
+  /// D2 §2.3 `deleteSection`: removes the section **and every internal child
+  /// slot referencing it**. External documents' refs to it become broken — they
+  /// are theirs to keep (D1 §4.3).
   ///
   /// One group, so undo restores the section and every slot that pointed at it
   /// in a single step — and a step that throws rolls the others back.
   ///
   /// The root is refused with an [ArgumentError]: a document without one does
-  /// not serialize (§2.3's "every mutation leaves a valid container"). An id
+  /// not serialize (D2 §2.3's "every mutation leaves a valid container"). An id
   /// the document does not hold is a no-op, as it always was — a delete of
   /// something already gone has nothing to do.
   void deleteSection(
@@ -872,7 +873,8 @@ class WebworkDocument {
     });
   }
 
-  /// The §2.3 refusal of an operation that would leave the document rootless.
+  /// The D2 §2.3 refusal of an operation that would leave the document
+  /// rootless.
   void _refuseRoot(String id, String verb) {
     if (id == rootId) {
       throw ArgumentError.value(
@@ -883,7 +885,7 @@ class WebworkDocument {
     }
   }
 
-  /// §2.3 `insertChild`. A null [index] appends; an index past the end is
+  /// D2 §2.3 `insertChild`. A null [index] appends; an index past the end is
   /// clamped to the end rather than throwing, because "insert at the position
   /// I dropped on" is routinely one past a list that shrank under the gesture.
   void insertChild(
@@ -907,7 +909,7 @@ class WebworkDocument {
     setChildren(parentId, next, label: label, origin: origin);
   }
 
-  /// §2.3 `removeChild`.
+  /// D2 §2.3 `removeChild`.
   void removeChild(
     String parentId,
     int index, {
@@ -922,8 +924,8 @@ class WebworkDocument {
     setChildren(parentId, next, label: label, origin: origin);
   }
 
-  /// §2.3 `moveChild`. Within one parent this is one edit; across two it is a
-  /// group, so undo puts the slot back in one step rather than two, and a
+  /// D2 §2.3 `moveChild`. Within one parent this is one edit; across two it is
+  /// a group, so undo puts the slot back in one step rather than two, and a
   /// failing second step rolls the first back rather than leaving the slot
   /// removed from both parents.
   void moveChild(
@@ -961,9 +963,9 @@ class WebworkDocument {
   }
 
   /// Replaces a parent's whole child-slot list — the primitive the three
-  /// positional operations above are expressed in, and the shape integrate
-  /// (§3.5) and the merge need directly since both rewrite a list rather than
-  /// edit a position.
+  /// positional operations above are expressed in, and the shape integrate (the
+  /// Webwork strategy, section 3.5) and the merge need directly since both
+  /// rewrite a list rather than edit a position.
   void setChildren(
     String parentId,
     List<WebworkChild> children, {
@@ -978,8 +980,8 @@ class WebworkDocument {
     null,
   );
 
-  /// [setChildren] for a write the item operations (§2.3) make on behalf of
-  /// the inline item [itemId]: the event names it (§8.2) and is [kind] —
+  /// [setChildren] for a write the item operations (D2 §2.3) make on behalf of
+  /// the inline item [itemId]: the event names it (D2 §8.2) and is [kind] —
   /// [WebworkChangeKind.itemChanged] when only the item's fields changed,
   /// [WebworkChangeKind.childrenChanged] when it was added, removed or moved.
   ///
@@ -1046,9 +1048,9 @@ class WebworkDocument {
     }
   }
 
-  // ── §2.3 field mutations ────────────────────────────────────────────────
+  // ── D2 §2.3 field mutations ─────────────────────────────────────────────
 
-  /// §2.3 `updateContent`. Returns the inverse it recorded, or null when the
+  /// D2 §2.3 `updateContent`. Returns the inverse it recorded, or null when the
   /// body was already what it is being set to — the caller has nothing to
   /// report and the document has nothing to undo.
   WebworkSectionEdit? updateContent(
@@ -1096,7 +1098,7 @@ class WebworkDocument {
     return inverse;
   }
 
-  /// §2.3 `updateHeadline`.
+  /// D2 §2.3 `updateHeadline`.
   WebworkSectionEdit? updateHeadline(
     String id,
     String headline, {
@@ -1110,8 +1112,8 @@ class WebworkDocument {
     (section) => section.applyHeadline = headline,
   );
 
-  /// §2.3 `updateCategories` (§3 syntax is the caller's; this stores the list
-  /// as written, prefixes and all).
+  /// D2 §2.3 `updateCategories` (D2 §3 syntax is the caller's; this stores the
+  /// list as written, prefixes and all).
   WebworkSectionEdit? updateCategories(
     String id,
     List<String> categories, {
@@ -1125,7 +1127,7 @@ class WebworkDocument {
     (section) => section.applyCategories = categories,
   );
 
-  /// Changes a section's content type — the mutation §2.3
+  /// Changes a section's content type — the mutation D2 §2.3
   /// `extractToSection`'s "MAY change type" and the merge both need.
   WebworkSectionEdit? updateType(
     String id,
@@ -1246,13 +1248,13 @@ class WebworkDocument {
   /// *is* the redo, and [captureInverses] is what collects it. Which of the
   /// three destinations it reaches — a capture, nowhere (an ordinary
   /// [WebworkMutation.undo]), or the recorder (a restoration performed as a
-  /// user act, e.g. from the §5 merge view) — is [_record]'s decision, not
+  /// user act, e.g. from the D5 §5 merge view) — is [_record]'s decision, not
   /// this method's.
   ///
-  /// It emits the kinds the fields it changed belong to (§8.2): `metaChanged`
-  /// when a §3 field moved, `contentChanged` when the body did, both when both
-  /// did. An undo of a rename is a rename, and an index that listens for
-  /// `metaChanged` must hear it.
+  /// It emits the kinds the fields it changed belong to (D2 §8.2):
+  /// `metaChanged` when a D1 §3 field moved, `contentChanged` when the body
+  /// did, both when both did. An undo of a rename is a rename, and an index
+  /// that listens for `metaChanged` must hear it.
   ///
   /// `@internal`: it is the body of an inverse, reached through
   /// [WebworkMutation.undo], and the seam audit keeps it there (S8).
@@ -1274,8 +1276,8 @@ class WebworkDocument {
     return inverse;
   }
 
-  /// The §8.2 events for a field write whose previous state is [before]:
-  /// `metaChanged` when a §3 field differs, `contentChanged` when the body
+  /// The D2 §8.2 events for a field write whose previous state is [before]:
+  /// `metaChanged` when a D1 §3 field differs, `contentChanged` when the body
   /// does.
   void _emitFieldKinds(
     WebworkSection section,
@@ -1392,7 +1394,7 @@ class WebworkDocument {
   ///
   /// Only groups this build knows ([WebworkPreferences.knownGroups]) may be
   /// written or removed: an unknown group is preserved verbatim on rewrite
-  /// (§5.7), and a build that cannot validate a group must not be able to
+  /// (D1 §5.7), and a build that cannot validate a group must not be able to
   /// destroy it either.
   ///
   /// Emits a [WebworkChangeKind.preferencesChanged] event with a **null**
@@ -1422,7 +1424,7 @@ class WebworkDocument {
   ///
   /// Unlike [updatePreferences] it takes a group this build does not know:
   /// the group it restores or merges is one the document already held, whole,
-  /// and §5.7's rule is to keep such a group, not to refuse to put it back.
+  /// and D1 §5.7's rule is to keep such a group, not to refuse to put it back.
   /// `@internal` for that reason (S8).
   @internal
   WebworkPreferencesEdit? restorePreferenceGroup(
@@ -1550,7 +1552,7 @@ class WebworkDocument {
     }
   }
 
-  // ── §8.4 conflict records ───────────────────────────────────────────────
+  // ── D1 §8.4 conflict records ────────────────────────────────────────────
 
   /// The unresolved conflicts this document carries, in the order they were
   /// recorded. Read-only: the write paths are [recordConflict],
@@ -1565,18 +1567,19 @@ class WebworkDocument {
       _conflicts[sectionId];
 
   /// Records that [sectionId] was settled automatically and still needs a
-  /// person — §8.4. Called by the merge, which is the only thing that can know
-  /// it; [retained] is the losing state, which the next save stores and names.
+  /// person — D1 §8.4. Called by the merge, which is the only thing that can
+  /// know it; [retained] is the losing state, which the next save stores and
+  /// names.
   ///
   /// Returns the inverse — the record this one superseded, or its absence —
-  /// like every other §2.3 write, so a record that arrives inside a group (an
-  /// undo re-recording it, a merge applied as one group) is undone with the
+  /// like every other D2 §2.3 write, so a record that arrives inside a group
+  /// (an undo re-recording it, a merge applied as one group) is undone with the
   /// group. The merge's own call lands on the freshly built merged document,
   /// which has no recorder; what reaches a user's history is the merge's
   /// application to the open document, one group ([applyMerged]).
   ///
   /// A record equal to the one already held changes nothing, and so returns
-  /// null and emits nothing (§8.2).
+  /// null and emits nothing (D2 §8.2).
   WebworkConflictEdit? recordConflict(
     TomConflictRecord<WebworkSection> record, {
     ForgeText label = const WebworkCoreText('undo.recordConflictText.label'),
@@ -1602,8 +1605,8 @@ class WebworkDocument {
     return inverse;
   }
 
-  /// Removes the record for [sectionId] — §8.4's "resolving a conflict removes
-  /// its record; the superseded states remain in history".
+  /// Removes the record for [sectionId] — D1 §8.4's "resolving a conflict
+  /// removes its record; the superseded states remain in history".
   ///
   /// Deliberately does **not** touch history or the live section: accepting a
   /// side is an ordinary section mutation the caller makes first, and this
@@ -1681,7 +1684,7 @@ class WebworkDocument {
     }
   }
 
-  // ── §7 / §8.2 applying a merge ──────────────────────────────────────────
+  // ── D2 §7 / D2 §8.2 applying a merge ────────────────────────────────────
 
   /// Brings this document to [merged]'s state **in place**, as one composite
   /// group whose every event has origin `merge` — D2 §7's "applying a merge
@@ -1702,7 +1705,7 @@ class WebworkDocument {
   /// 1. sections only [merged] has are attached;
   /// 2. sections both have take [merged]'s fields, stamp and slots;
   /// 3. sections only this document has are detached;
-  /// 4. preference groups and §8.4 records are brought level, group by group
+  /// 4. preference groups and D1 §8.4 records are brought level, group by group
   ///    and record by record.
   ///
   /// The save counter ([version]) and the asset store follow [merged] too;
@@ -1891,8 +1894,8 @@ class WebworkDocument {
 
 // ── the draft path ────────────────────────────────────────────────────────
 //
-// Three free functions, one per field a content codec or an editor writes.
-// Each routes to the owning document's §2.3 operation when the section has an
+// Three free functions, one per field a content codec or an editor writes. Each
+// routes to the owning document's D2 §2.3 operation when the section has an
 // owner, and writes the section directly when it does not.
 //
 // **The second branch is the seam's boundary, not a hole in it.** A section
@@ -1939,7 +1942,7 @@ void webworkCheckUniqueIds(WebworkDocument document, {String? location}) {
   }
 }
 
-/// Writes [content] into [section]'s body (§2.3 `updateContent`).
+/// Writes [content] into [section]'s body (D2 §2.3 `updateContent`).
 ///
 /// Returns the inverse, or null when the body was already what it is being set
 /// to. See the note above for the owner/draft split.
@@ -1965,7 +1968,7 @@ WebworkSectionEdit? webworkWriteContent(
   );
 }
 
-/// Writes [categories] onto [section] (§2.3 `updateCategories`).
+/// Writes [categories] onto [section] (D2 §2.3 `updateCategories`).
 WebworkSectionEdit? webworkWriteCategories(
   WebworkSection section,
   List<String> categories, {
@@ -1988,7 +1991,7 @@ WebworkSectionEdit? webworkWriteCategories(
   );
 }
 
-/// Replaces [section]'s child-slot list (§2.3 `setChildren`).
+/// Replaces [section]'s child-slot list (D2 §2.3 `setChildren`).
 ///
 /// Returns the inverse, or null when the list was already equal. Unlike the
 /// two field writers this yields a [WebworkChildrenEdit], because structure
@@ -2087,9 +2090,9 @@ class WebworkPasswordStripResult {
 /// document plus one listed warning per stripped section.
 ///
 /// Built by construction rather than by mutation: the result is an export
-/// artefact nobody edits, and running it through the §2.3 API would produce a
-/// stream of events and inverses for a document that has no consumers and no
-/// undo stack.
+/// artefact nobody edits, and running it through the D2 §2.3 API would
+/// produce a stream of events and inverses for a document that has no
+/// consumers and no undo stack.
 /// The headline a strip warning names, or null for a warning of another kind.
 ///
 /// The warning is the manifest's own sentence and is kept whole. This reads
@@ -2141,7 +2144,7 @@ WebworkPasswordStripResult webworkStripPasswordSections(WebworkDocument doc) {
       'Password section $id ("${doc.sections[id]!.headline}") was stripped: '
           'password sections are KDBX-only and cannot be stored in a '
           'plaintext YAML bundle.',
-    // §6.8: remembered office passwords are KDBX-only too; the stripped copy
+    // D1 §6.8: remembered office passwords are KDBX-only too; the stripped copy
     // carries none.
     if (!doc.officePasswords.isEmpty)
       '${doc.officePasswords.length} remembered office file '
@@ -2152,7 +2155,7 @@ WebworkPasswordStripResult webworkStripPasswordSections(WebworkDocument doc) {
   return WebworkPasswordStripResult(document: stripped, warnings: warnings);
 }
 
-/// Whether two §8.4 records say the same thing: one section, one stored
+/// Whether two D1 §8.4 records say the same thing: one section, one stored
 /// loser, and the same retained state (fields, slots and stamp).
 bool _sameRecord(
   TomConflictRecord<WebworkSection> a,

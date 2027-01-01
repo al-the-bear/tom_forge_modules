@@ -8,6 +8,8 @@
 /// are held by that package's suite (KDBX-GROUPS-*, KDBX-BOOT-*).
 library;
 
+// Section references: D3
+
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';

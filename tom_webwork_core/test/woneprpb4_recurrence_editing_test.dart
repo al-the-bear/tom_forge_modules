@@ -1,12 +1,12 @@
 /// woneprpb4 — the model half of recurrence/all-day **editing** (D9 §4).
 ///
 /// The recurrence rule could be parsed and expanded since `woneprp1`, but
-/// nothing could *write* one: there was no inverse of `tryParse`, and the §4.4
-/// occurrence actions had no implementation anywhere. Both are model concerns —
-/// a rule is a string transform and an occurrence action is a list transform —
-/// so both live here rather than in the Flutter editor, which keeps them
-/// testable without a widget binding and reachable by the plain-Dart D16 sync
-/// and D35 agent tools.
+/// nothing could *write* one: there was no inverse of `tryParse`, and the
+/// D9 §4.4 occurrence actions had no implementation anywhere. Both are model
+/// concerns — a rule is a string transform and an occurrence action is a list
+/// transform — so both live here rather than in the Flutter editor, which keeps
+/// them testable without a widget binding and reachable by the plain-Dart D16
+/// sync and D35 agent tools.
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
@@ -31,12 +31,12 @@ CalendarAppointment standup({
 
 void main() {
 
-  group('§4.3 degrade, never delete', () {
+  group('D9 §4.3 degrade, never delete', () {
     test('an uninterpretable rule survives an unrelated edit byte-identically'
         ' [0803]', () {
       const exotic = 'FREQ=WEEKLY;BYSETPOS=2;WKST=SU';
       final a = standup(recurrence: exotic);
-      expect(a.recurrenceRule, isNull, reason: 'outside the §4.1 subset');
+      expect(a.recurrenceRule, isNull, reason: 'outside the D9 §4.1 subset');
 
       // The unrelated edit: rename it. Nothing may touch the rule.
       a.title = 'Daily sync';
@@ -72,9 +72,9 @@ void main() {
 
       const WebworkCalendarCodec()
           .storeAppointmentsInSection(section, [standup()]);
-      // The write bumps the stamp itself — that is the §2.3 mutation doing its
-      // job, and it is what makes the restore below worth asserting. The old
-      // shape of this test set the stamp by hand, so it proved only that a
+      // The write bumps the stamp itself — that is the D2 §2.3 mutation doing
+      // its job, and it is what makes the restore below worth asserting. The
+      // old shape of this test set the stamp by hand, so it proved only that a
       // capture round-trips a value it was handed.
       expect(section.updated.isAfter(DateTime.utc(2026, 7, 1)), isTrue);
 

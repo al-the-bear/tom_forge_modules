@@ -333,7 +333,8 @@ void main() {
       final pinned = projection.columns.last.cards.single;
       expect(pinned.kind, BoardCardKind.item);
       expect(pinned.title, 'Review the intro');
-      // §6.4: pinning removes it from every condition column of the same board.
+      // D8 §6.4: pinning removes it from every condition column of the same
+      // board.
       expect(projection.columns.first.cards, isEmpty);
     });
   });

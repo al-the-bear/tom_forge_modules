@@ -25,7 +25,7 @@ import '../settings/scripting_settings.dart';
 import '../model/user_message.dart';
 
 /// What role a run has. A profile *names* the role; what the run may do is a
-/// [ScriptPermissions] resolved per document at run time (§4.3.2).
+/// [ScriptPermissions] resolved per document at run time (D32 §4.3.2).
 ///
 /// The set is open: adding a profile is an enum value plus a default set.
 enum ScriptProfile {
@@ -51,13 +51,13 @@ class ScriptPermissions {
   final bool dcliBridges;
 
   /// Register the agents API bridge. The `agent` profile withholds this
-  /// **solely** as an agent → script → agent recursion guard (§4.3.1).
+  /// **solely** as an agent → script → agent recursion guard (D32 §4.3.1).
   final bool agentsApi;
 
   /// `document.save()` permitted.
   final bool allowSave;
 
-  /// §6.2 run deadline — always non-null after resolution.
+  /// D32 §6.2 run deadline — always non-null after resolution.
   final Duration timeout;
 
   const ScriptPermissions({
@@ -67,9 +67,9 @@ class ScriptPermissions {
     required this.timeout,
   });
 
-  /// The §4.3.1 built-in defaults — what wave 1 ships when nothing else is
-  /// stated. Separate timeouts per profile, per §6.2 ("separate defaults for
-  /// user-authored runs and agent tool calls").
+  /// The D32 §4.3.1 built-in defaults — what wave 1 ships when nothing else is
+  /// stated. Separate timeouts per profile, per D32 §6.2 ("separate defaults
+  /// for user-authored runs and agent tool calls").
   static const _fullDefaults = ScriptPermissions(
     dcliBridges: true,
     agentsApi: true,
@@ -102,7 +102,7 @@ class ScriptPermissions {
         _ => throw ArgumentError.value(name, 'name', 'not a capability'),
       };
 
-  /// This set narrowed by [narrowing] — the §4.3.2 intersection.
+  /// This set narrowed by [narrowing] — the D32 §4.3.2 intersection.
   ///
   /// Every boolean is `this && narrowing`; the timeout is the smaller of the
   /// two; an omitted key leaves this set untouched. There is no other
@@ -273,10 +273,11 @@ extension WebworkDocumentScripting on WebworkDocument {
   }
 }
 
-/// The outcome of §4.3.2 resolution: what the run may do, and who decided it.
+/// The outcome of D32 §4.3.2 resolution: what the run may do, and who decided
+/// it.
 ///
-/// [documentWithheld] is carried so the §5.4 result panel and the §7.6 run
-/// record can say *the document you opened chose this*, which is
+/// [documentWithheld] is carried so the D33 §5.4 result panel and the D32 §7.6
+/// run record can say *the document you opened chose this*, which is
 /// what makes a run failing for a reason the user chose distinguishable from
 /// one failing for a reason they did not.
 class WebworkScriptPermissionsResolution {
@@ -304,10 +305,10 @@ class WebworkScriptPermissionsResolution {
     required this.documentWithheld,
   });
 
-  /// Whether the document narrowed the ceiling at all (§7.6).
+  /// Whether the document narrowed the ceiling at all (D32 §7.6).
   bool get documentNarrowed => documentWithheld.isNotEmpty;
 
-  /// A neutral, one-line account of what the document withheld (§4.3.2).
+  /// A neutral, one-line account of what the document withheld (D32 §4.3.2).
   ForgeText? get documentNarrowingSummary =>
       webworkDocumentNarrowingSummary(profile, documentWithheld);
 }
@@ -316,9 +317,10 @@ class WebworkScriptPermissionsResolution {
 ///
 /// A free function rather than a getter on either reader, because there are
 /// two: the resolution knows it at resolve time and the [ScriptRunRecord] has
-/// to repeat it afterwards, and the §5.4 panel is handed the record rather than
-/// the resolution. Two getters would be two sentences, and the framing rule
-/// below is exactly the kind that survives in one copy and rots in the second.
+/// to repeat it afterwards, and the D33 §5.4 panel is handed the record rather
+/// than the resolution. Two getters would be two sentences, and the framing
+/// rule below is exactly the kind that survives in one copy and rots in the
+/// second.
 ///
 /// The phrasing is a claim about **which paths were registered**, never about
 /// what the script was prevented from doing. That is not delicacy: withholding
@@ -367,7 +369,7 @@ const Map<String, Object> _capabilityWords = {
 ///
 /// Note that step 1 narrows rather than freely overrides: a settings file that
 /// could *raise* the agent profile would re-enable the agents API bridge for
-/// agent runs and defeat the §4.3.1 agent → script → agent recursion guard,
+/// agent runs and defeat the D32 §4.3.1 agent → script → agent recursion guard,
 /// which is a structural invariant and not a user preference.
 WebworkScriptPermissionsResolution webworkResolveScriptPermissions({
   required ScriptProfile profile,

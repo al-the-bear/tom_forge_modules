@@ -34,14 +34,14 @@ class WebworkScript {
 /// 4. trailing newlines collapse to at most one.
 ///
 /// A source with no non-whitespace character normalizes to `''`, which is the
-/// value §2.3 rule 4 emits for it — so the model holds what the file holds.
+/// value D33 §2.3 rule 4 emits for it — so the model holds what the file holds.
 ///
 /// Idempotent, and applied on **write only**: a reader takes whatever string
-/// the fragment decodes to (§2.3 rule 5), so a hand-written file is never
+/// the fragment decodes to (D33 §2.3 rule 5), so a hand-written file is never
 /// altered by being opened — only by being saved.
 ///
 /// Why every writer and not only the codec: the canonical literal block
-/// scalar of §2.3 can only represent a normalized string (YAML folds `\r`,
+/// scalar of D33 §2.3 can only represent a normalized string (YAML folds `\r`,
 /// forbids tabs in indentation and needs `|+` for two trailing newlines), and
 /// a model that held anything else would be a document whose in-memory state
 /// differs from what its next save writes.
@@ -74,7 +74,7 @@ class WebworkScriptCodec {
     return scriptFromContent(section.content);
   }
 
-  /// The `content` map for [script]; the source is normalized (§2.4) on the
+  /// The `content` map for [script]; the source is normalized (D33 §2.4) on the
   /// way in, which is what makes every writer built on this codec — the
   /// editor, D5 extraction, inlining, the D32 view — normalize without
   /// knowing it has to.
@@ -179,9 +179,9 @@ class WebworkScriptCodec {
     return out;
   }
 
-  /// [project] over a `script` section — the [WebworkSectionProjection] the §7
-  /// registry binds. The section's slots are the markers' authority, and a
-  /// marker's target is named through the context's own document and
+  /// [project] over a `script` section — the [WebworkSectionProjection] the
+  /// D5 §7 registry binds. The section's slots are the markers' authority, and
+  /// a marker's target is named through the context's own document and
   /// resolver, as the visitor would name it.
   List<WebworkSerializedBlock> projectBody(WebworkProjectionContext context) =>
       project(

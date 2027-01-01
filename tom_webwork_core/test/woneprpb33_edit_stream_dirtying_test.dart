@@ -25,7 +25,7 @@ void main() {
   // ── A — a save is what the loop pushes, and an edit alone is not ────────
 
   group('A: what the loop pushes', () {
-    test('B33-1: a §2.3 mutation alone leaves the engine clean: unsaved '
+    test('B33-1: a D2 §2.3 mutation alone leaves the engine clean: unsaved '
         'work stays on the device [0905]', () async {
       final remote = TomMemoryRemote();
       await seedRemote(remote);

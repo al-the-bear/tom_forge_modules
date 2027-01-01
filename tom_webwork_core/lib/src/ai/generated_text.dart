@@ -9,19 +9,19 @@
 /// text into a body shape it does not fit.
 ///
 /// The registry differs from the projection registry in one way that is a fact
-/// about the domain rather than a convenience. §5.1 says generation "targets
-/// the type's **text-bearing fields only**", and three of the nine types have
-/// none — a spreadsheet's cells, a calendar's appointments and a container's
-/// children are all structure, not prose. Those types map to **null**, and null
-/// is the explicit declaration "this type accepts no generated text", not a
-/// gap: [webworkSectionAcceptsGeneratedText] is what the shell asks before it
-/// offers the action, so an unaccepting type shows no affordance at all rather
-/// than one that fails when pressed (§8).
+/// about the domain rather than a convenience. D13 §5.1 says generation
+/// "targets the type's **text-bearing fields only**", and three of the nine
+/// types have none — a spreadsheet's cells, a calendar's appointments and a
+/// container's children are all structure, not prose. Those types map to
+/// **null**, and null is the explicit declaration "this type accepts no
+/// generated text", not a gap: [webworkSectionAcceptsGeneratedText] is what the
+/// shell asks before it offers the action, so an unaccepting type shows no
+/// affordance at all rather than one that fails when pressed (D13 §8).
 ///
-/// A `password` section maps to null for a stronger reason than shape. §4 makes
-/// the exclusion structural, so there must be no code path that writes a model
-/// answer into one — the same rule that makes `webworkSectionPlainText` return
-/// the empty string for a password however it is asked.
+/// A `password` section maps to null for a stronger reason than shape. D13 §4
+/// makes the exclusion structural, so there must be no code path that writes a
+/// model answer into one — the same rule that makes `webworkSectionPlainText`
+/// return the empty string for a password however it is asked.
 library;
 
 import 'package:uuid/uuid.dart';
@@ -45,8 +45,8 @@ typedef WebworkGeneratedTextApplier = WebworkMutation? Function(
 
 const _uuid = Uuid();
 
-/// The undo-entry label every generation carries. One label, because §5.1 is
-/// one action however many body shapes it has to reach.
+/// The undo-entry label every generation carries. One label, because D13 §5.1
+/// is one action however many body shapes it has to reach.
 const _label = WebworkCoreText('undo.generateContentText.label');
 
 /// The per-type appliers, **total** over [WebworkBodyKind.values]. A null
@@ -73,7 +73,7 @@ Map<WebworkBodyKind, WebworkGeneratedTextApplier?>
 
 /// Whether generated text has anywhere to land in a [type] body.
 ///
-/// The shell's gate for offering §5.1 at all. Raises on a type the registry
+/// The shell's gate for offering D13 §5.1 at all. Raises on a type the registry
 /// does not name, because a new section type that nobody decided about is a
 /// bug, not a default.
 bool webworkSectionAcceptsGeneratedText(WebworkBodyKind type) {

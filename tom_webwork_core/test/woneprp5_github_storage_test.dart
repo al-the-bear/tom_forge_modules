@@ -369,7 +369,7 @@ void main() {
       expect(
         paths.where((p) => p.contains('/.history/')),
         isNotEmpty,
-        reason: 'the superseded part is retained (spec §8, .history/)',
+        reason: 'the superseded part is retained (spec D1 §8, .history/)',
       );
       expect(
         h.server.fileAt(

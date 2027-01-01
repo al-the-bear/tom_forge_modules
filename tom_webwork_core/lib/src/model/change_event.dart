@@ -26,7 +26,7 @@ enum WebworkChangeKind {
   /// group instead. Indexes ignore it.
   preferencesChanged,
 
-  /// A §8.4 conflict record was added or resolved.
+  /// A D1 §8.4 conflict record was added or resolved.
   ///
   /// It carries the section it is anchored on, but **no section changed** — a
   /// record is the document's memory of an unsettled merge, not content. So

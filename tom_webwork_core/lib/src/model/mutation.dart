@@ -20,9 +20,9 @@ import 'user_message.dart';
 /// steps' inverses newest-first.
 ///
 /// The family is `sealed` because it is closed by construction: an inverse
-/// exists for a §2.3 operation, and §2.3 is a table. A new variant means a new
-/// row in that table, which is a spec change — and a `switch` over these that
-/// stops being exhaustive is exactly the notice such a change should get.
+/// exists for a D2 §2.3 operation, and D2 §2.3 is a table. A new variant means
+/// a new row in that table, which is a spec change — and a `switch` over these
+/// that stops being exhaustive is exactly the notice such a change should get.
 sealed class WebworkMutation {
   const WebworkMutation();
 
@@ -31,14 +31,14 @@ sealed class WebworkMutation {
 
   /// Restores the state this mutation replaced, against [document].
   ///
-  /// Emits the ordinary §8.2 events with [WebworkChangeOrigin.undo], because an
-  /// undo *is* a mutation: an index that had to know the difference would be
+  /// Emits the ordinary D2 §8.2 events with [WebworkChangeOrigin.undo], because
+  /// an undo *is* a mutation: an index that had to know the difference would be
   /// an index with two code paths, and the second is always the untested one.
   ///
   /// It **records nothing**, and that is the half an index cannot see. A
-  /// restoration is performed by calling the §2.3 API, so each of its steps
+  /// restoration is performed by calling the D2 §2.3 API, so each of its steps
   /// computes an inverse of its own — the inverse of the inverse, which is the
-  /// *redo*. §7 gives redo to the undo stack, which is already holding this
+  /// *redo*. D2 §7 gives redo to the undo stack, which is already holding this
   /// mutation; letting the document push it too would mean the first undo
   /// deposits an entry whose undo re-applies the edit, and the stack stops
   /// being a history and becomes a two-cycle.
@@ -52,7 +52,7 @@ sealed class WebworkMutation {
   void undo(WebworkDocument document) =>
       document.withoutRecording(() => _applyInverse(document));
 
-  /// The restoration itself, expressed in §2.3 calls.
+  /// The restoration itself, expressed in D2 §2.3 calls.
   void _applyInverse(WebworkDocument document);
 }
 
@@ -250,7 +250,7 @@ class WebworkSectionRemoved extends WebworkMutation {
 /// The inverse of `updatePreferences` — the previous mapping of one group, or
 /// its absence (`null`).
 ///
-/// Group-scoped rather than whole-block because §2.3 makes the *group* the
+/// Group-scoped rather than whole-block because D2 §2.3 makes the *group* the
 /// unit of replacement and forbids removing groups this build does not know:
 /// an unknown group can therefore never have been touched, so restoring one
 /// group restores everything the call could have changed.
@@ -320,16 +320,16 @@ class WebworkOfficePasswordEdit extends WebworkMutation {
   String toString() => 'WebworkOfficePasswordEdit($label: $sectionId)';
 }
 
-/// The inverse of a change to a section's §8.4 conflict record — the record
+/// The inverse of a change to a section's D1 §8.4 conflict record — the record
 /// as it stood before, or its absence (`null`).
 ///
 /// A record is document state like any other field, and D5 §5's confirm is
 /// **one** gesture that does two things: swaps the live section for the chosen
 /// version and retires the record. Without this variant the second half had no
 /// inverse, so undoing a resolution put the old section back while the
-/// document went on claiming it was settled — the one combination §8.4 exists
-/// to prevent, reachable with two keystrokes. Restoring the record restores the
-/// document's memory that nobody has confirmed this section.
+/// document went on claiming it was settled — the one combination D1 §8.4
+/// exists to prevent, reachable with two keystrokes. Restoring the record
+/// restores the document's memory that nobody has confirmed this section.
 ///
 /// [previousRecord] is carried whole (loser locator and retained state) because
 /// a re-recorded conflict has to be as resolvable as the original: a record
@@ -368,7 +368,7 @@ class WebworkConflictEdit extends WebworkMutation {
       '${previousRecord == null ? "none" : "record"} before)';
 }
 
-/// A composite of steps applied in order and undone **newest-first** (§7).
+/// A composite of steps applied in order and undone **newest-first** (D2 §7).
 ///
 /// Groups nest. One user gesture is one group; a whole D32 script run or D35
 /// agent run is one group that may contain thousands of steps and other
@@ -385,7 +385,7 @@ class WebworkConflictEdit extends WebworkMutation {
 /// snapshots the section itself. So dropping the later ones changes no
 /// outcome — of an undo, of the redo captured from it, or of a failed run's
 /// rollback — and it is what bounds the group. Measured
-/// (`tool/measure_group_retention.dart`), a script loop at the §6.2 budget
+/// (`tool/measure_group_retention.dart`), a script loop at the D32 §6.2 budget
 /// rewriting a 4 KB body held +451 MB of previous bodies in one entry, and a
 /// loop appending to one grew with the square of its length (+1.8 GB at
 /// 10 000 writes); with this rule both hold one previous body per section.

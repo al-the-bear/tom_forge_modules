@@ -11,7 +11,7 @@ import 'package:path/path.dart' as p;
 import 'user_message.dart';
 
 /// [to] as a locator **relative to** the document at [from] (format spec
-/// §4.1), when both are paths in the same place; [to] unchanged otherwise.
+/// D1 §4.1), when both are paths in the same place; [to] unchanged otherwise.
 ///
 /// A locator with a scheme is relative only to another of the same scheme and
 /// authority — `github:owner/repo/a` cannot be written relative to a file on

@@ -40,7 +40,7 @@ sealed class WebworkICalTodoDestination {
   const WebworkICalTodoDestination();
 }
 
-/// No destination: the todos are reported and not written (§6.2's "not
+/// No destination: the todos are reported and not written (D9 §6.2's "not
 /// imported" line).
 ///
 /// This is the default, and it is a *choice* rather than a fallback — the
@@ -132,10 +132,11 @@ class WebworkICalImportPlan {
   final List<CalendarAppointment> added;
 
   /// Incoming appointments whose `UID` already names a stored one, which they
-  /// replace field-for-field (§6.2's idempotent re-import).
+  /// replace field-for-field (D9 §6.2's idempotent re-import).
   final List<CalendarAppointment> updated;
 
-  /// `VTODO`s the codec decoded (§6.3) that a *calendar* section cannot hold.
+  /// `VTODO`s the codec decoded (D9 §6.3) that a *calendar* section cannot
+  /// hold.
   ///
   /// The name says what is true at compute time and stays true after: a
   /// calendar body holds appointments, so these have no place in the target
@@ -168,7 +169,7 @@ class WebworkICalImportPlan {
   /// hold.
   ///
   /// The component is still imported — into the target, or offered to the
-  /// destination picker — so what is lost is where it belonged, and §6.2's
+  /// destination picker — so what is lost is where it belonged, and D9 §6.2's
   /// premise is that a reinterpretation is announced.
   final List<ICalendarWarning> _lostAnchors;
 
@@ -660,7 +661,7 @@ class WebworkICalImportPlan {
               section,
               // A collaboration todo's provenance is its item's (D11 §1.3):
               // what the file states, else this import, to the second, since
-              // §7.2 merges on it.
+              // D11 §7.2 merges on it.
               TomAnnotatedTodo(
                 item: entry.todo.copy()
                   ..created = entry.todo.created ?? now

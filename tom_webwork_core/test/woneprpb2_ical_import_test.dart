@@ -39,9 +39,9 @@ const _idCalendar = 'c0000000-0000-4000-8000-000000000001';
 /// A calendar section **owned by a document** — which is what an import target
 /// actually is.
 ///
-/// Ownership is load-bearing, not decoration: a §7 inverse is replayed against
-/// the document that recorded it ([WebworkMutation.undo]), so a plan applied to
-/// an orphan section would hand back an inverse nothing could undo.
+/// Ownership is load-bearing, not decoration: a D2 §7 inverse is replayed
+/// against the document that recorded it ([WebworkMutation.undo]), so a plan
+/// applied to an orphan section would hand back an inverse nothing could undo.
 WebworkSection calendarSection({List<CalendarAppointment> appointments = const []}) {
   final document = WebworkDocument(rootId: _idCalendar);
   final section = WebworkSection(
@@ -123,7 +123,7 @@ void main() {
       expect(plan.updated, isEmpty);
     });
 
-    test('a UID already in the target updates in place (§6.2 idempotence)', () {
+    test('a UID already in the target updates in place (D9 §6.2 idempotence)', () {
       final target = calendarSection(appointments: [
         CalendarAppointment(
           id: 'standup@example.com',
@@ -170,7 +170,7 @@ void main() {
 
       expect(plan.unplacedTodos.map((t) => t.todo.headline),
           ['Write the report'],
-          reason: 'the codec decodes VTODO (§6.3) but a calendar section holds '
+          reason: 'the codec decodes VTODO (D9 §6.3) but a calendar section holds '
               'appointments; discarding them unannounced would reinstate the '
               'exact defect this todo removes, one layer down');
     });

@@ -9,13 +9,13 @@ const webworkScriptRunOperation = 'script.run';
 
 /// Records one finished run.
 ///
-/// The payload is exactly [WebworkScriptResult.toDiagnostics] — the §7.6 audit
-/// field set, which is booleans, names, a hash and a duration. **The source is
-/// not in it**, and that is a property of the record's shape rather than of
-/// this function's care: `sourceHash` identifies *which* program ran without
-/// the log ever holding the program. A script may contain anything a person
-/// pasted into a document, so a log that quoted it would be a log that could
-/// not be shared.
+/// The payload is exactly [WebworkScriptResult.toDiagnostics] — the D32 §7.6
+/// audit field set, which is booleans, names, a hash and a duration. **The
+/// source is not in it**, and that is a property of the record's shape rather
+/// than of this function's care: `sourceHash` identifies *which* program ran
+/// without the log ever holding the program. A script may contain anything a
+/// person pasted into a document, so a log that quoted it would be a log that
+/// could not be shared.
 ///
 /// The level follows the outcome, because that is what a reader filters on: a
 /// run that did what it was asked is `info`, and every other ending is an

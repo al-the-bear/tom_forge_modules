@@ -55,7 +55,7 @@ void _run(
 void main() {
   group('WONETESTB19-R the registry', () {
     test('WONETESTB19-R1: ids are made from names, unique, never a reserved '
-        'id, and match §12.1 [1019]', () {
+        'id, and match D13 §12.1 [1019]', () {
       expect(llmSessionIdFor('Research notes'), 'research-notes');
       expect(llmSessionIdFor('42 things'), 's-42-things');
       expect(llmSessionIdFor('Default'), 'default-2');

@@ -4,11 +4,11 @@
 /// The board's rules — condition and manual columns, pins leaving condition
 /// columns, an empty condition showing nothing, placeholders, sorting — are
 /// `tom_board`'s [BoardProjection]. What is Webwork's is what a board projects
-/// **over**: the sections the document renders (§6.1, [webworkBoardScope]),
+/// **over**: the sections the document renders (D8 §6.1, [webworkBoardScope]),
 /// each a [BoardRecord] whose items are the item index's entries owned by it —
 /// its own todos and the D11 todos anchored on it ([webworkBoardRecord]); the section facets `type` and
 /// `category`; the `created` / `updated` sort values a section supplies; and
-/// the print projection (§8.1).
+/// the print projection (D8 §8.1).
 library;
 
 import 'package:meta/meta.dart' show visibleForTesting;
@@ -29,7 +29,7 @@ import 'section.dart';
 
 const _boardCodec = WebworkBoardCodec();
 
-/// The sections a board on [boardSection] projects over (§6.1), keyed by
+/// The sections a board on [boardSection] projects over (D8 §6.1), keyed by
 /// UUID, in **tree order**: every section reachable from [document]'s root
 /// through its child slots — embedded or not, internal or transcluded from
 /// another document through [documents] — minus the board section itself.
@@ -97,7 +97,7 @@ TomPropertyLookup webworkSectionLookup(
 ///
 /// Body items first, and that order is the whole of a rule: nothing forbids an
 /// anchored todo whose id equals a body item's on the same section — the ids
-/// are minted by different subsystems — and a §5.4 anchor cannot say which
+/// are minted by different subsystems — and a D8 §5.4 anchor cannot say which
 /// store it meant, so a pin resolves to the body item, the thing the section
 /// itself contains.
 ///
@@ -137,7 +137,7 @@ TomPropertyLookup webworkItemLookup(
 
 /// Webwork's sort values: `headline`, `due` and `priority` as every item board
 /// has them; `created` and `updated` the section's — an item card borrows its
-/// owning section's timestamps, which is what §5.3 specifies (§2.2).
+/// owning section's timestamps, which is what D8 §5.3 specifies (D8 §2.2).
 Object? webworkBoardSortValue(BoardCard card, MatchSortKey key) =>
     switch (key) {
       WebworkBoardSortKeys.created => card.section?.created,
@@ -145,7 +145,7 @@ Object? webworkBoardSortValue(BoardCard card, MatchSortKey key) =>
       _ => boardSortValue(card, key),
     };
 
-/// Projects [boardSection] over [document] (§6.1).
+/// Projects [boardSection] over [document] (D8 §6.1).
 ///
 /// [documents] resolves the cross-document `$ref`s the tree transcludes; a
 /// transcluded section is part of the rendered tree (D5 §6), so it is part of
@@ -211,7 +211,7 @@ BoardProjection webworkBoardProjection({
 
 /// The board [boardSection] stores (or [board]), with every pin resolved as
 /// the projection resolves it: a pin `#<id>` naming an item of the board's
-/// scope (§6.1) becomes the item anchor of the section holding it.
+/// scope (D8 §6.1) becomes the item anchor of the section holding it.
 ///
 /// What an edit of the board must start from: a card carries its resolved
 /// anchor, so moving or unpinning it compares against resolved pins; the codec
@@ -243,7 +243,7 @@ Board webworkResolvedBoard({
 /// section and a light item alike), so `tom_board` resolves it as an item pin.
 /// An item is a section's inline item or an entry of the item index [items]
 /// owned by a section of the scope; an id both name is the inline item's
-/// (§6.2's body-first rule). A copy: the caller's board is left as it is.
+/// (D8 §6.2's body-first rule). A copy: the caller's board is left as it is.
 Board _resolveItemPins(
   Board board,
   Iterable<WebworkSection> scope,
@@ -305,14 +305,14 @@ extension WebworkBoardCardFacts on BoardCard {
   /// section, which is the ordinary case.
   WebworkIndexSource? get source => origin as WebworkIndexSource?;
 
-  /// The owning section's effective categories (§6.3 chips).
+  /// The owning section's effective categories (D8 §6.3 chips).
   Set<String> get categories => labels;
 }
 
 /// The D8 §8.1 / D5 §7 projection: **one heading per column** at local level 2
 /// (the section headline is 1), then the card **titles** as a list. Cards do
 /// not expand — printing a projection prints the projection, not copies of
-/// what it projects. The heading level is local and un-rebased; §6 rebasing
+/// what it projects. The heading level is local and un-rebased; D5 §6 rebasing
 /// happens in the visitor, which is the only thing that knows the host level.
 List<WebworkSerializedBlock> webworkBoardBlocks(BoardProjection projection) => [
   for (final column in projection.columns) ...[
@@ -327,7 +327,7 @@ List<WebworkSerializedBlock> webworkBoardBlocks(BoardProjection projection) => [
   ],
 ];
 
-/// The [WebworkSectionProjection] the §7 registry binds for `kanban`.
+/// The [WebworkSectionProjection] the D5 §7 registry binds for `kanban`.
 List<WebworkSerializedBlock> webworkProjectBoardBody(
   WebworkProjectionContext context,
 ) => webworkBoardBlocks(

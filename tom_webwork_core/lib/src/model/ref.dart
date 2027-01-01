@@ -3,7 +3,7 @@ import 'package:tom_document_format/tom_document_format.dart';
 /// [id] in the canonical form of D1 §2.3: lower case, when it is a
 /// UUID.
 ///
-/// Readers treat UUIDs case-insensitively and normalize them on load (§2.3),
+/// Readers treat UUIDs case-insensitively and normalize them on load (D1 §2.3),
 /// so case is never an identity difference — a manifest key `7F3C…` binds the
 /// file whose `id:` reads `7f3c…`. Only a value of UUID shape is touched: an id
 /// that is not a UUID is returned as written, because lower-casing it would
@@ -60,7 +60,8 @@ class WebworkRef {
   ///
   /// The string splits at the **last** `#`, so a locator may itself hold one.
   /// A missing `#` or an empty UUID part is a [FormatException]. The UUID part
-  /// is normalized to canonical lower case ([webworkCanonicalSectionId], §2.3).
+  /// is normalized to canonical lower case ([webworkCanonicalSectionId],
+  /// D1 §2.3).
   static WebworkRef parse(String ref) {
     final hash = ref.lastIndexOf('#');
     if (hash < 0) {

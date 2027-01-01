@@ -4,7 +4,7 @@
 ///
 /// The obvious one is **what the log must not contain**: a script is arbitrary
 /// text a person pasted into a document, so a diagnostic that quoted it could
-/// not be attached to a bug report. §7.6 answers that with a `sourceHash` —
+/// not be attached to a bug report. D32 §7.6 answers that with a `sourceHash` —
 /// the record identifies *which* program ran without ever holding the program.
 /// That is a property of the record's shape, so the test asserts it over the
 /// serialized event rather than over the call site: a future field that leaked
@@ -24,7 +24,7 @@ import 'support/texts.dart';
 
 void main() {
   /// A resolution in which the document withholds `dcliBridges` from a `full`
-  /// run — the §4.3.2 shape the whole todo is about.
+  /// run — the D32 §4.3.2 shape the whole todo is about.
   WebworkScriptPermissionsResolution narrowed() => webworkResolveScriptPermissions(
         profile: ScriptProfile.full,
         document: ScriptingPermissionSet.fromMap({
@@ -167,10 +167,10 @@ void main() {
     test(
         'WONEPRPB30-5: a document that withheld nothing says nothing, in the '
         'log and in the summary alike [0905]', () {
-      // The §4.3.2 half a word ban cannot check, from the other side: silence
-      // is correct *here*, and only here. `documentWithheld` is empty rather
-      // than absent so a reader can tell "nothing was withheld" from "this log
-      // predates the field".
+      // The D32 §4.3.2 half a word ban cannot check, from the other side:
+      // silence is correct *here*, and only here. `documentWithheld` is empty
+      // rather than absent so a reader can tell "nothing was withheld" from
+      // "this log predates the field".
       final record = resultOf(wideOpen()).record;
       expect(record.documentNarrowed, isFalse);
       expect(record.documentNarrowingSummary, isNull);

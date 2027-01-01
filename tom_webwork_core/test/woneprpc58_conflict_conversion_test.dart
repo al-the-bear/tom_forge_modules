@@ -1,4 +1,4 @@
-/// woneprpc58 — a §8.4 record whose superseded state is gone, in both modes.
+/// woneprpc58 — a D1 §8.4 record whose superseded state is gone, in both modes.
 ///
 /// `woneprpb17` made `webworkMergeDocuments` the one merge for both serializations,
 /// which puts weight on converting a document that still carries **unresolved**

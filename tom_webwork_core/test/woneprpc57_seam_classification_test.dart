@@ -14,10 +14,11 @@
 ///
 /// The two were chosen because the code **already satisfies** them. Three
 /// other obligations are mechanical in principle and are not here, for a
-/// reason recorded in §6.8 rather than hidden: S9's literal form
-/// ("per-feature `if (type == password)` checks are prohibited") is crossed 24
-/// times in `lib/`, and most of those are a different question — what a UI
-/// *offers* rather than what a projection *contributes*; and S20/S33 name a
+/// reason recorded in that specification's section 6.8 rather than hidden:
+/// S9's literal form ("per-feature `if (type == password)` checks are
+/// prohibited") is crossed 24 times in `lib/`, and most of those are a
+/// different question — what a UI *offers* rather than what a projection
+/// *contributes*; and S20/S33 name a
 /// closed block and delta set that no constant declares, so there is nothing
 /// to walk. Mechanising either means changing code first, which a tooling todo
 /// should not smuggle in.

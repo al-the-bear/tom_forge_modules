@@ -36,7 +36,7 @@ class WebworkPlainTextEmitter {
 
   List<String> _emitBlock(WebworkSerializedBlock block) => switch (block) {
     WebworkHeadingBlock(:final level, :final runs) => [
-      // §6 clamps at 6; deeper levels render as bold paragraphs, which is
+      // D5 §6 clamps at 6; deeper levels render as bold paragraphs, which is
       // the closest Markdown has to "a heading that is not a heading".
       if (level <= 6) '${'#' * level} ${spans(runs)}' else '**${spans(runs)}**',
     ],

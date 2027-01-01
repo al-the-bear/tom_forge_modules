@@ -1,7 +1,7 @@
 /// D5 §6: where a heading lands once it is rebased to its host, and whether
 /// it still fits.
 ///
-/// §6 has two clauses and they are one rule. A heading at local level `n`
+/// D5 §6 has two clauses and they are one rule. A heading at local level `n`
 /// under a host at level `H` renders at `min(H + n, 6)` — and one that had to
 /// be clamped is **not** a level-6 heading. It is a bold paragraph. That is
 /// the only signal that structure was lost: drawn as a level-6 heading, every

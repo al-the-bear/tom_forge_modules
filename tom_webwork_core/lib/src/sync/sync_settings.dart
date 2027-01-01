@@ -417,7 +417,7 @@ class WebworkSyncSettings implements TomSyncPolicy {
           },
       };
 
-  /// The canonical fragment (§3.4, sorted keys) — byte-identical wherever it
+  /// The canonical fragment (D1 §3.4, sorted keys) — byte-identical wherever it
   /// is stored. All-defaults encodes to the empty string, which the store
   /// writes as "no entry".
   String encode() {

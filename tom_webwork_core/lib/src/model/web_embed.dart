@@ -90,7 +90,7 @@ const String webworkWebEmbedCaptionKey = 'caption';
 /// * exactly the matching one of `html` / `src` is present, as a non-empty
 ///   string — the other is absent;
 /// * an `iframe` block's `src` is an absolute `https` URL whose host is on
-///   [embedHosts] (§9.3: a disallowed host is rejected, not stripped);
+///   [embedHosts] (D29 §9.3: a disallowed host is rejected, not stripped);
 /// * `caption`, when present, is a string.
 ///
 /// The answer decides only how the block is **shown**: a block with a

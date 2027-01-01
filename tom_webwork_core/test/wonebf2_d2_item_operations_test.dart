@@ -419,7 +419,7 @@ void main() {
     });
 
     test('WONEBF2-G4: shrinkItem is the reverse, and refuses where format '
-        'spec §3.7 does not allow it', () async {
+        'spec D1 §3.7 does not allow it', () async {
       final d = fixture()..growItem('b');
       d.updateContent('b', WebworkTextBody.of(''));
       final f = follow(d);

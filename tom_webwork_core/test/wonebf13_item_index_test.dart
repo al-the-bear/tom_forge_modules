@@ -229,7 +229,7 @@ void main() {
 
   group('staying current', () {
     test(
-      'WONEBF13-5: an edit converges — the document through its §8.2 '
+      'WONEBF13-5: an edit converges — the document through its D2 §8.2 '
       'event, the sidecar on refresh, the todo file through its watch',
       () async {
         final (document, sidecar, file, index) = await _fixture();

@@ -421,7 +421,7 @@ void main() async {
       expect(live.content['text'], 'their intro edit');
     });
 
-    test('SWB1-11: divergent kdbx copies reconcile through the one §8.3 '
+    test('SWB1-11: divergent kdbx copies reconcile through the one D1 §8.3 '
         'contract, not through a container merge [0720]', () async {
       final kdbxStore = WebworkKdbxStore();
       final creds = Credentials(ProtectedValue.fromString('merge-key'));
@@ -454,7 +454,7 @@ void main() async {
       // Mode b has no container-level merge to call. Two divergent copies
       // reconcile the way two divergent bundles do — read both, classify per
       // UUID against the common ancestor, write the result back — which is
-      // what makes §8.3 one contract instead of a rule for mode a and a
+      // what makes D1 §8.3 one contract instead of a rule for mode a and a
       // library call for mode b. woneprpb17 measures why the kdbx-native
       // merge is not that contract.
       final result = webworkMergeDocuments(

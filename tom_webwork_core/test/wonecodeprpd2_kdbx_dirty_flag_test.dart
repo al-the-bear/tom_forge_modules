@@ -10,8 +10,9 @@
 ///   store compares before it writes, so per-entry history is the per-section
 ///   history D1 §6 promises and not a snapshot per save;
 /// - document-scoped keys live in meta custom-data (`webwork.rootEntry`,
-///   `webwork.formatVersion`, the §8.4 `webwork.conflicts` list), which belongs
-///   to no entry, and a save carries a change there even when no entry changed.
+///   `webwork.formatVersion`, the D1 §8.4 `webwork.conflicts` list), which
+///   belongs to no entry, and a save carries a change there even when no entry
+///   changed.
 ///
 /// The old library's flag missed exactly that second case (its `isDirty` never
 /// saw meta), which is why the rule was "never save only if dirty". The new

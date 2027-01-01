@@ -121,7 +121,7 @@ class WebworkTodoCodec {
   /// text is `title (priority, due YYYY-MM-DD, estimate)` with parenthesized
   /// facets only when set, and whose box is checked for the done group.
   ///
-  /// This is the **single** place a todo's rendering is decided. The §7
+  /// This is the **single** place a todo's rendering is decided. The D5 §7
   /// serialize visitor delegates here rather than formatting a todo itself —
   /// the copy in a visitor would be the one nobody's type tests cover, so
   /// print output would drift from copy-paste output unnoticed.
@@ -130,7 +130,7 @@ class WebworkTodoCodec {
   ];
 
   /// [project] over a `todo` section's stored body — the
-  /// [WebworkSectionProjection] the §7 registry binds.
+  /// [WebworkSectionProjection] the D5 §7 registry binds.
   List<WebworkSerializedBlock> projectBody(WebworkProjectionContext context) =>
       project(listFromSection(context.section));
 

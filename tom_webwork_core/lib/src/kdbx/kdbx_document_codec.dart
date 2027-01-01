@@ -45,11 +45,11 @@ class WebworkKdbxDocumentCodec extends WebworkDocumentCodec {
   /// That flag is `dirtyObjects.isNotEmpty`, and `dirtyObjects` holds groups
   /// and entries only — meta is a `KdbxNode`, which nothing registers. Every
   /// document-scoped key this format keeps (`webwork.rootEntry`,
-  /// `webwork.formatVersion`, `webwork.version`, the §8.4 `webwork.conflicts`
-  /// list) lives in meta custom-data, so a save whose only change is a version
-  /// bump or a conflict record is one the flag calls clean. The fork is left as
-  /// upstream shipped it: whether the write was needed is the
-  /// storage CAS's question, not this codec's. Pinned by
+  /// `webwork.formatVersion`, `webwork.version`, the D1 §8.4
+  /// `webwork.conflicts` list) lives in meta custom-data, so a save whose only
+  /// change is a version bump or a conflict record is one the flag calls clean.
+  /// The fork is left as upstream shipped it: whether the write was needed is
+  /// the storage CAS's question, not this codec's. Pinned by
   /// `wonecodeprpd2_kdbx_dirty_flag_test.dart`.
   @override
   Future<WebworkSerializedChange> serialize(

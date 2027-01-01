@@ -2,7 +2,7 @@
 /// group undoes, redoes or rolls back changes because of it.
 ///
 /// `webworkUndoHistoryDepth` bounds the history in entries; a group is one
-/// entry. Measured, a script loop at the §6.2 budget made one entry hold
+/// entry. Measured, a script loop at the D32 §6.2 budget made one entry hold
 /// hundreds of megabytes of previous bodies. `WebworkMutationGroup` now keeps
 /// only the first edit per section, which is the one that decides the result
 /// when the group is undone newest-first. The property that has to hold is

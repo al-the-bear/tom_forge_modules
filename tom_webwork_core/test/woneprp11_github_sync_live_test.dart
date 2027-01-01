@@ -126,7 +126,7 @@ WebworkDocument sampleDoc() {
 ///
 /// The text goes through the D2 §2.3 mutation API, which is what dirties the
 /// engine — over a live remote as over a memory one, there is no second route.
-/// The `updated` stamp is then pinned through the load path, because §8.3
+/// The `updated` stamp is then pinned through the load path, because D1 §8.3
 /// reconciles on it and these scenarios need a stated ordering rather than
 /// whichever order two wall-clock reads happened to land in.
 void editInPlace(

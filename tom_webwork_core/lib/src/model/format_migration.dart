@@ -17,7 +17,7 @@ import 'format_version.dart';
 ///
 /// Works on the decoded mapping rather than on text, so one migration serves
 /// both serializations: a bundle file and a KDBX `webwork.content` carry the
-/// same fragment (§2.4).
+/// same fragment (D1 §2.4).
 abstract class WebworkFormatMigration {
   const WebworkFormatMigration();
 

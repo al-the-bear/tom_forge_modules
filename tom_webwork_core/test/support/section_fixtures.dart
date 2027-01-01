@@ -3,11 +3,11 @@
 ///
 /// Since woneprpb27 every section field is written through the D2 §2.3 mutation
 /// API (seam S8), and that API stamps `updated` with now, emits a §8.2 event
-/// and records a §7 inverse — correct for an edit, wrong for a fixture. A merge
-/// or sync test is not editing a document; it is describing a document *as
-/// another device stored it*, and §8.3 reconciles on the `updated` stamp, so
-/// the stamp **is** the fixture. Pinning it through a mutation would assert
-/// against the wall clock instead of against the contract.
+/// and records a D2 §7 inverse — correct for an edit, wrong for a fixture. A
+/// merge or sync test is not editing a document; it is describing a document
+/// *as another device stored it*, and D1 §8.3 reconciles on the `updated`
+/// stamp, so the stamp **is** the fixture. Pinning it through a mutation would
+/// assert against the wall clock instead of against the contract.
 ///
 /// So a restatement goes in through the **restore** path —
 /// [WebworkDocument.restoreSectionFields] and [WebworkDocument.restoreChildren],
@@ -106,8 +106,8 @@ extension WebworkFixtureDocument on WebworkDocument {
 /// where there is no document to adopt into.
 ///
 /// Codec round-trip tests build a bare section, decorate it and encode it; they
-/// have no document at all, so [restateSection] does not apply and a §2.3 call
-/// has nothing to route through.
+/// have no document at all, so [restateSection] does not apply and a D2 §2.3
+/// call has nothing to route through.
 WebworkSection sectionWith(
   WebworkSection section, {
   String? headline,

@@ -114,9 +114,9 @@ List<LiveSuiteGroup> selectScaleSuites(List<LiveSuiteGroup> groups) => [
 /// Whether the shipped [window] still carries D11 §6.1's 2× margin over a
 /// [worst] observed index lag.
 ///
-/// The margin is the property, not the bare comparison. §6.1 sets the window at
-/// roughly double the worst measurement precisely because the failure is not
-/// symmetric: a window that merely *exceeds* the observed lag is one bad day
+/// The margin is the property, not the bare comparison. D11 §6.1 sets the
+/// window at roughly double the worst measurement precisely because the failure
+/// is not symmetric: a window that merely *exceeds* the observed lag is one bad day
 /// away from a duplicate issue, which nothing merges and no user sees happen.
 bool marginHolds({required Duration worst, required Duration window}) =>
     worst * 2 <= window;

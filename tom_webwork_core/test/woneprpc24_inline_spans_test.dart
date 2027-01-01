@@ -1,4 +1,4 @@
-/// woneprpc24 — inline formatting survives from a text body into both §7
+/// woneprpc24 — inline formatting survives from a text body into both D5 §7
 /// flavors.
 ///
 /// `WebworkRichTextCodec` concatenated each block's delta runs into one string,
@@ -10,9 +10,9 @@
 ///
 /// Two properties hold this file together. **`text` is still the plain
 /// concatenation**, which is what let every other projection stay untouched and
-/// what keeps the woneprpb7 equality assertions and the §5.2 extractors exactly
-/// as they were. And **one nesting order serves both flavors**, so the HTML and
-/// the Markdown cannot come to disagree about which mark wraps which.
+/// what keeps the woneprpb7 equality assertions and the D2 §5.2 extractors
+/// exactly as they were. And **one nesting order serves both flavors**, so the
+/// HTML and the Markdown cannot come to disagree about which mark wraps which.
 library;
 
 import 'package:test/test.dart';
@@ -71,7 +71,7 @@ void main() {
         final blocks = codec.project(content);
         final paragraph = blocks.single as WebworkParagraphBlock;
         // The property every other projection, the woneprpb7 equality group and
-        // the §5.2 extractors rest on.
+        // the D2 §5.2 extractors rest on.
         expect(paragraph.text, 'plain bold italic code link');
         // Eight runs, not four: the single spaces between the marked phrases are
         // plain runs of their own and are not adjacent to each other, so S20's

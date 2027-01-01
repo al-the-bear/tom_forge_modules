@@ -5,6 +5,8 @@
 /// per-type body schemas of `specification.webwork.docspecs.md` §7.
 library;
 
+// Section references: D2
+
 import 'package:test/test.dart';
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 

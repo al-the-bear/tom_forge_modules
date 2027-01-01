@@ -27,7 +27,7 @@ import 'user_message.dart';
 /// it reaches the container only on the user's Save, as every edit does.
 ///
 /// [watch] reports an item added, changed or removed, read from the
-/// document's §8.2 stream: the sections an event names are read again and
+/// document's D2 §8.2 stream: the sections an event names are read again and
 /// their items compared with what was last seen, so a change made by any
 /// surface — an editor, a script, a merge — is reported once.
 class WebworkDocumentItemStore implements TomItemStore {

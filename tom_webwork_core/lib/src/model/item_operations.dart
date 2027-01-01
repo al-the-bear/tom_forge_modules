@@ -10,6 +10,8 @@
 /// single write path holds by construction.
 library;
 
+// Section references: D2
+
 import 'package:tom_todo_model/tom_todo_model.dart';
 import 'package:uuid/uuid.dart';
 

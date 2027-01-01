@@ -7,12 +7,12 @@ import 'package:tom_todo_model/tom_todo_model.dart';
 import '../model/section.dart';
 
 /// Extracts the plain, searchable text of a section's body (spec_core_model
-/// §5.2). Returns the flattened text **without** the headline — the headline is
-/// indexed separately by [WebworkSearch].
+/// D2 §5.2). Returns the flattened text **without** the headline — the headline
+/// is indexed separately by [WebworkSearch].
 ///
 /// Extractors read the format-defined raw `content` maps directly (format spec
-/// §7). They deliberately do **not** import the Flutter content-type packages:
-/// `tom_webwork_core` is plain Dart and must not depend on
+/// D1 §7). They deliberately do **not** import the Flutter content-type
+/// packages: `tom_webwork_core` is plain Dart and must not depend on
 /// `tom_webwork_documents`/`_spreadsheets`/`_calendars`. Consumers MAY override
 /// a type's extractor (e.g. to reuse a richer content-type projection) by
 /// passing a custom map to [WebworkSearch].
@@ -23,9 +23,9 @@ typedef WebworkSectionTextExtractor = String Function(WebworkSection section);
 /// never expose UserName/Password/URL to the index.
 ///
 /// **Total over `WebworkBodyKind.values`**, and asserted as such, for the
-/// reason the §7 projection registry is: a type absent from the map indexes as
-/// the empty string, which is indistinguishable from a body that genuinely has
-/// no text. `dataset` and `script` were absent exactly that way — D2 §5.2's
+/// reason the D5 §7 projection registry is: a type absent from the map indexes
+/// as the empty string, which is indistinguishable from a body that genuinely
+/// has no text. `dataset` and `script` were absent exactly that way — D2 §5.2's
 /// table was written before D25 and D33 added their types to the enum, and
 /// neither spec amended it — so a script's source and a dataset's rows were the
 /// two parts of a document that search could not reach. Contributing *nothing*
@@ -60,7 +60,7 @@ String _extractNone(WebworkSection section) => '';
 String _extractMarkdown(WebworkSection section) =>
     (section.content[WebworkTextBody.key] as String?) ?? '';
 
-/// Mindmap: the headlines of the ideas at home in it (§7.10).
+/// Mindmap: the headlines of the ideas at home in it (D1 §7.10).
 String _extractInlineHeadlines(WebworkSection section) => [
   for (final child in section.children)
     if (child.isInline) child.item!.headline,
@@ -256,7 +256,7 @@ Map<Object?, Object?>? _findCell(WebworkSection section, String cellRef) {
 }
 
 /// The inline light item of [section] whose id is [id], or null (format
-/// spec §3.7: a list's items are its inline children).
+/// spec D1 §3.7: a list's items are its inline children).
 TomItem? _findInlineItem(WebworkSection section, String id) {
   for (final child in section.children) {
     if (child.isInline && child.ref.sectionId == id) return child.item;
@@ -298,9 +298,9 @@ String _cellText(WebworkSection section, String cellRef) {
 ///
 /// Not [_listEntryText], whose field list is fixed per type — a dataset's
 /// fields are whatever its schema declares, so the columns come from the same
-/// place the §7 table's do. That is the point of routing it through the codec
-/// rather than reading `content['records']` here: a quote and a printed row
-/// show the same cells in the same order.
+/// place the D5 §7 table's do. That is the point of routing it through the
+/// codec rather than reading `content['records']` here: a quote and a printed
+/// row show the same cells in the same order.
 String _datasetRecordText(WebworkSection section, String recordId) {
   final found = _findDatasetRecord(section, recordId);
   return found == null

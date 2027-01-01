@@ -302,7 +302,7 @@ void main() {
 
     test(
       'WONEPRPB6-09: the collaboration inverse restores item AND provenance, '
-      'so an undone edit cannot win a later §7.2 merge [0803]',
+      'so an undone edit cannot win a later D11 §7.2 merge [0803]',
       () async {
         final store = await sidecarWithTodo(TomMemoryBundleMedium());
         final before = storedAnnotation(store, idIntro, idAnchored);

@@ -56,7 +56,7 @@ WebworkSection _todoSection() => WebworkSection(
   ]),
 );
 
-/// A document owning [section], so writes route through the §2.3 API rather
+/// A document owning [section], so writes route through the D2 §2.3 API rather
 /// than the draft path.
 WebworkDocument _documentWith(WebworkSection section) {
   final d = WebworkDocument(rootId: _idRoot)
@@ -95,7 +95,7 @@ final DateTime _today = DateTime.utc(2026, 10, 13);
 
 void main() {
   group('woneprpc19 the section route', () {
-    test('WONEPRPC19-1: a real write goes through the §2.3 API — inverse, '
+    test('WONEPRPC19-1: a real write goes through the D2 §2.3 API — inverse, '
         'stamp, dirty flag and event [0918]', () async {
       final section = _todoSection();
       final document = _documentWith(section);
@@ -179,7 +179,7 @@ void main() {
   });
 
   group('woneprpc19 the collaboration route', () {
-    test('WONEPRPC19-4: a real write moves the §7.2 stamp [0918]', () async {
+    test('WONEPRPC19-4: a real write moves the D11 §7.2 stamp [0918]', () async {
       final store = await _storeWithAnchored();
       final index = WebworkItemIndex.build(
         sections: [_todoSection()],
@@ -218,9 +218,10 @@ void main() {
       );
 
       expect(edit, isNull);
-      // The one that matters. §7.2 reconciles on `updated`, so bumping it for a
-      // write with no content would move this device ahead of a remote edit it
-      // never saw — a merge won by touching something and changing nothing.
+      // The one that matters. D11 §7.2 reconciles on `updated`, so bumping it
+      // for a write with no content would move this device ahead of a remote
+      // edit it never saw — a merge won by touching something and changing
+      // nothing.
       expect(
         store.annotationsFor(_idSection).todos.single.item.updated,
         isNull,

@@ -31,9 +31,9 @@ Map<String, Object?> webworkEncodeDocumentSnapshot(WebworkDocument document) {
 
 /// Rebuilds a replica from [snapshot].
 ///
-/// The replica is a real `WebworkDocument`, so the §2.3 mutation API applies to
-/// it unchanged — which is what lets a script read back its own writes without
-/// the DOM keeping a shadow copy of anything.
+/// The replica is a real `WebworkDocument`, so the D2 §2.3 mutation API applies
+/// to it unchanged — which is what lets a script read back its own writes
+/// without the DOM keeping a shadow copy of anything.
 WebworkDocument webworkDecodeDocumentSnapshot(Map<Object?, Object?> snapshot) {
   const codec = WebworkSectionCodec();
   final sections = <String, WebworkSection>{};

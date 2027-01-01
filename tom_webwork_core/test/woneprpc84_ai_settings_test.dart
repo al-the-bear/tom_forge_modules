@@ -98,11 +98,11 @@ void main() {
 
     // ─── woneprpc87 ──────────────────────────────────────────────────────
     test('C87-1: `enabled` defaults ON, and absent decodes to the default', () {
-      // §9's letter is "default off until a provider is configured", which
+      // D13 §9's letter is "default off until a provider is configured", which
       // describes a world with a configurable endpoint. Wave 1 DISCOVERS both
       // transports, so that condition has no trigger and a false default would
-      // mean off for ever — in a build where the §8 gate already reports
-      // unreachability on its own. Amended in §9 with the reason.
+      // mean off for ever — in a build where the D13 §8 gate already reports
+      // unreachability on its own. Amended in D13 §9 with the reason.
       expect(WebworkAiSettings.defaults.enabled, isTrue);
       expect(WebworkAiSettings.decode(null).enabled, isTrue);
       expect(WebworkAiSettings.decode('hostedWorkspace: webwork').enabled,
@@ -134,7 +134,7 @@ void main() {
     });
 
     test('C87-4: a document that says nothing has NOT opted out', () {
-      // §4.2's stated default. Absent is true.
+      // D13 §4 rule 2's stated default. Absent is true.
       expect(WebworkPreferences.empty.aiEnabled, isTrue);
       expect(
         WebworkPreferences.fromMap(const {'scripting': {}}).aiEnabled,
@@ -145,7 +145,7 @@ void main() {
     test('C87-5: an unreadable opt-out is treated as opted OUT', () {
       // The one case where falling back to the permissive default would be the
       // wrong way to be wrong: a privacy flag nobody can parse must not read as
-      // consent. §5.7 keeps the value rather than correcting it.
+      // consent. D1 §5.7 keeps the value rather than correcting it.
       expect(
         WebworkPreferences.fromMap(const {
           'ai': {'enabled': 'yes'},
@@ -198,8 +198,8 @@ void main() {
 
     test('C87-9: every off state carries a sentence, and `on` carries none',
         () {
-      // The §8 surface has to say why an affordance is greyed out; a null or
-      // empty reason would render as a blank tooltip.
+      // The D13 §8 surface has to say why an affordance is greyed out; a null
+      // or empty reason would render as a blank tooltip.
       for (final state in WebworkAiSwitch.values) {
         if (state.isOn) {
           expect(state.reason, isNull);

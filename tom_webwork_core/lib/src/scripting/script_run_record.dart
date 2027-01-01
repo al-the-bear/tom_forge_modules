@@ -12,8 +12,8 @@ enum ScriptRunStatus {
   timedOut,
 
   /// No `ScriptHost` is linked into this build — the affordance should have
-  /// been hidden (§1.2), so a record with this status is a wiring bug, not a
-  /// script error.
+  /// been hidden (D32 §1.2), so a record with this status is a wiring bug, not
+  /// a script error.
   unavailable,
 }
 
@@ -39,7 +39,7 @@ class ScriptRunRecord {
   /// What the run actually got, after both narrowing steps.
   final ScriptPermissions permissions;
 
-  /// Capability names the document withheld from the app ceiling (§4.3.2).
+  /// Capability names the document withheld from the app ceiling (D32 §4.3.2).
   /// Empty when the document stated nothing — which is not the same as the
   /// document stating the ceiling's own values, and is worth distinguishing in
   /// a diagnostic.
@@ -71,7 +71,7 @@ class ScriptRunRecord {
   /// How many of [outputLines] the transcript dropped at its ceiling.
   final int droppedOutputLines;
 
-  /// The undo group this run composed to, when it mutated anything (§3.1).
+  /// The undo group this run composed to, when it mutated anything (D32 §3.2).
   final String? undoEntryId;
 
   /// Why it ended badly, when it did.
@@ -127,16 +127,16 @@ class ScriptRunRecord {
         failureReason: failureReason,
       );
 
-  /// Whether the document's preferences narrowed the ceiling (§4.3.2).
+  /// Whether the document's preferences narrowed the ceiling (D32 §4.3.2).
   bool get documentNarrowed => documentWithheld.isNotEmpty;
 
   /// What the document withheld, in one neutral sentence — or null when it
   /// withheld nothing.
   ///
-  /// §4.3.2 requires narrowing to be *visible*, and the §5.4 panel is handed
-  /// the record rather than the resolution that produced it. Delegating to the
-  /// shared function instead of repeating its string is what keeps the panel's
-  /// sentence and the resolver's the same sentence.
+  /// D32 §4.3.2 requires narrowing to be *visible*, and the D33 §5.4 panel is
+  /// handed the record rather than the resolution that produced it. Delegating
+  /// to the shared function instead of repeating its string is what keeps the
+  /// panel's sentence and the resolver's the same sentence.
   ForgeText? get documentNarrowingSummary =>
       webworkDocumentNarrowingSummary(profile, documentWithheld);
 

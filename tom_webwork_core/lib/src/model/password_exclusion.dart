@@ -27,7 +27,7 @@ bool webworkTypeWithholdsContent(WebworkBodyKind type) =>
 /// slot naming one — D1 §9.3 steps 1 and 2 applied to the open model, once a
 /// plaintext container that could not hold them has been written.
 ///
-/// Through the §2.3 API rather than by construction (the strip a serializer
+/// Through the D2 §2.3 API rather than by construction (the strip a serializer
 /// runs, `webworkStripPasswordSections`, builds a copy): this is the document
 /// the user goes on editing, so its removal is an undoable edit. The root is
 /// never removed. Answers the ids removed, in document order.

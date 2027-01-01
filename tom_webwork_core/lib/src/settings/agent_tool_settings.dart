@@ -1,6 +1,6 @@
 /// The D35 §10 `agentTools` settings group — the master switch for the agent
 /// surface, the scope an invocation is minted with, the run budgets of a
-/// tool-driven script, and how long the §6 audit trail keeps an entry.
+/// tool-driven script, and how long the D35 §6 audit trail keeps an entry.
 ///
 /// There is **no** `allowScriptExecution` here, and a fragment that carries one
 /// is refused rather than ignored: consent is per invocation (§5.2), and a
@@ -156,13 +156,13 @@ class WebworkAgentToolSettings {
   /// D35 §10 `agentTools.defaultScope`.
   final WebworkAgentDefaultScope defaultScope;
 
-  /// §3.5: the most document mutations one tool-driven run may apply.
+  /// D35 §3.5: the most document mutations one tool-driven run may apply.
   final int scriptStepBudget;
 
-  /// §3.5: the longest one tool-driven run may take.
+  /// D35 §3.5: the longest one tool-driven run may take.
   final Duration scriptTimeBudget;
 
-  /// §6.1: how long the audit trail keeps an entry. Entries older than this
+  /// D35 §6.1: how long the audit trail keeps an entry. Entries older than this
   /// are deleted, whole days at a time.
   final Duration auditRetention;
 

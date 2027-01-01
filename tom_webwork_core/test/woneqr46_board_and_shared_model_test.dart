@@ -18,6 +18,7 @@
 /// `_bin/check_todo_model.py`, because the schema it compares against lives in
 /// the AI-state layer, which no code in this repository may read.
 library;
+// Section references: D8
 
 import 'package:test/test.dart';
 import 'package:tom_query/tom_query.dart';

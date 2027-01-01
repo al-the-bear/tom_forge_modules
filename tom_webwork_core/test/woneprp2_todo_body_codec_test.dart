@@ -43,7 +43,7 @@ final t0 = DateTime.utc(2026, 7, 27, 9, 0, 0);
 const codec = WebworkTodoCodec();
 const bundleStore = WebworkBundleStore();
 
-/// An item carrying **every** shared field (§2.2) — the round-trip is only
+/// An item carrying **every** shared field (D8 §2.2) — the round-trip is only
 /// meaningful if nothing is left unexercised.
 TomItem fullItem() => TomItem(
   id: idItemA,
@@ -82,9 +82,9 @@ WebworkSection todoSection({WebworkTodoList? list}) {
     updated: t0,
   );
   codec.storeListInSection(section, list ?? sampleList());
-  // The store is a §2.3 mutation, so it stamps `updated` with now — right for
-  // an edit, wrong here. This fixture describes a todo section *as it sits on
-  // disk*, and WONEPRP2-10 compares a KDBX body against a bundle body built
+  // The store is a D2 §2.3 mutation, so it stamps `updated` with now — right
+  // for an edit, wrong here. This fixture describes a todo section *as it sits
+  // on disk*, and WONEPRP2-10 compares a KDBX body against a bundle body built
   // from a second call: two wall-clock stamps milliseconds apart would make the
   // fragments differ on the one field the test is not about.
   return sectionWith(section, updated: t0);
@@ -108,8 +108,8 @@ WebworkDocument sampleDoc() {
 
 void main() async {
   group('WONEPRP2-A field order through the real emitter', () {
-    test('WONEPRP2-01: an item carrying every shared field emits the §2.1 key '
-        'order [0727]', () {
+    test('WONEPRP2-01: an item carrying every shared field emits the D8 §2.1 '
+        'key order [0727]', () {
       final fragment = const WebworkSectionCodec().encode(todoSection());
       // The emitted keys of the first item, in emission order.
       final keys = _itemKeyOrder(fragment).first;
@@ -151,7 +151,7 @@ void main() async {
       );
       final fragment = const WebworkSectionCodec().encode(section);
       expect(_itemKeyOrder(fragment).single, ['id', 'title', 'status']);
-      // The section's own `item_types: []` says it is no todo (§3.1); the
+      // The section's own `item_types: []` says it is no todo (D1 §3.1); the
       // item's empty lists are not written.
       expect(fragment, isNot(contains('tags')));
       expect(fragment, isNot(contains('dependencies')));
@@ -206,8 +206,8 @@ void main() async {
       expect(items.first, fullItem());
     });
 
-    test('WONEPRP2-06: the on-disk section file itself carries the §2.1 order '
-        'and re-saving it is byte-identical [0727]', () async {
+    test('WONEPRP2-06: the on-disk section file itself carries the D8 §2.1 '
+        'order and re-saving it is byte-identical [0727]', () async {
       await bundleStore.save(
         sampleDoc(),
         TomDirectoryBundleMedium(dir),
@@ -510,8 +510,8 @@ void main() async {
   });
 
   group('WONEPRP2-F cross-cutting projection', () {
-    test('WONEPRP2-19: the §3.1 plain-text projection renders facets only when '
-        'set [0727]', () {
+    test('WONEPRP2-19: the D8 §3.1 plain-text projection renders facets only '
+        'when set [0727]', () {
       final lines = codec.plainTextLines(sampleList());
       expect(lines, [
         '- [ ] Ship the C3 body codec (high, due 2026-08-01, P1D)',

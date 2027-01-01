@@ -49,28 +49,28 @@ final class WebworkSheetRecalculation {
 
 /// The registry of [SheetEngine]s per followed document.
 ///
-/// **How an edit travels.** The §8.2 stream is synchronous and fires after the
-/// mutation is applied, so when a sheet's body changes the registry brings
+/// **How an edit travels.** The D2 §8.2 stream is synchronous and fires after
+/// the mutation is applied, so when a sheet's body changes the registry brings
 /// that sheet's engine in line with what is now stored
-/// ([SheetEngine.synchronize]) — which is nothing at all when the edit was
-/// made *through* the engine, as the grid makes it — and takes the cells whose
-/// value changed. Every other engine then recalculates the cells that read
-/// one of them ([SheetEngine.recalculateReaders]), and the cells **those**
-/// changed travel on in turn, so a chain of sheets converges in one call.
-/// Each engine reads another sheet from its stored body, never from that
-/// sheet's engine, so a value is a function of the stored bodies alone: a
-/// second visit to a cell recomputes what the first did, reports no change,
-/// and the walk ends — across a cross-section cycle too.
+/// ([SheetEngine.synchronize]) — which is nothing at all when the edit was made
+/// *through* the engine, as the grid makes it — and takes the cells whose value
+/// changed. Every other engine then recalculates the cells that read one of
+/// them ([SheetEngine.recalculateReaders]), and the cells **those** changed
+/// travel on in turn, so a chain of sheets converges in one call. Each engine
+/// reads another sheet from its stored body, never from that sheet's engine, so
+/// a value is a function of the stored bodies alone: a second visit to a cell
+/// recomputes what the first did, reports no change, and the walk ends — across
+/// a cross-section cycle too.
 ///
 /// [recalculated] reports what the walk changed, per sheet. It never reports
-/// the edited sheet's own cells: whoever edited it knows, and the §8.2 event
+/// the edited sheet's own cells: whoever edited it knows, and the D2 §8.2 event
 /// already says so.
 ///
 /// A section reached in a document this registry does not follow is read
 /// through [resolver] like any other reference, and a change there is not
 /// heard — a document that is not open is not being edited.
 class WebworkSheetEngines {
-  /// [resolver] is how a §2.3 reference into another document finds it — the
+  /// [resolver] is how a D7 §2.3 reference into another document finds it — the
   /// shell's open set. [backend] defaults to the process's one.
   WebworkSheetEngines({
     this.resolver = const WebworkNoExternalDocuments(),
@@ -91,7 +91,7 @@ class WebworkSheetEngines {
   Stream<WebworkSheetRecalculation> get recalculated => _recalculated.stream;
 
   /// Follows [document] under [locator]: an engine per `spreadsheet` section,
-  /// kept current from its §8.2 stream. Replaces whatever was followed under
+  /// kept current from its D2 §8.2 stream. Replaces whatever was followed under
   /// [locator] before; following the same document again is a no-op.
   ///
   /// A sheet elsewhere that reads one of these sections may have been reading

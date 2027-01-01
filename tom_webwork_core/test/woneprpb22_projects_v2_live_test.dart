@@ -30,8 +30,9 @@
 /// The suite is gated on the **scope**, not merely on the token: it reads
 /// `x-oauth-scopes` from `GET /user` and skips unless `project` (or
 /// `read:project` plus `project` for the writes) is present. A fine-grained PAT
-/// sends no such header at all — which is itself the one thing §2.1 records as
-/// untested, so skipping is the honest outcome rather than a failure.
+/// sends no such header at all — which is itself the one thing research
+/// section 2.1 records as untested, so skipping is the honest outcome rather
+/// than a failure.
 ///
 /// Everything it creates it deletes: one project (which takes its items with
 /// it) and one control webhook. It never modifies an issue.
@@ -98,8 +99,9 @@ void main() {
     // Asking GitHub instead makes the suite self-answering. Under the fleet's
     // classic PAT nothing changes: it carries `project`, the probe succeeds
     // and every test runs. Under a fine-grained PAT the probe **is** the
-    // answer — it either reads the viewer's Projects, settling §2.1 as yes,
-    // or GitHub refuses in its own words, settling it as no.
+    // answer — it either reads the viewer's Projects, settling research
+    // section 2.1 as yes, or GitHub refuses in its own words, settling it as
+    // no.
     try {
       await github.graphql(
         'query { viewer { projectsV2(first: 1) { totalCount } } }',
@@ -173,9 +175,10 @@ void main() {
     test(
       'the point cost is computed from requested maxima, not results [0809]',
       () async {
-        // §1: cost = max(1, round(totalRequests / 100)), where a nested
-        // connection multiplies. One `issues(first:100){comments(first:100)}`
-        // is 1 + 100 = 101 requests → 1 point; three of them → 3.
+        // Research section 1: cost = max(1, round(totalRequests / 100)), where
+        // a nested connection multiplies. One
+        // `issues(first:100){comments(first:100)}` is 1 + 100 = 101 requests →
+        // 1 point; three of them → 3.
         final (owner, repo) = _splitSlug(config.repo);
         String probe(int copies) {
           final selections = List.generate(
@@ -206,10 +209,10 @@ void main() {
     test(
       'a bad node id fails per-field, and `path` is the discriminator [0809]',
       () async {
-        // §1: three error classes, three shapes. A scope failure has no `data`
-        // key and no `path`; a NOT_FOUND has both. A client that keys on
-        // anything else — a message substring, an HTTP status — is reading the
-        // wrong thing.
+        // Research section 1: three error classes, three shapes. A scope
+        // failure has no `data` key and no `path`; a NOT_FOUND has both. A
+        // client that keys on anything else — a message substring, an HTTP
+        // status — is reading the wrong thing.
         // The client models this distinction now (woneprpc78): a field-scoped
         // failure comes back WITH its partial data, so there is no flag to
         // set and no raw body to pick apart.
@@ -237,9 +240,9 @@ void main() {
     );
 
     test('`rateLimit` does not exist on Mutation [0809]', () async {
-      // §1: so a connector reads mutation cost from the response headers, not
-      // from the body. Encoded because the workaround only makes sense while
-      // the limitation holds.
+      // Research section 1: so a connector reads mutation cost from the
+      // response headers, not from the body. Encoded because the workaround
+      // only makes sense while the limitation holds.
       // Query-fatal: the document does not parse, so GitHub sends no `data`
       // key at all and the client throws rather than handing back a response
       // whose every field is null.
@@ -286,7 +289,8 @@ void main() {
         expect(
           singleSelects,
           hasLength(1),
-          reason: '§3.1 — exactly one, conventionally `Status`',
+          reason:
+              'Research section 3.1 — exactly one, conventionally `Status`',
         );
         expect(singleSelects.single['id'], startsWith('PVTSSF_'));
         expect(singleSelects.single['name'], 'Status');
@@ -298,13 +302,15 @@ void main() {
           fields.where((f) => f['__typename'] == 'ProjectV2IterationField'),
           isEmpty,
           reason:
-              '§3.1 — iterations are a question to ask, never a shape to '
+              'Research section 3.1 — iterations are a question to ask, never '
+              'a shape to '
               'assume; D19 milestones must not be mapped onto them',
         );
         expect(
           fields.map((f) => f['dataType']),
           containsAll(<String>['TITLE', 'ASSIGNEES', 'LABELS', 'REPOSITORY']),
-          reason: '§3 — `dataType` is wider than text/number/date',
+          reason:
+              'Research section 3 — `dataType` is wider than text/number/date',
         );
       },
     );
@@ -327,7 +333,9 @@ void main() {
       expect(
         configuration['iterations'],
         isEmpty,
-        reason: '§3.1 — a fresh iteration field carries no timeboxes',
+        reason:
+            'Research section 3.1 — a fresh iteration field carries no '
+            'timeboxes',
       );
     });
   });
@@ -347,7 +355,7 @@ void main() {
           ),
         );
 
-        // §4.4 / D11 §6.5: the link unit is the issue the section already has.
+        // research section 4.4 / D11 §6.5: the link unit is the issue the section already has.
         final first = await github.addItem(projectId, issue.nodeId);
         expect(first, startsWith('PVTI_'));
 
@@ -356,18 +364,22 @@ void main() {
           second,
           first,
           reason:
-              '§3.2 — a replayed attach returns the existing item, so the '
+              'Research section 3.2 — a replayed attach returns the existing '
+              'item, so the '
               'reconcile loop needs no pre-check',
         );
 
-        // §3.3: a server-side workflow writes Status behind the connector, so
-        // a read-back is not evidence of a human's intent. Polled, because
-        // §3.4 says the collection lags the mutation reply.
+        // Research section 3.3: a server-side workflow writes Status behind the
+        // connector, so a read-back is not evidence of a human's intent.
+        // Polled, because research section 3.4 says the collection lags the
+        // mutation reply.
         final status = await github.awaitSingleSelectValue(projectId, first);
         expect(
           status,
           isNotNull,
-          reason: '§3.3 — GitHub\'s default workflow sets Status on attach',
+          reason:
+              'Research section 3.3 — GitHub\'s default workflow sets Status '
+              'on attach',
         );
 
         final deleted = await github.deleteItem(projectId, first);
@@ -383,7 +395,8 @@ void main() {
           again.errors.map((e) => e.type).toList(),
           contains('NOT_FOUND'),
           reason:
-              '§3.2 — detach is not idempotent, so the replay path must '
+              'Research section 3.2 — detach is not idempotent, so the replay '
+              'path must '
               'read NOT_FOUND as success',
         );
 
@@ -434,7 +447,8 @@ void main() {
           await github.contentUnionArms(),
           {'DraftIssue', 'Issue', 'PullRequest'},
           reason:
-              '§3 — `content` is a three-arm union. woneprpc81 was filed '
+              'Research section 3 — `content` is a three-arm union. '
+              'woneprpc81 was filed '
               'believing the unseen arms were "a draft and a null"; the third '
               'is PullRequest, and it is the dangerous one',
         );
@@ -442,7 +456,8 @@ void main() {
           await github.itemTypeValues(),
           {'ISSUE', 'PULL_REQUEST', 'DRAFT_ISSUE', 'REDACTED'},
           reason:
-              '§3 — `type` is the discriminator, and it is TOTAL where the '
+              'Research section 3 — `type` is the discriminator, and it is '
+              'TOTAL where the '
               'union is not: REDACTED has no arm, because its content is null. '
               'A connector must branch on `type`, not sniff `content`',
         );
@@ -608,7 +623,7 @@ void main() {
             'A consistent miss at this resolution means GitHub now '
             'removes the item atomically with its content, leaving REDACTED '
             'reachable only by the permission-asymmetry cause this account '
-            'cannot produce — record that in research §3.8 rather than '
+            'cannot produce — record that in research section 3.8 rather than '
             'loosening this. Observed: ${observed.join(' ')}',
       );
       // Whether the tombstone GOES is recorded, not demanded. On 2026-09-22
@@ -760,10 +775,10 @@ class _GitHub {
   /// Posts a GraphQL document through the client.
   ///
   /// Returns the **response object** rather than the raw body, so the three
-  /// error classes stay distinguishable by `path` — which is what §1 measured
-  /// and what the client now models. The old `expectErrors` flag is gone with
-  /// the raw post: a field-scoped failure comes back *with* its partial data
-  /// and needs no opt-in, and a query-fatal one throws.
+  /// error classes stay distinguishable by `path` — which is what research
+  /// section 1 measured and what the client now models. The old `expectErrors`
+  /// flag is gone with the raw post: a field-scoped failure comes back *with*
+  /// its partial data and needs no opt-in, and a query-fatal one throws.
   Future<GitHubGraphQlResponse> graphql(String query) => api.graphql(query);
 
   Future<String> createProject(String title) async {
@@ -791,10 +806,10 @@ class _GitHub {
 
   /// The projection every woneprpc81 test reads an item through.
   ///
-  /// All three arms are fragmented at once **on purpose**: §3.5 measured that
-  /// an unmatched union member comes back as a bare `__typename` with no
-  /// content and no error, so a projection that covers only the arm it expects
-  /// cannot tell "wrong arm" from "empty item".
+  /// All three arms are fragmented at once **on purpose**: research section 3.5
+  /// measured that an unmatched union member comes back as a bare `__typename`
+  /// with no content and no error, so a projection that covers only the arm it
+  /// expects cannot tell "wrong arm" from "empty item".
   static const _itemProjection =
       'id type content { __typename '
       '... on DraftIssue { id title } '
@@ -946,9 +961,10 @@ class _GitHub {
 
   /// The item's single-select value, polled until it appears.
   ///
-  /// §3.4: the collection lags the mutation reply, so a single read can miss a
-  /// value that is already set. Returns null if none appears — the caller
-  /// asserts, so a timeout reads as "the default workflow no longer fires".
+  /// Research section 3.4: the collection lags the mutation reply, so a single
+  /// read can miss a value that is already set. Returns null if none appears —
+  /// the caller asserts, so a timeout reads as "the default workflow no longer
+  /// fires".
   Future<String?> awaitSingleSelectValue(
     String projectId,
     String itemId, {

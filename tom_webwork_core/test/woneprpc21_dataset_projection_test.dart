@@ -2,15 +2,15 @@
 /// was a hole in.
 ///
 /// The entry it replaces was a placeholder that returned `const []`. That is
-/// the one shape where §7's totality assertion passes and the behaviour is
+/// the one shape where D5 §7's totality assertion passes and the behaviour is
 /// still wrong: a registered projection emitting nothing produces exactly the
 /// silent outcome totality exists to prevent.
 ///
 /// The line this file draws is **stored vs computed**, which is D25 §3.1's own,
 /// not "wave 1 vs wave 2". A body carrying `records` holds its whole table in
-/// the section and needs no index to print. A §2.3 section-backed one does not,
-/// and neither do `formula`/`rollup` columns — so those are *reported*, never
-/// rendered as blanks, because a blank is a claim.
+/// the section and needs no index to print. A D25 §2.3 section-backed one does
+/// not, and neither do `formula`/`rollup` columns — so those are *reported*,
+/// never rendered as blanks, because a blank is a claim.
 library;
 
 import 'package:test/test.dart';
@@ -85,7 +85,7 @@ void main() {
   });
 
   group('both total registries cover every type', () {
-    test('WONEPRPC21-13: the §5.2 search extractors are total over '
+    test('WONEPRPC21-13: the D2 §5.2 search extractors are total over '
         'WebworkBodyKind [0918]', () {
       // The same assertion woneprpb7 makes of the §7 table, and it was the
       // missing one: D2 §5.2's table predates D25 and D33, so `dataset` and

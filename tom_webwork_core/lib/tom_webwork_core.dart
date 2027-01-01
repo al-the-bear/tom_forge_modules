@@ -5,11 +5,11 @@
 ///
 /// - it must never import the KDBX layer (`package:tom_kdbx_store`) — the KDBX
 ///   serializer lives behind `package:tom_webwork_core/tom_webwork_kdbx.dart`
-///   (strategy §2.1, constraint 4);
+///   (the Webwork strategy, section 2.1, constraint 4);
 /// - it must never import `package:tom_github_api` or an HTTP stack — the
 ///   GitHub storage backend lives behind
-///   `package:tom_webwork_core/tom_webwork_github.dart` (overarching spec §5,
-///   obligation S26: *core stays network-free*);
+///   `package:tom_webwork_core/tom_webwork_github.dart` (the overarching
+///   specification, section 5, obligation S26: *core stays network-free*);
 /// - it must never import `dart:io` — the local-filesystem backend lives
 ///   behind `package:tom_webwork_core/tom_webwork_io.dart`, because D3 §5
 ///   gives web a GitHub backend and *no* local filesystem.

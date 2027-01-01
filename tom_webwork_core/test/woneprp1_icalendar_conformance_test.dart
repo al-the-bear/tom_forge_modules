@@ -9,8 +9,8 @@
 /// pins a construct that used to throw, silently corrupt, or silently drop
 /// data — the corpus is the regression barrier, not a demonstration.
 ///
-/// The real-`.ics` half of swg4 §5 item 7 (exports from Google, Graph, iCloud
-/// and a generic CalDAV server) is live-gated: see
+/// The real-`.ics` half of swg4 section 5 item 7 (exports from Google, Graph,
+/// iCloud and a generic CalDAV server) is live-gated: see
 /// `test/fixtures/provider_ics/README.md` and the final group.
 library;
 
@@ -249,11 +249,11 @@ void main() {
   });
 
   // ---------------------------------------------------------------------
-  // swg4 §5 item 7 — the real-provider corpus. Offline by construction:
+  // swg4 section 5 item 7 — the real-provider corpus. Offline by construction:
   // the fixtures are absent until someone exports them from a live account,
   // and the suite then decodes every one of them.
   // ---------------------------------------------------------------------
-  group('real-provider .ics corpus (swg4 §5 item 7)', () {
+  group('real-provider .ics corpus (swg4 section 5 item 7)', () {
     final dir = Directory('test/fixtures/provider_ics');
     final files = dir.existsSync()
         ? (dir
@@ -369,7 +369,7 @@ void main() {
             .where((w) => w.kind == ICalendarWarningKind.assumedUtc)
             .toList();
         // Two TZID events (New York, Berlin) and one floating: three
-        // reinterpretations, three entries. D9 §3.4 permits the assumption;
+        // reinterpretations, three entries. D9 §3 rule 4 permits the assumption;
         // §6.2 forbids making it quietly.
         expect(assumed, hasLength(3));
       });
@@ -659,8 +659,8 @@ void main() {
         }
       });
 
-      test('WONEBLCKA2-A4: each RECURRENCE-ID override is detached the §4.4 '
-          'way — its occurrence joins the series EXDATE [1013]', () {
+      test('WONEBLCKA2-A4: each RECURRENCE-ID override is detached the '
+          'D9 §4.4 way — its occurrence joins the series EXDATE [1013]', () {
         expect(warnings(ICalendarWarningKind.detachedOccurrence), hasLength(6));
         final monthly = r.events
             .map((e) => e.appointment)

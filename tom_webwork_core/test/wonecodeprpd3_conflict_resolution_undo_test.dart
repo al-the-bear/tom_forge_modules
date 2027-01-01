@@ -1,15 +1,15 @@
-/// wonecodeprpd3 — a §8.4 conflict record is undoable state.
+/// wonecodeprpd3 — a D1 §8.4 conflict record is undoable state.
 ///
 /// Confirming a conflict in the D5 §5 merge view does two things: swaps the
 /// live section for the chosen version and retires the record. The first was
 /// one undo group; the second had no inverse at all, so undoing a resolution
 /// put the old section back while the document went on claiming it was
 /// settled — unsettled content under a settled record, the one combination
-/// §8.4 exists to prevent. Decision (a): the record is document state like any
-/// other field, `recordConflict` and `resolveConflict` are §2.3 writes that
-/// return a `WebworkConflictEdit`, and the merge view runs the retirement in
-/// the same group as the swap. These tests pin the core half; the widget half
-/// is WONECODEPRPD3-1 in `tom_webwork_ui`.
+/// D1 §8.4 exists to prevent. Decision (a): the record is document state like
+/// any other field, `recordConflict` and `resolveConflict` are D2 §2.3 writes
+/// that return a `WebworkConflictEdit`, and the merge view runs the retirement
+/// in the same group as the swap. These tests pin the core half; the widget
+/// half is WONECODEPRPD3-1 in `tom_webwork_ui`.
 library;
 
 import 'package:tom_core_sync/tom_core_sync.dart';
@@ -59,7 +59,7 @@ void main() {
           'the side that lost');
       expect(doc.hasConflicts, isFalse);
       expect(doc.resolveConflict(idIntro), isNull,
-          reason: 'nothing to resolve is null, like every §2.3 no-op');
+          reason: 'nothing to resolve is null, like every D2 §2.3 no-op');
     });
 
     test('2: undo re-records the conflict, retained side included; redo '

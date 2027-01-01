@@ -13,7 +13,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 CellAddress at(String a1) => CellAddress.parse(a1);
 
 void main() {
-  group('WONEQR15-L5: the lowered form is never persisted (§3.3)', () {
+  group('WONEQR15-L5: the lowered form is never persisted (D34 §3.3)', () {
     test('evaluating and lowering leave the body and its projection alone', () {
       final section = WebworkSection(
         id: '00000000-0000-4000-8000-0000000d1501',

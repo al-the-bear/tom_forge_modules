@@ -183,8 +183,8 @@ void main() {
 
       expect(todosOf(document, _idTodos).map((t) => t.headline),
           ['Write the report', 'Book the room'],
-          reason: '§6.2 idempotence is a property of the whole import, not of '
-              'its appointment half');
+          reason: 'D9 §6.2 idempotence is a property of the whole import, not '
+              'of its appointment half');
     });
 
     test('so re-importing the same file twice changes nothing the second time',

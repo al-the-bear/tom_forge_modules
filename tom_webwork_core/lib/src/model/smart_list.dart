@@ -13,7 +13,7 @@ import 'item_index.dart';
 import 'section.dart';
 import 'todo_list.dart';
 
-/// The entries of [index] the smart list [section] selects (§7.11).
+/// The entries of [index] the smart list [section] selects (D1 §7.11).
 ///
 /// `match` is a D8 §5.2 condition, lowered for [today] (default the local
 /// date) and evaluated by the index's one evaluator, so a smart list reads

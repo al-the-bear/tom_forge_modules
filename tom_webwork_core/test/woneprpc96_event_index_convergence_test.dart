@@ -1,4 +1,4 @@
-/// woneprpc96 — `WebworkEventIndex` converges from the §8.2 stream.
+/// woneprpc96 — `WebworkEventIndex` converges from the D2 §8.2 stream.
 ///
 /// The second index to follow the pattern `woneprpc95` settled, and written
 /// deliberately as its mirror so a reader comparing the two sees one design
@@ -72,7 +72,7 @@ List<String> shapeOf(WebworkEventIndex index) => index.entries
 /// against.
 List<String> fromScratch(WebworkDocument document) => shapeOf(indexOf(document));
 
-/// The same question asked of a *day*, which goes through the §4.2 expander.
+/// The same question asked of a *day*, which goes through the D9 §4.2 expander.
 List<String> dayShape(WebworkEventIndex index, DateTime day) => index
     .eventsOn(day)
     .map((e) => '${e.ownerId}/${e.payload.title}'
@@ -200,7 +200,7 @@ void main() {
 
     test('WONEPRPC96-5: occurrences agree with a rebuild, not just the series '
         '[0922]', () async {
-      // The assertion this index needs and the todo index did not. §4.2
+      // The assertion this index needs and the todo index did not. D9 §4.2
       // expansion happens in `eventsOn`, so an index can be right about the
       // stored series and wrong about a day — and a stale *memo* of the sorted
       // list is exactly the defect that would show here first.

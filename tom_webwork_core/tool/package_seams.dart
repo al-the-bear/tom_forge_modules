@@ -12,9 +12,9 @@
 ///
 /// | Seam | Rule | Source |
 /// | --- | --- | --- |
-/// | [auditEntryPoints] | An entry point reaches only what its role permits | §5 + S26 |
-/// | [auditContentTypeIndependence] | Content types depend on core, never on each other | §5 |
-/// | [auditInterpreterConfinement] | `tom_d4rt` is reachable from exactly one package | §5 rule 4 |
+/// | [auditEntryPoints] | An entry point reaches only what its role permits | arc section 5 + S26 |
+/// | [auditContentTypeIndependence] | Content types depend on core, never on each other | arc section 5 |
+/// | [auditInterpreterConfinement] | `tom_d4rt` is reachable from exactly one package | arc section 5 rule 4 |
 /// | [auditAgentSdkConfinement] | `tom_core_agentic`'s `agent_sdk.dart` is imported only by `tom_webwork_ai` and the roots | D13 §2, S26 |
 /// | [auditDependencyDirection] | No `tom_forge_*` → `tom_webwork_*` edge | D12 §8 |
 /// | [auditWritePath] | Only the mutation API writes a section field | S8, D2 §2.3 |
@@ -28,7 +28,7 @@
 /// | [auditScriptToolSet] | A script's tool set is derived, not listed | D35 §2, D32 §4.3.1 |
 /// | [auditToolRegistryClosure] | The D35 registry is constructed once and only narrowed | D35 §3.1, §7.1 |
 /// | [auditDomReach] | The scripting tree imports no store or codec and uses no model-internal member | S27 |
-/// | [auditScriptConsent] | Consent is read from the invocation and minted only by the grant dialog | D35 §5.2, §6.7, S30 |
+/// | [auditScriptConsent] | Consent is read from the invocation and minted only by the grant dialog | D35 §5.2, arc section 6.7, S30 |
 ///
 /// The last one is the odd member of the set — it guards a *sentence* rather
 /// than an import — and it is here rather than in a test for the same reason
@@ -53,7 +53,7 @@ import 'package:path/path.dart' as p;
 import 'package:tom_build_base/seams.dart';
 import 'package:yaml/yaml.dart';
 
-/// The six content-type packages of the arc §5 row. Listed rather than
+/// The six content-type packages of the arc section 5 row. Listed rather than
 /// discovered, so that a package added under a *new* name is a spec decision
 /// (it changes this list) instead of silently escaping the rule.
 const contentTypePackages = <String>{
@@ -138,7 +138,8 @@ const structureReachExtras = <String>{
   'tom_todo_model',
 };
 
-/// The one package permitted to depend on an interpreter (arc §5 rule 4).
+/// The one package permitted to depend on an interpreter (arc section 5,
+/// rule 4).
 const interpreterHostPackage = 'tom_webwork_scripts';
 
 /// Packages that *are* the interpreter, or host it — an implementation, never
@@ -264,7 +265,7 @@ const sectionApplyAllowList = <String>{
 /// the same rule the apply-hand ban puts on `test/` — with one named
 /// exception: core's `test/support/section_fixtures.dart` restates a section
 /// with a **pinned `updated` stamp** through the restore path, because a merge
-/// or sync fixture describes a document as another device stored it and §8.3
+/// or sync fixture describes a document as another device stored it and D1 §8.3
 /// orders on that stamp, which no mutation lets a caller choose. A test that
 /// needs it imports that file; nothing else in `test/` may reach the path.
 const nonRecordingWriteAllowList = <String, Set<String>>{
@@ -309,10 +310,10 @@ const nonRecordingWriteAllowList = <String, Set<String>>{
 };
 
 // ---------------------------------------------------------------------------
-// Seam 1 — entry-point confinement (arc §5, obligation S26)
+// Seam 1 — entry-point confinement (arc section 5, obligation S26)
 // ---------------------------------------------------------------------------
 
-/// The declared entry-point confinements of the arc §5 table.
+/// The declared entry-point confinements of the arc section 5 table.
 ///
 /// Core's default barrel is the operative one: it is the entry point every
 /// consumer gets by writing the package name, so anything it reaches is
@@ -439,16 +440,17 @@ List<SeamViolation> auditEntryPoints(String webworkRoot) =>
     auditEntryPointRules(webworkRoot, entryPointRules, seam: 'S26');
 
 // ---------------------------------------------------------------------------
-// Seam 2 — content types depend on core, never on each other (arc §5)
+// Seam 2 — content types depend on core, never on each other (arc section 5)
 // ---------------------------------------------------------------------------
 
 /// Checks that no content-type package declares or imports another.
 ///
-/// The §3.7 scope-aware renderer is why this rule needed a check: it dispatches
-/// over every section type, so it belongs to none of them, but it was born in
-/// `tom_webwork_documents` next to the first block that called it. Three
-/// sibling content packages then imported a content-type package to draw an
-/// embed — and each of them pulled `appflowy_editor` in to do it.
+/// The scope-aware renderer of strategy section 3.7 is why this rule needed a
+/// check: it dispatches over every section type, so it belongs to none of them,
+/// but it was born in `tom_webwork_documents` next to the first block that
+/// called it. Three sibling content packages then imported a content-type
+/// package to draw an embed — and each of them pulled `appflowy_editor` in to
+/// do it.
 List<SeamViolation> auditContentTypeIndependence(String webworkRoot) {
   final violations = <SeamViolation>[];
   var checked = 0;
@@ -493,7 +495,8 @@ List<SeamViolation> auditContentTypeIndependence(String webworkRoot) {
 }
 
 // ---------------------------------------------------------------------------
-// Seam 3 — an interpreter is an implementation, never a contract (§5 rule 4)
+// Seam 3 — an interpreter is an implementation, never a contract (arc section 5
+// rule 4)
 // ---------------------------------------------------------------------------
 
 /// Checks that `tom_d4rt` / `dcli` are reachable from at most one package, and
@@ -1754,7 +1757,8 @@ List<SeamViolation> auditWritePath(String webworkRoot) {
             '${pubspec.name}/${_relative(path, from: pubspec.directory)} writes '
                 'a section field directly (${offenders.join(', ')}). Every write '
                 'goes through the D2 §2.3 mutation API, which is what makes the '
-                '§8.2 event, the `updated` stamp and the §7 inverse properties '
+                'D2 §8.2 event, the `updated` stamp and the D2 §7 inverse '
+                'properties '
                 'of the write rather than of each call site.',
           ),
         );
@@ -1896,8 +1900,8 @@ List<SeamViolation> auditSectionHost(String webworkRoot) {
 ///
 /// The rule is stated as "no declaration", not "no use", because a sink is
 /// only a second path once something can be bound to it. A file that *applies*
-/// an inverse (`mutation.undo(document)`) is performing a §2.3 write like any
-/// other and is not what this looks for.
+/// an inverse (`mutation.undo(document)`) is performing a D2 §2.3 write like
+/// any other and is not what this looks for.
 ///
 /// `tom_webwork_core/lib/src/model/` is exempt: `WebworkMutationRecorder`,
 /// `WebworkMutationGroup` and the undo stack are the mechanism, and a rule
@@ -1949,7 +1953,8 @@ List<SeamViolation> auditReversalPath(String webworkRoot) {
           'S8-R',
           '${pubspec.name}/${_relative(path, from: pubspec.directory)} declares '
               'a callback that hands a mutation out (line(s) '
-              '${offenders.join(', ')}). The inverse of a §2.3 write reaches the '
+              '${offenders.join(', ')}). The inverse of a D2 §2.3 write '
+              'reaches the '
               "document's recorder on its own; a second handle on the same "
               'reversal is the parallel bookkeeping D2 §7 assigns to one place. '
               'A gesture spanning two writes needs a *group* on the document, '
@@ -1989,7 +1994,7 @@ List<SeamViolation> auditReversalPath(String webworkRoot) {
 ///
 /// The apply-hand ban keeps the section *fields* behind the document. These
 /// members are the document's own, and each writes without an event of origin
-/// `user`, without a §7 inverse, or without setting `dirty` — correct for a
+/// `user`, without a D2 §7 inverse, or without setting `dirty` — correct for a
 /// store reading a container nobody holds yet, for the body of an undo, and
 /// for a merge applied as one group, and a silent second write path anywhere
 /// else. `@internal` covers a downstream `lib/` only as an info, and core's own
@@ -2093,10 +2098,10 @@ List<SeamViolation> _auditNonRecordingWrites(String webworkRoot) {
 /// S8's other half: **the document computes inverses, and nothing else mints
 /// one.**
 ///
-/// The apply-hand ban above keeps a section's *fields* behind the §2.3 API. This
-/// keeps the §7 *inverse* behind it too, and the two are one property seen from
-/// either end — a mutation constructed outside `document.dart` is an undo entry
-/// for a write that API never performed.
+/// The apply-hand ban above keeps a section's *fields* behind the D2 §2.3 API.
+/// This keeps the D2 §7 *inverse* behind it too, and the two are one property
+/// seen from either end — a mutation constructed outside `document.dart` is an
+/// undo entry for a write that API never performed.
 ///
 /// It is not hypothetical. The todo index synthesised a
 /// `WebworkSectionEdit.capture` for the no-op case until `woneprpc19`, purely to
@@ -2149,7 +2154,8 @@ List<SeamViolation> _auditInverseConstruction(String webworkRoot) {
             'S8',
             '${pubspec.name}/${_relative(path, from: pubspec.directory)} '
                 'constructs a WebworkMutation (line(s) ${offenders.join(', ')}). '
-                'The §2.3 API computes the inverse of a write at the moment it '
+                'The D2 §2.3 API computes the inverse of a write at the '
+                'moment it '
                 'has the information; one minted anywhere else is an undo entry '
                 'for a write the document never performed. A call that changed '
                 'nothing returns **null** — pass that on rather than '
@@ -2246,7 +2252,7 @@ String? _resourceText(String path, List<String> entry) {
   return node is String ? node : null;
 }
 
-/// What the §5.4 statement must go on saying.
+/// What the D35 §5.4 statement must go on saying.
 const residualRiskPhrases = <String>[
   'unsandboxed code running with your full',
   'not backed by',
@@ -2327,8 +2333,8 @@ List<SeamViolation> auditFramingVocabulary(String webworkRoot) {
     violations.add(
       SeamViolation(
         'D32-4.3.2',
-        '$residualRiskHolder has no ${residualRiskEntry.join('.')}: the D35 '
-            '§5.4 residual-risk statement must exist, and this audit names '
+        '$residualRiskHolder has no ${residualRiskEntry.join('.')}: the '
+            'D35 §5.4 residual-risk statement must exist, and this audit names '
             'where.',
       ),
     );
@@ -2360,7 +2366,7 @@ List<SeamViolation> auditFramingVocabulary(String webworkRoot) {
   }
   // Second: the ban is only half the rule. The other half is that a narrowed
   // run still *says* so — a silent panel would satisfy every word ban
-  // perfectly, and §4.3.2 requires narrowing to be visible.
+  // perfectly, and D32 §4.3.2 requires narrowing to be visible.
   final declarer = File(
     p.join(
       webworkRoot,
@@ -2408,7 +2414,7 @@ List<SeamViolation> auditFramingVocabulary(String webworkRoot) {
 /// decides — `TomAnnotationController` takes a factory and the composition
 /// root supplies it, so selection happens once and refusal is reportable.
 /// A shell or a content-type package that constructed a store itself would be
-/// a second decision, and the shape it would take is the specific thing §5
+/// a second decision, and the shape it would take is the specific thing D11 §5
 /// forbids: the sidecar as a fallback when the configured backend is
 /// unreachable, writing a user's review comments to a file beside the document
 /// while they believed they were filing issues.
@@ -2417,14 +2423,14 @@ List<SeamViolation> auditFramingVocabulary(String webworkRoot) {
 /// behind non-default core entry points, so S26 already keeps them out of the
 /// shell. `TomSidecarAnnotationStore` is not — it is exported from the
 /// default barrel, because a plaintext-only build needs it — which leaves the
-/// one store a shell could construct being exactly the one §5 names as the
+/// one store a shell could construct being exactly the one D11 §5 names as the
 /// wrong answer.
 ///
 /// **Container codecs are the same rule.** `TomCollaborationContainerCodec`
 /// decides which *file* a folder's annotations converge through (D11 §2), and a
 /// shell that built the plaintext one for a folder holding an encrypted
 /// container would quietly create a second collaboration file beside the first
-/// — the §4.1 both-present state, manufactured. S26 does not cover it: the
+/// — the D11 §4.1 both-present state, manufactured. S26 does not cover it: the
 /// plaintext codec is exported from the default barrel because a plaintext-only
 /// build needs it, exactly as `TomSidecarAnnotationStore` is.
 ///
@@ -2544,14 +2550,14 @@ List<SeamViolation> auditAnnotationBackendChoice(String webworkRoot) {
 /// name* one — because a backend that held a visitor would be one edit away
 /// from serializing with a profile of its own, and two walks with two profiles
 /// is exactly how print output comes to differ from copy-paste output.
-/// Everything outside is handed a finished stream by one of the two §8 entry
+/// Everything outside is handed a finished stream by one of the two D5 §8 entry
 /// points.
 ///
 /// The **emitters are deliberately not banned**, which is the distinction that
 /// makes this rule right rather than merely strict. An emitter consumes the
 /// published IR; consuming it is the whole design, and the type projections in
 /// `lib/src/model/` legitimately run the plain-text emitter over their own
-/// blocks to answer §3.1 search extraction (the plain-text emitter and the
+/// blocks to answer D8 §3.1 search extraction (the plain-text emitter and the
 /// block IR stay in W1 for them). A ban that caught them would be a
 /// ban on the architecture.
 ///
@@ -4835,12 +4841,13 @@ List<SeamViolation> auditReferenceConstruction(String webworkRoot) {
 /// the undo worked.
 ///
 /// There are no exemptions. The callers that are **not** authoring — the store
-/// that declares the mutators, `TomAnnotationEdit` which *is* the path, the §5
-/// migration copying a folder between backends, the §7.2 merge replay of a
-/// sync unit, and the Issues backend's own transport — are the annotation
-/// module's (`tom_annotations`), outside this walk. The D8 §3.3 write-through
-/// (`item_index.dart`) writes through `TomAnnotationEdit` and hands the edit
-/// back (`WebworkCollaborationTodoEdit.annotationEdit`), so it needs none.
+/// that declares the mutators, `TomAnnotationEdit` which *is* the path, the
+/// D11 §5 migration copying a folder between backends, the D11 §7.2 merge
+/// replay of a sync unit, and the Issues backend's own transport — are the
+/// annotation module's (`tom_annotations`), outside this walk. The D8 §3.3
+/// write-through (`item_index.dart`) writes through `TomAnnotationEdit` and
+/// hands the edit back (`WebworkCollaborationTodoEdit.annotationEdit`), so it
+/// needs none.
 List<SeamViolation> auditAnnotationAuthoringPath(String webworkRoot) {
   final violations = <SeamViolation>[];
   const mutators = [
@@ -6458,7 +6465,7 @@ List<SeamViolation> auditDomReach(String webworkRoot) {
 
 // ---------------------------------------------------------------------------
 // Seam 27 — consent is minted by the grant and read from the invocation
-// (D35 §5.2, §6.7; S30)
+// (D35 §5.2, arc section 6.7; S30)
 // ---------------------------------------------------------------------------
 
 /// The flag D35 §5.2 makes per-invocation.
@@ -6472,7 +6479,7 @@ const consentKey = 'allowScriptExecution';
 const consentFactory = 'webworkAgentInvocationWithScriptExecution';
 
 /// `agent_tools.dart`'s constructor behind [consentFactory]: called in
-/// [consentHome] and nowhere else, so the Webwork factory — and the §5.4
+/// [consentHome] and nowhere else, so the Webwork factory — and the D35 §5.4
 /// statement it checks — is the only way to it.
 const consentConstructor = 'withExecution';
 
@@ -6541,7 +6548,7 @@ List<SeamViolation> auditToolRegistryClosure(String webworkRoot) {
   return violations;
 }
 
-/// **D35 §5.2 / §6.7 — consent is minted by the grant and read from the
+/// **D35 §5.2 / arc section 6.7 — consent is minted by the grant and read from the
 /// invocation, never from stored data.**
 ///
 /// Two halves, one obligation:
@@ -6554,12 +6561,12 @@ List<SeamViolation> auditToolRegistryClosure(String webworkRoot) {
 ///   key as a string literal. `excludedKey` itself stays legal where it is
 ///   compared or tested for (`containsKey`, `==`): that is the rejection the
 ///   rule *requires*, not a read of a value.
-/// * **Mint (§6.7).** [consentFactory] is called from [consentGrantSite] and
-///   nowhere else, and the framework constructor behind it
-///   (`AgentInvocation.withExecution`) from [consentHome] and nowhere else, so
-///   the only path to a granted invocation is the dialog that shows the §5.4
-///   statement. A token, a settings value or a remote origin has no call site
-///   to arrive through.
+/// * **Mint (overarching specification, section 6.7).** [consentFactory] is
+///   called from [consentGrantSite] and nowhere else, and the framework
+///   constructor behind it (`AgentInvocation.withExecution`) from [consentHome]
+///   and nowhere else, so the only path to a granted invocation is the dialog
+///   that shows the D35 §5.4 statement. A token, a settings value or a remote
+///   origin has no call site to arrive through.
 ///
 /// The receiver rule is an allow-list rather than a list of the forbidden
 /// holders, because the forbidden set is open: a new settings group or a new
@@ -6605,8 +6612,8 @@ List<SeamViolation> auditScriptConsent(String webworkRoot) {
             '$relative reads $consentFlag from '
                 '${RegExp(r'^\w+$').hasMatch(receiver) ? '"$receiver"' : 'an expression'}. Consent '
                 'lives on the invocation, minted per user act; a preferences '
-                'group, a document or a settings object never holds it (D35 '
-                '§5.2, S30).',
+                'group, a document or a settings object never holds it '
+                '(D35 §5.2, S30).',
           ),
         );
       }
@@ -6635,7 +6642,7 @@ List<SeamViolation> auditScriptConsent(String webworkRoot) {
             'D35-5.2',
             '$relative calls AgentInvocation.$consentConstructor. Webwork '
                 'mints a granted invocation through $consentFactory, which '
-                'checks the §5.4 statement, and nowhere else.',
+                'checks the D35 §5.4 statement, and nowhere else.',
           ),
         );
       }
@@ -6647,9 +6654,10 @@ List<SeamViolation> auditScriptConsent(String webworkRoot) {
             SeamViolation(
               'D35-5.2',
               '$relative calls $consentFactory. A granted invocation is minted '
-                  'by the grant dialog that shows the §5.4 statement and by '
+                  'by the grant dialog that shows the D35 §5.4 statement '
+                  'and by '
                   'nothing else — no token, setting or origin has a path to it '
-                  '(D35 §5.2, §6.7).',
+                  '(D35 §5.2, arc section 6.7).',
             ),
           );
         }
@@ -7234,7 +7242,7 @@ final List<SeamAudit> seamAudits = [
     run: (w, _) => auditAnnotationBackendChoice(w),
   ),
   (
-    label: 'S10      one walk — only the §7 visitor serializes',
+    label: 'S10      one walk — only the D5 §7 visitor serializes',
     run: (w, _) => auditSingleWalk(w),
   ),
   (

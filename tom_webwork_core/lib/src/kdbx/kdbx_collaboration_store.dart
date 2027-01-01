@@ -1,15 +1,15 @@
 /// The D11 §2.2 encrypted collaboration container: `collaboration.webwork.kdbx`.
 ///
 /// One KDBX entry per section bucket, entry UUID = section UUID — the exact
-/// mirror of the document container's section↔entry mapping (§6.2), and for the
-/// same reason: a per-entry container gives each bucket its own KDBX history,
-/// so the encrypted form has the per-section history the plaintext form gets
-/// from `.history/`.
+/// mirror of the document container's section↔entry mapping (D1 §6.2), and for
+/// the same reason: a per-entry container gives each bucket its own KDBX
+/// history, so the encrypted form has the per-section history the plaintext
+/// form gets from `.history/`.
 ///
 /// **Merge is not KDBX-native.** `KdbxFile.merge` reconciles at entry
 /// granularity, which here is the whole bucket — two devices that each added a
 /// comment to the same section would keep one comment and silently lose the
-/// other. §7.2 requires additions to union, so this store reuses the *one*
+/// other. D11 §7.2 requires additions to union, so this store reuses the *one*
 /// `tomMergeAnnotations` implementation the sidecar uses. The KDBX entry structure
 /// supplies history, not merge semantics.
 ///
@@ -37,7 +37,7 @@ import 'package:tom_kdbx_store/tom_kdbx_store.dart';
 /// on every save even when its content does not, so "did somebody else write?"
 /// can only be answered by the container head, never by comparing bytes.
 final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
-  /// Marks the container as a Webwork collaboration file (§2.2).
+  /// Marks the container as a Webwork collaboration file (D11 §2.2).
   ///
   /// The mirror of the document container's `webwork.rootEntry` check: a KDBX
   /// file without this key is somebody else's password database, and opening it
@@ -45,7 +45,7 @@ final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
   /// and then overwrite them on the first flush.
   static const keyCollaboration = 'webwork.collaboration';
 
-  /// The format version of the collaboration content, mirroring §6.1.
+  /// The format version of the collaboration content, mirroring D1 §6.1.
   static const keyFormatVersion = 'webwork.formatVersion';
 
   static final keyType = KdbxKey('webwork.type');
@@ -70,12 +70,12 @@ final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
 
   final TomStorage storage;
 
-  /// The collaboration keys (§2.3, P8).
+  /// The collaboration keys (D11 §2.3, P8).
   ///
-  /// A **separate provider** from the one that opens documents, because §2.3
-  /// gives the collaboration file its own default key. A single provider with a
-  /// second default plus a flag telling `open` which to use would make every
-  /// call site restate which kind of file it is holding.
+  /// A **separate provider** from the one that opens documents, because
+  /// D11 §2.3 gives the collaboration file its own default key. A single
+  /// provider with a second default plus a flag telling `open` which to use
+  /// would make every call site restate which kind of file it is holding.
   final TomKdbxKeyProvider keys;
 
   final KdbxFormat format;
@@ -83,7 +83,7 @@ final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
   @override
   final TomAnnotationScope scope;
 
-  /// Conflicts auto-resolved by the last [flush] (§7.2). Surfaced for the
+  /// Conflicts auto-resolved by the last [flush] (D11 §7.2). Surfaced for the
   /// three-way merge view rather than logged — same contract as the sidecar.
   final List<TomAnnotationConflict> conflicts = [];
 
@@ -114,7 +114,7 @@ final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
   /// Where this folder's encrypted collaboration file lives.
   String get locator => TomCollaborationForm.kdbx.locatorIn(scope);
 
-  /// Whether the container exists yet. §4.2 creates it lazily, on the first
+  /// Whether the container exists yet. D11 §4.2 creates it lazily, on the first
   /// [flush] that has something to write.
   Future<bool> get exists async => await storage.headOf(locator) != null;
 
@@ -136,8 +136,8 @@ final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
   /// there is no partial write to perform.
   ///
   /// The per-entry write is still diffed against what is already in the file —
-  /// but on **content**, not on the dirty set. After a §7.2 merge the dirty set
-  /// no longer describes what changed, and writing an unchanged entry would
+  /// but on **content**, not on the dirty set. After a D11 §7.2 merge the dirty
+  /// set no longer describes what changed, and writing an unchanged entry would
   /// push a spurious history snapshot.
   @override
   @protected
@@ -185,16 +185,16 @@ final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
   /// then delete it.
   ///
   /// The exact symmetry of the sidecar's retirement, and deliberately so —
-  /// retirement is a §5 act, not a container feature, so the two forms must be
-  /// recoverable the same way. The snapshot keeps the container's **bytes**
+  /// retirement is a D11 §5 act, not a container feature, so the two forms must
+  /// be recoverable the same way. The snapshot keeps the container's **bytes**
   /// rather than its decoded content, so the per-bucket KDBX history inside it
   /// survives the retirement too; a decoded snapshot would keep only the newest
   /// version of every bucket.
   ///
   /// Recycling the entries in place was the obvious alternative and is wrong:
-  /// the file would still exist, so §4.1 discovery would still find it and §4.2
-  /// would still call the folder encrypted — a retired folder that still claims
-  /// a backend.
+  /// the file would still exist, so D11 §4.1 discovery would still find it and
+  /// D11 §4.2 would still call the folder encrypted — a retired folder that
+  /// still claims a backend.
   @override
   @protected
   Future<void> retireSource() async {
@@ -320,10 +320,10 @@ final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
 
   /// Writes [collaboration] into [file] in place, one entry per bucket.
   ///
-  /// Buckets no longer present go to the **recycle bin** (§2.2), not to a hard
-  /// delete: a bucket removed on one device must still be recoverable, and a
-  /// KDBX deletion is how the format records a tombstone another device's merge
-  /// can see.
+  /// Buckets no longer present go to the **recycle bin** (D11 §2.2), not to a
+  /// hard delete: a bucket removed on one device must still be recoverable, and
+  /// a KDBX deletion is how the format records a tombstone another device's
+  /// merge can see.
   static void writeCollaboration(
     KdbxFile file,
     TomCollaboration collaboration, {
@@ -337,7 +337,7 @@ final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
     };
 
     // Sorted so a freshly created container lists its entries in the same order
-    // the §1.5 plaintext form lists its sections.
+    // the D11 §1.5 plaintext form lists its sections.
     for (final sectionId in collaboration.buckets.keys.toList()..sort()) {
       final bucket = collaboration.buckets[sectionId]!;
       if (bucket.isEmpty) continue;
@@ -410,9 +410,10 @@ final class WebworkKdbxAnnotationStore extends TomAnnotationStoreBase {
 /// [TomCollaborationCodec.encodeBucket].
 ///
 /// Refuses rather than guesses in the two ambiguous cases: when both files
-/// already exist (§4.1's diagnostic — converting would silently discard one),
-/// and when neither does (there is nothing to convert, and creating an empty
-/// file in the target form is what §4.2's lazy creation already does).
+/// already exist (D11 §4.1's diagnostic — converting would silently discard
+/// one), and when neither does (there is nothing to convert, and creating an
+/// empty file in the target form is what D11 §4.2's lazy creation already
+/// does).
 Future<TomCollaborationForm> webworkConvertCollaborationContainer({
   required TomStorage storage,
   required TomAnnotationScope scope,
@@ -465,10 +466,11 @@ Future<TomCollaborationForm> webworkConvertCollaborationContainer({
 
   // The source goes last, and a removal that fails takes the target back out:
   // otherwise a delete refused after the commit leaves BOTH files, the folder
-  // re-opens on whichever §4.1 prefers (the encrypted one), and the panel's
+  // re-opens on whichever D11 §4.1 prefers (the encrypted one), and the panel's
   // "left as it was, still open on it" is false in both halves (measured).
   // The discard is best effort — if it fails too, both files
-  // survive and §4.1 discovery names the situation when the folder re-opens.
+  // survive and D11 §4.1 discovery names the situation when the folder
+  // re-opens.
   try {
     await storage.delete(sourceLocator);
   } catch (_) {
@@ -490,7 +492,7 @@ const _codec = TomCollaborationCodec();
 /// time and no parsing is needed.
 ///
 /// Filtered on the `.webwork.yaml` suffix, not just the folder prefix: the same
-/// history folder also holds the `.webwork.kdbx` snapshots a §5 retirement
+/// history folder also holds the `.webwork.kdbx` snapshots a D11 §5 retirement
 /// writes, and the only caller feeds every path it returns to the YAML codec.
 /// A prefix-only filter therefore turns "this folder was once encrypted" into a
 /// crash in the next conversion.

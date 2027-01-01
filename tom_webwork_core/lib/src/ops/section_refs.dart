@@ -235,9 +235,10 @@ List<WebworkRef> _textBodyRefs(Object? blocks) {
 /// An embed is a reference, and a reference is a child slot and its place in
 /// the body, written together by core (D5 §3.2). Deleting the block in the
 /// editor is deleting the reference, so the slot goes with it — one step for
-/// undo to put back, and never a slot left with no place, which the §3.7
-/// frame would then draw after the body as an embed the user just deleted.
-/// Only the reference goes: the section it named stays where it is.
+/// undo to put back, and never a slot left with no place, which the Webwork
+/// strategy's section 3.7 frame would then draw after the body as an embed the
+/// user just deleted. Only the reference goes: the section it named stays where
+/// it is.
 ///
 /// A block removed from the body takes **one** `embedded` slot with its
 /// reference, the last one; a reference held by two blocks keeps a slot for

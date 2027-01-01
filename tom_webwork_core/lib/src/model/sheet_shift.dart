@@ -1,6 +1,6 @@
 /// D7 §6: a row or column shift is `tom_sheet`'s [SheetShift] — what it is
 /// and what it does to one sheet body. What is Webwork's about it is here:
-/// its history label, and which §2.3 sheet string names a section.
+/// its history label, and which D7 §2.3 sheet string names a section.
 ///
 /// The operations that carry a shift across sections — the readers in the
 /// same document, other loaded documents, the annotation anchors — are W3's
@@ -36,7 +36,7 @@ extension WebworkSheetShiftLabel on SheetShift {
   };
 }
 
-/// Whether the §2.3 sheet string [sheet] names the section [sectionId] —
+/// Whether the D7 §2.3 sheet string [sheet] names the section [sectionId] —
 /// what [SheetShift.applyTo]'s `isSelf` and the shift's carriers ask.
 ///
 /// Matched on the section id alone: the id is a UUID, and the locator in

@@ -1,4 +1,4 @@
-/// woneprpc95 — `WebworkItemIndex` converges from the §8.2 stream.
+/// woneprpc95 — `WebworkItemIndex` converges from the D2 §8.2 stream.
 ///
 /// Seam S4 forbids the coarse "document changed" event because it "degrades
 /// every later index to full rebuild". This index was doing the full rebuild
@@ -217,7 +217,7 @@ void main() {
       expect(shapeOf(index), ['$idTodos/Alpha']);
     });
 
-    test('WONEPRPC95-5: a write through §3.3 converges the index that is '
+    test('WONEPRPC95-5: a write through D8 §3.3 converges the index that is '
         'following it, with no rebuild() [0922]', () async {
       // The end the todo names: an edit to a todo-bearing section updates the
       // index with no `rebuild()` call. The write goes through the write-through

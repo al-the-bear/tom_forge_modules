@@ -6,6 +6,8 @@
 /// this file binds a `kanban` section to it and keeps Webwork's names.
 library;
 
+// Section references: D8
+
 import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:tom_board/tom_board.dart';
 import 'package:tom_query/tom_query.dart';

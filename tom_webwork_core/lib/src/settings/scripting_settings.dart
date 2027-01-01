@@ -38,7 +38,7 @@ class ScriptingPermissionSet {
   /// ([WebworkDocumentScripting.scriptingPermissions]) rejects it.
   static const _astCacheCapacityKey = 'astCacheCapacity';
 
-  /// The §6.1 cache size when the group states none.
+  /// The D32 §6.1 cache size when the group states none.
   ///
   /// 32 programs: a document with a few dozen script sections and lowered
   /// formulas re-runs each without re-parsing, and a parsed unit of a few kB of
@@ -49,9 +49,9 @@ class ScriptingPermissionSet {
 
   final Map<ScriptProfile, WebworkScriptPermissionsNarrowing> _byProfile;
 
-  /// How many parsed programs the §6.1 cache may hold, or null when this group
-  /// states nothing — [effectiveAstCacheCapacity] resolves that to the default
-  /// and is what a run reads.
+  /// How many parsed programs the D32 §6.1 cache may hold, or null when this
+  /// group states nothing — [effectiveAstCacheCapacity] resolves that to the
+  /// default and is what a run reads.
   @visibleForTesting
   final int? astCacheCapacity;
 
@@ -65,7 +65,7 @@ class ScriptingPermissionSet {
   int get effectiveAstCacheCapacity =>
       astCacheCapacity ?? defaultAstCacheCapacity;
 
-  /// This set with its §6.1 cache size replaced; null states nothing.
+  /// This set with its D32 §6.1 cache size replaced; null states nothing.
   ScriptingPermissionSet withAstCacheCapacity(int? capacity) {
     if (capacity != null && capacity < 1) {
       throw ArgumentError.value(
@@ -212,8 +212,8 @@ class ScriptingPermissionSet {
         profile.name: narrowing.toMap(),
   };
 
-  /// The canonical fragment (§3.4, sorted keys) — byte-identical wherever it is
-  /// stored.
+  /// The canonical fragment (D1 §3.4, sorted keys) — byte-identical wherever it
+  /// is stored.
   String encode() => isEmpty ? '' : tomEmitCanonicalFragment(toMap());
 
   static bool _containsKey(Object? node, String key) {

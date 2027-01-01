@@ -12,10 +12,10 @@
 /// This file adds the other half of that: **a dataset a build can store is a
 /// dataset it can render.** A body carrying `records` has its whole table in
 /// the section — schema for the columns, rows for the cells — and needs no
-/// index, no evaluator and no query to print. A §2.3 *section-backed* dataset
-/// does not: its rows are materialized from the live tree by an index this
-/// build has no part of, and a projection that rendered an empty table for one
-/// would be asserting "no rows" about a dataset that has them.
+/// index, no evaluator and no query to print. A D25 §2.3 *section-backed*
+/// dataset does not: its rows are materialized from the live tree by an index
+/// this build has no part of, and a projection that rendered an empty table for
+/// one would be asserting "no rows" about a dataset that has them.
 ///
 /// So the split here is not "wave 1 vs wave 2" — it is **stored vs computed**,
 /// which is D25 §3.1's own line, and it is the line the projection reports
@@ -34,7 +34,7 @@ import 'user_message.dart';
 ///
 /// An enum rather than a string comparison because the one question the
 /// projection asks of a property — is its value *stored*? — is a fact about the
-/// type, and §3.1 answers it in a table. A `type:` this build does not know
+/// type, and D25 §3.1 answers it in a table. A `type:` this build does not know
 /// parses to null and is treated as stored: the record carries a value for it,
 /// and rendering a value we were given is never the wrong answer.
 enum WebworkDatasetPropertyKind {
@@ -45,10 +45,11 @@ enum WebworkDatasetPropertyKind {
   multiSelect,
   relation,
 
-  /// §3.1: computed from `expr:` (§7). **Never persisted.**
+  /// D25 §3.1: computed from `expr:` (D25 §7). **Never persisted.**
   formula,
 
-  /// §3.1: computed from `via:`/`prop:`/`agg:` (§6). **Never persisted.**
+  /// D25 §3.1: computed from `via:`/`prop:`/`agg:` (D25 §6). **Never
+  /// persisted.**
   rollup;
 
   /// Whether a record carries this property's value at all.
@@ -81,15 +82,15 @@ class WebworkDatasetProperty {
     required this.raw,
   });
 
-  /// Computed properties are absent from every record (§3.1), so a build with
-  /// no evaluator has nothing to put in the column.
+  /// Computed properties are absent from every record (D25 §3.1), so a build
+  /// with no evaluator has nothing to put in the column.
   bool get isComputed => kind != null && !kind!.isStored;
 
   /// A property definition's keys in their declared order (D25 §10.2, D1 §3.4
   /// rule 1): identity (`name`, `type`), then the per-type keys in the order
-  /// §3.1/§3.2/§6/§7 introduce them. A key not listed sorts after them by code
-  /// point, so a later format's key is preserved without its position
-  /// depending on the writer.
+  /// D25 §3.1/D25 §3.2/D25 §6/D25 §7 introduce them. A key not listed sorts
+  /// after them by code point, so a later format's key is preserved without its
+  /// position depending on the writer.
   static const keyOrder = tomDocumentDatasetPropertyKeys;
 
   /// [raw] — one entry of a `schema` list — in [keyOrder]. The one ordering
@@ -111,7 +112,7 @@ class WebworkDatasetProperty {
 /// writes is [canonicalMap], the same function [toMap] answers, so a
 /// descriptor built here and one canonicalized from a body are byte-identical.
 class WebworkDatasetView {
-  /// The view's UUID (§8.3, the same UUID space as sections).
+  /// The view's UUID (D25 §8.3, the same UUID space as sections).
   final String id;
   final String name;
 
@@ -119,10 +120,10 @@ class WebworkDatasetView {
   /// later build adds survives this one. No wave-1 renderer reads it.
   final String renderer;
 
-  /// The §4.1 `match:` condition, or null for every record.
+  /// The D25 §4.1 `match:` condition, or null for every record.
   final Map<String, Object?>? filter;
 
-  /// The §4.2 sort keys, each `{key, asc?}`, or null for source order.
+  /// The D25 §4.2 sort keys, each `{key, asc?}`, or null for source order.
   final List<Map<String, Object?>>? sort;
 
   /// The grouping property of a `board` or `chart` view.
@@ -152,9 +153,9 @@ class WebworkDatasetView {
   static Map<String, Object?> canonicalMap(Map<Object?, Object?> raw) =>
       tomDocumentCanonicalDatasetView(raw);
 
-  /// Reads one `views` entry, or null when it lacks the three keys §8.3 does
-  /// not mark optional (`id`, `name`, `renderer`) or holds one of the wrong
-  /// shape. The id comes back in canonical lower case (D1 §2.3).
+  /// Reads one `views` entry, or null when it lacks the three keys D25 §8.3
+  /// does not mark optional (`id`, `name`, `renderer`) or holds one of the
+  /// wrong shape. The id comes back in canonical lower case (D1 §2.3).
   static WebworkDatasetView? fromMap(Map<Object?, Object?> raw) {
     final map = canonicalMap(raw);
     final id = map['id'];
@@ -234,11 +235,11 @@ class WebworkDataset {
   /// record would hand out an identity the format does not grant.
   final List<WebworkRefusedDatasetRecord> refusedRecords;
 
-  /// The saved view descriptors (§8.3) that read; an entry missing `id`,
+  /// The saved view descriptors (D25 §8.3) that read; an entry missing `id`,
   /// `name` or `renderer` is not one.
   final List<WebworkDatasetView> views;
 
-  /// §2.3: the body declares a `source` query instead of inline rows.
+  /// D25 §2.3: the body declares a `source` query instead of inline rows.
   final bool sectionBacked;
 
   /// False when `schema` is missing or is not a list of property maps. D25 §2.1
@@ -336,7 +337,7 @@ class WebworkDataset {
   List<WebworkDatasetProperty> get storedProperties =>
       [for (final property in schema) if (!property.isComputed) property];
 
-  /// The properties §3.1 recomputes on every load.
+  /// The properties D25 §3.1 recomputes on every load.
   List<WebworkDatasetProperty> get computedProperties =>
       [for (final property in schema) if (property.isComputed) property];
 
@@ -380,7 +381,7 @@ class WebworkRecordRef {
 /// The record [recordId] names among [sections]' stored rows, as a
 /// [WebworkRecordRef] for [ref], or null.
 ///
-/// Only a stored (lightweight-row) record answers: a §2.3 section-backed
+/// Only a stored (lightweight-row) record answers: a D25 §2.3 section-backed
 /// record *is* a section, and its id resolves through `resolveRef`.
 WebworkRecordRef? webworkFindRecord(
   Iterable<WebworkSection> sections,
@@ -400,9 +401,9 @@ WebworkRecordRef? webworkFindRecord(
 /// The D25 dataset's D5 §7 projection: **its stored rows as a table**.
 ///
 /// The same shape the spreadsheet projection emits — one [WebworkTableBlock]
-/// with a header row — because §8.2's `table` renderer is a property-keyed
+/// with a header row — because D25 §8.2's `table` renderer is a property-keyed
 /// spreadsheet and a flattened dataset is a flattened table. It is bound into
-/// the §7 registry beside the type it renders, because the visitor owns no
+/// the D5 §7 registry beside the type it renders, because the visitor owns no
 /// per-type formatting.
 class WebworkDatasetCodec {
   const WebworkDatasetCodec();
@@ -434,7 +435,7 @@ class WebworkDatasetCodec {
   /// a stream warning, not a silent omission.
   ///
   /// `id` is not a column: a record's UUID is identity, not data, exactly as a
-  /// section's is, and §8.2's table renderer shows property columns.
+  /// section's is, and D25 §8.2's table renderer shows property columns.
   ///
   /// [text] gives the words of a marker the output carries (D5 §7: the
   /// caller's resolver).
@@ -462,7 +463,7 @@ class WebworkDatasetCodec {
     }
 
     if (dataset.sectionBacked) {
-      // §2.3: the rows are materialized from the live tree by
+      // D25 §2.3: the rows are materialized from the live tree by
       // `WebworkDatasetIndex`, which this build does not have. An
       // empty table here would assert "no rows" about a dataset that has them.
       warn(
@@ -481,8 +482,8 @@ class WebworkDatasetCodec {
 
     final refused = dataset.refusedRecords;
     if (refused.isNotEmpty) {
-      // Not rendered: a row without a UUID is not a record (§2.2). Said, so a
-      // table one row short is not mistaken for the whole body.
+      // Not rendered: a row without a UUID is not a record (D25 §2.2). Said, so
+      // a table one row short is not mistaken for the whole body.
       warn(
         WebworkCoreText(
           'dataset.rowsWithoutIdMessage.text',
@@ -522,8 +523,8 @@ class WebworkDatasetCodec {
     ];
   }
 
-  /// [project] over a `dataset` section — the [WebworkSectionProjection] the §7
-  /// registry binds.
+  /// [project] over a `dataset` section — the [WebworkSectionProjection] the
+  /// D5 §7 registry binds.
   List<WebworkSerializedBlock> projectBody(WebworkProjectionContext context) =>
       project(
         WebworkDataset.fromSection(context.section),
@@ -537,7 +538,7 @@ class WebworkDatasetCodec {
       const WebworkPlainTextEmitter()
           .emit(project(dataset, headline: headline));
 
-  /// The §5.2 searchable text of a dataset body: its stored cell values.
+  /// The D2 §5.2 searchable text of a dataset body: its stored cell values.
   ///
   /// Derived from the same table the projection builds, so what a user can read
   /// in a print is what a user can find in a search. The header row is included

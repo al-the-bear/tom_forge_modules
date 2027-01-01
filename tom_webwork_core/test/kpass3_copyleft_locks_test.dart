@@ -3,10 +3,10 @@
 ///
 /// Webwork is BSD-3 (kpass3, the user's decision in tom_core `tsmlic6`). What
 /// keeps it so is not its own `LICENSE` files — those are
-/// `wonecodeprpb4_package_readme_test.dart`'s — but the work it links: one
-/// GPL, AGPL or LGPL package in a resolved graph and the shipped application
-/// is no longer BSD-3 alone. The LGPL counts here as the GPL does: an
-/// ahead-of-time build cannot honour its relinking requirement (LGPL-3.0 §4).
+/// `wonecodeprpb4_package_readme_test.dart`'s — but the work it links: one GPL,
+/// AGPL or LGPL package in a resolved graph and the shipped application is no
+/// longer BSD-3 alone. The LGPL counts here as the GPL does: an ahead-of-time
+/// build cannot honour its relinking requirement (LGPL-3.0 section 4).
 ///
 /// Two checks, over every Webwork package that has been resolved — the
 /// libraries of this repository and the applications of `app_webwork`:

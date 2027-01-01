@@ -18,6 +18,8 @@
 /// factory and the §4.2 converter.
 library;
 
+// Section references: D11
+
 import 'package:tom_annotations/tom_annotations.dart';
 import 'dart:typed_data';
 

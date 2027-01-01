@@ -14,7 +14,7 @@ import '../model/tree_path.dart';
 class WebworkCategoryResolver {
   const WebworkCategoryResolver();
 
-  /// Applies the §3.1 mode rules of [categories] onto the [inherited] set:
+  /// Applies the D2 §3.1 mode rules of [categories] onto the [inherited] set:
   ///
   /// 1. Absent/empty list → *inherit* (return [inherited] unchanged).
   /// 2. No prefixed entry → *replace* (effective = exactly the listed names).
@@ -22,7 +22,7 @@ class WebworkCategoryResolver {
   ///    apply entries in list order: `+name`/bare `name` add, `-name` removes).
   ///
   /// Removing a name that is not present is a no-op. Names are validated per
-  /// §3.2; an invalid name throws [FormatException].
+  /// D2 §3.2; an invalid name throws [FormatException].
   Set<String> apply(List<String> categories, Set<String> inherited) {
     if (categories.isEmpty) return _ordered(inherited);
 
@@ -58,7 +58,7 @@ class WebworkCategoryResolver {
   /// [documentDefaults]; each `(parent, index)` hop against the set above it.
   ///
   /// A path names **slots**, so a section a parent holds twice, or two parents
-  /// hold, resolves per slot (§2.2). Each hop must name the section the path
+  /// hold, resolves per slot (D2 §2.2). Each hop must name the section the path
   /// has reached, an existing slot of it, and an internal child that resolves;
   /// anything else is an [ArgumentError] — a stale or foreign path, not a
   /// document state. External children are not followed: a referenced
@@ -137,7 +137,7 @@ class WebworkCategoryResolver {
     }
   }
 
-  /// Validates a category identifier per §3.2 and returns it unchanged.
+  /// Validates a category identifier per D2 §3.2 and returns it unchanged.
   static String validate(String name) => _validate(name);
 
   static String _validate(String name) {

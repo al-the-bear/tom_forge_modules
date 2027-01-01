@@ -9,7 +9,8 @@ import 'mutation.dart';
 import 'section.dart';
 import 'user_message.dart';
 
-/// Codec between a calendar section's §5.3 body and [CalendarAppointment]s.
+/// Codec between a calendar section's body (the Webwork strategy, section
+/// 5.3) and [CalendarAppointment]s.
 ///
 /// The body shape is `content: {appointments: [ {id, title, start, end,
 /// allDay?, description?, location?, recurrence?, exceptions?} ]}`.
@@ -75,7 +76,7 @@ class WebworkCalendarCodec {
   /// paragraph, and a series' rule in words under its first printed
   /// occurrence.
   ///
-  /// **The print window** is §8.2's default, and the only one: every base
+  /// **The print window** is D9 §8.2's default, and the only one: every base
   /// occurrence, plus every occurrence of a **bounded** series (`COUNT` or
   /// `UNTIL`). An unbounded series prints its first occurrence and its rule in
   /// words, since listing it would make the length of a printout a choice
@@ -84,8 +85,8 @@ class WebworkCalendarCodec {
   /// on every machine. A bounded series longer than [maxPrintedOccurrences]
   /// prints that many and says how many more follow.
   ///
-  /// `<when>` is the §3.5 form with **no device frame**: UTC, and the wall
-  /// clock of the place the appointment was created in.
+  /// `<when>` is the D9 §3 rule 5 form with **no device frame**: UTC, and
+  /// the wall clock of the place the appointment was created in.
   ///
   /// [text] gives the words of the note a long series ends with (D5 §7: the
   /// caller's resolver).
@@ -164,7 +165,7 @@ class WebworkCalendarCodec {
   static final DateTime _farFuture = DateTime.utc(9999, 12, 31);
 
   /// [project] over a `calendar` section's stored body — the
-  /// `WebworkSectionProjection` the §7 registry binds.
+  /// `WebworkSectionProjection` the D5 §7 registry binds.
   List<WebworkSerializedBlock> projectBody(WebworkProjectionContext context) =>
       project(appointmentsFromSection(context.section), text: context.text);
 

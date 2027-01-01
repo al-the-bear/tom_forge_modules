@@ -6,13 +6,13 @@ import '../model/user_message.dart';
 /// The D5 §7 serialize intermediate: a small, closed set of block-level items
 /// that a section's body projects to.
 ///
-/// **Why an IR and not strings.** §7 requires *two* flavors from *one* stream —
-/// HTML (the canonical rendering, hence PDF and print) and a Markdown-shaped
-/// plain text — and S21 makes the result a **published intermediate** that a
-/// backend this document never anticipated must be able to consume. A list of
-/// pre-formatted lines would satisfy neither: the HTML emitter would have to
-/// re-parse the Markdown it was just handed, and D23's office backends would
-/// have to parse it a third time.
+/// **Why an IR and not strings.** D5 §7 requires *two* flavors from *one*
+/// stream — HTML (the canonical rendering, hence PDF and print) and a
+/// Markdown-shaped plain text — and S21 makes the result a **published
+/// intermediate** that a backend this document never anticipated must be able
+/// to consume. A list of pre-formatted lines would satisfy neither: the HTML
+/// emitter would have to re-parse the Markdown it was just handed, and D23's
+/// office backends would have to parse it a third time.
 ///
 /// **What the split buys.** A content type owns *what* its body says — the
 /// text of a todo line including its `(priority, due …)` facets, whether the
@@ -42,7 +42,7 @@ sealed class WebworkSerializedBlock {
 /// right for the D2 §5.2 index (the embedded section is indexed on its own
 /// account) and wrong for a caller asking what a section *says*: the embedded
 /// section's words are part of it. So this recurses into an embed's blocks,
-/// which the §7 walk has already filled in. A reference the walk could not
+/// which the D5 §7 walk has already filled in. A reference the walk could not
 /// expand is a marker block and contributes its marker text, so a hole is
 /// named rather than silent. Empty entries are dropped.
 List<String> webworkSerializedTextLines(List<WebworkSerializedBlock> blocks) => [
@@ -87,7 +87,7 @@ String webworkSerializedBlockText(WebworkSerializedBlock block) =>
 
 /// One run of text with the D6 §2.3 inline attributes that apply to it.
 ///
-/// §7 says "text → rich text **verbatim**", and until `woneprpc24` it was
+/// D5 §7 says "text → rich text **verbatim**", and until `woneprpc24` it was
 /// verbatim in structure only: the projection concatenated a block's delta runs
 /// into one string, so a bold phrase and a link were gone before the IR existed.
 /// "Copy **with formatting**" is the name of the feature, and every other
@@ -97,7 +97,7 @@ String webworkSerializedBlockText(WebworkSerializedBlock block) =>
 /// The attribute set is D6 §2.3's and is **closed** (seam S20): `bold`,
 /// `italic`, `underline`, `strikethrough`, `code`, `href`, `font_color`,
 /// `bg_color`. Anything else a body carries is kept in [extra] rather than
-/// dropped, because §2.3 also says unknown inline attributes are preserved
+/// dropped, because D6 §2.3 also says unknown inline attributes are preserved
 /// verbatim — a run this build cannot render is still a run a later one can.
 class WebworkInlineSpan {
   final String text;
@@ -225,7 +225,7 @@ List<T> webworkMergeAdjacentRuns<T>(
 /// A heading at **local** level [level] — the section headline itself is 1,
 /// a heading inside its body is 2 or deeper.
 ///
-/// The level is deliberately local and un-rebased: §6 rebasing is the
+/// The level is deliberately local and un-rebased: D5 §6 rebasing is the
 /// visitor's job, and a projection that already knew its host level could not
 /// be reused at a different one.
 class WebworkHeadingBlock extends WebworkSerializedBlock {
@@ -257,7 +257,7 @@ class WebworkHeadingBlock extends WebworkSerializedBlock {
       spans.isEmpty ? [WebworkInlineSpan(text)] : spans;
 }
 
-/// A paragraph. [strong] marks the §6 "deeper than level 6 renders as a
+/// A paragraph. [strong] marks the D5 §6 "deeper than level 6 renders as a
 /// level-6 bold paragraph" case and the quote-like emphases a type may need.
 class WebworkParagraphBlock extends WebworkSerializedBlock {
   final String text;
@@ -365,7 +365,7 @@ class WebworkListItemBlock extends WebworkSerializedBlock {
       spans.isEmpty ? [WebworkInlineSpan(text)] : spans;
 }
 
-/// A fenced code region. §7 requires the `script` type to render **as code,
+/// A fenced code region. D5 §7 requires the `script` type to render **as code,
 /// never as executable** — no export path runs a script.
 class WebworkCodeBlock extends WebworkSerializedBlock {
   final String language;
@@ -562,7 +562,7 @@ class WebworkWebEmbedBlock extends WebworkSerializedBlock {
         );
 }
 
-/// An embedded section expanded **in place** at its `$ref` position (§7 walk
+/// An embedded section expanded **in place** at its `$ref` position (D5 §7 walk
 /// order).
 ///
 /// Nested rather than flattened so that S10's "MUST surface `$ref`s to the
@@ -573,7 +573,7 @@ class WebworkEmbedBlock extends WebworkSerializedBlock {
   final String sectionId;
   final String headline;
 
-  /// The embedded section's own blocks, already §6-rebased by the visitor.
+  /// The embedded section's own blocks, already D5 §6-rebased by the visitor.
   ///
   /// Their indents are **composed** (D5 §6): a block the section stores at
   /// local indent `n` is carried at [indent] `+ n`, so an emitter draws each
@@ -620,17 +620,17 @@ WebworkSerializedBlock webworkIndentedBy(WebworkSerializedBlock block, int by) =
 
 /// Why a reference did not expand into content.
 enum WebworkMarkerKind {
-  /// §7: a `$ref` that could not be resolved.
+  /// D5 §7: a `$ref` that could not be resolved.
   unresolvedReference,
 
-  /// §6: a reference cycle — the repeated section renders as a
+  /// D5 §6: a reference cycle — the repeated section renders as a
   /// **non-expanding** marker.
   cycle,
 
-  /// §6: past the nesting limit of 8 — a collapsed embed marker.
+  /// D5 §6: past the nesting limit of 8 — a collapsed embed marker.
   depthLimit,
 
-  /// §8: a password section reached by traversal rather than by explicit
+  /// D5 §8: a password section reached by traversal rather than by explicit
   /// selection.
   passwordExcluded,
 
@@ -666,7 +666,7 @@ class WebworkMarkerBlock extends WebworkSerializedBlock {
   const WebworkMarkerBlock(this.kind, this.text, {this.ref});
 }
 
-/// An explicit page break honored by the print/PDF backends (§8).
+/// An explicit page break honored by the print/PDF backends (D5 §8).
 class WebworkPageBreakBlock extends WebworkSerializedBlock {
   const WebworkPageBreakBlock();
 }

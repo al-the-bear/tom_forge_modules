@@ -195,7 +195,7 @@ class WebworkIndexedStore {
 /// containers its memberships name, D2 §2.1), and `category` from the owning
 /// section ([WebworkIndexSections]).
 ///
-/// ## Writing through (§3.3)
+/// ## Writing through (D8 §3.3)
 ///
 /// [apply] (and [setStatus]) write a todo **to the store it came from** and
 /// return the matching [WebworkTodoEdit]: a document item through its
@@ -207,8 +207,8 @@ class WebworkIndexedStore {
 /// ## Staying current
 ///
 /// The index is **derived**: a write touches nothing here. The document half
-/// converges from the §8.2 stream ([applyEvent], which re-reads the section an
-/// event names), the collaboration half from the store's change stream
+/// converges from the D2 §8.2 stream ([applyEvent], which re-reads the section
+/// an event names), the collaboration half from the store's change stream
 /// ([refreshAnnotations]), the further stores from their `watch` (followed by
 /// [load], which re-reads the item named and fires [changes]).
 class WebworkItemIndex with TomIndexQuery<TomItem> {
@@ -407,7 +407,7 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
 
   // ── staying current ─────────────────────────────────────────────────────
 
-  /// Folds one §8.2 event in by re-reading the section it names; true when
+  /// Folds one D2 §8.2 event in by re-reading the section it names; true when
   /// the index moved.
   bool applyEvent(WebworkChangeEvent event, WebworkDocument document) {
     final target =
@@ -544,7 +544,7 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
     return null;
   }
 
-  // ── §3.3 write-through ──────────────────────────────────────────────────
+  // ── D8 §3.3 write-through ──────────────────────────────────────────────────
 
   /// Applies [mutate] to the todo [todoId] in the store it came from.
   Future<WebworkTodoEdit?> apply(
@@ -615,10 +615,10 @@ class WebworkItemIndex with TomIndexQuery<TomItem> {
     final draft = section.children[at].item!.copy();
     mutate(draft);
     // The inverse comes back **from the write**, never captured here
-    // beforehand: `webworkWriteChildren` routes to the owning document's §2.3
-    // `setChildren`, so the inverse, the `updated` bump, the dirty flag, the
-    // §8.2 event and the recorder entry are all the API's, computed once. It
-    // answers "nothing changed" with null, and so does this.
+    // beforehand: `webworkWriteChildren` routes to the owning document's
+    // D2 §2.3 `setChildren`, so the inverse, the `updated` bump, the dirty
+    // flag, the D2 §8.2 event and the recorder entry are all the API's,
+    // computed once. It answers "nothing changed" with null, and so does this.
     final undo = webworkWriteChildren(section, [
       for (var i = 0; i < section.children.length; i++)
         i == at ? WebworkChild.inline(draft) : section.children[i],

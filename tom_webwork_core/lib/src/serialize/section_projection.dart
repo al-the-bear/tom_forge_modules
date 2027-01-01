@@ -34,18 +34,18 @@ class WebworkProjectionContext {
   /// asks the one thing that knows, rather than a map somebody assembled.
   final WebworkDocumentResolver resolver;
 
-  /// Reference date for anything relative (board `due` windows, §5.2).
+  /// Reference date for anything relative (board `due` windows, D8 §5.2).
   final DateTime? today;
 
   /// Where a projection reports something the **caller** has to be told.
   ///
-  /// The visitor already collects warnings and the §8 flows already surface
+  /// The visitor already collects warnings and the D5 §8 flows already surface
   /// them, but until `woneprpc21` only the visitor could produce one — so a
   /// *type* that had something to say could only say it by emitting content or
-  /// by saying nothing, and saying nothing is what the §7 registry's totality
-  /// exists to prevent. The first caller is the dataset projection, which omits
-  /// computed columns it cannot evaluate; D21's missing-asset placeholder is
-  /// the next.
+  /// by saying nothing, and saying nothing is what the D5 §7 registry's
+  /// totality exists to prevent. The first caller is the dataset projection,
+  /// which omits computed columns it cannot evaluate; D21's missing-asset
+  /// placeholder is the next.
   ///
   /// A const no-op default rather than a nullable field, for the reason
   /// `TomNullDiagnostics` is one: no projection should carry a null check
@@ -87,7 +87,7 @@ void _ignoreProjectionWarning(ForgeText message) {}
 /// A content type's own rendering of a section **body** into the D5 §7 IR.
 ///
 /// The headline is not part of it: the visitor emits the headline, because
-/// only the visitor knows the §6 host level it has to be rebased to.
+/// only the visitor knows the D5 §6 host level it has to be rebased to.
 ///
 /// Projections are **scope-free** — they emit *local* heading levels and
 /// *local* indents, and the visitor composes them with the host's. A
@@ -96,9 +96,9 @@ void _ignoreProjectionWarning(ForgeText message) {}
 typedef WebworkSectionProjection =
     List<WebworkSerializedBlock> Function(WebworkProjectionContext context);
 
-/// The per-type body projections the §7 visitor delegates to — the table that
-/// makes "the visitor owns no per-type formatting" structural rather than a
-/// convention. The visitor holds function references; it cannot switch on a
+/// The per-type body projections the D5 §7 visitor delegates to — the table
+/// that makes "the visitor owns no per-type formatting" structural rather than
+/// a convention. The visitor holds function references; it cannot switch on a
 /// type because it never sees one.
 ///
 /// Mirrors `webworkDefaultSectionTextExtractors` deliberately: same shape, same
@@ -140,7 +140,7 @@ List<WebworkSerializedBlock> _projectMarkdown(
   ];
 }
 
-/// Mindmap (§7.10): its ideas as a nested list, the authored branches of the
+/// Mindmap (D1 §7.10): its ideas as a nested list, the authored branches of the
 /// items inline in it.
 List<WebworkSerializedBlock> _projectMindmap(WebworkProjectionContext context) {
   final blocks = <WebworkSerializedBlock>[];
@@ -156,7 +156,7 @@ List<WebworkSerializedBlock> _projectMindmap(WebworkProjectionContext context) {
   return blocks;
 }
 
-/// Contacts (§7.12, D41): one line per contact, its name as shown.
+/// Contacts (D1 §7.12, D41): one line per contact, its name as shown.
 List<WebworkSerializedBlock> _projectContacts(
   WebworkProjectionContext context,
 ) => [
@@ -211,7 +211,7 @@ ForgeText webworkUnsupportedTypeLabel(String typeName) => WebworkCoreText(
   params: {'type': typeName},
 );
 
-/// §7: "container → its children". A container has no body of its own; its
+/// D5 §7: "container → its children". A container has no body of its own; its
 /// children are the visitor's traversal, not a projection.
 List<WebworkSerializedBlock> _projectContainer(
   WebworkProjectionContext context,

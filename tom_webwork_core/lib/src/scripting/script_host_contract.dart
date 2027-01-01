@@ -19,8 +19,8 @@ import '../model/user_message.dart';
 ///
 /// [sectionId] is the D33 `script` section's UUID when the source came from
 /// one, and null for a program the host synthesized. [sourceHash] is what the
-/// §6.1 AST cache and the §7.6 audit record key on — the record identifies
-/// *which* program without storing the program.
+/// D32 §6.1 AST cache and the D32 §7.6 audit record key on — the record
+/// identifies *which* program without storing the program.
 /// Saves the document open under a locator through its owner's lifecycle
 /// (D32 §2.2) — the D3 storage path the shell's own Save takes. Part of the
 /// host contract because a run carries it ([WebworkScriptRun.save]); the DOM
@@ -212,8 +212,8 @@ class WebworkScriptError {
   /// — one frame per interpreted call the error passed through, with the
   /// function's name and the line and column of the statement it was running.
   /// Neither is ever read out of the message. An empty list is an honest
-  /// "nobody knows", and §5.4's "degrade to the message alone" is what happens
-  /// by construction rather than by luck.
+  /// "nobody knows", and D33 §5.4's "degrade to the message alone" is what
+  /// happens by construction rather than by luck.
   final List<WebworkScriptFrame> frames;
 
   /// The interpreter's exception type name, for a diagnostic that wants to
@@ -234,9 +234,9 @@ class WebworkScriptError {
   /// Measured, not defensive. `tom_d4rt`'s parse failure embeds the **entire
   /// source** in its message — `Problematic code: [ …the whole script… ]` —
   /// and that message reached the log through both `failureReason` and
-  /// `toDiagnostics`, so a script that would not parse logged itself. §7.1 logs
-  /// locators and never contents, and this is the shortest possible route to
-  /// breaking that.
+  /// `toDiagnostics`, so a script that would not parse logged itself. D3 §7.1
+  /// logs locators and never contents, and this is the shortest possible route
+  /// to breaking that.
   ///
   /// The first line is the redaction because it is the **bounded** part of a
   /// message from a producer this package does not control: a dump needs room,
@@ -262,7 +262,7 @@ class WebworkScriptError {
 
 /// The outcome of a run (D32 §4.5).
 ///
-/// A failure is a **value**, not a throw: §3.3 rule 4 requires it, and the
+/// A failure is a **value**, not a throw: D32 §3.3 rule 4 requires it, and the
 /// reason is that a caller has to be able to report a failed run without
 /// discovering that its own error handling now owns the rollback decision. The
 /// rollback already happened, inside the group, before this value existed.
@@ -346,16 +346,17 @@ class WebworkScriptAnalysis {
 
 /// The seam S30 port: something that can run a Webwork script.
 ///
-/// Core **declares** this and never reaches an interpreter — the arc §5 rule 4
-/// confinement that `tool/package_seams.dart` enforces at source level, not
-/// just at the pubspec. The implementation lives in `tom_webwork_scripts`.
+/// Core **declares** this and never reaches an interpreter — the Overarching
+/// Specification's section 5 rule 4 confinement that `tool/package_seams.dart`
+/// enforces at source level, not just at the pubspec. The implementation lives
+/// in `tom_webwork_scripts`.
 ///
 /// [isAvailable] is a plain field read, for the same reason D13's AI gate is:
 /// the D32 §1.2 affordance is consulted on every rebuild, and a gate that costs
 /// a probe is a gate nobody may ask.
 abstract interface class WebworkScriptHost {
   /// Whether a script can run at all in this build. False means no host is
-  /// linked, and §1.2 says the affordance is hidden rather than disabled.
+  /// linked, and D32 §1.2 says the affordance is hidden rather than disabled.
   bool get isAvailable;
 
   /// Runs [run] to completion, or to its deadline.

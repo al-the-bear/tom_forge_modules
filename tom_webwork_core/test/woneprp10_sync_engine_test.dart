@@ -3,7 +3,7 @@
 /// The spike's five groups map onto the five things D28 actually claims:
 /// **A** every section is classified by *who changed it* (§5's six classes),
 /// **B** the three-way merge composes those classifications into a document,
-/// **C** the four-state machine (§3) reports what the user asked, **D** two
+/// **C** the four-state machine (D28 §3) reports what the user asked, **D** two
 /// independently-failing devices over one remote converge (§6), and **E** a
 /// save made with the transport down survives and is delivered later (D3 §4).
 ///
@@ -136,7 +136,7 @@ void main() {
       // two-sided divergence between two *edits* surfaces.
       expect(result.conflicts, isEmpty);
       expect(result.merged.conflicts, isEmpty,
-          reason: 'no §8.4 record: a deletion has no state to retain');
+          reason: 'no D1 §8.4 record: a deletion has no state to retain');
 
       // Symmetric: the deletion on their side, the edit on ours.
       final mirrored = webworkMergeDocuments(theirs, ours, base: base);
@@ -567,7 +567,7 @@ void main() {
     });
   });
 
-  // ── Engine-specific additions (beyond the §12 spike) ────────────────────
+  // ── Engine-specific additions (beyond the D28 §12 spike) ─────────────────
 
   test('WONEPRP10-33: an uncontended queue is delivered by the replay itself, '
       'not only by the push that follows [0728]', () async {

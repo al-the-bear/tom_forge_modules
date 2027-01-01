@@ -9,7 +9,7 @@
 /// other.
 ///
 /// The seam that fixes it is a container **codec**, because the unit's three
-/// jobs — pull, §7.2 merge, CAS commit — are all form-independent. So these
+/// jobs — pull, D11 §7.2 merge, CAS commit — are all form-independent. So these
 /// tests are mostly about the two things that are not: that the encrypted form
 /// converges through the ordinary engine, and that encoding it preserves what
 /// is *inside* the container.
@@ -235,7 +235,7 @@ void main() {
           .comments
           .map((c) => c.body)
           .toSet();
-      // §7.2: additions union. `KdbxFile.merge` would have kept one side's
+      // D11 §7.2: additions union. `KdbxFile.merge` would have kept one side's
       // bucket and lost the other's comment, which is why the encrypted form
       // reuses `tomMergeAnnotations` rather than the format's own merge.
       expect(bodies, {'ours', 'theirs', 'more'});

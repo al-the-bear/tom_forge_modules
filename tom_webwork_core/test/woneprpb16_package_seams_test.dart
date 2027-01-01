@@ -553,8 +553,8 @@ void main() {
       );
     });
 
-    test('WONEPRPB16-1: no content-type package depends on another (arc §5) '
-        '[0803]', () {
+    test('WONEPRPB16-1: no content-type package depends on another (arc '
+        'specification section 5) [0803]', () {
       expect(
         auditContentTypeIndependence(webworkRoot),
         isEmpty,
@@ -566,7 +566,7 @@ void main() {
     });
 
     test('WONEPRPB16-2: no package but tom_webwork_scripts reaches an '
-        'interpreter (arc §5 rule 4) [0803]', () {
+        'interpreter (arc specification section 5 rule 4) [0803]', () {
       expect(
         auditInterpreterConfinement(webworkRoot),
         isEmpty,
@@ -599,7 +599,7 @@ void main() {
           auditReversalPath(webworkRoot),
           isEmpty,
           reason:
-              'the inverse of a §2.3 write reaches the document\'s '
+              'the inverse of a D2 §2.3 write reaches the document\'s '
               'recorder on its own. A gesture spanning two writes needs a '
               'group on the document, not a collector in the caller.',
         );
@@ -615,7 +615,7 @@ void main() {
             'the controller takes a factory so that selection happens '
             'once and a backend that cannot be built is reported. A shell '
             'that constructed the sidecar itself would be the silent '
-            'fallback §5 forbids.',
+            'fallback D11 §5 forbids.',
       );
     });
 
@@ -967,7 +967,7 @@ void main() {
     });
 
     test('WONEPRPB16-7: a content-type cross-dependency is caught whether '
-        'declared or merely imported (arc §5) [0803]', () {
+        'declared or merely imported (arc specification section 5) [0803]', () {
       // Declared but unused: still a licence and link fact.
       final declared = fixture({
         'tom_webwork_calendars/pubspec.yaml': pubspec(
@@ -999,7 +999,8 @@ void main() {
 
     test(
       'WONEPRPB16-8: an interpreter dependency is caught outside '
-      'tom_webwork_scripts and permitted inside it (arc §5 rule 4) [0803]',
+      'tom_webwork_scripts and permitted inside it (arc specification '
+      'section 5 rule 4) [0803]',
       () {
         final offending = fixture({
           'tom_webwork_core/pubspec.yaml': pubspec(
@@ -1389,7 +1390,7 @@ void main() {
         auditSingleWalk(webworkRoot),
         isEmpty,
         reason:
-            'only tom_webwork_core/lib/src/serialize may name the §7 '
+            'only tom_webwork_core/lib/src/serialize may name the D5 §7 '
             'visitor; every backend is handed a finished stream',
       );
     });
@@ -1475,7 +1476,8 @@ void main() {
       //    board assembled a group nobody could see while its two writes
       //    reached the undo stack as two entries.
       //  * *Applying* an inverse does not fire. `mutation.undo(document)` is a
-      //    §2.3 write like any other, and the undo stack is built out of them.
+      //    D2 §2.3 write like any other, and the undo stack is built out of
+      //    them.
       final offending = fixture({
         'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
         'tom_webwork_core/lib/src/model/mutation.dart': recorderDeclarer,
@@ -1582,9 +1584,9 @@ void main() {
     test('WONEPRPB16-13-C: a library that mints an inverse fires; a test that '
         'does not [0918]', () {
       // S8's other half. The apply-hand ban keeps a section's *fields* behind
-      // the §2.3 API; this keeps the §7 *inverse* behind it too, and the two
-      // are one property seen from either end — a mutation constructed outside
-      // the API is an undo entry for a write the API never performed.
+      // the D2 §2.3 API; this keeps the D2 §7 *inverse* behind it too, and the
+      // two are one property seen from either end — a mutation constructed
+      // outside the API is an undo entry for a write the API never performed.
       //
       // Not hypothetical, which is why the fixture's offender is the real one:
       // `WebworkItemIndex` synthesised a capture for its no-op branch until
@@ -1687,8 +1689,8 @@ void main() {
       );
     });
 
-    test('WONEPRPB16-21: a backend that holds the §7 walker is caught, in any '
-        'package [0918]', () {
+    test('WONEPRPB16-21: a backend that holds the D5 §7 walker is caught, in '
+        'any package [0918]', () {
       // S10. D5 §7's closing sentence — "backends MUST NOT re-implement the
       // walk" — was enforced only inside the visitor's own file until
       // `woneprpc20`, which kept the visitor honest and said nothing about the
@@ -1702,7 +1704,7 @@ void main() {
       //    print output comes to differ from copy-paste output;
       //  * an **emitter** does not fire. Consuming the published IR is the
       //    design, and the type projections in `lib/src/model/` run the
-      //    plain-text emitter over their own blocks for §3.1 search
+      //    plain-text emitter over their own blocks for D8 §3.1 search
       //    extraction — a ban that caught them would be a ban on the
       //    architecture;
       //  * a **test** does not. The visitor's own suite names it on every
@@ -1744,7 +1746,7 @@ void main() {
       expect(
         messages,
         isNot(contains('todo_list.dart')),
-        reason: 'a projection may emit its own blocks (§3.1 extraction)',
+        reason: 'a projection may emit its own blocks (D8 §3.1 extraction)',
       );
       expect(
         messages,
@@ -1972,7 +1974,7 @@ void main() {
 
     test('WONEPRPB16-16: a missing narrowing producer fails, because a silent '
         'panel satisfies every word ban [0905]', () {
-      // The half of §4.3.2 a vocabulary check cannot see. Deleting the
+      // The half of D32 §4.3.2 a vocabulary check cannot see. Deleting the
       // sentence is the cheapest possible way to stop claiming containment,
       // and it is precisely the outcome the spec forbids: narrowing is
       // visible, not silent.
@@ -2003,7 +2005,7 @@ void main() {
         // D35 §5.4 is the one sentence in the product that MUST use the words
         // this seam bans elsewhere. Exempting its holder alone would let the
         // statement be reworded into reassurance; so the audit exempts it only
-        // while it still says what §5.4 requires.
+        // while it still says what D35 §5.4 requires.
         Map<String, String> tree(String? statement) => {
           'tom_webwork_core/pubspec.yaml': pubspec('tom_webwork_core'),
           'tom_webwork_core/lib/src/scripting/script_permissions.dart':
@@ -2046,7 +2048,7 @@ void main() {
       // The one store S26 cannot catch: the plaintext sidecar is exported from
       // the DEFAULT core barrel, because a plaintext-only build needs it — so
       // the shell can name it without importing anything it is banned from,
-      // and what it would be building is exactly the fallback §5 forbids.
+      // and what it would be building is exactly the fallback D11 §5 forbids.
       final offending = fixture({
         ...storeDeclarers(),
         'tom_webwork_ui/pubspec.yaml': pubspec('tom_webwork_ui'),

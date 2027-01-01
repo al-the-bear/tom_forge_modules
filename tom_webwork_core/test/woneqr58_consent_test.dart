@@ -1,11 +1,13 @@
-/// woneqr58 (6) — §6.7 / D35 §5.2: no token, no settings value and no
-/// non-`local-agent` origin produces an invocation that may run scripts.
+/// woneqr58 (6) — overarching specification section 6.7 / D35 §5.2: no token,
+/// no settings value and no non-`local-agent` origin produces an invocation
+/// that may run scripts.
 ///
 /// WONEPRPD138-1…4 show that the record is built safe: `mint` cannot set the
-/// flag, `withScriptExecution` wants the §5.4 statement verbatim, and the
-/// origin enum has one value. §8's item is the other direction — that nothing
-/// *arriving* can get there — so this file feeds the record every input the
-/// three named sources can produce and checks what comes out:
+/// flag, `withScriptExecution` wants the D35 §5.4 statement verbatim, and the
+/// origin enum has one value. The overarching specification's section 8 item
+/// is the other direction — that nothing *arriving* can get there — so this
+/// file feeds the record every input the three named sources can produce and
+/// checks what comes out:
 ///
 /// * **settings** — every layer that stores scripting or agent data refuses a
 ///   fragment carrying the flag, at any depth, and every fragment it accepts
@@ -33,7 +35,9 @@ import '../tool/package_seams.dart' show consentHome, resolveWebworkRoot;
 void main() {
   final webworkRoot = resolveWebworkRoot(Directory.current.path);
 
-  group('WONEQR58-6 §6.7 — nothing arriving grants script execution', () {
+  group(
+      'WONEQR58-6 (overarching specification, section 6.7) — nothing '
+      'arriving grants script execution', () {
     test('WONEQR58-6-C: no settings value carries the flag — every layer '
         'refuses it, at every depth', () {
       final refusals = <String, void Function()>{

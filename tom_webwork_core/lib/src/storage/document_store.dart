@@ -308,7 +308,7 @@ class WebworkDocumentStore {
   /// prompt and tries again — but it is the commonest reason a KDBX document
   /// "would not open", and a log that showed only the eventual open would not
   /// say that a prompt came first. The exception's reason is a sentence for
-  /// the prompt and stays out of the log, which keeps to locators (§7.1).
+  /// the prompt and stays out of the log, which keeps to locators (D3 §7.1).
   Future<T> _keyed<T>(
     WebworkStorageStep step,
     String locator,

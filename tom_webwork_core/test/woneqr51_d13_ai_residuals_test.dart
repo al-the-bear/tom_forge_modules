@@ -1,7 +1,7 @@
 /// woneqr51 — the D13 residuals that live in core.
 ///
-///  * §4.2 rule 2 / §5.5: a `$ref` into a document whose effective AI state is
-///    off contributes nothing to a context, and is listed as excluded.
+///  * D13 §4 rule 2 / D13 §5.5: a `$ref` into a document whose effective AI
+///    state is off contributes nothing to a context, and is listed as excluded.
 ///  * D13 §3: the request carries the context metadata, and the note a provider
 ///    gives the model says what was left out.
 ///  * D13 §4 rule 1: the password backstop throws in every build.

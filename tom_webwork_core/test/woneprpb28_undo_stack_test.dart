@@ -14,9 +14,10 @@
 /// * redo re-applies it;
 /// * neither touches any section's `updated`.
 ///
-/// Around that sit the §7 properties the stack has to hold for every other
+/// Around that sit the D2 §7 properties the stack has to hold for every other
 /// client that will follow: one gesture is one entry, a group is one entry, the
-/// history spans saves, and undoing past a save re-dirties the document (§8.1).
+/// history spans saves, and undoing past a save re-dirties the document
+/// (D2 §8.1).
 library;
 
 import 'package:test/test.dart';
@@ -37,7 +38,7 @@ WebworkDocument documentWithRoot() {
 }
 
 void main() {
-  group('WONEPRPB28 §7 — the stack is the Forge contract, reused', () {
+  group('WONEPRPB28 D2 §7 — the stack is the Forge contract, reused', () {
     test('WONEPRPB28-1: installs itself as the document recorder [0810]', () {
       final doc = documentWithRoot();
       final stack = WebworkUndoStack(doc);
@@ -63,7 +64,7 @@ void main() {
     });
   });
 
-  group('WONEPRPB28 §4.3.2 — preferences are undoable', () {
+  group('WONEPRPB28 D32 §4.3.2 — preferences are undoable', () {
     test('WONEPRPB28-3: undo restores the previous mapping exactly [0810]',
         () async {
       final doc = documentWithRoot();
@@ -155,7 +156,7 @@ void main() {
     });
   });
 
-  group('WONEPRPB28 §7 — grouping and the save boundary', () {
+  group('WONEPRPB28 D2 §7 — grouping and the save boundary', () {
     test('WONEPRPB28-9: one group is one entry, undone whole [0810]', () async {
       final doc = documentWithRoot();
       final stack = WebworkUndoStack(doc);
@@ -202,12 +203,12 @@ void main() {
       doc.markClean();
       expect(doc.dirty, isFalse);
       expect(stack.undoCount, 1,
-          reason: '§7: saving does not clear the stacks');
+          reason: 'D2 §7: saving does not clear the stacks');
 
       await stack.undo();
       expect(doc.preferences[_scripting], isNull);
       expect(doc.dirty, isTrue,
-          reason: '§8.1: undoing past a save makes the document unsaved again');
+          reason: 'D2 §8.1: undoing past a save makes the document unsaved again');
     });
 
     test('WONEPRPB28-12: a new edit clears the redo history [0810]', () async {
@@ -224,7 +225,7 @@ void main() {
     });
   });
 
-  group('WONEPRPB28 §7 — section edits redo through captured inverses', () {
+  group('WONEPRPB28 D2 §7 — section edits redo through captured inverses', () {
     test('WONEPRPB28-13: a field edit restores stamp and body [0810]',
         () async {
       final doc = documentWithRoot();

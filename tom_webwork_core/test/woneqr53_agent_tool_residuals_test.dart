@@ -5,6 +5,8 @@
 /// switch and default scope (§10), and the D35-2 audit against the real tree.
 library;
 
+// Section references: D35
+
 import 'dart:io';
 
 import 'package:path/path.dart' as p;

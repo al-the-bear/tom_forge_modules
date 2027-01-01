@@ -1,4 +1,4 @@
-/// C4 kanban body model, the S6 property evaluator, and the §6 projection.
+/// C4 kanban body model, the S6 property evaluator, and the D8 §6 projection.
 ///
 /// The board's model layer lives in **core**, not in the Flutter package, for
 /// the same reason the C3 todo model does (D8 §3.3, D-WONEPRP2-1): core's own
@@ -6,10 +6,10 @@
 ///
 /// The load-bearing invariants:
 ///
-/// * the §5.1 re-encode order is deterministic and order-insensitive on input
-///   — `name, match, manual, sort, order`, `match` keys `type, category,
-///   status, priority, due`. History snapshots and per-UUID merge compare
-///   bytes, so a scrambled input must canonicalize;
+/// * the D8 §5.1 re-encode order is deterministic and order-insensitive on
+///   input — `name, match, manual, sort, order`, `match` keys `type,
+///   category, status, priority, due`. History snapshots and per-UUID merge
+///   compare bytes, so a scrambled input must canonicalize;
 /// * the exactly-one-of `match`/`manual` gate, `sort`-not-on-manual, and
 ///   unknown-key rejection all fire;
 /// * the evaluator is **facet-agnostic** (S6): it knows `TomPropertyQuery`
@@ -43,7 +43,7 @@ const todoCodec = WebworkTodoCodec();
 final today = DateTime.utc(2026, 8, 5);
 
 void main() {
-  group('§5.1 board body codec', () {
+  group('D8 §5.1 board body codec', () {
     test('re-encodes in the fixed key order regardless of input order', () {
       final decoded = boardCodec.boardFromContent({
         'columns': [
@@ -238,7 +238,7 @@ void main() {
     });
   });
 
-  group('§5.4 anchor references', () {
+  group('D8 §5.4 anchor references', () {
     test('parses and re-encodes both forms', () {
       final section = BoardAnchor.parse('#$idNotes');
       expect(section.recordId, idNotes);
@@ -340,7 +340,7 @@ void main() {
     });
   });
 
-  group('§5.2 lowering — derived, never persisted', () {
+  group('D8 §5.2 lowering — derived, never persisted', () {
     test('overdue lowers to a past window AND the open-status set', () {
       final condition = webworkMatchGrammar.parse({'due': 'overdue'});
       final query = condition.lower(today: today);
@@ -463,7 +463,7 @@ void main() {
     });
   });
 
-  group('§5.3 sort determinism', () {
+  group('D8 §5.3 sort determinism', () {
     test('unset sorts last regardless of direction', () {
       final ascending = TomPropertySorter<String>(
         value: (id) => {'a': 2, 'b': null, 'c': 1}[id],
@@ -537,7 +537,7 @@ void main() {
     });
   });
 
-  group('§6 board projection', () {
+  group('D8 §6 board projection', () {
     WebworkDocument buildDocument() {
       final root = WebworkSection(
         id: idRoot,
@@ -836,7 +836,7 @@ void main() {
     });
   });
 
-  group('§7.1 condition-directed drag', () {
+  group('D8 §7.1 condition-directed drag', () {
     final tasks = WebworkSection(
       id: idTasks,
       headline: 'Tasks',
@@ -875,7 +875,7 @@ void main() {
     });
 
     test('a multi-valued status yields no edit — refused before mutating', () {
-      // §7.1 refuses when "the condition would still not match after those
+      // D8 §7.1 refuses when "the condition would still not match after those
       // edits", and a multi-valued facet derives no edit. The item is left
       // untouched: the plan is computed, not applied-and-rolled-back.
       final item = TomItem(id: idItemA, headline: 'A');
@@ -988,7 +988,7 @@ void main() {
     });
   });
 
-  group('§8.1 board print projection', () {
+  group('D8 §8.1 board print projection', () {
     test(
       'one heading per column, card titles as a list, cards do not expand',
       () {
@@ -1055,10 +1055,10 @@ void main() {
           ),
         );
 
-        // §7: "kanban → one heading per column with card lists". The column name
-        // is a *heading*, not a bare line — so the plain-text flavor is Markdown
-        // `##`, exactly as the §7 visitor renders it. Both come from the one
-        // projection, so they cannot disagree.
+        // D5 §7: "kanban → one heading per column with card lists". The
+        // column name is a *heading*, not a bare line — so the plain-text
+        // flavor is Markdown `##`, exactly as the D5 §7 visitor renders it.
+        // Both come from the one projection, so they cannot disagree.
         expect(lines, [
           '## Open',
           '- [ ] Open one',

@@ -2,6 +2,8 @@
 /// spec §10) — parsed in one place, for both serializations and the merge.
 library;
 
+// Section references: D1
+
 import 'document.dart';
 import 'errors.dart';
 

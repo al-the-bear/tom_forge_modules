@@ -16,8 +16,8 @@ import 'ref.dart';
 /// is any other MIME type — a registered type no editor takes, or a vendor type
 /// a later format added — kept byte for byte and never edited (D6 §1, D1 §2.2).
 ///
-/// The member names are the spec's short names (§7: `richtext`, `md`, `list`,
-/// …), which the DOM and the agent tools show.
+/// The member names are the spec's short names (D1 §7: `richtext`, `md`,
+/// `list`, …), which the DOM and the agent tools show.
 enum WebworkBodyKind {
   richtext(WebworkBodyTypes.richtext),
   md(WebworkBodyTypes.markdown),
@@ -77,8 +77,8 @@ enum WebworkBodyKind {
       if (value != foreign) value,
   ];
 
-  /// Whether the body is a text (a `text/*` type, §3.6): a string, written as
-  /// a block scalar.
+  /// Whether the body is a text (a `text/*` type, D1 §3.6): a string, written
+  /// as a block scalar.
   bool get isText => bodyType != null && bodyType!.startsWith('text/');
 }
 
@@ -110,9 +110,9 @@ abstract final class WebworkBodyTypes {
 /// read with and the fragment it was read from, verbatim.
 ///
 /// Held in [WebworkSection.content] rather than in a field of its own so that
-/// everything that already carries a section's state — the §7 inverses, a
-/// merge, a clone, a §9 conversion — carries an opaque section's without being
-/// told it exists. Never written as such: the section codec writes
+/// everything that already carries a section's state — the D2 §7 inverses, a
+/// merge, a clone, a D1 §9 conversion — carries an opaque section's without
+/// being told it exists. Never written as such: the section codec writes
 /// [fragmentKey]'s value back as the fragment, byte for byte.
 abstract final class WebworkOpaqueBody {
   /// The stored `body_type` this build has no kind for.
@@ -131,7 +131,7 @@ abstract final class WebworkOpaqueBody {
 /// One entry of a section's ordered `children` (D1 §3.2): a
 /// **reference slot** naming a section, optionally marked as embedded and
 /// optionally carrying a display alias, or an **inline light item** at home
-/// in this section (§3.7).
+/// in this section (D1 §3.7).
 ///
 /// Embedded slots were extracted out of the host's own content ("extract to
 /// embedded section") and render inline; other slots are ordinary
@@ -210,7 +210,7 @@ class WebworkChild {
 
 /// A copy of [item] as a light item is held (D1 §3.7): no body, no
 /// body type and no presentation — those make an item a section — and no
-/// computed item types, which are never stored (§3.1).
+/// computed item types, which are never stored (D1 §3.1).
 TomItem webworkLightItem(TomItem item) {
   final copy = item.copy();
   copy.bodyType = null;
@@ -292,8 +292,8 @@ enum WebworkDeckFilter { all, slides }
 
 /// Slide/deck presentation metadata — §3.1 field 9 (D22).
 ///
-/// Modelled as a value type rather than a loose map because §3.1 closes the
-/// key set at nine and §3.4 fixes their emission order: a class makes both
+/// Modelled as a value type rather than a loose map because D1 §3.1 closes the
+/// key set at nine and D1 §3.4 fixes their emission order: a class makes both
 /// structural instead of leaving the codec to remember a list. Absent for
 /// ordinary sections, and **never** present on a `password` section.
 class WebworkPresentation {
@@ -331,7 +331,7 @@ class WebworkPresentation {
     this.icon,
   });
 
-  /// True when no key is set — §3.1 omits the whole field rather than
+  /// True when no key is set — D1 §3.1 omits the whole field rather than
   /// serializing an empty mapping, so the codec asks this before emitting.
   bool get isEmpty =>
       slide == null &&
@@ -344,7 +344,7 @@ class WebworkPresentation {
       colour == null &&
       icon == null;
 
-  /// The canonical fragment mapping, keys in §3.4 order.
+  /// The canonical fragment mapping, keys in D1 §3.4 order.
   Map<String, Object?> toMap() => {
     if (slide != null) 'slide': slide,
     if (layout != null) 'layout': layout!.name,
@@ -413,11 +413,11 @@ class WebworkPresentation {
 /// public and mutable; a section overrides each of them so that reading hands
 /// out a copy or an unmodifiable view and writing throws. The D2 §2.3 mutation
 /// API on [WebworkDocument] is the one write path (seam S8): it is what emits
-/// the §8.2 event, bumps [updated], marks the document dirty and produces the
-/// per-step inverse §7 composes. The `apply*` members below are that API's
-/// hand — `@internal` so a consumer outside `tom_webwork_core` cannot reach
-/// them, and audited by `tool/package_seams.dart` so no file *inside* core can
-/// either, bar the two the mutation API lives in.
+/// the D2 §8.2 event, bumps [updated], marks the document dirty and produces
+/// the per-step inverse D2 §7 composes. The `apply*` members below are that
+/// API's hand — `@internal` so a consumer outside `tom_webwork_core` cannot
+/// reach them, and audited by `tool/package_seams.dart` so no file *inside*
+/// core can either, bar the two the mutation API lives in.
 ///
 /// The read-only-ness is structural rather than advisory: a second write path
 /// fails loudly at the point it is written instead of silently diverging from
@@ -505,7 +505,7 @@ class WebworkSection extends TomItem {
   List<WebworkChild> get children => _children;
   List<WebworkChild> _children;
 
-  /// The slide/deck and list presentation (§3.1 field 21) as a value; null
+  /// The slide/deck and list presentation (D1 §3.1 field 21) as a value; null
   /// for an ordinary section, and always on a password section.
   WebworkPresentation? get presentationView {
     final map = super.presentation;
@@ -817,7 +817,7 @@ class WebworkSection extends TomItem {
 
 /// The in-memory body of a text type (D1 §3.6: `text/markdown` and
 /// the other `text/*` types Webwork knows): the text under one key, so that
-/// every path that carries a section's [WebworkSection.content] — the §7
+/// every path that carries a section's [WebworkSection.content] — the D2 §7
 /// inverses, a merge, a clone — carries it unchanged.
 abstract final class WebworkTextBody {
   /// The key the text is held under.
@@ -827,7 +827,7 @@ abstract final class WebworkTextBody {
   static Map<String, Object?> of(String text) => {key: text};
 }
 
-/// The §3.1 field-11 grammar: a scheme (a letter, then letters, digits, `+`,
+/// The D1 §3.1 field-11 grammar: a scheme (a letter, then letters, digits, `+`,
 /// `-` or `.`), a colon, and at least one character of anything.
 ///
 /// Deliberately the whole check (arc S18): the namespace is open, so the part
@@ -837,7 +837,7 @@ final RegExp webworkSectionSourcePattern = RegExp(
   r'^[A-Za-z][A-Za-z0-9+.\-]*:[\s\S]+$',
 );
 
-/// Whether [value] is a well-formed §3.1 field-11 anchor.
+/// Whether [value] is a well-formed D1 §3.1 field-11 anchor.
 bool webworkIsSectionSource(String value) =>
     webworkSectionSourcePattern.hasMatch(value);
 

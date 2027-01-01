@@ -103,7 +103,7 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
 void main() {
   // ── (1) field 11 ──────────────────────────────────────────────────────────
 
-  group('WONEQR56-1 the source anchor, §3.1 field 11 (S18)', () {
+  group('WONEQR56-1 the source anchor, D1 §3.1 field 11 (S18)', () {
     WebworkSection sourced(
       String? source, {
       WebworkBodyKind type = WebworkBodyKind.richtext,

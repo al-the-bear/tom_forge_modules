@@ -191,7 +191,7 @@ Map<WebworkBodyKind, WebworkSection> _oneOfEachType() => {
       ],
     },
   ),
-  // §3.9: a password item has no YAML body at all. The in-memory model
+  // D1 §3.9: a password item has no YAML body at all. The in-memory model
   // carries the KDBX fields, so the codec must drop them — that drop is
   // exactly what the schema's password `propertyNames` checks.
   WebworkBodyKind.password: _section(idPassword, WebworkBodyKind.password),
@@ -212,7 +212,7 @@ Map<WebworkBodyKind, WebworkSection> _oneOfEachType() => {
   // in the wave-2 document. The fixture carries one property of each
   // shape that changes the schema's behaviour (a plain scalar, an
   // option list, a relation, and both computed kinds), inline records
-  // *and* the section-backed `source` alternative — §2.2 permits both
+  // *and* the section-backed `source` alternative — D25 §2.2 permits both
   // when the record sets are disjoint — and a fully-populated view.
   WebworkBodyKind.dataset: _section(
     idDataset,
@@ -372,10 +372,10 @@ void main() {
     }
   });
 
-  group('WONECODEPRP3-2: the §3.1 common fields the schema constrains', () {
+  group('WONECODEPRP3-2: the D1 §3.1 common fields the schema constrains', () {
     test('the schema states exactly the codec\'s keys, in its order, and a '
         'light item the same keys without a body', () {
-      // §3.4: the field order is the todo model's, and the schema is its
+      // D1 §3.4: the field order is the todo model's, and the schema is its
       // published form — a key the codec writes and the schema lacks makes a
       // valid fragment invalid, and one the schema has and the codec never
       // writes is a format nobody implements.
@@ -403,9 +403,9 @@ void main() {
                   as Map<String, Object?>)['children']
               as List;
       expect(children, hasLength(3));
-      // §3.4 rule 1 fixes the within-entry order `$ref, embedded, alias`, and
-      // a canonical fragment is compared byte-wise — so the order is part of
-      // the contract, not a rendering detail.
+      // D1 §3.4 rule 1 fixes the within-entry order `$ref, embedded, alias`,
+      // and a canonical fragment is compared byte-wise — so the order is part
+      // of the contract, not a rendering detail.
       expect((children[2] as Map).keys.toList(), [r'$ref', 'alias']);
       expect((children[1] as Map)['embedded'], isTrue);
       expect((children[2] as Map)['alias'], 'Employee Handbook');
@@ -439,7 +439,7 @@ void main() {
         'deck',
         'aspect',
         'filter',
-      ], reason: '§3.4 rule 1 fixes the presentation key order');
+      ], reason: 'D1 §3.4 rule 1 fixes the presentation key order');
     });
 
     test('an all-null presentation is omitted, not emitted as {}', () {
@@ -482,7 +482,7 @@ void main() {
     });
 
     test('password items drop the body, presentation and template', () {
-      // All three are forbidden on a password item by §3.9, and the
+      // All three are forbidden on a password item by D1 §3.9, and the
       // writer is what enforces it. A section that acquired a marker before
       // changing type must serialize clean rather than fail the save.
       final section = _section(
@@ -519,7 +519,7 @@ void main() {
         expect(restored.presentation, decorated.presentation);
         expect(restored.template, isTrue);
         expect(restored.children, decorated.children);
-        // §3.4's round-trip requirement is byte-for-byte, so re-encoding the
+        // D1 §3.4's round-trip requirement is byte-for-byte, so re-encoding the
         // decoded section is the real check — equality of the model would
         // pass even if the emitter reordered keys.
         expect(codec.encode(restored), codec.encode(decorated));
@@ -565,8 +565,8 @@ void main() {
             'full': {'dcliBridges': false},
             'agent': {'allowSave': false},
           });
-        // The password section is stripped on export (P7, §9.3), which is what
-        // populates `warnings:` — so this one save exercises both keys.
+        // The password section is stripped on export (P7, D1 §9.3), which is
+        // what populates `warnings:` — so this one save exercises both keys.
         final result = await bundleStore.save(
           doc,
           TomDirectoryBundleMedium(dir),
@@ -591,7 +591,7 @@ void main() {
       // document has none — which is exactly why a store that never wrote it
       // validated perfectly for as long as it never wrote it. The key is only
       // guarded once an instance carries it, so this test manufactures a real
-      // §8.4 conflict rather than asserting over an absent key.
+      // D1 §8.4 conflict rather than asserting over an absent key.
       await bundleStore.save(
         documentOfEachType(),
         TomDirectoryBundleMedium(dir),
@@ -714,7 +714,7 @@ void main() {
           rest: 'body_type: $v.richtext+yaml\nbody: {}\n',
           pointer: '/body',
         ),
-        // A `text/*` body is a string (§3.6); a mapping is the fault.
+        // A `text/*` body is a string (D1 §3.6); a mapping is the fault.
         (
           kind: WebworkBodyKind.md,
           rest: 'body_type: text/markdown\nbody: {text: x}\n',
@@ -771,10 +771,10 @@ void main() {
           pointer: '/body/contacts/0',
         ),
         // A container has no body_type, so a body is forbidden outright
-        // (§3.1 field 26): the fault is that `body` is there, so the honest
+        // (D1 §3.1 field 26): the fault is that `body` is there, so the honest
         // pointer is the item itself.
         (kind: WebworkBodyKind.container, rest: 'body: {}\n', pointer: '#'),
-        // A password item takes only the §3.9 keys; `propertyNames` names
+        // A password item takes only the D1 §3.9 keys; `propertyNames` names
         // the key that is not one of them.
         (
           kind: WebworkBodyKind.password,
@@ -847,7 +847,7 @@ void main() {
     });
   });
   group('WONECODEPRP3-6: the KDBX fragment conforms to the same schema', () {
-    // §2.4 claims the canonical fragment is byte-identical across modes.
+    // D1 §2.4 claims the canonical fragment is byte-identical across modes.
     // Validating only the bundle would leave that claim untested on the side
     // that a user's encrypted document actually ships in.
     test('every webwork.content entry validates, and matches the bundle '
@@ -870,7 +870,7 @@ void main() {
         final fragment = entry
             .getString(WebworkKdbxStore.keyContent)
             ?.getText();
-        // A password entry carries no fragment at all (P7, §7.6) — its
+        // A password entry carries no fragment at all (P7, D1 §7.6) — its
         // absence is the format rule, not a gap in the fixture.
         final id = tomCanonicalFromKdbxUuid(entry.uuid);
         if (doc.sections[id]!.type == WebworkBodyKind.password) {
@@ -889,7 +889,7 @@ void main() {
         expect(
           fragment,
           codec.encode(doc.sections[id]!),
-          reason: '§2.4: the fragment is byte-identical across modes',
+          reason: 'D1 §2.4: the fragment is byte-identical across modes',
         );
         validated++;
       }
@@ -935,7 +935,7 @@ void main() {
       );
     }
 
-    test('§3.1: the encoder withholds a computed value instead of emitting '
+    test('D25 §3.1: the encoder withholds a computed value instead of emitting '
         'it — rollup and formula alike', () {
       // The never-serialized rule is the one constraint here a writer can
       // break without breaking anything visible: the file still validates,
@@ -1012,7 +1012,8 @@ void main() {
       expect(error.toString(), contains('never serialized'));
     });
 
-    test('every §3.1 property type requires the keys that give it meaning', () {
+    test('every D25 §3.1 property type requires the keys that give it '
+        'meaning', () {
       // One test over the five conditional shapes rather than five: they are
       // one rule of D25 §3.1 ("a definition without its type-specific keys is
       // not a definition"), and splitting it would only multiply the fixture.
@@ -1031,7 +1032,7 @@ void main() {
           'options': ['a'],
           'source': 'categories',
         },
-        'a property type outside §3.1': {'name': 'where', 'type': 'geo'},
+        'a property type outside D25 §3.1': {'name': 'where', 'type': 'geo'},
       };
       for (final entry in incomplete.entries) {
         expectRejected(
@@ -1053,12 +1054,12 @@ void main() {
             {'id': idText, 'name': 'Gantt', 'renderer': 'gantt'},
           ];
         }),
-        'a renderer outside the §8.2 set',
+        'a renderer outside the D25 §8.2 set',
       );
     });
 
     test('the schema rejects groupBy on a renderer that cannot group', () {
-      // §8.3 scopes `groupBy` to board/chart. Left unstated, a table view
+      // D25 §8.3 scopes `groupBy` to board/chart. Left unstated, a table view
       // carrying a grouping key would round-trip and then be silently ignored
       // at render time — a setting the user set and the app discards.
       expectRejected(
@@ -1072,7 +1073,7 @@ void main() {
             },
           ];
         }),
-        '§8.3 scoping groupBy to board/chart',
+        'D25 §8.3 scoping groupBy to board/chart',
       );
 
       final grouped = datasetFragment((content) {
@@ -1099,7 +1100,7 @@ void main() {
             {'id': '#row-1', 'name': 'Acme'},
           ];
         }),
-        '§2.2 item-id record identity',
+        'D25 §2.2 item-id record identity',
       );
     });
 
@@ -1107,11 +1108,11 @@ void main() {
         'content key', () {
       expectRejected(
         datasetFragment((content) => content.remove('schema')),
-        '§2.1 requiring a schema',
+        'D25 §2.1 requiring a schema',
       );
       expectRejected(
         datasetFragment((content) => content['groups'] = <Object?>[]),
-        'the closed §2.1 content key set',
+        'the closed D25 §2.1 content key set',
       );
     });
 
@@ -1144,8 +1145,8 @@ void main() {
     });
 
     test('records and source coexist — the schema does not force a choice', () {
-      // §2.2 permits a mixed dataset when the two record sets are disjoint and
-      // makes the one-kind preference authoring guidance. An `oneOf` here
+      // D25 §2.2 permits a mixed dataset when the two record sets are disjoint
+      // and makes the one-kind preference authoring guidance. An `oneOf` here
       // would have been stricter than the format it publishes, which is the
       // exact failure this branch was held back to avoid.
       final section = _oneOfEachType()[WebworkBodyKind.dataset]!;
@@ -1154,8 +1155,8 @@ void main() {
       expectSectionConforms(section);
     });
 
-    test('§3.4: the encoder PRODUCES schema order from a body that is not in '
-        'it, and round-trips byte-for-byte', () {
+    test('D1 §3.4: the encoder PRODUCES schema order from a body that is not '
+        'in it, and round-trips byte-for-byte', () {
       // §3.4 rule 1 orders `body` by the per-type schema, and D25 §10.2
       // fixes that order as schema-then-records-then-source-then-views with
       // each row's keys following the schema list. Encoding the fixture proves
@@ -1164,7 +1165,7 @@ void main() {
       // inside the row, and the claim is that the emitted bytes come out right
       // regardless.
       //
-      // What it guards: an emitter that sorted these keys (the §3.4 woneprp9
+      // What it guards: an emitter that sorted these keys (the D1 §3.4 woneprp9
       // rule, which is correct for an OPEN mapping such as `preferences:`)
       // would put `records` before `schema` and re-key every row into
       // alphabetical order — a silent rewrite of every dataset on every save,
@@ -1176,8 +1177,9 @@ void main() {
       final scrambled = sectionWith(
         fixture,
         content: {
-          // Reverse of §10.2, and none of the four in alphabetical order either,
-          // so neither "kept as given" nor "sorted" can pass by accident.
+          // Reverse of D25 §10.2, and none of the four in alphabetical order
+          // either, so neither "kept as given" nor "sorted" can pass by
+          // accident.
           'views': content['views'],
           'source': content['source'],
           'records': [
@@ -1251,7 +1253,7 @@ void main() {
       expect(error.toString(), contains('resolves to nothing'));
     }
 
-    test('§4.1: a filter key naming no column is caught, in a view and in '
+    test('D25 §4.1: a filter key naming no column is caught, in a view and in '
         'source.match alike', () {
       expectNameRejected(
         datasetFragment((content) {
@@ -1275,7 +1277,7 @@ void main() {
       );
     });
 
-    test('§4.2: a sort key naming no column is caught', () {
+    test('D25 §4.2: a sort key naming no column is caught', () {
       expectNameRejected(
         datasetFragment((content) {
           content['views'] = [
@@ -1291,7 +1293,7 @@ void main() {
       );
     });
 
-    test('§8.3: a groupBy naming no column is caught', () {
+    test('D25 §8.3: a groupBy naming no column is caught', () {
       expectNameRejected(
         datasetFragment((content) {
           content['views'] = [
@@ -1306,7 +1308,7 @@ void main() {
     });
 
     test(
-      '§6.2: a rollup via-ing something that is not a relation is caught',
+      'D25 §6.2: a rollup via-ing something that is not a relation is caught',
       () {
         // Two ways to be wrong, and the schema catches neither: a `via` naming
         // nothing at all, and one naming a property that exists but cannot be
@@ -1330,8 +1332,8 @@ void main() {
     test('a rollup\'s prop is deliberately NOT resolved here — that is the '
         'index boundary, not an oversight', () {
       // `prop` names a property of the TARGET dataset: a different section,
-      // possibly in a different document. Only `WebworkDatasetIndex` (§5) can
-      // see it. Asserting the silence keeps the boundary a decision rather
+      // possibly in a different document. Only `WebworkDatasetIndex` (D25 §5)
+      // can see it. Asserting the silence keeps the boundary a decision rather
       // than something a later reader has to infer from its absence.
       final fragment = datasetFragment((content) {
         content['schema'] = [
@@ -1347,12 +1349,12 @@ void main() {
       expectDatasetNamesResolve(fragment, what: 'Unresolvable prop');
     });
 
-    test('§3.3: an intrinsic resolves only where section-backed records can '
-        'reach it', () {
-      // §3.3 grants the intrinsics "for section-backed records". So the same
-      // filter is legal on a body carrying `source` and an unresolvable name
-      // on a purely lightweight one — which must declare `status` itself, as
-      // the schema\'s own datasetMatch note observes.
+    test('D25 §3.3: an intrinsic resolves only where section-backed records '
+        'can reach it', () {
+      // D25 §3.3 grants the intrinsics "for section-backed records". So the
+      // same filter is legal on a body carrying `source` and an unresolvable
+      // name on a purely lightweight one — which must declare `status`
+      // itself, as the schema\'s own datasetMatch note observes.
       Map<String, Object?> withStatusFilter(Map<String, Object?> content) => {
         ...content,
         'views': [

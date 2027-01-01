@@ -2,7 +2,7 @@
 ///
 /// D4 §4.5's close prompt lists the dirty sections, and [WebworkDocument.dirty]
 /// is document-scoped, so the document keeps the list beside the flag: fed by
-/// its own §8.2 events, reset with the flag.
+/// its own D2 §8.2 events, reset with the flag.
 library;
 
 import 'package:test/test.dart';

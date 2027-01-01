@@ -12,6 +12,8 @@
 /// Provenance and the capture rules: `fixtures/provider_json/README.md`.
 library;
 
+// Section references: D16
+
 import 'dart:convert';
 import 'dart:io';
 

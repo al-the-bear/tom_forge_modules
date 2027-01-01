@@ -11,11 +11,11 @@ import 'item_fragment.dart';
 /// Section ↔ YAML fragment codec (D1 §3, format 2.0).
 ///
 /// A section's fragment is its item in the todo model's flat form
-/// (`TomItem.toMap`, §3.1) — the form a workspace todo file holds — with its
+/// (`TomItem.toMap`, D1 §3.1) — the form a workspace todo file holds — with its
 /// `body_type` and body, how it is shown, and its `children` (reference slots
-/// and the light items at home in it, inline, §3.7) in their places of that
+/// and the light items at home in it, inline, D1 §3.7) in their places of that
 /// form. The same fragment is the bundle section file and the KDBX entry's
-/// `webwork.content` (§2.4).
+/// `webwork.content` (D1 §2.4).
 class WebworkSectionCodec {
   const WebworkSectionCodec();
 
@@ -23,13 +23,13 @@ class WebworkSectionCodec {
   static const _format = TomFragmentCodec();
 
   /// Canonical map form of a section (what the YAML fragment contains), keys
-  /// in [fieldOrder] (§3.4 rule 1): history diffing and merge equality compare
-  /// fragments byte-wise, so a reordering is a spurious change.
+  /// in [fieldOrder] (D1 §3.4 rule 1): history diffing and merge equality
+  /// compare fragments byte-wise, so a reordering is a spurious change.
   ///
-  /// A **password section** is reduced to what §3.9 lets it carry — `id`,
+  /// A **password section** is reduced to what D1 §3.9 lets it carry — `id`,
   /// `item_types`, `title`, `categories`, the stamps and its `body_type` — and
   /// never its
-  /// body: its secrets live in native KDBX fields (§7.6), and "never
+  /// body: its secrets live in native KDBX fields (D1 §7.6), and "never
   /// serialized to a fragment" has to hold on every path that can write one,
   /// a mode-b entry, a history snapshot and a merge comparison alike.
   ///
@@ -71,7 +71,7 @@ class WebworkSectionCodec {
     webworkItemFieldOrder,
   );
 
-  /// The keys of a `children` reference slot, in order (§3.2) — the table
+  /// The keys of a `children` reference slot, in order (D1 §3.2) — the table
   /// the conformance suites hold [WebworkChild]'s emission to.
   @visibleForTesting
   static const List<String> childFieldOrder = [r'$ref', 'embedded', 'alias'];
@@ -81,28 +81,28 @@ class WebworkSectionCodec {
       TomFragmentCodec.scriptSourcePath;
 
   /// [section]'s body as the fragment writes it, or null when there is none:
-  /// a vendor type's mapping in the order §3.4 rule 1 requires of it (§7), a
-  /// text type's string, nothing for a plain container.
+  /// a vendor type's mapping in the order D1 §3.4 rule 1 requires of it
+  /// (D1 §7), a text type's string, nothing for a plain container.
   ///
-  /// Each body-bearing type has its §7 list here: known keys in the listed
+  /// Each body-bearing type has its D1 §7 list here: known keys in the listed
   /// order, then anything the list does not name **sorted by code point**
-  /// (§3.4's rule — a reader that does not know a key must still
+  /// (D1 §3.4's rule — a reader that does not know a key must still
   /// preserve it, and insertion order would make the bytes depend on the
   /// order a writer happened to learn it). The same rule orders the item
-  /// mappings §7 lists beneath a body and sorts the open mappings (`cells`, a
-  /// mindmap's `layout`, a column's `match`). `richtext.blocks` is the
-  /// dialect's own list and is left opaque, as §7.1 says.
+  /// mappings D1 §7 lists beneath a body and sorts the open mappings (`cells`,
+  /// a mindmap's `layout`, a column's `match`). `richtext.blocks` is the
+  /// dialect's own list and is left opaque, as D1 §7.1 says.
   ///
   /// Total by construction: a value that is not the shape its schema
   /// describes is passed through untouched, so a build re-saves a section it
   /// does not fully understand rather than corrupting one it could have
-  /// preserved. An empty mapping is no body (§3.1 field 20).
+  /// preserved. An empty mapping is no body (D1 §3.1 field 20).
   Object? _canonicalBody(WebworkSection section) {
     if (section.type.isText) {
       final text = section.content[WebworkTextBody.key];
       return text is String && text.isNotEmpty ? text : null;
     }
-    // A password body is never written (§7.6); a foreign one is held in its
+    // A password body is never written (D1 §7.6); a foreign one is held in its
     // fragment, which [toMap] answers from before a body is read. Every
     // other type's canonical form is the format package's, the one codec of
     // record a Forge adapter writes the same body with.
@@ -116,7 +116,7 @@ class WebworkSectionCodec {
 
   /// Serializes a section to its canonical YAML fragment.
   ///
-  /// The designated block-scalar keys of §3.4 rule 4 are written as literal
+  /// The designated block-scalar keys of D1 §3.4 rule 4 are written as literal
   /// block scalars ([emit]); every other string follows rule 4.
   ///
   /// A foreign section (D6 §1) encodes to the fragment it was read from, byte
@@ -126,15 +126,15 @@ class WebworkSectionCodec {
       section.isOpaque ? section.opaqueFragment ?? '' : emit(toMap(section));
 
   /// [record] — a fragment's mapping, [toMap]'s form — as YAML, with the
-  /// designated block-scalar keys of §3.4 rule 4 written as literal blocks:
+  /// designated block-scalar keys of D1 §3.4 rule 4 written as literal blocks:
   /// `description` and `notes` of the record and of every light item inline
   /// in it, when they hold a line break; a text body, when it holds one; and
   /// the `script` body's `source` whenever it is not empty.
   String emit(Map<String, Object?> record) => _format.emit(record);
 
-  /// [encode], verified against the §3.4 round-trip requirement: the fragment
-  /// is decoded and re-encoded, and a fragment whose bytes do not survive is
-  /// refused with a [WebworkFormatException] naming the section and
+  /// [encode], verified against the D1 §3.4 round-trip requirement: the
+  /// fragment is decoded and re-encoded, and a fragment whose bytes do not
+  /// survive is refused with a [WebworkFormatException] naming the section and
   /// [location] — writers must not persist one.
   ///
   /// Used where a part is **written** (a bundle file, a `.history/` snapshot, a
@@ -153,7 +153,7 @@ class WebworkSectionCodec {
     }
     if (reread != fragment) {
       throw WebworkFormatException(
-        'the fragment of section ${section.id} does not survive the §3.4 '
+        'the fragment of section ${section.id} does not survive the D1 §3.4 '
         'round trip${failure == null ? '' : ' ($failure)'}; refusing to write it',
         location: location,
       );
@@ -190,13 +190,13 @@ class WebworkSectionCodec {
 
   /// Builds a section from its decoded fragment.
   ///
-  /// UUID-shaped ids come back in canonical lower case (§2.3), the id and
+  /// UUID-shaped ids come back in canonical lower case (D1 §2.3), the id and
   /// every `$ref` alike. A fragment that lacks a required field (`id`,
-  /// `created`, `updated`), holds a key §3.1 does not define or a field of
-  /// the wrong shape, carries a `$ref` that breaks the §4.1 grammar, or gives
-  /// a light item a body is rejected with a [WebworkFormatException] naming
-  /// the section (D2 §8.3). The container is not known here; the store that
-  /// read the fragment adds it ([WebworkFormatException.at]).
+  /// `created`, `updated`), holds a key D1 §3.1 does not define or a field of
+  /// the wrong shape, carries a `$ref` that breaks the D1 §4.1 grammar, or
+  /// gives a light item a body is rejected with a [WebworkFormatException]
+  /// naming the section (D2 §8.3). The container is not known here; the store
+  /// that read the fragment adds it ([WebworkFormatException.at]).
   ///
   /// A `body_type` this build has no kind for is **not** rejected: the
   /// section loads opaque (D6 §1, D1 §2.2) — [WebworkBodyKind.foreign],
@@ -284,10 +284,10 @@ class WebworkSectionCodec {
     }
     if (type == WebworkBodyKind.journal && children != null) {
       throw const WebworkFormatException(
-        'a journal holds no "children": its entries are memberships (§7.9)',
+        'a journal holds no "children": its entries are memberships (D1 §7.9)',
       );
     }
-    // §3.9: a reader ignores on a password section what a writer drops.
+    // D1 §3.9: a reader ignores on a password section what a writer drops.
     final password = webworkTypeWithholdsContent(type);
     _requiredString(map, 'created');
     _requiredString(map, 'updated');
@@ -346,7 +346,7 @@ class WebworkSectionCodec {
     return raw.cast<String, Object?>();
   }
 
-  /// §3.1 field 13, checked against its one rule and nothing else: a scheme,
+  /// D1 §3.1 field 13, checked against its one rule and nothing else: a scheme,
   /// a colon, at least one character. The scheme is not interpreted — the
   /// namespace is open (arc S18).
   static String? _source(Object? raw) {
@@ -361,7 +361,7 @@ class WebworkSectionCodec {
   }
 }
 
-/// The item keys a password section's fragment carries (§3.9).
+/// The item keys a password section's fragment carries (D1 §3.9).
 const Set<String> _passwordRecordKeys = {
   'id',
   'item_types',
@@ -371,14 +371,14 @@ const Set<String> _passwordRecordKeys = {
   'updated',
 };
 
-/// The string under [key], or the §8.3 rejection naming the field.
+/// The string under [key], or the D2 §8.3 rejection naming the field.
 String _requiredString(Map<String, Object?> map, String key) {
   final value = map[key];
   if (value is String) return value;
   throw WebworkFormatException('fragment has no string "$key" field');
 }
 
-/// [ref] parsed, or the §4.1 rejection of the fragment holding it.
+/// [ref] parsed, or the D1 §4.1 rejection of the fragment holding it.
 WebworkRef _parseRef(String ref, String sectionId) {
   try {
     return WebworkRef.parse(ref);

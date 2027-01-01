@@ -53,7 +53,7 @@ WebworkSection _todoSection() => WebworkSection(
 );
 
 /// A plain text section, so an anchored todo has somewhere to live that is not
-/// a todo list — the case §6.2's "a non-todo section has no items" is *not*
+/// a todo list — the case D8 §6.2's "a non-todo section has no items" is *not*
 /// about.
 WebworkSection _textSection() => WebworkSection(
   id: _idText,
@@ -191,7 +191,7 @@ void main() {
     });
   });
 
-  group('woneprpc17 the §5.4 anchor is one grammar for both', () {
+  group('woneprpc17 the D8 §5.4 anchor is one grammar for both', () {
     test('WONEPRPC17-4: a pin round-trips for a body item and for an anchored '
         'todo [0918]', () async {
       final board = _boardSection(
@@ -223,7 +223,7 @@ void main() {
         '#$_idText!anch-1',
       ]);
 
-      // §6.4: a pinned card leaves the condition columns.
+      // D8 §6.4: a pinned card leaves the condition columns.
       expect(projection.columns.first.cards, isEmpty);
     });
 
@@ -314,9 +314,9 @@ void main() {
       );
       final restored = store.annotationsFor(_idText).todos.single;
       expect(restored.item.status, TomTodoStatus.notStarted);
-      // Item **and** provenance: §7.2 merges on `editedAt`, so restoring the
-      // payload under a newer stamp would let an undone edit win a later merge
-      // against the value it was undone back to.
+      // Item **and** provenance: D11 §7.2 merges on `editedAt`, so restoring
+      // the payload under a newer stamp would let an undone edit win a later
+      // merge against the value it was undone back to.
       expect(restored.item.updated, isNull);
     });
 

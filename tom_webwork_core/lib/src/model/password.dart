@@ -9,12 +9,12 @@ import 'section.dart';
 ///
 /// The rule has two parts and both are structural rather than advisory:
 ///
-/// - **A password section projects to nothing.** §7: "password → Title only
+/// - **A password section projects to nothing.** D5 §7: "password → Title only
 ///   (never fields)". The Title is the section headline, which the visitor
 ///   emits for every section; the body — UserName, Password, URL, Notes — has
 ///   no rendering at all. There is no code path here that *could* emit a
 ///   field value, so no export backend can acquire one by asking politely.
-/// - **It is reached only by explicit selection.** §8: password sections are
+/// - **It is reached only by explicit selection.** D5 §8: password sections are
 ///   excluded from print output unless the print root *is* the password
 ///   section. [reachedByTraversal] is the predicate the visitor consults; a
 ///   traversed password contributes a marker, not a section.
@@ -24,7 +24,7 @@ import 'section.dart';
 class WebworkPasswordCodec {
   const WebworkPasswordCodec();
 
-  /// §7: no body. Not "empty for now" — empty by specification.
+  /// D5 §7: no body. Not "empty for now" — empty by specification.
   List<WebworkSerializedBlock> projectBody(WebworkProjectionContext context) =>
       const [];
 

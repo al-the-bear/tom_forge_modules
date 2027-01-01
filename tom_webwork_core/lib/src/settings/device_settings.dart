@@ -25,7 +25,7 @@ extension WebworkDeviceKeys on TomDeviceSettings {
   /// interpreter to measure it.
   ///
   /// Device-scoped because the backend is chosen once per **process**, at
-  /// composition time (§4.1), from a file read before the first frame; and
+  /// composition time (D34 §4.1), from a file read before the first frame; and
   /// because a promotion decision is about a machine's measurements, not about
   /// the user who signs in.
   @visibleForTesting

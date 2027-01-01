@@ -3,6 +3,8 @@
 /// is the file; an attachment reads that body back.
 library;
 
+// Section references: D1
+
 import 'dart:convert';
 import 'dart:typed_data';
 

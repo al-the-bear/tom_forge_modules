@@ -12,9 +12,10 @@
 ///   no coverage at all, `.history/collaboration/` included.
 /// * **Neither index has ever been fed from disk.** `WebworkItemIndex` and
 ///   `WebworkEventIndex` are tested over fake stores and in-memory media, so
-///   the claim that a §6.1 sidecar appointment reaches the calendar was a claim
-///   about a data structure rather than about a folder.
-/// * **No folder has ever held a real directory bundle.** §4.2's third rule
+///   the claim that a sidecar appointment (Webwork strategy, section 6.1)
+///   reaches the calendar was a claim about a data structure rather than about
+///   a folder.
+/// * **No folder has ever held a real directory bundle.** D11 §4.2's third rule
 ///   asks whether a folder holds a KDBX *document*, and a `.webwork/` bundle is
 ///   a **directory** — the one entry shape a name-matching rule can get wrong.
 ///
@@ -164,7 +165,7 @@ void main() {
     await store.flush();
   }
 
-  group('A — the §4.2 ladder on one real folder', () {
+  group('A — the D11 §4.2 ladder on one real folder', () {
     test('WONEPRPC64-01: each rule overrides the one below it, as the folder '
         'gains files [0921]', () async {
       // Three separate tests can each hold while the ladder does not compose,
@@ -378,8 +379,9 @@ void main() {
       );
     }
 
-    test('WONEPRPC64-07: an anchored todo and a §6.1 sidecar appointment reach '
-        'the two indexes from the plaintext file [0921]', () async {
+    test('WONEPRPC64-07: an anchored todo and a sidecar appointment (Webwork '
+        'strategy, section 6.1) reach the two indexes from the plaintext file '
+        '[0921]', () async {
       await seed(plaintextStore());
       final built = await indexesOver(plaintextStore());
 

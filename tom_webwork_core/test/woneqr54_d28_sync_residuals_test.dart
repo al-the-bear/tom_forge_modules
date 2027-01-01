@@ -71,7 +71,7 @@ void main() {
             'D28 §5: only the conflict class moves a document to '
             'conflicted',
       );
-      expect(b.document.conflicts, isEmpty, reason: 'no §8.4 record');
+      expect(b.document.conflicts, isEmpty, reason: 'no D1 §8.4 record');
       expect(b.document.sections[idTasks]!.content['text'], 'b kept typing');
 
       // And A, whose side was the deletion, gets the edit back silently.
@@ -142,7 +142,7 @@ void main() {
         a.document.conflictFor(idIntro),
         isNotNull,
         reason:
-            'the §8.4 record travelled to the device that did not '
+            'the D1 §8.4 record travelled to the device that did not '
             'merge',
       );
       expect(

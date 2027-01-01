@@ -5,6 +5,7 @@
 /// a fragment asks beyond a todo file: canonical ids, the keys a fragment
 /// never holds, and the `children` entries (§3.2, §3.7).
 library;
+// Section references: D1
 
 import 'package:tom_document_format/tom_document_format.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';

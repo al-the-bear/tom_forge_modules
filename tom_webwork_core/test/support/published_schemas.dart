@@ -173,11 +173,11 @@ void expectSectionConforms(WebworkSection section) {
   expectDatasetNamesResolve(fragment, what: what);
 }
 
-/// The §3.3 intrinsic properties — always readable on a **section-backed**
+/// The D25 §3.3 intrinsic properties — always readable on a **section-backed**
 /// record without a schema entry.
 ///
 /// Exactly the C4 `match:` facets plus identity and timestamps, which is what
-/// lets a legacy board filter re-read unchanged (§9).
+/// lets a legacy board filter re-read unchanged (D25 §9).
 const datasetIntrinsics = <String>{
   'id',
   'type',
@@ -207,19 +207,19 @@ const datasetIntrinsics = <String>{
 ///    property nor an intrinsic;
 /// 2. a `views[].sort[].key` naming no column;
 /// 3. a `views[].groupBy` naming no column;
-/// 4. a `rollup`'s `via` naming no `relation` property (§6.2).
+/// 4. a `rollup`'s `via` naming no `relation` property (D25 §6.2).
 ///
 /// A rollup's `prop` is **deliberately not checked**: it names a property of the
 /// *target* dataset, which is a different section and possibly a different
-/// document, so resolving it needs `WebworkDatasetIndex` (§5) rather than this
-/// body. Silence here is that boundary, not an oversight.
+/// document, so resolving it needs `WebworkDatasetIndex` (D25 §5) rather than
+/// this body. Silence here is that boundary, not an oversight.
 ///
 /// **Intrinsics resolve only when the dataset can hold section-backed records**
-/// — §3.3 grants them "for section-backed records", and the schema's own
+/// — D25 §3.3 grants them "for section-backed records", and the schema's own
 /// `datasetMatch` note observes that a lightweight dataset may legitimately
 /// declare `status` itself. So a lightweight body must declare every name it
 /// filters on, while a body carrying `source` may use the intrinsic set. `id` is
-/// always resolvable: every record row has one (§2.2).
+/// always resolvable: every record row has one (D25 §2.2).
 ///
 /// Lives in test support for the reason [expectNoComputedValuesPersisted]
 /// originally did — there is nothing else to put it in yet. Its home is

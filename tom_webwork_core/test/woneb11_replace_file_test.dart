@@ -1,5 +1,5 @@
 /// 07_woneb11: an office or PDF file section's bytes replaced by an editor's
-/// save (§7.13): stored as a new file is (asset above the threshold, base64
+/// save (D1 §7.13): stored as a new file is (asset above the threshold, base64
 /// below), one undoable write, everything else of the section kept; the same
 /// bytes change nothing.
 library;

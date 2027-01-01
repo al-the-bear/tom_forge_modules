@@ -9,9 +9,9 @@ import 'web_embed.dart';
 import '../yaml/section_codec.dart' show webworkDeepEquals;
 import 'user_message.dart';
 
-/// Rich-text content schema identifier stored in `content.format` (§5.3): the
-/// body of a `text` section is the `appflowy_editor` document JSON,
-/// YAML-encoded on save.
+/// Rich-text content schema identifier stored in `content.format` (the Webwork
+/// strategy, section 5.3): the body of a `text` section is the
+/// `appflowy_editor` document JSON, YAML-encoded on save.
 const String webworkDocFormat = 'appflowy-doc/1';
 
 /// Names the section a reference points at, or null when it does not resolve
@@ -56,7 +56,7 @@ ForgeText webworkInvalidEmbedLabel(Object? raw) => raw == null
 ///   removed something, for the author's sanitization report.
 ///
 /// Everything else — an unknown block, an unknown attribute, a key this build
-/// does not read — is kept as it was (§2.2, §2.3).
+/// does not read — is kept as it was (D6 §2.2, D6 §2.3).
 List<Object?> webworkNormalizeTextBlocks(
   List<Object?> blocks, {
   Iterable<String> embedHosts = webworkDefaultEmbedHosts,
@@ -112,8 +112,8 @@ Object? _normalizeBlock(
 ///
 /// "Identically attributed" is the **stored** attributes compared whole,
 /// unknown ones included, so a merge never loses or invents an attribute
-/// (§2.3: unknown inline attributes are preserved verbatim). An absent and an
-/// empty `attributes` are the same marks. An operation that is not a plain
+/// (D6 §2.3: unknown inline attributes are preserved verbatim). An absent and
+/// an empty `attributes` are the same marks. An operation that is not a plain
 /// text insert — an embedded object, a key this build does not read — is kept
 /// as it is and never merged across.
 List<Object?> webworkNormalizeDelta(List<Object?> delta) =>
@@ -156,7 +156,7 @@ typedef _ProjectionInputs = ({
 /// is plain Dart and must not depend on `tom_webwork_documents` — whose codec
 /// exists only to bridge to the editor widget. A projection that needed the
 /// widget package could not be used by a headless export, which is exactly the
-/// path §7 is for.
+/// path D5 §7 is for.
 ///
 /// Unknown block types degrade to a paragraph of their delta text rather than
 /// disappearing: a body written by a newer build must still print.
@@ -197,7 +197,7 @@ class WebworkRichTextCodec {
 
   static void _ignore(ForgeText message) {}
 
-  /// [project] over a `text` section — the [WebworkSectionProjection] the §7
+  /// [project] over a `text` section — the [WebworkSectionProjection] the D5 §7
   /// registry binds.
   List<WebworkSerializedBlock> projectBody(WebworkProjectionContext context) {
     final section = context.section;
@@ -310,7 +310,7 @@ class WebworkRichTextCodec {
       case WebworkBlockType.pageBreak:
         out.add(const WebworkPageBreakBlock());
       case WebworkBlockType.table:
-        // A §2.2 table is a grid of cell nodes held as *children*.
+        // A D6 §2.2 table is a grid of cell nodes held as *children*.
         out.add(_table(node, attributes));
         // Explicitly **not** walked below: the cells are the table.
         return;
@@ -345,8 +345,8 @@ class WebworkRichTextCodec {
       case WebworkBlockType.webEmbed:
         // D29 §9.2: a block failing validation is kept as stored and shown as
         // the marker. A valid one is sanitized again here — the render half
-        // of §9.3 — and what a target does with it is the visitor's call
-        // (§9.4), not this projection's.
+        // of D29 §9.3 — and what a target does with it is the visitor's call
+        // (D29 §9.4), not this projection's.
         final problem = webworkWebEmbedBlockProblem(attributes,
             embedHosts: inputs.embedHosts);
         if (problem != null) {
@@ -384,7 +384,7 @@ class WebworkRichTextCodec {
       case WebworkBlockType.embed:
         // The projection marks *where* the embed sits and *what* it points at;
         // expanding it is the visitor's job, because only the visitor knows
-        // the §6 host level, the depth budget, and the ancestor path.
+        // the D5 §6 host level, the depth budget, and the ancestor path.
         //
         // A `ref` that is missing or not a §4.1 reference is the D5 §3.3
         // placeholder (D6 §3.1 validation), carrying what was stored — never
@@ -405,7 +405,7 @@ class WebworkRichTextCodec {
             indent: indent,
           ));
         }
-        // §3.1: an embed carries no editor children. Nesting comes from the
+        // D6 §3.1: an embed carries no editor children. Nesting comes from the
         // referenced section's own content, never from nodes stored under the
         // block, so anything stored there is not part of the body.
         return;
@@ -423,7 +423,7 @@ class WebworkRichTextCodec {
     }
   }
 
-  /// A §2.2 `table` node as a [WebworkTableBlock].
+  /// A D6 §2.2 `table` node as a [WebworkTableBlock].
   ///
   /// Cells are the node's children, placed by `rowPosition`/`colPosition` when
   /// the body carries them and in document order when it does not — the editor
@@ -532,10 +532,10 @@ class WebworkRichTextCodec {
     return webworkMergeSpans(runs);
   }
 
-  /// One run, reading exactly the §2.3 attribute names.
+  /// One run, reading exactly the D6 §2.3 attribute names.
   ///
   /// Everything else the body carries goes to [WebworkInlineSpan.extra] rather
-  /// than being dropped: §2.3 says unknown inline attributes are preserved
+  /// than being dropped: D6 §2.3 says unknown inline attributes are preserved
   /// verbatim, and a run this build cannot render is still one a later build
   /// can.
   static WebworkInlineSpan _span(String text, Object? attributes) {

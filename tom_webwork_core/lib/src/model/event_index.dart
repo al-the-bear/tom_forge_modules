@@ -9,8 +9,8 @@ import 'document.dart';
 import 'section.dart';
 import 'section_index_target.dart';
 
-/// Aggregates §5.3 calendar sections and the §6.1 collaboration sidecar into
-/// one queryable event set.
+/// Aggregates calendar sections (Webwork strategy, section 5.3) and the
+/// collaboration sidecar (strategy section 6.1) into one queryable event set.
 ///
 /// **In core, not in `tom_webwork_calendars`, because two of its consumers have
 /// no widget tree.** It is the calendar's cross-cutting index, and the rule the
@@ -30,11 +30,12 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   /// The sections this index covers, in the order they were given.
   final List<WebworkSection> _sections;
 
-  /// Parsed §5.3 bodies, by section id. Only `calendar` sections appear.
+  /// Parsed calendar bodies (strategy section 5.3), by section id. Only
+  /// `calendar` sections appear.
   final Map<String, List<CalendarAppointment>> _stored;
 
-  /// §6.1 sidecar appointments by the section they are anchored on, in the
-  /// store's own `allAnchors()` order.
+  /// Sidecar appointments (strategy section 6.1) by the section they are
+  /// anchored on, in the store's own `allAnchors()` order.
   final Map<String, List<CalendarAppointment>> _anchored;
 
   final TomAnnotationStore? _annotations;
@@ -133,15 +134,15 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
 
   /// A fresh index over the same origins, re-parsing every body.
   ///
-  /// The **un-followed** path: an index nobody is feeding §8.2 events to has
+  /// The **un-followed** path: an index nobody is feeding D2 §8.2 events to has
   /// no other way to see a write. A held index converges through [applyEvent]
   /// instead and never needs this.
   WebworkEventIndex rebuild() =>
       WebworkEventIndex.build(sections: _sections, annotations: _annotations);
 
-  // ── §8.2 convergence ────────────────────────────────────────────────────
+  // ── D2 §8.2 convergence ────────────────────────────────────────────────────
 
-  /// Folds one §8.2 event into this index, re-reading the affected section
+  /// Folds one D2 §8.2 event into this index, re-reading the affected section
   /// from [document]. Returns whether anything could have changed.
   ///
   /// Which events matter, and where to look, is
@@ -189,7 +190,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
     return true;
   }
 
-  /// Re-reads the §6.1 sidecar half from the store.
+  /// Re-reads the sidecar half (strategy section 6.1) from the store.
   ///
   /// Wholesale where [applyEvent] is per-section, and for the same reason
   /// `WebworkItemIndex.refreshAnnotations` is: `allAnchors()` is a
@@ -290,7 +291,7 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   }
 
   /// Events occurring on the calendar day [date] **as read in [frame]** —
-  /// the D9 §3.2 display form of [eventsOn].
+  /// the D9 §3 rule 2 display form of [eventsOn].
   ///
   /// `eventsOn` answers in UTC days, which is the right answer for storage and
   /// the wrong one for a calendar grid: an event at 23:00 in UTC+8 is stored on
@@ -299,13 +300,13 @@ class WebworkEventIndex with TomIndexQuery<CalendarAppointment> {
   /// day the user is looking at. Only [date]'s year, month and day are read; an
   /// editor passes its clock's frame, which is the device's in the app.
   ///
-  /// **All-day events are exempt (§3.3).** They are timezone-free, so they are
-  /// matched against the date itself rather than against a window in
+  /// **All-day events are exempt (D9 §3 rule 3).** They are timezone-free, so
+  /// they are matched against the date itself rather than against a window in
   /// [frame] — converting a date-only instant through an offset moves the day,
-  /// which is exactly what §3.3 forbids.
+  /// which is exactly what D9 §3 rule 3 forbids.
   ///
-  /// The §4.2 expander is untouched and stays UTC-only: this computes the UTC
-  /// window the day occupies in [frame] and asks the expander about that.
+  /// The D9 §4.2 expander is untouched and stays UTC-only: this computes the
+  /// UTC window the day occupies in [frame] and asks the expander about that.
   List<TomIndexEntry<CalendarAppointment>> eventsOnDayIn(
     DateTime date,
     CalendarTimeFrame frame,

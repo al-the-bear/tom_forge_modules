@@ -9,13 +9,13 @@
 ///
 /// * every [WebworkChangeKind] value is observed on the stream, with the right
 ///   `sectionId` and `origin`;
-/// * a section index converges **from events**, with no rebuild — the §5 search
-///   index bound through [WebworkSearch.follow];
+/// * a section index converges **from events**, with no rebuild — the D2 §5
+///   search index bound through [WebworkSearch.follow];
 /// * the undo of a composed group restores the exact pre-mutation state.
 ///
 /// The third is the one worth being pedantic about. "Exact" includes
 /// `updated`: a restored body under a fresh stamp is a section that still
-/// looks edited, and the next §8.3 merge believes stamps.
+/// looks edited, and the next D1 §8.3 merge believes stamps.
 library;
 
 import 'package:tom_core_sync/tom_core_sync.dart';
@@ -64,7 +64,7 @@ WebworkDocument documentWithRoot({String rootId = 'root'}) {
 }
 
 void main() {
-  group('WONEPRPB27 §8.2 — every change kind reaches the stream', () {
+  group('WONEPRPB27 D2 §8.2 — every change kind reaches the stream', () {
     test('WONEPRPB27-1: added, on both creation paths [0810]', () {
       final doc = documentWithRoot();
       final events = observe(doc);
@@ -355,7 +355,8 @@ void main() {
     });
   });
 
-  group('WONEPRPB27 §7 — a group undoes to the exact pre-mutation state', () {
+  group('WONEPRPB27 D2 §7 — a group undoes to the exact pre-mutation state',
+      () {
     test('WONEPRPB27-20: fields and stamps are restored exactly [0810]', () {
       final doc = documentWithRoot();
       doc.createSection(
@@ -411,7 +412,7 @@ void main() {
         beforeModified,
         reason:
             'a restored body under a fresh stamp is a section that still '
-            'looks edited, and the next §8.3 merge believes stamps',
+            'looks edited, and the next D1 §8.3 merge believes stamps',
       );
       expect(doc.sections.containsKey('s2'), isFalse);
       expect(doc.sections['root']!.children, beforeRootChildren);

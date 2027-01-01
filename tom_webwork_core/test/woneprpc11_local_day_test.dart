@@ -1,4 +1,4 @@
-/// woneprpc11 — `WebworkEventIndex.eventsOnDayIn`, the D9 §3.2 display
+/// woneprpc11 — `WebworkEventIndex.eventsOnDayIn`, the D9 §3 rule 2 display
 /// query, here in the device's frame (and, in WONEPRPC11-8, in fixed ones).
 ///
 /// `eventsOn` answers in **UTC** days, which is right for storage and wrong for
@@ -7,12 +7,12 @@
 ///
 /// Every assertion here is written **relative to the running zone** rather than
 /// as a UTC literal. That is not a convenience — asserting in UTC is exactly
-/// the blind spot §3.2 exists to name, and a suite that does it cannot see the
-/// defect it is meant to guard. The suite is additionally run under `TZ=UTC`,
-/// `TZ=Asia/Tokyo` and `TZ=Pacific/Honolulu`; under UTC the two frames coincide
-/// and the assertions degenerate to `eventsOn`'s, which is honest rather than
-/// vacuous — they still hold, they just stop discriminating. The one test that
-/// *requires* a shift says so and skips.
+/// the blind spot D9 §3 rule 2 exists to name, and a suite that does it cannot
+/// see the defect it is meant to guard. The suite is additionally run under
+/// `TZ=UTC`, `TZ=Asia/Tokyo` and `TZ=Pacific/Honolulu`; under UTC the two
+/// frames coincide and the assertions degenerate to `eventsOn`'s, which is
+/// honest rather than vacuous — they still hold, they just stop discriminating.
+/// The one test that *requires* a shift says so and skips.
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
@@ -59,7 +59,7 @@ void main() {
       expect(
         index.eventsOnDayIn(DateTime(2026, 7, 22), CalendarTimeFrame.device).map((e) => e.payload.id),
         ['late'],
-        reason: 'D9 §3.2: the grid square the user reads is a local day',
+        reason: 'D9 §3 rule 2: the grid square the user reads is a local day',
       );
       expect(index.eventsOnDayIn(DateTime(2026, 7, 23), CalendarTimeFrame.device), isEmpty);
     });
@@ -96,7 +96,7 @@ void main() {
               'view needed the local one');
     }, skip: _shifted ? null : 'requires a non-UTC zone to discriminate');
 
-    test('WONEPRPC11-4: an all-day event is matched by its STORED date (§3.3)',
+    test('WONEPRPC11-4: an all-day event is matched by its STORED date (D9 §3 rule 3)',
         () {
       // Timezone-free: converting a date-only instant through an offset moves
       // the day itself, so the stored date is the answer in every zone.
@@ -116,7 +116,7 @@ void main() {
       );
       expect(index.eventsOnDayIn(DateTime(2026, 7, 21), CalendarTimeFrame.device), isEmpty,
           reason: 'an all-day event that moved a day at one end of the world '
-              'is the defect §3.3 forbids');
+              'is the defect D9 §3 rule 3 forbids');
       expect(index.eventsOnDayIn(DateTime(2026, 7, 23), CalendarTimeFrame.device), isEmpty);
     });
 
@@ -177,8 +177,8 @@ void main() {
         DateTime(2026, 8, 5),
       ]) {
         expect(index.eventsOnDayIn(day, CalendarTimeFrame.device), hasLength(1),
-            reason: 'the §4.2 expander is untouched and still UTC-only; this '
-                'asks it about the window the local day occupies');
+            reason: 'the D9 §4.2 expander is untouched and still UTC-only; '
+                'this asks it about the window the local day occupies');
       }
       expect(index.eventsOnDayIn(DateTime(2026, 8, 12), CalendarTimeFrame.device), isEmpty,
           reason: 'COUNT=3 is still COUNT=3');
