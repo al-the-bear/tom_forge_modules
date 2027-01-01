@@ -817,7 +817,7 @@ packages:
       path: "../../ai_build/tom_som_dart_runtime"
       relative: true
     source: path
-    version: "1.42.0"
+    version: "1.43.0"
   tom_text_highlight:
     dependency: transitive
     description:
