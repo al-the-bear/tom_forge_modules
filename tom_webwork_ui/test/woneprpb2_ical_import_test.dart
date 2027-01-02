@@ -195,7 +195,7 @@ void main() {
               'silence woneprpb2 exists to remove');
     }
     expect(find.textContaining('broken@example.com'), findsWidgets,
-        reason: '§6.2 lists the offending component, not just a count');
+        reason: 'D9 §6.2 lists the offending component, not just a count');
 
     expect(storedIn(state), isEmpty,
         reason: 'the report is shown BEFORE the import is applied — the '
@@ -228,7 +228,7 @@ void main() {
 
     expect(storedIn(state).map((a) => a.id), ['standup@example.com']);
     expect(storedIn(state).single.start, DateTime.utc(2026, 6, 10, 9),
-        reason: 'the TZID wall-clock is taken as UTC (D9 §3.4) — the point of '
+        reason: 'the TZID wall-clock is taken as UTC (D9 §3 rule 4) — the point of '
             'the warning is that the user was told');
     expect(state.workspace.isDirty(_locator), isTrue);
   });

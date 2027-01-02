@@ -21,9 +21,10 @@ export 'src/files/kit_files.dart';
 export 'src/files/office_passwords.dart';
 export 'src/files/workspace_seam.dart';
 
-// Content-view registry seam, plus the §3.7 scope-aware renderer every content
-// type draws embedded sections with. Both dispatch on section type, so both
-// belong to the shell rather than to any one member of that type set.
+// Content-view registry seam, plus the scope-aware renderer (the Webwork
+// strategy, section 3.7) every content type draws embedded sections with. Both
+// dispatch on section type, so both belong to the shell rather than to any one
+// member of that type set.
 export 'src/content/container_body.dart';
 export 'src/content/attachment.dart';
 export 'src/content/content_view_registry.dart';
@@ -99,8 +100,8 @@ export 'src/ical/import_flow.dart';
 
 // Scripting (D33 §5.4): the result panel, and the pure value it renders. Both
 // read a `WebworkScriptResult` from `tom_webwork_core` — the shell may not name
-// `tom_webwork_scripts` (arc §5 rule 4), and has no reason to: a result is a
-// core value, and the panel reports a run rather than starting one.
+// `tom_webwork_scripts` (arc section 5 rule 4), and has no reason to: a result
+// is a core value, and the panel reports a run rather than starting one.
 export 'src/scripting/script_actions.dart';
 export 'src/scripting/script_controller.dart';
 export 'src/scripting/script_section_body.dart';

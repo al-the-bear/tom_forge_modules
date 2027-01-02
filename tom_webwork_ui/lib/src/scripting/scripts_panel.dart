@@ -45,9 +45,9 @@ String webworkElapsedText(Duration elapsed) {
   );
 }
 
-/// Opens what a frame of [run] points at, with the caret on its line (D33
-/// §5.4's jump): the run's own section, or — for a frame inside a section
-/// spliced in at run time (§6.3) — that section, opened as its own tab. A
+/// Opens what a frame of [run] points at, with the caret on its line
+/// (D33 §5.4's jump): the run's own section, or — for a frame inside a section
+/// spliced in at run time (D33 §6.3) — that section, opened as its own tab. A
 /// spliced section that is no script section of the document lands on the
 /// marker that stands for it in the run's source. A line past the end of an
 /// edited source is clamped by the body that takes the reveal.

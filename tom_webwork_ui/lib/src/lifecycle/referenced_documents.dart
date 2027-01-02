@@ -1,10 +1,10 @@
 /// D3 §2.4 — documents loaded because a reference reached for them.
 ///
 /// Opening a document loads its own sections; a document it references is
-/// loaded **lazily**, when the reference is first rendered (the §3.7 section
-/// frame) or expanded (the Explorer), and the shell **prefetches** the
-/// documents one hop away in the background after an open, so the first
-/// expansion is usually instant.
+/// loaded **lazily**, when the reference is first rendered (the section frame
+/// of the Webwork strategy, section 3.7) or expanded (the Explorer), and the
+/// shell **prefetches** the documents one hop away in the background after an
+/// open, so the first expansion is usually instant.
 ///
 /// **Decision: a referenced document is held hidden.** It joins the resolver —
 /// every `$ref` into it resolves — and not the open set: it adds no tab, no
@@ -60,7 +60,7 @@ class WebworkReferencedDocuments extends ChangeNotifier
   bool isLoading(String locator) => _inFlight.containsKey(locator);
 
   /// Why the last **lazy** load of [locator] failed, or null. A prefetch
-  /// failure records nothing (§2.4: it is silent, and the reference simply
+  /// failure records nothing (D3 §2.4: it is silent, and the reference simply
   /// resolves lazily later).
   String? failureFor(String locator) => _failures[locator];
 
@@ -95,7 +95,7 @@ class WebworkReferencedDocuments extends ChangeNotifier
   }
 
   /// Background-loads the documents [document], open under [holder], refers
-  /// to **directly** (§2.4: not transitively), skipping those [isOpen] says
+  /// to **directly** (D3 §2.4: not transitively), skipping those [isOpen] says
   /// the workspace holds, those already here, and references across storage
   /// backends (D3 §2.2), which never resolve.
   ///

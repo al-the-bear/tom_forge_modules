@@ -14,7 +14,7 @@ enum WebworkScriptAction {
   /// Run the section's program.
   run,
 
-  /// Ask the in-flight run to stop (§5.4's Cancel).
+  /// Ask the in-flight run to stop (D33 §5.4's Cancel).
   cancel,
 }
 
@@ -33,13 +33,14 @@ enum WebworkScriptAction {
 ///    app runs, so a disabled control would advertise a capability that will
 ///    never arrive. This is the S25 capability seam: scripting is present
 ///    standalone and may be absent embedded, with no code fork.
-///  * **Disabled** — §5.1's `language` gate. The language is a body field, so
-///    editing it is exactly the thing that turns this back on, and the tooltip
-///    says which value is wanted.
+///  * **Disabled** — D33 §5.1's `language` gate. The language is a body field,
+///    so editing it is exactly the thing that turns this back on, and the
+///    tooltip says which value is wanted.
 ///
-/// Run stays **enabled while a run is in flight**, because §5.5 says invoking
-/// it then is "refused with an 'already running' notice rather than queued" —
-/// a refusal a user can hear, rather than a control that has quietly gone grey.
+/// Run stays **enabled while a run is in flight**, because D33 §5.5 says
+/// invoking it then is "refused with an 'already running' notice rather than
+/// queued" — a refusal a user can hear, rather than a control that has quietly
+/// gone grey.
 class WebworkScriptActionButton extends StatelessWidget {
   /// The section the button acts on.
   final WebworkSectionTarget target;
@@ -108,9 +109,9 @@ class WebworkScriptActionButton extends StatelessWidget {
 
 /// Runs [section] through the shell's controller.
 ///
-/// A free function because two surfaces reach it — the §5.1 menu and the
-/// editor's §5.1 keyboard shortcut — and neither is the other's owner. It is
-/// deliberately **not** a second run path: everything it does is look the
+/// A free function because two surfaces reach it — the D33 §5.1 menu and the
+/// editor's D33 §5.1 keyboard shortcut — and neither is the other's owner. It
+/// is deliberately **not** a second run path: everything it does is look the
 /// document up and call the one controller.
 ///
 /// It opens no document group — the host opens exactly one for the whole run
@@ -136,7 +137,7 @@ void runWebworkScriptSection(
   // Not awaited: a run is bounded by the host's own deadline and reports
   // itself through the controller, which every surface is listening to. An
   // await here would give the caller a second place to handle a failure the
-  // §5.4 panel already states.
+  // D33 §5.4 panel already states.
   if (history == null) {
     unawaited(
       app.scripts.run(document: document, locator: locator, section: section),

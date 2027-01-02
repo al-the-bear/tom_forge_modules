@@ -1,7 +1,7 @@
 /// The D3 §1.2 roaming `preferences` group, where the shell and the
 /// composition root meet.
 ///
-/// Every other §1.2 group lives on the controller that *uses* it — `sync` on
+/// Every other D3 §1.2 group lives on the controller that *uses* it — `sync` on
 /// `WebworkSyncController`, `identity` and `collaboration` on the annotation
 /// controller, `ai` on the AI controller — and the settings panel's section
 /// writes through that. `preferences` has no such controller, because its

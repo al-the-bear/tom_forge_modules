@@ -12,10 +12,10 @@
 ///
 /// **Membership follows the store, exactly.** A folder joins the loop when its
 /// store opens and leaves when the last document in it closes — and also when a
-/// §5 migration or a §4.2 conversion replaces the store, because a unit left
-/// pointing at a store nobody holds, or at a container that has changed form,
-/// is worse than no unit. An issue-backed folder joins nothing: GitHub Issues
-/// are not a CAS object and have no head.
+/// D11 §5 migration or a D11 §4.2 conversion replaces the store, because a unit
+/// left pointing at a store nobody holds, or at a container that has changed
+/// form, is worse than no unit. An issue-backed folder joins nothing: GitHub
+/// Issues are not a CAS object and have no head.
 ///
 /// **One container, one writer (D11 §9 criterion 17).** While a unit owns the
 /// container the store writes nothing and — just as important — clears nothing,
@@ -96,7 +96,7 @@ void main() {
     test(
         'WONEPRPC65-03: the unit leaves with the store, and not before [0921]',
         () async {
-      // Two documents in one folder share one store (§1.1), so one close is
+      // Two documents in one folder share one store (D11 §1.1), so one close is
       // not the last: a unit that left on the first would strand the second.
       await a.annotations.retain(locator);
       await a.annotations.retain(other);
@@ -122,7 +122,7 @@ void main() {
     });
   });
 
-  group('B — one container, one writer (§9 criterion 17)', () {
+  group('B — one container, one writer (D11 §9 criterion 17)', () {
     test(
         'WONEPRPC65-05: a tracked folder\'s store persists nothing and keeps '
         'its dirty set [0921]', () async {

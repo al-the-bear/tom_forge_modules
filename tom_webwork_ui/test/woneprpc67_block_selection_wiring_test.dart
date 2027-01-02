@@ -16,9 +16,9 @@
 ///    decides, including mid-layout. Marking the shell dirty then is an error,
 ///    and one raised from inside a third-party editor's build is not
 ///    attributable to the line that caused it.
-///  * an **embedded** section does not report (C67-33). A §3.7 embed is drawn
-///    inside another section's scope, so its selection is not the tab's
-///    subject and an anchor from it would name the wrong section.
+///  * an **embedded** section does not report (C67-33). An embed (strategy
+///    section 3.7) is drawn inside another section's scope, so its selection is
+///    not the tab's subject and an anchor from it would name the wrong section.
 library;
 
 import 'package:material_ui/material_ui.dart';

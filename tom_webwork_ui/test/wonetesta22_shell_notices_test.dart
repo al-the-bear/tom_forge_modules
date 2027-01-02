@@ -26,7 +26,7 @@ const _root = '00000000-0000-4000-8000-0000000022a1';
 const _text = '00000000-0000-4000-8000-0000000022a2';
 const _locator = 'mem:/data/notices.webwork';
 
-/// Records [event] in [trails] when it is disposed — what the §5 dialog's
+/// Records [event] in [trails] when it is disposed — what the D13 §5 dialog's
 /// cancellation does.
 class _RecordsOnDispose extends StatefulWidget {
   final LlmTrails trails;

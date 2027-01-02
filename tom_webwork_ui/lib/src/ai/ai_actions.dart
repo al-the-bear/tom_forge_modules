@@ -22,21 +22,21 @@ import '../texts/read_only.dart';
 
 /// The D13 §5 integration points wave 1 ships.
 ///
-/// **Semantic search is deliberately not a member.** §6's no-embed branch is
-/// the wave-1 branch rather than a fallback, so the affordance
-/// must be absent — and absent is expressed by there being no enum value to
-/// build a menu item from, not by a runtime `if` that a later edit could flip.
+/// **Semantic search is deliberately not a member.** D13 §6's no-embed branch
+/// is the wave-1 branch rather than a fallback, so the affordance must be
+/// absent — and absent is expressed by there being no enum value to build a
+/// menu item from, not by a runtime `if` that a later edit could flip.
 enum WebworkAiAction {
-  /// §5.1 — generate or expand the section's text-bearing body.
+  /// D13 §5.1 — generate or expand the section's text-bearing body.
   generate,
 
-  /// §5.2 — "help complete this task" over one todo item.
+  /// D13 §5.2 — "help complete this task" over one todo item.
   todoExecution,
 
-  /// §5.3 — suggest categories from the document's existing vocabulary.
+  /// D13 §5.3 — suggest categories from the document's existing vocabulary.
   categorize,
 
-  /// §5.5 — summarize the subtree. Previewed and copied out, never written.
+  /// D13 §5.5 — summarize the subtree. Previewed and copied out, never written.
   summarize,
 
   /// D35 §7.4 — an agent run over the open documents, through the tool
@@ -71,7 +71,7 @@ extension on WebworkAiAction {
 
   /// Whether accepting the answer writes into **this** section.
   ///
-  /// False for §5.5 alone, and the reason survives now that the structural
+  /// False for D13 §5.5 alone, and the reason survives now that the structural
   /// write exists: a summary is *about* a section, so it is never written into
   /// the one it describes. The spec says so in its own words — the summary "is
   /// **not** auto-written" — and the D2 §2.3 `createSection` path it does take
@@ -103,18 +103,18 @@ extension on WebworkAiAction {
   };
 }
 
-/// The §5 actions for the section a tab has open, as one menu.
+/// The D13 §5 actions for the section a tab has open, as one menu.
 ///
 /// Two different kinds of "not offered" live here, and keeping them distinct is
-/// the whole §8 discipline:
+/// the whole D13 §8 discipline:
 ///
 ///  * **Disabled** — the gate is shut but may open. The button stays, so the
 ///    user learns the capability exists and that something is currently wrong
 ///    with it.
 ///  * **Absent** — the action could never apply to this section. A password
-///    section drops the entire menu (§4 is structural: there is no surface from
-///    which a secret could be sent), and a type with no text-bearing body drops
-///    the generate item alone.
+///    section drops the entire menu (D13 §4 is structural: there is no surface
+///    from which a secret could be sent), and a type with no text-bearing body
+///    drops the generate item alone.
 ///
 /// What never happens is the third thing: an enabled action that fails when
 /// pressed.
@@ -147,9 +147,9 @@ class WebworkAiActionButton extends StatelessWidget {
     ];
 
     final ai = app.ai;
-    // The D13 §4.2 gate, not the app-wide one: a document may opt out of AI
-    // while the transport is perfectly reachable, and §4.2 makes that opt-out
-    // disable **all** AI features for that document.
+    // The D13 §4 rule 2 gate, not the app-wide one: a document may opt out of
+    // AI while the transport is perfectly reachable, and D13 §4 rule 2 makes
+    // that opt-out disable **all** AI features for that document.
     // The `read` grade: an AI action writes its result into the document.
     final readOnly = app.isReadOnly(target.documentLocator);
     final available =
@@ -208,10 +208,10 @@ class WebworkAiActionButton extends StatelessWidget {
 /// D13 §3 context for [sectionId] of [document], open under [locator], as
 /// every AI request in the shell builds it.
 ///
-/// One function so the §5 points and the agent run cannot differ in what they
-/// send: the same assembler, the same budget, and the same §4.2 context
-/// resolver ([WebworkAiController.contextResolver]) — so a `$ref` into a
-/// document whose AI state is off contributes nothing and is listed in the
+/// One function so the D13 §5 points and the agent run cannot differ in what
+/// they send: the same assembler, the same budget, and the same D13 §4 rule 2
+/// context resolver ([WebworkAiController.contextResolver]) — so a `$ref` into
+/// a document whose AI state is off contributes nothing and is listed in the
 /// metadata as excluded.
 WebworkAiAssembledContext webworkAssembleAiContext(
   WebworkAppState app,
@@ -233,12 +233,12 @@ WebworkAiAssembledContext webworkAssembleAiContext(
 ///
 /// "The folder's documents" are the **open** documents in the same D11 §4.1
 /// folder — the one rule that already says which folder a document sits in
-/// (`TomAnnotationScope.forDocument`), and the same one the §4.2 folder
-/// switch reads. Open, because assembly is pure (§3): a request does not go
-/// to storage to list a folder. A document whose effective AI state is off
-/// contributes nothing — its categories are its content, and §4.2 sends none
-/// of it. Inheritance operators are not vocabulary (D2 §3), so `+`/`-` forms
-/// are left out.
+/// (`TomAnnotationScope.forDocument`), and the same one the D13 §4 rule 2
+/// folder switch reads. Open, because assembly is pure (D13 §3): a request does
+/// not go to storage to list a folder. A document whose effective AI state is
+/// off contributes nothing — its categories are its content, and D13 §4 rule 2
+/// sends none of it. Inheritance operators are not vocabulary (D2 §3), so
+/// `+`/`-` forms are left out.
 List<String> webworkCategoryVocabulary(WebworkAppState app, String locator) {
   final folder = webworkAnnotationScopeFor(locator).folder;
   final names = <String>{};
@@ -261,7 +261,7 @@ List<String> webworkCategoryVocabulary(WebworkAppState app, String locator) {
 ///
 /// Nothing is modal: the shell stays usable, and a second run — an agent
 /// run, or an action in another session — can be started beside this one.
-/// Refused, with a notice, when the session already has a run (§12.1).
+/// Refused, with a notice, when the session already has a run (D13 §12.1).
 void startWebworkAiAction(
   BuildContext context, {
   required String locator,
@@ -279,7 +279,7 @@ void startWebworkAiAction(
   if (webworkDockAiRun(context, app, run)) run.start();
 }
 
-/// Where a docked §5 run is.
+/// Where a docked D13 §5 run is.
 enum WebworkAiActionPhase {
   /// Asking the model; the answer streams in.
   working,
@@ -296,7 +296,7 @@ enum WebworkAiActionPhase {
 
 /// One §5 action run: D13 §7's [AgentPreviewThenApply] over one request.
 ///
-/// The completion is the proposal: it streams in as it arrives (§2.1), the
+/// The completion is the proposal: it streams in as it arrives (D13 §2.1), the
 /// user decides on the whole of it, and an accepted answer is written inside
 /// the run's group, so it is one undo entry. Discarding is the rejection, and
 /// it cancels a request still in flight.
@@ -330,13 +330,13 @@ class WebworkAiActionRun extends TomDockedAiRun {
 
   String? _targetItemId;
 
-  /// §5.2 only: which todo item the request is about.
+  /// D13 §5.2 only: which todo item the request is about.
   String? get targetItemId => _targetItemId;
 
-  /// §5.3 only: the suggested names the user has kept.
+  /// D13 §5.3 only: the suggested names the user has kept.
   final Set<String> acceptedCategories = {};
 
-  /// §5.5 only: the section an accepted summary was inserted as.
+  /// D13 §5.5 only: the section an accepted summary was inserted as.
   WebworkSection? created;
 
   WebworkAiCompletion? _completion;
@@ -395,8 +395,9 @@ class WebworkAiActionRun extends TomDockedAiRun {
     completion?.cancel();
   }
 
-  /// The item §5.2 defaults to: the first that is not finished, because "help
-  /// complete this task" about a completed task is not a thing a user means.
+  /// The item that D13 §5.2 defaults to: the first that is not finished,
+  /// because "help complete this task" about a completed task is not a thing a
+  /// user means.
   String? _defaultTarget() {
     if (action != WebworkAiAction.todoExecution) return null;
     final items = todos?.items ?? const <TomItem>[];
@@ -404,7 +405,7 @@ class WebworkAiActionRun extends TomDockedAiRun {
     return items.firstWhere((t) => !t.isDone, orElse: () => items.first).id;
   }
 
-  /// §5.2: a new target is a new request — the current one is discarded,
+  /// D13 §5.2: a new target is a new request — the current one is discarded,
   /// cancelled if it is still streaming, before the next starts.
   void retargetTodo(String? id) {
     discard();
@@ -417,7 +418,7 @@ class WebworkAiActionRun extends TomDockedAiRun {
     unawaited(_run());
   }
 
-  /// §5.3: keeps or drops one suggested category.
+  /// D13 §5.3: keeps or drops one suggested category.
   void toggleCategory(String name, bool keep) {
     if (keep) {
       acceptedCategories.add(name);
@@ -539,9 +540,9 @@ class WebworkAiActionRun extends TomDockedAiRun {
   }
 
   /// Writes an accepted [answer]. Runs inside the proposal's group, so
-  /// whatever it writes is the one undo entry §7 requires.
+  /// whatever it writes is the one undo entry D13 §7 requires.
   ///
-  /// Every branch is a §2.3 mutation, and the inverse each returns is
+  /// Every branch is a D2 §2.3 mutation, and the inverse each returns is
   /// **discarded on purpose**: the document's recorder — the shell's
   /// `WebworkUndoStack` — receives the group, and a second copy kept here would
   /// be the parallel undo bookkeeping seam S8-R exists to prevent.
@@ -583,13 +584,14 @@ class WebworkAiActionRun extends TomDockedAiRun {
     }
   }
 
-  /// §5.5 — inserts the summary as a **sibling** of the section it describes.
+  /// D13 §5.5 — inserts the summary as a **sibling** of the section it
+  /// describes.
   ///
-  /// Sibling rather than child, and the reason is what summarize means: §5.5
-  /// summarizes "this section and everything beneath it", so a child would make
-  /// the summary part of its own subject and the next summarize would fold the
-  /// previous one back in. Immediately *after* is where a reader meets it —
-  /// directly following the material it condenses.
+  /// Sibling rather than child, and the reason is what summarize means:
+  /// D13 §5.5 summarizes "this section and everything beneath it", so a child
+  /// would make the summary part of its own subject and the next summarize
+  /// would fold the previous one back in. Immediately *after* is where a reader
+  /// meets it — directly following the material it condenses.
   ///
   /// The creation and the body it carries are written inside the proposal's
   /// group, so they reverse together: a half-undone insert would leave an
@@ -616,9 +618,9 @@ class WebworkAiActionRun extends TomDockedAiRun {
     created = made;
   }
 
-  /// The slot a §5.5 summary would be inserted beside, or null when there is
-  /// none — the document root, or a section nothing references. Neither can be
-  /// given a sibling, which is what makes the button **absent** rather than
+  /// The slot a D13 §5.5 summary would be inserted beside, or null when there
+  /// is none — the document root, or a section nothing references. Neither can
+  /// be given a sibling, which is what makes the button **absent** rather than
   /// disabled.
   ({String parentId, int index})? get summarySlot {
     final section = this.section;
@@ -637,9 +639,9 @@ class WebworkAiActionRun extends TomDockedAiRun {
 
 /// Splits a suggestion line into plain names.
 ///
-/// The `+`/`-` inheritance operators are stripped rather than rejected: §5.3
-/// says suggestions never invent them, and a model that does anyway has
-/// suggested a *name*, not an inheritance decision — that decision is the
+/// The `+`/`-` inheritance operators are stripped rather than rejected:
+/// D13 §5.3 says suggestions never invent them, and a model that does anyway
+/// has suggested a *name*, not an inheritance decision — that decision is the
 /// user's to make where they place the category (D2 §3).
 List<String> webworkParseCategories(String answer) {
   final out = <String>[];
@@ -650,7 +652,7 @@ List<String> webworkParseCategories(String answer) {
   return out;
 }
 
-/// A §5 run in its session's tab: the session, the streaming answer, then
+/// A D13 §5 run in its session's tab: the session, the streaming answer, then
 /// the proposal with Keep and Discard.
 class _AiActionRunView extends StatelessWidget {
   final WebworkAiActionRun run;
@@ -690,7 +692,7 @@ class _AiActionRunView extends StatelessWidget {
             _ => 'Close',
           }),
         ),
-        // §5.5's own acceptance. Absent — not disabled — when the section
+        // D13 §5.5's own acceptance. Absent — not disabled — when the section
         // has no sibling slot, a permanent property of where it sits.
         if (run.action == WebworkAiAction.summarize &&
             answer != null &&
@@ -743,7 +745,7 @@ class _AiActionRunView extends StatelessWidget {
             child: Center(child: CircularProgressIndicator()),
           )
         else if (answer == null)
-          // §2.1: the completion as it arrives. Not acceptable yet — the
+          // D13 §2.1: the completion as it arrives. Not acceptable yet — the
           // decision is about the whole answer — so no Apply until the stream
           // has ended; Cancel stops it.
           Column(
@@ -763,7 +765,7 @@ class _AiActionRunView extends StatelessWidget {
     );
   }
 
-  /// Keeps the answer; for §5.5 names the section it made (D4 §6.1).
+  /// Keeps the answer; for D13 §5.5 names the section it made (D4 §6.1).
   Future<void> _keep(BuildContext context) async {
     await run.decide(true);
     final created = run.created;
@@ -795,7 +797,7 @@ class _AiActionRunView extends StatelessWidget {
     );
   }
 
-  /// The suggestions as toggles rather than a block of text: §5.3 returns
+  /// The suggestions as toggles rather than a block of text: D13 §5.3 returns
   /// candidates, not a decision.
   Widget _categoryChips(String answer) => Wrap(
     key: const Key('webwork-ai-result'),

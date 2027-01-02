@@ -6,8 +6,8 @@
 /// conflicts only from `recordConflicts` calls made during a save or a sync
 /// cycle, so a user who hit a conflict, closed the document and opened it again
 /// saw the auto-chosen winner with nothing anywhere to say the merge had never
-/// been reviewed — which from their seat is the bug §8.4 set out to close,
-/// wearing the disguise of a document that looks settled.
+/// been reviewed — which from their seat is the bug that D1 §8.4 set out to
+/// close, wearing the disguise of a document that looks settled.
 ///
 /// So these tests are about the round trip rather than about any one wiring:
 /// race a real bundle on disk, leave the conflict unresolved, close the
@@ -89,7 +89,7 @@ void main() {
   tearDown(() => dir.deleteSync(recursive: true));
 
   /// Creates a bundle, races two handles on the same section, and saves the
-  /// losing one — leaving a stored, unresolved §8.4 record behind.
+  /// losing one — leaving a stored, unresolved D1 §8.4 record behind.
   ///
   /// The save is driven through the shell's own button rather than by calling
   /// the flow, so the record this leaves is the one the product actually
@@ -153,7 +153,7 @@ void main() {
       'theirs',
       reason: 'the losing version is readable again, which is what gives the '
           'reopened merge view its second pane. Theirs is the loser because '
-          '§8.3 keeps the newer edit and ours on a tie, and ours was written '
+          'D1 §8.3 keeps the newer edit and ours on a tie, and ours was written '
           'second',
     );
   });
@@ -220,7 +220,7 @@ void main() {
     expect(
       live.hasConflicts,
       isFalse,
-      reason: '§8.4: resolving a conflict removes its record',
+      reason: 'D1 §8.4: resolving a conflict removes its record',
     );
 
     await tester.tap(find.byKey(const Key('tom-merge-close')));

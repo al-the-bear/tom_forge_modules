@@ -2,7 +2,7 @@
 ///
 /// Every merge-view test until now drove a `TomMergeConflict<WebworkSection>` — the rich
 /// object a merge produces with both sides in hand, which lives only as long as
-/// the process does. The §8.4 `TomConflictRecord<WebworkSection>` is the other kind: what a
+/// the process does. The D1 §8.4 `TomConflictRecord<WebworkSection>` is the other kind: what a
 /// document remembers about an unsettled section across a save, a close and a
 /// reopen, and it reaches the same view through the same queue.
 ///
@@ -69,7 +69,7 @@ Future<void> openView(
 
 void main() {
   woneprpd71();
-  group('WONEPRPC58 the D5 §5 view opens on a reopened §8.4 record', () {
+  group('WONEPRPC58 the D5 §5 view opens on a reopened D1 §8.4 record', () {
     testWidgets(
         'C58-W1: a record carrying its superseded state shows both sides '
         '[0921]', (tester) async {

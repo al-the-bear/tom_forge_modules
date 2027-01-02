@@ -1,31 +1,32 @@
 /// woneprpb25 — the D13 §5 integration points, wired to the D4 shell.
 ///
 /// woneprp8 delivered the provider and its two transports. Nothing consumed
-/// them: the §8 discipline ("affordances hidden or disabled, never a failing
-/// call") is a statement about widgets, and no widget read the gate. These
-/// tests are the missing half.
+/// them: the D13 §8 discipline ("affordances hidden or disabled, never a
+/// failing call") is a statement about widgets, and no widget read the gate.
+/// These tests are the missing half.
 ///
 /// They are written against three rules a plausible implementation gets wrong
 /// in the same three ways:
 ///
 ///  1. **Unavailable is disabled, not broken.** The temptation is to leave the
-///     action live and let the call fail with a message. §8 forbids that, so
-///     the tests tap the action while unavailable and assert the provider was
-///     never asked.
+///     action live and let the call fail with a message. D13 §8 forbids that,
+///     so the tests tap the action while unavailable and assert the provider
+///     was never asked.
 ///  2. **Meaningless is absent, not disabled.** A generate action on a
 ///     spreadsheet, or any AI action on a password section, is not a temporary
 ///     condition — it never becomes available, so it is not shown at all. The
 ///     distinction matters: a permanently disabled control teaches nothing
 ///     about when it would work.
 ///  3. **Semantic search is an absence.** The only wave-1 provider reports
-///     `canEmbed = false` (D-WONEPRP8-5), and the §6 amendment makes the
+///     `canEmbed = false` (D-WONEPRP8-5), and the D13 §6 amendment makes the
 ///     no-embed branch *the* wave-1 branch rather than a fallback. So the
 ///     affordance must not exist — not exist-and-degrade.
 ///
-/// The fourth rule is §7: an accepted result is one undo unit. The mutation
+/// The fourth rule is D13 §7: an accepted result is one undo unit. The mutation
 /// API does not exist yet (woneprpb27), so acceptance emits exactly one
-/// [WebworkSectionEdit] through the same §2.3 write path the other six editors
-/// use, so the document's own recorder holds it and no private undo exists.
+/// [WebworkSectionEdit] through the same D2 §2.3 write path the other six
+/// editors use, so the document's own recorder holds it and no private undo
+/// exists.
 library;
 
 import 'dart:async';
@@ -67,7 +68,7 @@ class _FakeProvider extends LlmProvider {
   bool available;
 
   /// False for every wave-1 provider (D-WONEPRP8-5), so the fake is faithful
-  /// only if it says so too — a fake that could embed would let the §6
+  /// only if it says so too — a fake that could embed would let the D13 §6
   /// affordance pass a test the real product would fail.
   final bool canEmbed = false;
 
@@ -216,7 +217,7 @@ Widget _host(WebworkAppState state) => MaterialApp(
       ),
     );
 
-/// The full shell, for the notice tests: the §8 notice is reported by
+/// The full shell, for the notice tests: the D13 §8 notice is reported by
 /// [WebworkShell] rather than by an editor, because a transport drops while
 /// nobody is looking at a section.
 Widget _shellHost(WebworkAppState state) => MaterialApp(
@@ -242,7 +243,7 @@ Future<void> _openMenu(WidgetTester tester) async {
 }
 
 void main() {
-  group('woneprpb25 §8 gate — the affordance never fails', () {
+  group('woneprpb25 D13 §8 gate — the affordance never fails', () {
     testWidgets('available: the action is offered and enabled', (tester) async {
       final h = _harness();
       await _open(tester, h.app, idText);
@@ -268,7 +269,7 @@ void main() {
       expect(find.byKey(const Key('webwork-ai-generate')), findsNothing,
           reason: 'the menu does not open while the gate is shut');
       expect(h.provider.requests, isEmpty,
-          reason: '§8: hidden or disabled, never a failing call');
+          reason: 'D13 §8: hidden or disabled, never a failing call');
     });
 
     testWidgets(
@@ -331,7 +332,7 @@ void main() {
       await _open(tester, h.app, idPassword);
 
       expect(find.byKey(const Key('webwork-action-ai')), findsNothing,
-          reason: '§4 is structural: there is no surface from which a secret '
+          reason: 'D13 §4 is structural: there is no surface from which a secret '
               'could be sent, not merely a disabled one');
     });
 
@@ -344,7 +345,7 @@ void main() {
     });
   });
 
-  group('woneprpb25 §5 points — offered where they mean something', () {
+  group('woneprpb25 D13 §5 points — offered where they mean something', () {
     testWidgets('generation is hidden on a type with no text-bearing body',
         (tester) async {
       final h = _harness();
@@ -380,7 +381,7 @@ void main() {
       expect(find.byKey(const Key('webwork-ai-result')), findsOneWidget);
       expect(find.byKey(const Key('webwork-ai-copy')), findsOneWidget);
       expect(find.byKey(const Key('webwork-ai-apply')), findsNothing,
-          reason: '§5.5: the summary is not auto-written; the user copies it '
+          reason: 'D13 §5.5: the summary is not auto-written; the user copies it '
               'out. Insertion as a section needs a structural inverse the '
               'mutation API owns (woneprpb27).');
       expect(h.app.undoFor(locator)!.undoCount, 0);
@@ -388,12 +389,12 @@ void main() {
   });
 
   group('woneprpc138 a failed request is explained, not dumped', () {
-    // The §5 panel used to render `Text('$error')`. For the failure a first-run
-    // user is most likely to meet — a backend that accepts the request and then
-    // goes quiet — that put a Dart class name, an internal transport id and an
-    // enum member into a document editor. The message half is written for a
-    // user; the rest belongs in the D3 §7 log, and has to reach it, or it is
-    // simply lost.
+    // The D13 §5 panel used to render `Text('$error')`. For the failure a
+    // first-run user is most likely to meet — a backend that accepts the
+    // request and then goes quiet — that put a Dart class name, an internal
+    // transport id and an enum member into a document editor. The message half
+    // is written for a user; the rest belongs in the D3 §7 log, and has to
+    // reach it, or it is simply lost.
     Future<void> summarizeFailing(
       WidgetTester tester,
       ({WebworkAppState app, _FakeProvider provider}) h,
@@ -429,7 +430,7 @@ void main() {
       ]) {
         expect(text, isNot(contains(leak)), reason: 'leaked "$leak"');
       }
-      // §8: a stalled request says nothing about reachability.
+      // D13 §8: a stalled request says nothing about reachability.
       expect(text.toLowerCase(), isNot(contains('unavailable')));
     });
 
@@ -475,7 +476,7 @@ void main() {
     });
   });
 
-  group('woneprpb25 §7 application — one undo unit per acceptance', () {
+  group('woneprpb25 D13 §7 application — one undo unit per acceptance', () {
     testWidgets('nothing mutates until the result is accepted', (tester) async {
       final h = _harness();
       await _open(tester, h.app, idText);
@@ -492,7 +493,7 @@ void main() {
 
       expect((section.content['blocks'] as List), hasLength(2));
       expect(h.app.undoFor(locator)!.undoCount, 1,
-          reason: 'the §2.3 write is recorded by the document itself — the AI '
+          reason: 'the D2 §2.3 write is recorded by the document itself — the AI '
               'controller hands nothing out (woneprpc8)');
     });
 
@@ -513,11 +514,11 @@ void main() {
 
       await h.app.undo(locator);
       expect(section.categories, ['handbook'],
-          reason: 'the entry must cover categories, or §5.3 is not undoable');
+          reason: 'the entry must cover categories, or D13 §5.3 is not undoable');
 
-      // WONEPRPC99-4: and forward again. §5's applied result goes through the
-      // same `WebworkSectionEditSink` the six in-place editors use, so it is
-      // redoable for the same reason they are — and if it were not, an
+      // WONEPRPC99-4: and forward again. D13 §5's applied result goes through
+      // the same `WebworkSectionEditSink` the six in-place editors use, so it
+      // is redoable for the same reason they are — and if it were not, an
       // accepted suggestion undone by accident would be unrecoverable.
       expect(h.app.undoFor(locator)!.redoCount, 1);
       await h.app.redo(locator);
@@ -540,7 +541,7 @@ void main() {
           reason: 'a headline is a label, not a secret — eliding it would '
               'misdescribe the shape of the document being summarized');
       expect(context, isNot(contains('hunter2')),
-          reason: '§4 is structural: no field value reaches a model, however '
+          reason: 'D13 §4 is structural: no field value reaches a model, however '
               'the context was asked for');
       expect(context, isNot(contains('admin')));
     });
@@ -575,13 +576,13 @@ void main() {
     });
   });
 
-  group('woneprpc87 the D13 §4.2 switch — a decision, not a report', () {
+  group('woneprpc87 the D13 §4 rule 2 switch — a decision, not a report', () {
     testWidgets(
-        'WONEPRPC87-1: a document that opts out disables every §5 affordance '
+        'WONEPRPC87-1: a document that opts out disables every D13 §5 affordance '
         'while the transport is perfectly reachable', (tester) async {
-      // §4.2's whole point: the opt-out is a DECISION by the user, and the §8
-      // gate is a REPORT about the network. Before this the only way AI was
-      // off was that nothing answered.
+      // D13 §4 rule 2's whole point: the opt-out is a DECISION by the user, and
+      // the D13 §8 gate is a REPORT about the network. Before this the only way
+      // AI was off was that nothing answered.
       final h = _harness();
       final document = h.app.workspace.documents[locator]!;
       document.updatePreferences(
@@ -603,7 +604,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('webwork-ai-generate')), findsNothing);
       expect(h.provider.requests, isEmpty,
-          reason: '§4.2: no context is assembled from an opted-out document');
+          reason: 'D13 §4 rule 2: no context is assembled from an opted-out document');
     });
 
     testWidgets('WONEPRPC87-2: the global switch disables it everywhere',
@@ -678,7 +679,7 @@ void main() {
     });
   });
 
-  group('woneprpd109 the folder layer of the §4.2 AND', () {
+  group('woneprpd109 the folder layer of the D13 §4 rule 2 AND', () {
     testWidgets(
         'D109-U1: a folder rule greys out AI for its documents with the global '
         'switch and the document both on, and says why [0930]', (tester) async {
@@ -724,14 +725,14 @@ void main() {
     });
   });
 
-  group('woneprpc86 §5.5 — the summary is inserted, not written in place', () {
+  group('woneprpc86 D13 §5.5 — the summary is inserted, not written in place', () {
     testWidgets(
         'WONEPRPC86-1: "Insert as section" creates a SIBLING after the '
         'summarized section', (tester) async {
       // Sibling rather than child, and the reason is what summarize means:
-      // §5.5 summarizes "this section and everything beneath it", so a child
-      // would make the summary part of its own subject and a second summarize
-      // would fold the first one back in.
+      // D13 §5.5 summarizes "this section and everything beneath it", so a
+      // child would make the summary part of its own subject and a second
+      // summarize would fold the first one back in.
       final h = _harness();
       h.provider.reply = 'Chapter 1 covers the router and the budget.';
       await _open(tester, h.app, idText);
@@ -750,7 +751,7 @@ void main() {
       expect(children[1].ref.sectionId, isNot(idText));
       final created = document.sections[children[1].ref.sectionId]!;
       expect(created.type, WebworkBodyKind.richtext,
-          reason: '§5.5 inserts the summary as a text section');
+          reason: 'D13 §5.5 inserts the summary as a text section');
       expect(created.headline, 'Summary of Chapter 1');
       expect(
         created.content['blocks'],
@@ -819,7 +820,7 @@ void main() {
         'WONEPRPC86-3: the button is ABSENT where a section can take no '
         'sibling', (tester) async {
       // The root has no parent, so it has no slot to sit beside. A control
-      // that can never act is absent rather than disabled — the same §8
+      // that can never act is absent rather than disabled — the same D13 §8
       // discipline the menu itself keeps.
       final h = _harness();
       await _open(tester, h.app, idRoot);
@@ -837,7 +838,7 @@ void main() {
 
     testWidgets('WONEPRPC86-4: summarize never writes into its own section',
         (tester) async {
-      // `isApplicable` stays false for §5.5, so the generic Apply button is
+      // `isApplicable` stays false for D13 §5.5, so the generic Apply button is
       // not offered: a summary is *about* a section and is never written into
       // the one it describes.
       final h = _harness();
@@ -879,8 +880,8 @@ void main() {
               'that reappears on the next rebuild');
 
       // Dismiss and force rebuilds. An episode reported twice is the exact
-      // failure §8 warns about, and it is invisible until something else makes
-      // the shell rebuild.
+      // failure D13 §8 warns about, and it is invisible until something else
+      // makes the shell rebuild.
       ScaffoldMessenger.of(
         tester.element(find.byType(WebworkShell)),
       ).removeCurrentSnackBar();

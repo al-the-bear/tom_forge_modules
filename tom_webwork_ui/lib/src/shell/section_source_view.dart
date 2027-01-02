@@ -18,7 +18,7 @@ class WebworkSourceEditRefused implements Exception {
   String toString() => 'WebworkSourceEditRefused: $reason';
 }
 
-/// The editable part of [section]'s canonical §3.4 fragment: every field but
+/// The editable part of [section]'s canonical D1 §3.4 fragment: every field but
 /// `id`, in the codec's field order and spelling.
 ///
 /// The `id:` line is withheld because the source view shows it as a fixed,
@@ -46,12 +46,12 @@ String webworkSectionSourceText(WebworkSection section) {
 /// * the section is a password section (D4 §1.3: it has no source view), or
 ///   an opaque one (D6 §1: it is kept as it was read);
 /// * [text] is not a well-formed YAML mapping, or the codec's decode rejects
-///   it (a missing or wrongly shaped field, a `$ref` outside the §4.1
+///   it (a missing or wrongly shaped field, a `$ref` outside the D1 §4.1
 ///   grammar, a tab in a block scalar's indentation);
 /// * it names an `id` other than the section's own, or changes `type`,
 ///   `created`, `updated` or `source`;
 /// * a category name breaks the D2 §3.2 rule;
-/// * the result would not survive the §3.4 round trip, which is the test a
+/// * the result would not survive the D1 §3.4 round trip, which is the test a
 ///   writer applies before persisting a part.
 ///
 /// Validation is the codec's decode and round trip, not the published JSON
@@ -121,7 +121,7 @@ void webworkApplySectionSource(
     }
   }
 
-  // §3.1 field 11 is shown and never edited here. The anchor is how the
+  // D1 §3.1 field 11 is shown and never edited here. The anchor is how the
   // connector that ingested the section finds its source again (D17 §4.3);
   // a hand edit would silently detach it, and a re-anchoring is the
   // connector's `updateSource`, not a keystroke.
@@ -174,7 +174,7 @@ String _sentence(String message) {
   return capital.endsWith('.') ? capital : '$capital.';
 }
 
-/// The §1.3 source view of one tab: the section's canonical fragment in a
+/// The D4 §1.3 source view of one tab: the section's canonical fragment in a
 /// plain-text editor, with its `id:` line fixed above it.
 ///
 /// **Applied on commit**, never per keystroke: on blur, on the Apply button,

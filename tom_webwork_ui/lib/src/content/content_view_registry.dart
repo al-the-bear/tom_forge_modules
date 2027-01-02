@@ -16,9 +16,9 @@ import '../shell/section_source_view.dart';
 /// (D4 §1.2, Option C: one common section frame, pluggable bodies).
 ///
 /// The shell owns the section-frame chrome (headline, breadcrumb, view-mode
-/// toggle) and the §1.3 source view, which is the section's canonical fragment
-/// for every type alike; a registered [WebworkContentViewBuilder] supplies only
-/// the rendered *body* for the section's [WebworkBodyKind].
+/// toggle) and the D4 §1.3 source view, which is the section's canonical
+/// fragment for every type alike; a registered [WebworkContentViewBuilder]
+/// supplies only the rendered *body* for the section's [WebworkBodyKind].
 class WebworkContentViewContext {
   /// Where this rendering is rooted, which registry dispatches it, and how a
   /// `$ref` resolves — see [WebworkRenderScope].
@@ -33,7 +33,7 @@ class WebworkContentViewContext {
   /// The document this rendering is rooted in — [WebworkRenderScope.document].
   WebworkDocument get document => scope.document;
 
-  /// The §3.7 rendered headline level of [section].
+  /// The strategy section 3.7 rendered headline level of [section].
   ///
   /// **Zero means "at its own scope"**: a tab, and a D5 §5 merge pane, draw a
   /// section as itself, so a heading stored at level L renders at level L and
@@ -63,13 +63,13 @@ class WebworkContentViewContext {
   /// The effective categories of [section] **along this rendering's path**
   /// (D2 §3.3, D6 §5).
   ///
-  /// Categories are path-dependent and section-level — a body has no
-  /// per-block categories — so a section embedded in a host renders under the
-  /// host path's effective set, with its own list applied on top, and not
-  /// under whatever path its own document happens to give it. A tab resolves
-  /// it down the slot path it was reached by; the §3.7 frame resolves an
-  /// embed's from its host's ([webworkEffectiveCategories]) and hands it on,
-  /// so a nested embed composes the same way.
+  /// Categories are path-dependent and section-level — a body has no per-block
+  /// categories — so a section embedded in a host renders under the host path's
+  /// effective set, with its own list applied on top, and not under whatever
+  /// path its own document happens to give it. A tab resolves it down the slot
+  /// path it was reached by; the strategy section 3.7 frame resolves an embed's
+  /// from its host's ([webworkEffectiveCategories]) and hands it on, so a
+  /// nested embed composes the same way.
   final Set<String> categories;
 
   /// Called by a body editor when the user edits [section], or null when the
@@ -106,11 +106,11 @@ class WebworkContentViewContext {
   /// composition root wired no collaboration backend.
   ///
   /// On the context rather than fetched per content type, because two of them
-  /// need it for two different reasons — the calendar for §6.1 sidecar
-  /// appointments, the board for anchored todos — and a type that reached for
-  /// it itself would have to know how the shell holds it. Null-tolerant by
-  /// design: `WebworkEventIndex` and `WebworkItemIndex` both take a nullable
-  /// store, so a type passes this straight through.
+  /// need it for two different reasons — the calendar for strategy section 6.1
+  /// sidecar appointments, the board for anchored todos — and a type that
+  /// reached for it itself would have to know how the shell holds it.
+  /// Null-tolerant by design: `WebworkEventIndex` and `WebworkItemIndex` both
+  /// take a nullable store, so a type passes this straight through.
   ///
   /// The D8 §4 checklist deliberately does **not** take it. A checklist is the
   /// editor for one section's *body* list; an anchored todo is attached to a
@@ -131,7 +131,7 @@ class WebworkContentViewContext {
   /// Beside [annotations] rather than reached for separately, because the two
   /// are one capability: a view that can write an annotation needs both, and a
   /// view that has the store and not the author writes an unattributed one —
-  /// which §7.2 merges on and a three-way merge view cannot read.
+  /// which D11 §7.2 merges on and a three-way merge view cannot read.
   ///
   /// Defaults to [TomIdentity.unknownAuthorId] rather than being nullable:
   /// D11 §1.2 makes `author` REQUIRED, so there is no "no author" to express,

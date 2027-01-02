@@ -5,12 +5,12 @@
 /// nothing else. That is a deliberate boundary: everything on this panel is a
 /// claim about a run that has a record, so a reader can always ask "which run
 /// said that?" and the answer is the `runId` in the D3 §7 log. It is also
-/// **device state** (§5.4) — the panel holds a result, never writes one, and
-/// the document is not touched by anything here.
+/// **device state** (D33 §5.4) — the panel holds a result, never writes one,
+/// and the document is not touched by anything here.
 ///
 /// ## The transcript is the part that arrives early
 ///
-/// §5.4 asks for `stdout` and `stderr` **interleaved in arrival order,
+/// D33 §5.4 asks for `stdout` and `stderr` **interleaved in arrival order,
 /// streaming while the run is in flight**. So the output block is the one part
 /// of the body that is not gated on there being a verdict: a running panel
 /// hides the previous run's verdict and shows this run's lines, which is the
@@ -18,10 +18,10 @@
 ///
 /// ## The frame list
 ///
-/// §5.4's errors render with the frames [WebworkScriptError] carries, innermost
-/// first — the analyzer's positions for a parse failure, the interpreter's call
-/// stack for a runtime one — and each frame is the jump affordance to its line
-/// when the body supplies one.
+/// D33 §5.4's errors render with the frames [WebworkScriptError] carries,
+/// innermost first — the analyzer's positions for a parse failure, the
+/// interpreter's call stack for a runtime one — and each frame is the jump
+/// affordance to its line when the body supplies one.
 library;
 
 import 'dart:async';
@@ -56,7 +56,7 @@ class WebworkScriptResultPanel extends StatelessWidget {
   /// it, and only while the run is in flight.
   final Duration Function()? elapsed;
 
-  /// Cancels the run in flight (§5.4). Absent when the caller holds no
+  /// Cancels the run in flight (D33 §5.4). Absent when the caller holds no
   /// cancellation token, in which case no Cancel control is offered — a button
   /// that cannot cancel is worse than none.
   final VoidCallback? onCancel;
@@ -116,8 +116,8 @@ class WebworkScriptResultPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _header(context, running: running, presentation: presentation),
-          // **Not gated on `running`.** §5.4 says the panel streams during the
-          // run rather than buffering to completion, so the one part of the
+          // **Not gated on `running`.** D33 §5.4 says the panel streams during
+          // the run rather than buffering to completion, so the one part of the
           // body that must appear before there is a verdict is this one — and
           // it is also the only part a running panel *has*.
           if (expanded && output.isNotEmpty)
@@ -139,7 +139,7 @@ class WebworkScriptResultPanel extends StatelessWidget {
                       color: theme.colorScheme.error,
                       monospace: true,
                     ),
-                  // §5.4's "stack", which is a list of positions in the
+                  // D33 §5.4's "stack", which is a list of positions in the
                   // *script's* source and never the interpreter's Dart frames
                   // — those belong to a different program. Absent when nothing
                   // stated a position, which is every runtime failure.
@@ -157,10 +157,10 @@ class WebworkScriptResultPanel extends StatelessWidget {
                       body: presentation.resultText!,
                       monospace: true,
                     ),
-                  // §4.3.2: narrowing is visible, not silent — and only when
-                  // there was some. `narrowingNotice` is null when the document
-                  // withheld nothing, so this whole subtree is absent rather
-                  // than empty.
+                  // D32 §4.3.2: narrowing is visible, not silent — and only
+                  // when there was some. `narrowingNotice` is null when the
+                  // document withheld nothing, so this whole subtree is absent
+                  // rather than empty.
                   if (presentation.narrowingNotice != null)
                     _narrowing(context, presentation.narrowingNotice!),
                 ],
@@ -218,7 +218,7 @@ class WebworkScriptResultPanel extends StatelessWidget {
     );
   }
 
-  /// The §4.3.2 notice.
+  /// The D32 §4.3.2 notice.
   ///
   /// Styled as information, not as a warning: the document withholding a path
   /// is a choice its author made, and an alarm colour would tell the reader
@@ -289,10 +289,10 @@ class WebworkScriptResultPanel extends StatelessWidget {
 
 /// The D33 §5.4 transcript: `stdout` and `stderr` interleaved in arrival order.
 ///
-/// One list, not two columns, and that *is* the requirement — §5.4 asks for the
-/// streams interleaved, and two panes side by side would show each stream's own
-/// order while destroying the only order a debugging session cares about. The
-/// stream is carried by colour and by a one-character gutter rather than by
+/// One list, not two columns, and that *is* the requirement — D33 §5.4 asks for
+/// the streams interleaved, and two panes side by side would show each stream's
+/// own order while destroying the only order a debugging session cares about.
+/// The stream is carried by colour and by a one-character gutter rather than by
 /// position, so a line can be read without counting which side it is on.
 ///
 /// **Bounded in height and scrolled.** The section frame lays a body out in a
@@ -379,9 +379,9 @@ class _TranscriptState extends State<_Transcript> {
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 2),
-          // Both ceilings are stated rather than silent (§5.4): a transcript
-          // that quietly lost its beginning is one a reader draws the wrong
-          // conclusion from.
+          // Both ceilings are stated rather than silent (D33 §5.4): a
+          // transcript that quietly lost its beginning is one a reader draws
+          // the wrong conclusion from.
           if (output.truncated || hiddenHere > 0)
             Padding(
               key: const Key('webwork-script-output-truncated'),
@@ -444,8 +444,8 @@ class _TranscriptState extends State<_Transcript> {
 ///
 /// Rows rather than a run-on sentence, because each one is a place to go — and
 /// only a place to go when somebody can take you there, which is why
-/// [onSelected] being null renders the same positions as plain text. §5.4 asks
-/// for a jump; it does not ask for the pretence of one.
+/// [onSelected] being null renders the same positions as plain text. D33 §5.4
+/// asks for a jump; it does not ask for the pretence of one.
 class _Frames extends StatelessWidget {
   const _Frames({required this.frames, this.onSelected});
 

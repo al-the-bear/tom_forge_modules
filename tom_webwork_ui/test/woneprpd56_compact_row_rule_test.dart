@@ -1,7 +1,7 @@
-/// WONEPRPD56 — the §3.1 reduced phone row, held to its rule.
+/// WONEPRPD56 — the D4 §3.1 reduced phone row, held to its rule.
 ///
 /// A button leaves the row when the phone offers the same action somewhere
-/// anchored. The Explorer's long-press menu is; the §3.2 overlay cluster,
+/// anchored. The Explorer's long-press menu is; the D4 §3.2 overlay cluster,
 /// which the user drags to any corner, is not.
 library;
 
@@ -75,9 +75,9 @@ void main() {
       'phone affordance is the draggable cluster [0929]', (tester) async {
     await pumpBar(tester, compact: true);
     expect(has('new'), isTrue,
-        reason: 'create-document is otherwise only in the §3.2 cluster');
+        reason: 'create-document is otherwise only in the D4 §3.2 cluster');
     expect(has('save'), isTrue,
-        reason: 'save is otherwise only in the §3.2 cluster, and §3.1 lists '
+        reason: 'save is otherwise only in the D4 §3.2 cluster, and D4 §3.1 lists '
             'it');
     expect(has('open'), isTrue, reason: 'it has no second affordance at all');
     expect(has('undo'), isTrue);

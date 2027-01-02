@@ -1,4 +1,4 @@
-/// woneprpc7 — the D9 §6.2 iCalendar **export**, end to end through the shell.
+/// woneprpc7 — the D9 §6.1 iCalendar **export**, end to end through the shell.
 ///
 /// The capability has been complete since woneprpb2: `WebworkICalendarCodec`
 /// encodes, `WebworkEventIndex` aggregates, and both are round-trip tested. The
@@ -56,8 +56,9 @@ List<CalendarAppointment> _stored() => [
       ),
     ];
 
-/// The §6.1 sidecar appointment — anchored on a *text* section, which is what
-/// makes the aggregate scope a different answer rather than a longer one.
+/// The strategy section 6.1 sidecar appointment — anchored on a *text* section,
+/// which is what makes the aggregate scope a different answer rather than a
+/// longer one.
 final _sidecar = CalendarAppointment(
   id: 'review@example.com',
   title: 'Chapter review',
@@ -313,8 +314,8 @@ void main() {
     await exportWith(t, WebworkICalExportScope.aggregate);
 
     expect(uidsIn(built.actions.ics!), contains('review@example.com'),
-        reason: '§6.1 appointments are part of what the user sees on this '
-            'calendar, which is what this scope exports');
+        reason: 'Strategy section 6.1 appointments are part of what the user '
+            'sees on this calendar, which is what this scope exports');
   });
 
   testWidgets('and anchors each on the section it belongs to', (t) async {
@@ -469,11 +470,11 @@ void main() {
     expect(lines.where((l) => l == 'END:VEVENT').length, 3);
     for (final line in lines) {
       expect(line.length, lessThanOrEqualTo(75),
-          reason: '§3.1 folds at 75 octets, and a reader that trusts the '
-              'limit truncates past it');
+          reason: 'RFC 5545 §3.1 folds at 75 octets, and a reader that trusts '
+              'the limit truncates past it');
     }
 
-    // Every component carries what §3.6.1 makes mandatory.
+    // Every component carries what RFC 5545 §3.6.1 makes mandatory.
     var inEvent = false;
     var seen = <String>{};
     for (final line in lines) {

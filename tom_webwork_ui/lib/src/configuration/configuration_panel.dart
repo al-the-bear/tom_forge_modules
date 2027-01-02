@@ -156,7 +156,7 @@ class WebworkConfigurationPanel extends StatelessWidget {
   }
 }
 
-/// Document properties of the active document (§5.1).
+/// Document properties of the active document (D4 §5.1).
 class _DocumentProperties extends StatelessWidget {
   const _DocumentProperties();
 

@@ -2,9 +2,10 @@
 ///
 /// A pure value computed by a pure function, deliberately separate from the
 /// widget that shows it — the same arrangement as `tom_sync_ui`'s sync
-/// presentation, for the same reason. Two of the lines here are claims the user acts on: "no
-/// changes were applied" (§5.6) and the narrowing notice (§4.3.2). A claim that
-/// can be wrong should be checkable without pumping a frame.
+/// presentation, for the same reason. Two of the lines here are claims the user
+/// acts on: "no changes were applied" (D33 §5.6) and the narrowing notice
+/// (D32 §4.3.2). A claim that can be wrong should be checkable without pumping
+/// a frame.
 ///
 /// ## The framing rule
 ///
@@ -47,11 +48,12 @@ class WebworkScriptResultPresentation {
   /// Read only by [color]; the colour is what the panel draws.
   final WebworkScriptTone _tone;
 
-  /// The §5.6 statement, present exactly when the run did not commit.
+  /// The D33 §5.6 statement, present exactly when the run did not commit.
   ///
   /// Non-null rather than a bool because the sentence is the requirement —
-  /// §5.6 says the panel MUST state *plainly* that no changes were applied, and
-  /// a caller handed a bool would restate it in its own words at every site.
+  /// D33 §5.6 says the panel MUST state *plainly* that no changes were applied,
+  /// and a caller handed a bool would restate it in its own words at every
+  /// site.
   final String? noChangesApplied;
 
   /// The returned value through `toString()`, when the run returned one.
@@ -67,18 +69,18 @@ class WebworkScriptResultPresentation {
   /// A parse failure states the analyzer's positions; a runtime failure states
   /// the interpreter's call stack, one frame per interpreted call. Empty when
   /// the producer stated none — an undefined name, say — and a panel renders
-  /// no frame list then, which is §5.4's "degrade to the message alone",
+  /// no frame list then, which is D33 §5.4's "degrade to the message alone",
   /// reached by there being nothing to show rather than by a check.
   final List<WebworkScriptFrame> frames;
 
-  /// The §4.3.2 narrowing notice, or **null** when the document withheld
+  /// The D32 §4.3.2 narrowing notice, or **null** when the document withheld
   /// nothing.
   ///
   /// Null rather than an empty string so a caller renders no widget at all: a
   /// panel row reading "this document withholds nothing" is a sentence nobody
   /// needs, and a permanently-present empty section trains the reader to stop
-  /// looking at that part of the panel — which is the one place §4.3.2 requires
-  /// them to look.
+  /// looking at that part of the panel — which is the one place D32 §4.3.2
+  /// requires them to look.
   final String? narrowingNotice;
 
   const WebworkScriptResultPresentation({
@@ -102,7 +104,7 @@ class WebworkScriptResultPresentation {
     final errorText = error?.message;
     final frames = error?.frames ?? const <WebworkScriptFrame>[];
 
-    // §5.6: every ending other than `ok` rolled the group back, so the
+    // D33 §5.6: every ending other than `ok` rolled the group back, so the
     // statement is a fact about the status and not about the mutation count —
     // a run that applied fifty writes and then threw applied none of them.
     const rolledBack = 'No changes were applied.';
@@ -142,8 +144,8 @@ class WebworkScriptResultPresentation {
           frames: frames,
           narrowingNotice: narrowing,
         ),
-      // §1.2 hides the Run affordance when no host is linked, so this status
-      // means the affordance was shown anyway. The panel says so in the
+      // D32 §1.2 hides the Run affordance when no host is linked, so this
+      // status means the affordance was shown anyway. The panel says so in the
       // caller's terms — it is a wiring fault, not a fault of the script — and
       // deliberately carries **no** narrowing notice: nothing ran, so nothing
       // was resolved and there is nothing about this document to report.

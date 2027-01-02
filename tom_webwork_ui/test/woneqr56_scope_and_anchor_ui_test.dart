@@ -1,4 +1,4 @@
-/// woneqr56 in the shell: the source view shows the §3.1 field-11 anchor and
+/// woneqr56 in the shell: the source view shows the D1 §3.1 field-11 anchor and
 /// refuses a change to it (S18); the Agent tools settings section edits
 /// `agentTools.defaultScope.allowedTypes`, which reaches D31 gate 3 in a run;
 /// and the audit viewer names the gate behind a denial.

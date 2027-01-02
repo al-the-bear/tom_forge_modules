@@ -13,11 +13,11 @@ import '../texts/resolve_text.dart';
 /// the D35 §5.4 residual-risk statement, and answers the invocation to use:
 /// one with script execution when the user allowed it, null when they did not.
 ///
-/// A dialog every time, never a remembered answer: §5.2 makes consent a
+/// A dialog every time, never a remembered answer: D35 §5.2 makes consent a
 /// per-invocation act, and a checkbox that remembered it would be the standing
 /// grant D35 refuses to create. The statement is the core constant itself,
-/// handed back to [AgentInvocation.withScriptExecution] as the proof it
-/// was shown — so there is no second copy of it to soften.
+/// handed back to [AgentInvocation.withScriptExecution] as the proof it was
+/// shown — so there is no second copy of it to soften.
 Future<AgentInvocation?> showWebworkScriptExecutionGrant(
   BuildContext context,
   WebworkAiController ai, {

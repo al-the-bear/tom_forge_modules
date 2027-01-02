@@ -12,10 +12,10 @@
 ///     "unavailable rather than hiding it"; the spec is normative and the AI
 ///     precedent it cites agrees with the spec, because an action that can
 ///     never apply in this build is exactly the "absent" case.
-///  2. **Disabled when `language` is not `dart`** (§5.1) — a body field, so
+///  2. **Disabled when `language` is not `dart`** (D33 §5.1) — a body field, so
 ///     editing it is what turns the affordance back on.
-///  3. **One run per section, refused with a notice** (§5.5), never queued.
-///  4. **Run state is device state** (§5.4) — never in `content`, never
+///  3. **One run per section, refused with a notice** (D33 §5.5), never queued.
+///  4. **Run state is device state** (D33 §5.4) — never in `content`, never
 ///     dirtying a document, dropped when the document closes.
 library;
 
@@ -77,7 +77,7 @@ class FakeScriptHost implements WebworkScriptHost {
     final completer = Completer<WebworkScriptResult>();
     pending = completer;
     // The host's own contract: a cancellation ends the run as a *value*, which
-    // is what lets the controller treat cancel and failure alike (§5.6).
+    // is what lets the controller treat cancel and failure alike (D33 §5.6).
     unawaited(run.cancellation.whenCancelled.then((reason) {
       if (completer.isCompleted) return;
       completer.complete(result(
@@ -146,7 +146,7 @@ void main() {
       expect(scripts.isAvailable, isTrue);
       expect(scripts.cannotRunReason(document.sections[idScript]!), isNull);
 
-      // §5.1 — a body field, so this is the *disabled* case rather than the
+      // D33 §5.1 — a body field, so this is the *disabled* case rather than the
       // absent one: editing the language turns it back on.
       final other = doc(language: 'python');
       final reason = scripts.cannotRunReason(other.sections[idScript]!);
@@ -182,8 +182,9 @@ void main() {
       expect(scripts.stateFor('a.webwork', idScript),
           WebworkScriptRunState.running);
       expect(scripts.isRunning('a.webwork', idScript), isTrue);
-      // §5.4 — a running panel offers Cancel and no verdict, so the previous
-      // result must not still be readable as though it were this run's.
+      // D33 §5.4 — a running panel offers Cancel and no verdict, so the
+      // previous result must not still be readable as though it were this
+      // run's.
       expect(scripts.resultFor('a.webwork', idScript), isNull);
       expect(scripts.runningFor('a.webwork', idScript), isNotNull);
 
@@ -195,7 +196,7 @@ void main() {
       expect(scripts.resultFor('a.webwork', idScript)!.value, 1);
       expect(scripts.runningFor('a.webwork', idScript), isNull);
 
-      // The discriminating case, and the one §5.4 is actually about: a
+      // The discriminating case, and the one D33 §5.4 is actually about: a
       // *second* run, with a verdict already on the section. Asserting null
       // before the first run proves nothing — there is no result either way —
       // so a controller that simply returned whatever it held would pass. The
@@ -251,9 +252,9 @@ void main() {
 
     test('WONEPRPC108-5: a second run is refused, not queued [0923]',
         () async {
-      // §5.5 — "refused with an 'already running' notice rather than queued".
-      // A queue would run the program twice, the second time against a document
-      // the first run had already changed.
+      // D33 §5.5 — "refused with an 'already running' notice rather than
+      // queued". A queue would run the program twice, the second time against a
+      // document the first run had already changed.
       final host = FakeScriptHost();
       final log = TomInMemoryDiagnostics();
       final scripts =
@@ -333,7 +334,7 @@ void main() {
 
       expect(result!.status, ScriptRunStatus.cancelled,
           reason: 'a cancelled run is a value and rolls back exactly as a '
-              'failed one does (§5.6) — there is no second stop path');
+              'failed one does (D33 §5.6) — there is no second stop path');
       expect(scripts.stateFor('a.webwork', idScript),
           WebworkScriptRunState.finished);
 
@@ -345,7 +346,7 @@ void main() {
   });
 
   // ───────────────────────────────────────────────────────────────────────
-  group('R3 run state is device state (§5.4)', () {
+  group('R3 run state is device state (D33 §5.4)', () {
     test('WONEPRPC108-8: nothing is written to the document [0923]', () async {
       final host = FakeScriptHost();
       final scripts = WebworkScriptController(host: host);

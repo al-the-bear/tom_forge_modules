@@ -14,12 +14,12 @@
 /// follows the user's own gesture: a locked source nobody ticks never asks.
 ///
 /// Two kinds of row carry no checkbox. A password section in a plaintext
-/// document is listed as "kept external: passwords cannot be integrated into
-/// a plaintext document" (D10 §3.4), and a source that could not be read — a
-/// declined key, a failed read — is listed as unavailable with the reason;
-/// its references are kept and the save goes on. A password the selection
-/// would reach only through another section (a deep integration) is listed
-/// below the sources, from the same preview the save then runs.
+/// document is listed as "kept external: passwords cannot be integrated into a
+/// plaintext document" (D10 §3 rule 4), and a source that could not be read — a
+/// declined key, a failed read — is listed as unavailable with the reason; its
+/// references are kept and the save goes on. A password the selection would
+/// reach only through another section (a deep integration) is listed below the
+/// sources, from the same preview the save then runs.
 library;
 
 import 'package:material_ui/material_ui.dart';

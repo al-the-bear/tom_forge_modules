@@ -6,9 +6,9 @@
 /// second flavor erases the first, and the loser is always the one nobody
 /// tested — the paste target that prefers the *other* flavor.
 ///
-/// There is no dialog. The §8 print flow asks three questions because printing
-/// has three answers; a copy has one, and the scope it copies is the one the
-/// user is looking at.
+/// There is no dialog. The D5 §8 print flow asks three questions because
+/// printing has three answers; a copy has one, and the scope it copies is the
+/// one the user is looking at.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -22,8 +22,9 @@ import '../texts/resolve_text.dart';
 
 /// Copies [sectionId] (default: the active tab's section) as rich text.
 ///
-/// [scope] defaults to the deep cut, matching the §8 dialog's default and the
-/// plain reading of "copy this section": a section's children are part of it.
+/// [scope] defaults to the deep cut, matching the D5 §8 dialog's default and
+/// the plain reading of "copy this section": a section's children are part of
+/// it.
 Future<void> runWebworkCopyWithFormatting(
   BuildContext context, {
   String? sectionId,
@@ -45,15 +46,15 @@ Future<void> runWebworkCopyWithFormatting(
   if (placeOnClipboard == null) {
     // A build with no clipboard host says so rather than appearing to copy.
     // The shell could place the plain flavor itself through `Clipboard`, and
-    // that is exactly the shortcut §7 forbids: it would satisfy the gesture
+    // that is exactly the shortcut D5 §7 forbids: it would satisfy the gesture
     // while dropping the half the action is named for.
     _report(context, 'This build cannot copy with formatting.');
     return;
   }
 
-  // The same pre-load the §8 print flow runs, and for the same reason: a copy
-  // of a section that transcludes another document's content should carry that
-  // content, not a marker where it was.
+  // The same pre-load the D5 §8 print flow runs, and for the same reason: a
+  // copy of a section that transcludes another document's content should carry
+  // that content, not a marker where it was.
   final references = await webworkLoadReferencedDocuments(
     context,
     probe: (resolver) => webworkRenderClipboard(

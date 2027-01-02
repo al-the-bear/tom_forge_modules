@@ -111,7 +111,7 @@ void main() {
         find.text('Flow chart'),
         findsNWidgets(2),
         reason:
-            'its headline is a §3.1 field, shown by the frame and as '
+            'its headline is a D1 §3.1 field, shown by the frame and as '
             'the attachment\'s name',
       );
       expect(find.text('FALLBACK'), findsNothing);

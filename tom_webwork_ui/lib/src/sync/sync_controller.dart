@@ -714,7 +714,7 @@ class WebworkSyncController extends ChangeNotifier
   ///
   /// A document-section conflict reaches the queue in two grades. A merge that
   /// has just run produces a rich conflict with both sides and the ancestor in
-  /// hand; a document reopened from disk produces the §8.4
+  /// hand; a document reopened from disk produces the D1 §8.4
   /// [TomConflictRecord], which knows only the section and the state that
   /// lost. They are **the same conflict at different resolutions** — the merge
   /// writes a record for every conflict it flags — so one section must not
@@ -1078,7 +1078,7 @@ class WebworkSyncController extends ChangeNotifier
 /// Whether "Sync now" would ask the backend, and when not, the wait that
 /// refuses it.
 ///
-/// Three kinds, three sentences, on the terms the §8 line already uses: a
+/// Three kinds, three sentences, on the terms the D28 §8 line already uses: a
 /// quota's instant is the backend's own and is stated plainly; a block's is
 /// this side's estimate and carries a `~`; a throttle never refuses, so it
 /// never appears here.

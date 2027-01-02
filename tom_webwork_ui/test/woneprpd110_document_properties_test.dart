@@ -1,10 +1,10 @@
 /// woneprpd110 — a user can set a document's preferences.
 ///
-/// Two groups live in document preferences — the D13 §4.2 AI opt-out and the
-/// D32 §4.3.2 scripting narrowing — and nothing in the shell could read or
+/// Two groups live in document preferences — the D13 §4 rule 2 AI opt-out and
+/// the D32 §4.3.2 scripting narrowing — and nothing in the shell could read or
 /// write either. The D4 §5.1 document-properties dialog, opened from the
 /// Explorer's row menu, does both, and shows a group this build does not know
-/// as present and read-only, as §5.7 requires it be kept.
+/// as present and read-only, as D1 §5.7 requires it be kept.
 library;
 
 import 'package:flutter/gestures.dart';

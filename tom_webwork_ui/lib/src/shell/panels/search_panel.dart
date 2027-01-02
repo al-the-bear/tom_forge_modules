@@ -189,7 +189,7 @@ class _HitDetail extends StatelessWidget {
 
 /// The category filter's choices: every effective category of the indexed
 /// sections and every ancestor of one (`docs/api` offers `docs` too, which
-/// matches both through §3.2's descendant rule), sorted.
+/// matches both through D2 §3.2's descendant rule), sorted.
 List<String> webworkSearchCategories(Iterable<WebworkSearchEntry> entries) {
   final names = <String>{};
   for (final entry in entries) {

@@ -11,6 +11,7 @@
 /// *opened*; and it is consumed on display, because a warning re-raised on
 /// every rebuild is one a user learns to dismiss unread.
 library;
+// Section references: D11
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

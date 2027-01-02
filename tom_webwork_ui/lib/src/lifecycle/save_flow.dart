@@ -10,7 +10,7 @@
 /// had overwritten a colleague's section, and the D12 Forge host would have had
 /// to re-derive the sequence to avoid it.
 ///
-/// The shell's own save affordances (the §2.4 icon bar, the §3.2 overlay
+/// The shell's own save affordances (the D4 §2.4 icon bar, the D4 §3.2 overlay
 /// cluster) therefore call this directly and are enabled on an active tab
 /// alone. "Every save reports its conflicts" is then a property of the shell,
 /// not a promise each host has to remember to keep.

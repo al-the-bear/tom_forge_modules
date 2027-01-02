@@ -58,7 +58,8 @@ const webworkExplorerMoveLabel = ForgeText(
   'Move section',
 );
 
-/// Moves [slot] to [drop] of [target] in [document] through §2.3 `moveChild`.
+/// Moves [slot] to [drop] of [target] in [document] through D2 §2.3
+/// `moveChild`.
 ///
 /// Answers null when the slot moved or was already where it was dropped, and
 /// the sentence to show when the move is refused:
@@ -70,7 +71,7 @@ const webworkExplorerMoveLabel = ForgeText(
 ///   body, so a different parent or position would leave the block pointing at
 ///   a slot that is not there;
 /// - a move that would put a section inside itself or its own subtree. The
-///   tree would merely cut such a cycle (§6.1), so nothing would break on
+///   tree would merely cut such a cycle (D4 §6.1), so nothing would break on
 ///   screen — but the section would vanish from its old place and reappear
 ///   nowhere, which is a data loss the user did not ask for.
 String? webworkMoveTreeSlot(
@@ -174,7 +175,7 @@ String? webworkCategoryProblem(String name) {
 }
 
 /// [categories] with [name] added to the section's **effective** set, in the
-/// §3.1 mode the list is already in.
+/// D2 §3.1 mode the list is already in.
 ///
 /// An empty list inherits, so adding a bare name to it would switch it to
 /// *replace* and cut every inherited category — `+name` keeps them. A
@@ -195,7 +196,7 @@ List<String> webworkCategoriesWith(List<String> categories, String name) {
 /// [categories] with [name] removed from the section's effective set.
 ///
 /// A replace-mode list loses the entry; when that was its last one the list
-/// would become empty, which §3.1 reads as *inherit* — so it becomes `-name`
+/// would become empty, which D2 §3.1 reads as *inherit* — so it becomes `-name`
 /// instead, the nearest thing the syntax has to "what it inherits, without
 /// this".
 List<String> webworkCategoriesWithout(List<String> categories, String name) {
@@ -248,7 +249,7 @@ int webworkEditSectionCategories(
   return changed;
 }
 
-/// Deletes every section in [sectionIds] (§2.3 `deleteSection`) as **one**
+/// Deletes every section in [sectionIds] (D2 §2.3 `deleteSection`) as **one**
 /// undo entry. The root is refused by core; the caller does not offer it.
 void webworkDeleteSections(
   WebworkDocument document,

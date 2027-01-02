@@ -93,9 +93,9 @@ void main() {
 
     test('WONEPRPC94-2: a write that changes nothing leaves it clean [0922]',
         () {
-      // §2.3 decides this, and the projection inherits the decision for free.
-      // A shell-kept set had to be told separately, and the surface doing the
-      // telling did not always know.
+      // D2 §2.3 decides this, and the projection inherits the decision for
+      // free. A shell-kept set had to be told separately, and the surface doing
+      // the telling did not always know.
       final state = buildState();
       addTearDown(state.dispose);
 
@@ -155,8 +155,8 @@ void main() {
       // The state half of this ("isDirty goes false after a save") is already
       // covered, and covering only that is how the *notification* went
       // untested: the stores clear `WebworkDocument.dirty` inside the save
-      // without emitting, because "was persisted" is not a §8.2 change to the
-      // document. So the projection is correct the instant the save returns
+      // without emitting, because "was persisted" is not a D2 §8.2 change to
+      // the document. So the projection is correct the instant the save returns
       // and the screen still shows the dot until something notifies.
       //
       // Saved through the shell's own button rather than by calling the flow,
@@ -191,7 +191,7 @@ void main() {
         '[0922]', (tester) async {
       // End to end, because "the controller returns true" and "the user can
       // see it" are different claims, and the notification that joins them now
-      // rides the §8.2 stream too.
+      // rides the D2 §8.2 stream too.
       final state = buildState();
       addTearDown(state.dispose);
       await tester.pumpWidget(host(state));

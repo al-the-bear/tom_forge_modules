@@ -2,7 +2,7 @@
 ///
 /// What these pin:
 ///
-/// - the desktop shell draws the shared status bar with every §2.3 field
+/// - the desktop shell draws the shared status bar with every D4 §2.3 field
 ///   of the active tab and the sync indicator, in Webwork's colours (S1);
 /// - at a text scale of 2 the bar grows, every field's text lies inside it
 ///   and nothing overflows (S2);

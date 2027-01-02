@@ -1,4 +1,5 @@
-/// The §3.7 scope-aware frame: a section drawn **inside a host's scope**.
+/// The scope-aware frame (the Webwork strategy, section 3.7): a section drawn
+/// **inside a host's scope**.
 ///
 /// It is a frame and not a renderer. Headline level and indentation rebase to
 /// the embedding section, nested embeds go one level deeper, and the *body* is
@@ -29,7 +30,8 @@ import 'content_view_registry.dart';
 import 'render_scope.dart';
 import '../texts/resolve_text.dart';
 
-/// A headline rendered at a scope-rebased level (§3.7).
+/// A headline rendered at a scope-rebased level (the Webwork strategy,
+/// section 3.7).
 ///
 /// The stored section is unchanged; only what is drawn is rebased. It is
 /// handed the rebase's whole answer and not a level, because a heading that
@@ -71,7 +73,8 @@ class WebworkHeadline extends StatelessWidget {
   }
 }
 
-/// Renders [section] inside a host context (§3.7 scope-aware rendering).
+/// Renders [section] inside a host context (scope-aware rendering, the Webwork
+/// strategy, section 3.7).
 ///
 /// [depth] is the headline level at which this section's own headline renders:
 /// a section embedded under a host whose headline is level `d` renders its
@@ -214,11 +217,11 @@ class WebworkSectionView extends StatelessWidget {
             ),
           if (categories.isNotEmpty)
             _EmbedCategories(sectionId: section.id, categories: categories),
-          // D10 §1/§3.4: a password section drawn inside a host is its
-          // projection — the headline above, and no field. The fields are
-          // edited in the section's own tab, in its own KDBX document; a
-          // frame is a view (D6 §3.3), and it is the same view whether the
-          // host is a KDBX document or a plaintext one referencing it.
+          // D10 §1 / D10 §3 rule 4: a password section drawn inside a host is
+          // its projection — the headline above, and no field. The fields are
+          // edited in the section's own tab, in its own KDBX document; a frame
+          // is a view (D6 §3.3), and it is the same view whether the host is a
+          // KDBX document or a plaintext one referencing it.
           //
           // Otherwise the one table. An unregistered type reaches
           // `WebworkFallbackSectionBody`, which says so — one failure, in one
@@ -520,8 +523,8 @@ class _EmbedMarker extends StatelessWidget {
 ///
 /// Both retry: a tap re-resolves (and, where the scope carries the shell's
 /// referenced set, asks it to load again). A `ref` that is missing or is not a
-/// §4.1 reference at all is a marker naming what was stored, drawn — never an
-/// exception thrown during build.
+/// D1 §4.1 reference at all is a marker naming what was stored, drawn — never
+/// an exception thrown during build.
 ///
 /// **Lazy (D3 §2.4).** A reference into a document that is not loaded is not
 /// a dead end where the scope carries the shell's referenced set

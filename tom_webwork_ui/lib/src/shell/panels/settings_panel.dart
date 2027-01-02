@@ -27,14 +27,14 @@ import 'settings_scope.dart';
 /// changing it sends them to `TomBackendMigrationPanel`, the same panel the
 /// Collaboration area offers, through the same `showWebworkBackendMigration`.
 ///
-/// **A pin never converts.** §4.2 resolves a folder's form by discovery first:
-/// an existing collaboration file always wins over the preference, because a
-/// folder holding an encrypted sidecar and a setting saying plaintext must not
-/// grow a second file beside the first. A pin therefore governs the file a
-/// folder does not have yet, and on a folder that already has one it does
-/// nothing at all until somebody converts. Saying that out loud, and offering
-/// the conversion beside it, is the whole of this section's job — a pin that
-/// silently did nothing would be worse than no pin.
+/// **A pin never converts.** D11 §4.2 resolves a folder's form by discovery
+/// first: an existing collaboration file always wins over the preference,
+/// because a folder holding an encrypted sidecar and a setting saying plaintext
+/// must not grow a second file beside the first. A pin therefore governs the
+/// file a folder does not have yet, and on a folder that already has one it
+/// does nothing at all until somebody converts. Saying that out loud, and
+/// offering the conversion beside it, is the whole of this section's job — a
+/// pin that silently did nothing would be worse than no pin.
 ///
 /// The locations listed are the folders currently open **plus** every location
 /// already pinned. The second half is not tidiness: a pin whose folder is
@@ -184,9 +184,9 @@ class _LocationTile extends StatelessWidget {
               style: theme.textTheme.labelSmall,
             ),
           // The pin alone changes nothing about a file that already exists
-          // (§4.2: discovery wins), so where the two disagree the section says
-          // so and offers the conversion rather than letting the preference
-          // look like it took effect.
+          // (D11 §4.2: discovery wins), so where the two disagree the section
+          // says so and offers the conversion rather than letting the
+          // preference look like it took effect.
           if (actual != null && pinned != null && pinned != actual)
             _ConversionOffer(controller: controller, scope: scope),
           Row(
@@ -199,7 +199,7 @@ class _LocationTile extends StatelessWidget {
                   style: theme.textTheme.labelSmall,
                 ),
               ),
-              // Read-only here by design (§5): only a completed migration
+              // Read-only here by design (D11 §5): only a completed migration
               // writes the backend pin, so the change is made where the copy
               // and its report are.
               TextButton(

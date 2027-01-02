@@ -3,7 +3,7 @@
 /// D3 §7.1 makes the log device-local and puts its location in device settings,
 /// which means the one thing a user needs from the shell is to be told where it
 /// is. The location is a pointer in the tile's state line, not a form field:
-/// a §1.2 group is what a tile edits and the log's location is not one. (The
+/// a D3 §1.2 group is what a tile edits and the log's location is not one. (The
 /// level beside it is the one thing the tile sets — woneprpd148.)
 ///
 /// The property worth a frame is **absence**. A build that keeps no log — the

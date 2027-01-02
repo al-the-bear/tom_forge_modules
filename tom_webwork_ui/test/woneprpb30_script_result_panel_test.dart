@@ -4,11 +4,12 @@
 /// tests the two halves of "visible, not silent" as *separate* claims, because
 /// they fail separately:
 ///
-///  * a narrowed run shows the sentence — the half §4.3.2 asks for;
+///  * a narrowed run shows the sentence — the half D32 §4.3.2 asks for;
 ///  * an un-narrowed run shows **nothing**, not an empty section — the half
 ///    that decides whether anyone still reads the panel by the time it matters.
 ///    A row that is permanently present and permanently blank is a row the eye
-///    learns to skip, and it is the one row §4.3.2 requires the eye to catch.
+///    learns to skip, and it is the one row D32 §4.3.2 requires the eye to
+///    catch.
 ///
 /// The wording itself is not asserted here beyond the substring: it is minted
 /// in `tom_webwork_core` by `webworkDocumentNarrowingSummary`, guarded by the
@@ -77,7 +78,7 @@ Future<void> pump(
     ));
 
 void main() {
-  group('woneprpb30 — narrowing on the §5.4 panel', () {
+  group('woneprpb30 — narrowing on the D33 §5.4 panel', () {
     testWidgets(
         'WONEPRPB30-15: a run under a narrowing document states what the '
         'document withholds [0905]', (tester) async {
@@ -157,7 +158,7 @@ void main() {
   group('woneprpb30 — what else the panel must say', () {
     testWidgets(
         'WONEPRPB30-19: every ending but ok states that no changes were '
-        'applied (§5.6) [0905]', (tester) async {
+        'applied (D33 §5.6) [0905]', (tester) async {
       // A fact about the *status*, not about the mutation count: the rollback
       // already happened inside the group, so a run that applied fifty writes
       // and then threw applied none of them. The fixture says fifty precisely
@@ -187,7 +188,7 @@ void main() {
     testWidgets(
         'WONEPRPB30-20: a section that has never been run renders nothing '
         '[0905]', (tester) async {
-      // §5.4 puts the panel inside the section frame, under the editor. A
+      // D33 §5.4 puts the panel inside the section frame, under the editor. A
       // permanently-present "Idle" card would cost every script section a
       // block of vertical space to say that nothing has happened.
       await pump(tester, state: WebworkScriptRunState.idle);
@@ -230,8 +231,8 @@ void main() {
     testWidgets(
         'WONEPRPB30-23: an unavailable host reports the build, and reports no '
         'narrowing [0905]', (tester) async {
-      // §1.2 hides the Run affordance when no host is linked, so this state is
-      // a wiring fault. It deliberately carries no narrowing notice: nothing
+      // D32 §1.2 hides the Run affordance when no host is linked, so this state
+      // is a wiring fault. It deliberately carries no narrowing notice: nothing
       // ran, so nothing was resolved, and there is nothing about this document
       // to report.
       await pump(

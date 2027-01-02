@@ -1,7 +1,7 @@
 /// woneqrc6 — D4 §2.4's sixth group, "per-type file actions", is exactly the
 /// set the spec lists.
 ///
-/// §2.4 forbids the bar from growing contextual per-type toolbars, and the
+/// D4 §2.4 forbids the bar from growing contextual per-type toolbars, and the
 /// bar carries two actions that exist for one section type: the iCalendar
 /// import and export. The decision (qr20, option a) is that they are not a
 /// toolbar but a bounded, NAMED group of content-type-specific actions that
@@ -134,7 +134,7 @@ void main() {
     final onText = _barActions(t);
 
     expect(onCalendar.difference(onText), _perTypeFileActions,
-        reason: 'a per-type file action not listed in §2.4 has arrived, or a '
+        reason: 'a per-type file action not listed in D4 §2.4 has arrived, or a '
             'listed one has gone');
     expect(onText.difference(onCalendar), isEmpty,
         reason: 'a text tab offers nothing the calendar tab does not');

@@ -1,6 +1,6 @@
 /// woneprpd139 — the shell's half of the D35 §6 trail: a script's agent tool
 /// calls reach the app's log, retention follows the `agentTools` setting, and
-/// the §6.3 viewer shows and filters the record.
+/// the D35 §6.3 viewer shows and filters the record.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -121,7 +121,7 @@ void main() {
     expect(state.audit.retention, const Duration(days: 7));
   });
 
-  group('WONEPRPD139 the viewer (§6.3)', () {
+  group('WONEPRPD139 the viewer (D35 §6.3)', () {
     Future<AgentMemoryAuditLog> show(WidgetTester tester) async {
       final audit = AgentMemoryAuditLog()
         ..append([

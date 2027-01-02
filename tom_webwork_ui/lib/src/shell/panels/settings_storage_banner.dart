@@ -9,9 +9,9 @@
 ///
 /// The states are told apart because what follows differs:
 ///
-/// * **no key yet** — desktop, at start-up: §1.3 forbids a plaintext copy, so
-///   nothing can be kept until the §1.4 bootstrap has a key;
-/// * **key unavailable** — desktop: the §1.4 bootstrap asked the device's
+/// * **no key yet** — desktop, at start-up: D3 §1.3 forbids a plaintext copy,
+///   so nothing can be kept until the D3 §1.4 bootstrap has a key;
+/// * **key unavailable** — desktop: the D3 §1.4 bootstrap asked the device's
 ///   secret store and it could not answer (a locked or denied keychain, a
 ///   missing entitlement, a channel that errored), so the session runs on
 ///   in-memory settings. Recoverable by unlocking or restoring the store and

@@ -1,10 +1,10 @@
 /// The D35 §6.3 audit viewer: every agent tool call this device has recorded,
 /// filtered by invocation, document and outcome.
 ///
-/// It is the affordance that makes §5.3(c) real — accountability is only a
+/// It is the affordance that makes D35 §5.3(c) real — accountability is only a
 /// leg of the argument if somebody can read the record — so it shows what the
 /// trail holds and nothing it does not: operations, ids, reasons and sizes.
-/// There is no content to show, because the trail has none (§6.2).
+/// There is no content to show, because the trail has none (D35 §6.2).
 library;
 
 import 'dart:async';

@@ -1,16 +1,16 @@
 /// woneqr39 items 1, 2, 5 and 6 — the D4 section frame, the canonical source
 /// view, the seven-field status line and the View group's source toggle.
 ///
-/// * A1 — §1.2 / W3: the frame bar shows the section's **effective**
+/// * A1 — D4 §1.2 / W3: the frame bar shows the section's **effective**
 ///   categories as chips, the inherited ones drawn apart, and the folder's
 ///   annotation counts.
-/// * A2 — §1.3: the source view is the §3.4 fragment with a read-only `id:`
-///   line, applied on commit through the D2 API as one undo entry, refusing an
-///   invalid edit with its reason, never offered for a password section, side
-///   by side on desktop and a toggle on the phone.
-/// * A5 — §2.3 / W4: format mode, key lock, section type and short id,
+/// * A2 — D4 §1.3: the source view is the D1 §3.4 fragment with a read-only
+///   `id:` line, applied on commit through the D2 API as one undo entry,
+///   refusing an invalid edit with its reason, never offered for a password
+///   section, side by side on desktop and a toggle on the phone.
+/// * A5 — D4 §2.3 / W4: format mode, key lock, section type and short id,
 ///   last-save time and a clickable view mode, each with a popover; no counts.
-/// * A6 — §2.4 / W5: the View group carries the toggle-source button.
+/// * A6 — D4 §2.4 / W5: the View group carries the toggle-source button.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -295,7 +295,7 @@ void main() {
 
   group('WONEQR39-A2 the canonical source view', () {
     testWidgets(
-      'WONEQR39-A2-1: the §3.4 fragment, with the id line fixed above it '
+      'WONEQR39-A2-1: the D1 §3.4 fragment, with the id line fixed above it '
       '[1003]',
       (tester) async {
         final (state, open, tab) = await _open(tester);

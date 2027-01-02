@@ -435,8 +435,8 @@ void main() {
   });
 
   testWidgets(
-      'WONEQR41-B12: Keys sets the document default and — separately, D11 '
-      '§2.3 — the collaboration default, lists per-file keys and removes them, '
+      'WONEQR41-B12: Keys sets the document default and — separately, '
+      'D11 §2.3 — the collaboration default, lists per-file keys and removes them, '
       'and never shows a value [1003]', (tester) async {
     final rig = _Rig();
     await rig.keyStore.saveOverride(

@@ -1,21 +1,22 @@
 /// woneprpc62 — the D3 §1.2 `collaboration` group as a settings surface.
 ///
-/// `TomCollaborationSettings.withForm` had **no production caller**. D11
-/// §4.2 says a folder's sidecar container form is chosen by discovery "with an
+/// `TomCollaborationSettings.withForm` had **no production caller**. D11 §4.2
+/// says a folder's sidecar container form is chosen by discovery "with an
 /// explicit preference overriding it", and the preference could not be
-/// expressed — so half of §4.2 was a promise about a state nobody could reach.
+/// expressed — so half of D11 §4.2 was a promise about a state nobody could
+/// reach.
 ///
 /// Three things about this section are decisions rather than layout, and each
 /// has a group here.
 ///
 /// **The form is editable and the backend is not.** woneprpb21's amendment to
-/// §5 makes the backend pin something only a *completed* migration writes,
+/// D11 §5 makes the backend pin something only a *completed* migration writes,
 /// precisely so a settings toggle cannot point a folder at a store holding none
 /// of its annotations. Showing it read-only is not timidity: a user asking
 /// "where do my comments go" should not have to guess, and the way to change it
 /// is the panel that does the copy and writes the pin afterwards.
 ///
-/// **A pin never converts.** §4.2 resolves by discovery first — an existing
+/// **A pin never converts.** D11 §4.2 resolves by discovery first — an existing
 /// collaboration file always wins over the preference, because a folder holding
 /// an encrypted sidecar and a setting saying plaintext must not grow a second
 /// file beside the first. So on a folder that already has one, a pin does
@@ -183,7 +184,7 @@ void main() {
 
     testWidgets(
         'WONEPRPC62-02: clearing it back to no preference removes the entry, '
-        'so §4.2\'s default is reachable again [0921]', (tester) async {
+        'so D11 §4.2\'s default is reachable again [0921]', (tester) async {
       final folder = _Folder();
       final persist = _Persisted();
       final controller = _controller(
@@ -240,7 +241,7 @@ void main() {
     });
   });
 
-  group('B — a pin is not a conversion (§4.2)', () {
+  group('B — a pin is not a conversion (D11 §4.2)', () {
     testWidgets(
         'WONEPRPC62-05: pinning the other form converts nothing and says the '
         'preference does not apply to the existing file [0921]', (tester) async {
@@ -254,7 +255,7 @@ void main() {
 
       expect(folder.form, TomCollaborationForm.yaml,
           reason: 'discovery wins over the preference; a pin that silently '
-              'rewrote the folder would be exactly what §4.2 forbids');
+              'rewrote the folder would be exactly what D11 §4.2 forbids');
       expect(find.byKey(const Key('webwork-settings-form-mismatch')),
           findsOneWidget);
       expect(find.byKey(const Key('webwork-settings-convert-$_folder')),
@@ -318,7 +319,7 @@ void main() {
     });
   });
 
-  group('C — the backend is shown, never edited here (§5)', () {
+  group('C — the backend is shown, never edited here (D11 §5)', () {
     testWidgets(
         'WONEPRPC62-09: the active backend is named, and the way to change it '
         'is the migration panel [0921]', (tester) async {
@@ -366,7 +367,7 @@ void main() {
       await _choose(tester, _folder, TomCollaborationForm.kdbx);
       await _choose(tester, _folder, null);
 
-      // §5's amendment: only a completed migration writes it. A settings
+      // D11 §5's amendment: only a completed migration writes it. A settings
       // toggle could otherwise point a folder at a store holding none of its
       // annotations.
       expect(persist.written, isNotEmpty);

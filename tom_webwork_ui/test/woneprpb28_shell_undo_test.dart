@@ -6,9 +6,9 @@
 ///
 /// * a history **per open document**, so Ctrl-Z in one tab cannot undo an edit
 ///   in another;
-/// * the §8.1 re-dirty mirrored into the workspace's own dirty set, which is
+/// * the D2 §8.1 re-dirty mirrored into the workspace's own dirty set, which is
 ///   still maintained by hand;
-/// * a history **dropped when the model is replaced** — that is what a §8.3
+/// * a history **dropped when the model is replaced** — that is what a D1 §8.3
 ///   merge does, and inverses captured against the superseded model may name
 ///   sections the converged one does not have.
 library;
@@ -98,7 +98,7 @@ void main() {
     });
 
     test('WONEPRPB28-18: replacing the model rebinds the history [0810]', () {
-      // What a §8.3 merge does: the handle keeps its locator and gets a
+      // What a D1 §8.3 merge does: the handle keeps its locator and gets a
       // converged document. A history that survived would hold inverses
       // against a model nobody is editing any more.
       final state = buildState();
@@ -137,7 +137,7 @@ void main() {
 
       expect(document.root.headline, 'Root');
       expect(state.workspace.isDirty('a.webwork'), isTrue,
-          reason: '§8.1: undoing past a save makes the document unsaved again');
+          reason: 'D2 §8.1: undoing past a save makes the document unsaved again');
     });
 
     test('WONEPRPB28-20: undo on an unknown locator is a no-op [0810]',
@@ -171,7 +171,7 @@ void main() {
 
       state.workspace.openDocument(opened('a.webwork'));
       state.workspace.documents['a.webwork']!.updateHeadline(idRoot, 'Edited');
-      // Nothing to mirror: the §8.2 stream drives the shell, so the mutation
+      // Nothing to mirror: the D2 §8.2 stream drives the shell, so the mutation
       // itself is what repaints.
       await tester.pump();
 

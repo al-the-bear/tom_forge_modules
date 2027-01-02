@@ -14,6 +14,7 @@
 /// panel and its frame jump all stay with the section body, so they hold
 /// whichever surface is mounted. The editor is only the surface.
 library;
+// Section references: D33
 
 import 'package:flutter/widgets.dart';
 

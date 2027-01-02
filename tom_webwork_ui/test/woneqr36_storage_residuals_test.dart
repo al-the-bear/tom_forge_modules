@@ -1,12 +1,13 @@
 /// woneqr36 items 1–3 — the shell half of three D3 rules.
 ///
-/// * §2.2: the section picker refuses a section on another storage backend,
+/// * D3 §2.2: the section picker refuses a section on another storage backend,
 ///   and the Explorer names a crossing reference it meets on load.
-/// * §2.4: the section frame and the Explorer load a referenced document
+/// * D3 §2.4: the section frame and the Explorer load a referenced document
 ///   lazily, through the lifecycle's open path and the P8 key flow, into a
 ///   hidden set that adds no tab; after an open the shell prefetches the
 ///   documents one hop away.
-/// * §4: the sync surface reports "offline — N pending" per storage location.
+/// * D3 §4: the sync surface reports "offline — N pending" per storage
+///   location.
 library;
 
 import 'package:tom_core_sync/tom_core_sync.dart';

@@ -1,10 +1,10 @@
 /// woneprpd78 — the D3 §1.2 `collaboration` group has one reader.
 ///
-/// The §5 backend pin was read from the controller's settings and the §4.2
-/// form pin by the root's factory, from an object of its own. A root that
-/// bound one and not the other resolved backends from a pin it had and forms
-/// from a pin it did not, and nothing failed: a form preference that does not
-/// reach the chooser writes a second collaboration file beside the first.
+/// The D11 §5 backend pin was read from the controller's settings and the
+/// D11 §4.2 form pin by the root's factory, from an object of its own. A root
+/// that bound one and not the other resolved backends from a pin it had and
+/// forms from a pin it did not, and nothing failed: a form preference that does
+/// not reach the chooser writes a second collaboration file beside the first.
 ///
 /// The controller now hands the factory both.
 library;

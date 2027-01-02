@@ -81,7 +81,7 @@ abstract class WebworkShellActions {
   /// Copy the section as rich text (D5 §7) — HTML and plain text together.
   ///
   /// Here for the narrower of the two reasons: the shell can place the plain
-  /// flavor itself, and placing *only* that is precisely the shortcut §7
+  /// flavor itself, and placing *only* that is precisely the shortcut D5 §7
   /// forbids, so the whole act belongs to whoever can place both.
   Future<void> copyWithFormatting(BuildContext context, {String? sectionId});
 }
@@ -162,8 +162,8 @@ abstract interface class WebworkExecutablePicker {
 ///
 /// A diagnostic choice a composition root offers when it links more than one
 /// backend (the shell may not name the interpreter-backed one, S26). Exactly
-/// one backend is active per process, chosen at composition time (§4.1), so a
-/// change is **recorded for the next start** rather than applied: switching
+/// one backend is active per process, chosen at composition time (D34 §4.1), so
+/// a change is **recorded for the next start** rather than applied: switching
 /// under open sheets would leave two backends answering at once.
 abstract interface class WebworkFormulaBackendChoice {
   /// The backend this process evaluates with — `native` or `d4rt`.

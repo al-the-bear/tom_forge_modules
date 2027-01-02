@@ -1,7 +1,7 @@
 /// woneprpc95 — the shell holds one converged todo index per open document.
 ///
 /// The core suite proves the index converges. What this proves is the half
-/// core cannot: that the shell **holds** one, feeds it from the same §8.2
+/// core cannot: that the shell **holds** one, feeds it from the same D2 §8.2
 /// subscription the conflicts and the repaint already ride, drops it when the
 /// document closes, and rebuilds it when the folder's D11 store arrives or is
 /// replaced.
@@ -125,8 +125,8 @@ void main() {
 
     test('WONEPRPC95-10: a replaced model is indexed instead of as well '
         '[0922]', () {
-      // The §8.3 merge case, the same one the search index has: the held index
-      // must follow the model the locator now holds, not the one it had.
+      // The D1 §8.3 merge case, the same one the search index has: the held
+      // index must follow the model the locator now holds, not the one it had.
       final state = buildState();
       addTearDown(state.dispose);
 

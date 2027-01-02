@@ -1,7 +1,7 @@
 /// woneprpc110 — the transcript on screen, while the run is still going.
 ///
-/// The host's suite proves the two streams arrive interleaved and bounded.
-/// What only the shell can show is the half §5.4 is actually about: the panel
+/// The host's suite proves the two streams arrive interleaved and bounded. What
+/// only the shell can show is the half D33 §5.4 is actually about: the panel
 /// **streams**. A transcript that appeared with the verdict would be a
 /// transcript nobody could use to watch a run that has not ended — which is the
 /// situation a person is in when they reach for one.
@@ -117,7 +117,7 @@ void main() {
       final live = scripts.transcriptFor('a.webwork', idScript);
       expect([for (final l in live.lines) '${l.stream.name}:${l.text}'],
           ['stdout:one', 'stderr:two'],
-          reason: 'readable before the run ends, which is the whole of §5.4');
+          reason: 'readable before the run ends, which is the whole of D33 §5.4');
       expect(live.truncated, isFalse);
       // And the verdict is not readable yet, so nothing on the panel can be
       // attributed to a run that has not finished.
@@ -165,8 +165,8 @@ void main() {
 
     test('WONEPRPC110-C3: a closed tab drops the transcript with the run '
         '[0923]', () async {
-      // §5.4 makes it device state, discarded when the tab closes. A line that
-      // arrives afterwards must not resurrect it.
+      // D33 §5.4 makes it device state, discarded when the tab closes. A line
+      // that arrives afterwards must not resurrect it.
       final host = ScriptedHost();
       final scripts = WebworkScriptController(host: host);
       addTearDown(scripts.dispose);
@@ -228,8 +228,9 @@ void main() {
         ]),
       )));
 
-      // One list, not two columns: §5.4 interleaves, and two panes would show
-      // each stream's own order while destroying the only one that matters.
+      // One list, not two columns: D33 §5.4 interleaves, and two panes would
+      // show each stream's own order while destroying the only one that
+      // matters.
       final text = tester
           .widget<SelectableText>(find.byKey(const Key('webwork-script-output')))
           .textSpan!

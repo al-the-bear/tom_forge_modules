@@ -48,7 +48,7 @@ class WebworkReferenceLoad {
 /// Runs [probe] with a growing resolver until it reports nothing more.
 ///
 /// [probe] is the render itself — called with a candidate resolver, returning
-/// the locators it could not see. It must be **pure**, which the §7 entry
+/// the locators it could not see. It must be **pure**, which the D5 §7 entry
 /// points are; it is run once per pass and its output is discarded, so the
 /// final render is a separate call with the resolver this returns.
 ///

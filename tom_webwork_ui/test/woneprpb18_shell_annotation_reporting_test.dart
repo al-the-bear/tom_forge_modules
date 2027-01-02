@@ -100,7 +100,7 @@ void main() {
     expect(find.byKey(const Key('tom-annotation-error')), findsOneWidget);
     // The reason has to be *in* the dialog: "annotations are unavailable" with
     // no cause leaves the user nothing to act on, and the one actionable case
-    // (§5) is precisely a missing credential.
+    // (D11 §5) is precisely a missing credential.
     expect(find.textContaining('no GitHub token'), findsOneWidget);
 
     await tester.tap(find.text('OK'));

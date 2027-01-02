@@ -1,10 +1,11 @@
-/// The body of a `container` section (D4 §3.7, D5 §6): its children.
+/// The body of a `container` section (the Webwork strategy, section 3.7;
+/// D5 §6): its children.
 ///
-/// A container holds no content of its own — its children are its content —
-/// so a tab or an embed of one draws each child through the §3.7 frame
-/// ([WebworkEmbedView]) one level deeper: rebased headlines, the D5 §6 cycle
-/// guard and depth limit, the category line, and the control that opens the
-/// child in a tab of its own (D6 §3.3). Each child can be collapsed to its
+/// A container holds no content of its own — its children are its content — so
+/// a tab or an embed of one draws each child through the strategy section 3.7
+/// frame ([WebworkEmbedView]) one level deeper: rebased headlines, the D5 §6
+/// cycle guard and depth limit, the category line, and the control that opens
+/// the child in a tab of its own (D6 §3.3). Each child can be collapsed to its
 /// headline. An empty container says so.
 ///
 /// **Order.** The embedded children come first, then the sub-sections, each
@@ -27,7 +28,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'content_view_registry.dart';
 import 'section_renderer.dart';
 
-/// A container's children, each through the §3.7 frame.
+/// A container's children, each through the strategy section 3.7 frame.
 class WebworkContainerBody extends StatefulWidget {
   const WebworkContainerBody({super.key, required this.data});
 

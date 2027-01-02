@@ -14,6 +14,7 @@
 /// against the dialog would be a second opinion, and S9 exists to make sure
 /// there is only ever one.
 library;
+// Section references: D5
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';

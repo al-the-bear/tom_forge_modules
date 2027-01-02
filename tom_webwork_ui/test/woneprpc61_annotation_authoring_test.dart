@@ -1,4 +1,4 @@
-/// woneprpc61 — an annotation written from the §8.1 panel is undoable,
+/// woneprpc61 — an annotation written from the D11 §8.1 panel is undoable,
 /// attributed to the configured identity, and durable.
 ///
 /// woneprpb19 made the panel write. What it did not do — and could not, because
@@ -17,8 +17,8 @@
 ///
 /// Group B is the identity. Group C is the part a fake store cannot answer —
 /// that the write reaches a real container and is still there when a fresh
-/// store opens it. Group D is the status line's other half: §7.3 journals an
-/// undelivered write and the indicator's tooltip promised a delivery nothing
+/// store opens it. Group D is the status line's other half: D11 §7.3 journals
+/// an undelivered write and the indicator's tooltip promised a delivery nothing
 /// performed.
 library;
 
@@ -62,7 +62,7 @@ final class _MemoryStore extends TomAnnotationStoreBase {
     final failure = failNextPersist;
     if (failure != null) {
       failNextPersist = null;
-      // §7.3's shape: the write is durable somewhere else, so the flush
+      // D11 §7.3's shape: the write is durable somewhere else, so the flush
       // succeeds and the failure is *reported* rather than raised.
       for (final section in sections) {
         offlineFailures[section] = failure;
@@ -288,7 +288,7 @@ void main() {
         final before = store.persists;
         final id = store.annotationsFor(idText).comments.single.id;
 
-        // Re-submitting the same body. The §7.2 stamp is what a merge
+        // Re-submitting the same body. The D11 §7.2 stamp is what a merge
         // reconciles on, so a rewrite that changes nothing would still move this
         // device ahead of a remote edit it never saw.
         await tester.tap(find.byKey(Key('tom-comment-edit-$id')));
@@ -322,7 +322,7 @@ void main() {
         await tester.pumpAndSettle();
         final before = store.persists;
 
-        // Submitting the row unchanged. The provenance stamp is what §7.2
+        // Submitting the row unchanged. The provenance stamp is what D11 §7.2
         // reconciles on, so a write here would take this device past a remote
         // edit it never saw — and would re-attribute somebody else's todo to us
         // for having looked at it.
@@ -422,7 +422,7 @@ void main() {
             .todos
             .firstWhere((t) => t.item.headline.isEmpty);
         // The item records who wrote it and when, to the second (D11 §1.3):
-        // the stamp §7.2 merges on.
+        // the stamp D11 §7.2 merges on.
         final now = DateTime.now().toUtc();
         expect(mine.item.author, identity.authorId);
         expect(mine.item.created!.difference(now).inSeconds.abs(), lessThan(5));
@@ -489,7 +489,7 @@ void main() {
     );
   });
 
-  group('D — the undelivered-writes indicator (§7.3)', () {
+  group('D — the undelivered-writes indicator (D11 §7.3)', () {
     Widget indicatorHost(TomAnnotationController controller) => MaterialApp(
       home: Scaffold(body: TomAnnotationIndicator(controller: controller)),
     );

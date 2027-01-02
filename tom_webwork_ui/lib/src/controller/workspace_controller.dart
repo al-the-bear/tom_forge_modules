@@ -31,7 +31,7 @@ enum WebworkViewMode {
 }
 
 /// The view mode [tab] is actually drawn in, for a section of [type] in
-/// [layout] (§1.3).
+/// [layout] (D4 §1.3).
 ///
 /// Two rules override the tab's own choice. **A password section has no
 /// source view** — its secrets live in native KDBX fields and are never text —
@@ -53,10 +53,10 @@ WebworkViewMode webworkEffectiveViewMode(
 /// Layout mode, selected by the shortest window side (D4 §1.1).
 enum WebworkLayoutMode { desktop, phone }
 
-/// The 600-lp breakpoint between the two layout modes (§1.1).
+/// The 600-lp breakpoint between the two layout modes (D4 §1.1).
 const double kWebworkPhoneBreakpoint = 600;
 
-/// The layout mode for a window of [size] (§1.1).
+/// The layout mode for a window of [size] (D4 §1.1).
 WebworkLayoutMode webworkLayoutModeFor(Size size) =>
     size.shortestSide < kWebworkPhoneBreakpoint
     ? WebworkLayoutMode.phone
@@ -128,9 +128,9 @@ class WebworkViewTab extends WebworkPaneTab {
       other.viewId == viewId && other.root == root && other.path == path;
 }
 
-/// An open section tab: a section of an open document, with its own view
-/// mode. The same section MAY be open in two panes — each is a distinct tab
-/// instance (identity by reference) that views the one shared model (§2.2).
+/// An open section tab: a section of an open document, with its own view mode.
+/// The same section MAY be open in two panes — each is a distinct tab instance
+/// (identity by reference) that views the one shared model (D4 §2.2).
 class WebworkTab extends WebworkPaneTab {
   /// The document this tab views.
   ///
@@ -201,7 +201,7 @@ class WebworkWorkspaceController extends ChangeNotifier {
   /// document opens.
   WebworkDocumentResolver get resolver => _OpenDocumentResolver(_documents);
 
-  /// The corner the phone overlay cluster sits in, a device setting (§3.2).
+  /// The corner the phone overlay cluster sits in, a device setting (D4 §3.2).
   /// Lower right until somebody drags it.
   WebworkOverlayCorner get overlayCorner => _overlayCorner;
 
@@ -212,7 +212,7 @@ class WebworkWorkspaceController extends ChangeNotifier {
   }
 
   /// Whether the phone overlay cluster is a column or a row, a device setting
-  /// (§3.2). A column until somebody holds it.
+  /// (D4 §3.2). A column until somebody holds it.
   WebworkOverlayArrangement get overlayArrangement => _overlayArrangement;
 
   void setOverlayArrangement(WebworkOverlayArrangement arrangement) {
@@ -328,8 +328,8 @@ class WebworkWorkspaceController extends ChangeNotifier {
   /// **Not a state change** — the store cleared `WebworkDocument.dirty` inside
   /// the save, and [isDirty] reads that. What this supplies is the one thing
   /// the flag's clearing does not: a notification. "Was persisted" is not a
-  /// change to the document, so §8.2 has nothing to say about it and there is
-  /// exactly one place — the save flow — that knows.
+  /// change to the document, so D2 §8.2 has nothing to say about it and there
+  /// is exactly one place — the save flow — that knows.
   void documentSaved(String locator) {
     if (_documents.containsKey(locator)) notifyListeners();
   }

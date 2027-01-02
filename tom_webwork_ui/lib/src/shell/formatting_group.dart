@@ -37,7 +37,7 @@ class WebworkFormattingGroup extends StatelessWidget {
   }
 }
 
-/// The formatting group as a bottom sheet, for the §3.1 reduced phone row,
+/// The formatting group as a bottom sheet, for the D4 §3.1 reduced phone row,
 /// which has room for one button and not for seventeen.
 Future<void> showWebworkFormattingSheet(BuildContext context) {
   final app = WebworkAppState.of(context);

@@ -163,7 +163,7 @@ void main() {
     expect(_ids(h.store, created), ['on-b1']);
     expect(h.store.annotationsFor(created).comments.single.blockId, 'b1');
     expect(_ids(h.store, idText), ['on-section'],
-        reason: 'a section-level annotation stays with the host (§1.1)');
+        reason: 'a section-level annotation stays with the host (D5 §1.1)');
     expect(h.app.undoFor(locator)!.undoCount, 1,
         reason: 'one entry for the extraction and the move');
 

@@ -23,11 +23,11 @@ import 'formatting_actions.dart';
 /// actions, formatting, structure, the per-type file actions, sync now, the
 /// view actions.
 ///
-/// With [compact], the §3.1 reduced phone row, and its curation rule: a
+/// With [compact], the D4 §3.1 reduced phone row, and its curation rule: a
 /// button leaves the row when the phone offers the same action somewhere
 /// **anchored** — a place that is where it is, whatever the user has done
 /// to the screen. The Explorer's long-press menu is anchored to the tree, so
-/// save as, print and copy leave; the §3.2 overlay cluster is not anchored
+/// save as, print and copy leave; the D4 §3.2 overlay cluster is not anchored
 /// (it is dragged to any corner and dims when left alone), so new and save,
 /// whose only other home is the cluster, stay. Open has no second
 /// affordance at all. Sync now stays, while a document syncs. The row
@@ -147,7 +147,7 @@ bool? _selectedFor(WebworkAppState app, String actionId) {
   return null;
 }
 
-/// The §3.1 reduced phone row: the compact groups of
+/// The D4 §3.1 reduced phone row: the compact groups of
 /// [webworkIconBarGroups] in a row that scrolls, and the overflow menu with
 /// the Structure group, each entry disabled with its reason where it does
 /// not apply.

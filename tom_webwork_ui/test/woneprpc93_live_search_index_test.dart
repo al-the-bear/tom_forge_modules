@@ -90,7 +90,7 @@ void main() {
       expect(find.text('Pumpernickel'), findsOneWidget,
           reason: 'only the query field should carry the word so far');
 
-      // The edit, through the §2.3 mutation API and nothing else — no
+      // The edit, through the D2 §2.3 mutation API and nothing else — no
       // re-index call, no close, no reopen.
       state.workspace.documents['a.webwork']!
           .updateHeadline(idChild, 'Pumpernickel');
@@ -155,7 +155,7 @@ void main() {
       // "Opened twice" is not the hazard: the bind is keyed on model identity
       // and returns early when it has not changed, so reopening the same
       // instance cannot follow it twice. The reachable case is a model
-      // *replacement* — which is exactly what a §8.3 merge does, from a save
+      // *replacement* — which is exactly what a D1 §8.3 merge does, from a save
       // or a D28 sync cycle — and there the previous subscription has to be
       // cancelled or the superseded document keeps writing into the index of
       // the locator that moved on.

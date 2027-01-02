@@ -154,7 +154,7 @@ class WebworkAppState extends ChangeNotifier
   );
 
   /// The D7 §2.3 engine registry over the open documents: one engine per
-  /// spreadsheet section, fed by each document's §8.2 stream, so an edit in
+  /// spreadsheet section, fed by each document's D2 §8.2 stream, so an edit in
   /// one sheet recalculates the dependents in every open sheet that reads it.
   /// Spreadsheet bodies take their engines from it through the render scope.
   late final WebworkSheetEngines sheetEngines = WebworkSheetEngines(
@@ -252,8 +252,8 @@ class WebworkAppState extends ChangeNotifier
     if (_syncTabHolds()) notifyListeners();
   }
 
-  /// What "now" is and whose days the calendar surfaces read (D9 §3.2,
-  /// §3.5): the calendar body opens on [CalendarClock.today], and the
+  /// What "now" is and whose days the calendar surfaces read (D9 §3 rules 2
+  /// and 5): the calendar body opens on [CalendarClock.today], and the
   /// calendar, the appointment editor and the annotation panel's appointment
   /// rows show instants in [CalendarClock.frame]. [CalendarClock.system] — the
   /// device's clock and zone — unless a host or a test supplies another.
@@ -295,9 +295,9 @@ class WebworkAppState extends ChangeNotifier
   /// splitter and its status-line chip are all absent then.
   final TomAiTrailController aiTrail;
 
-  /// The D32/D33 §5 scripting surface: the §1.2 gate every run affordance reads,
-  /// the one place a script is asked to run, and the device-local run state the
-  /// §5.4 panel shows.
+  /// The D32/D33 §5 scripting surface: the D32 §1.2 gate every run affordance
+  /// reads, the one place a script is asked to run, and the device-local run
+  /// state the D33 §5.4 panel shows.
   ///
   /// Non-null and unavailable by default, for the reason [ai] is. The
   /// difference from [ai] is what a false gate *means*: D32 §1.2 makes it "no
@@ -313,7 +313,7 @@ class WebworkAppState extends ChangeNotifier
   /// the group describes truthfully, since its defaults *are* what a workspace
   /// with no settings container does.
   ///
-  /// It is the one §1.2 group with no controller of its own to live on. The
+  /// It is the one D3 §1.2 group with no controller of its own to live on. The
   /// theme is applied by the composition root to the `MaterialApp` above this
   /// tree; the default categories are read here, as [categoryDefaults]. See
   /// [WebworkPreferencesController].
@@ -1147,7 +1147,7 @@ class WebworkAppState extends ChangeNotifier
   /// Undoes the newest entry of [locator]'s history and reports the result to
   /// the shell.
   ///
-  /// The re-dirty is the §8.1 half of §7 — undoing past a save makes the
+  /// The re-dirty is the D2 §8.1 half of D2 §7 — undoing past a save makes the
   /// document unsaved again. The document already knows (every mutation, undo
   /// included, sets `dirty`); this mirrors it into the shell's own set, which
   /// is still maintained by hand.
@@ -1211,7 +1211,7 @@ class WebworkAppState extends ChangeNotifier
   }
 
   /// The rendering scope for [document] — registry, resolver and rooting
-  /// document in one value (§3.7).
+  /// document in one value (the Webwork strategy, section 3.7).
   ///
   /// The **one** place a `$ref` resolver is built. Both composition roots used
   /// to define an identical `resolverFor` closure of their own, which is one
@@ -1220,7 +1220,7 @@ class WebworkAppState extends ChangeNotifier
   /// shell holds the workspace, so the shell answers it.
   ///
   /// A reference resolves **relative to the document that holds it** (format
-  /// spec §4.1), through the workspace's open set; a section drawn from
+  /// spec D1 §4.1), through the workspace's open set; a section drawn from
   /// another document re-roots the scope in that one
   /// ([WebworkRenderScope.rootedIn]).
   @override
@@ -1924,11 +1924,11 @@ class WebworkAppState extends ChangeNotifier
   /// Brings every held todo index's **anchored** half up to date.
   ///
   /// Two different situations, and the second is why this is not simply a
-  /// refresh. A folder's store arrives *after* its documents open — the D11
-  /// §4.2 form choice is a storage read, and the GitHub backend loads over the
-  /// network — so an index built at open time may have been built against no
-  /// store at all, or against one a §5 migration has since replaced. A refresh
-  /// cannot fix that, because the store is what it reads *from*; only a
+  /// refresh. A folder's store arrives *after* its documents open — the
+  /// D11 §4.2 form choice is a storage read, and the GitHub backend loads over
+  /// the network — so an index built at open time may have been built against
+  /// no store at all, or against one a D11 §5 migration has since replaced. A
+  /// refresh cannot fix that, because the store is what it reads *from*; only a
   /// rebuild can.
   void _refreshIndexAnnotations() {
     for (final state in _documentStates.values.toList()) {
@@ -1951,15 +1951,15 @@ class WebworkAppState extends ChangeNotifier
     }
   }
 
-  /// Puts [document]'s §8.4 conflict records into the shell's conflict queue,
-  /// and keeps them there as the document gains and loses them.
+  /// Puts [document]'s D1 §8.4 conflict records into the shell's conflict
+  /// queue, and keeps them there as the document gains and loses them.
   ///
   /// D1 §8.4 makes an unresolved conflict survive a save: the record names the
   /// section and where the losing version was retained, and both stores
   /// rehydrate it on load. Until this existed the records were durable and
   /// *invisible* — a user who hit a conflict, closed the document and reopened
   /// it saw the auto-chosen winner with nothing to say the merge was never
-  /// reviewed, which from their seat is the bug §8.4 set out to close.
+  /// reviewed, which from their seat is the bug that D1 §8.4 set out to close.
   ///
   /// The relay goes through `recordConflicts`, the one documented way into the
   /// queue, rather than a second entry beside it — and it is **additive** for
@@ -1968,7 +1968,7 @@ class WebworkAppState extends ChangeNotifier
   /// set here would give the queue a second way to empty and put the two out of
   /// step the first time they disagreed.
   ///
-  /// A §8.4 **record** is the one thing that can leave the document without
+  /// A D1 §8.4 **record** is the one thing that can leave the document without
   /// the view: undoing a resolution re-records it and **redo** retires it again
   /// (D2 §7), and a D32 script or D35 agent can resolve one
   /// through the DOM. So a record the document no longer holds is retired here,
@@ -1977,7 +1977,7 @@ class WebworkAppState extends ChangeNotifier
   /// the relay admits from, so the queue must never hold a record it lacks.
   ///
   /// The subscription is per model rather than per locator because the model is
-  /// what emits. A §8.3 merge records and resolves conflicts on the open
+  /// what emits. A D1 §8.3 merge records and resolves conflicts on the open
   /// document itself, so it reaches the queue through this subscription; only
   /// a re-open, which replaces the model, needs a new one.
   void _bindShellReactions(String locator, WebworkDocument document) {
@@ -1994,7 +1994,7 @@ class WebworkAppState extends ChangeNotifier
       state.items?.applyEvent(event, document);
       state.events?.applyEvent(event, document);
       // Every event, not only the conflict ones. The shell repaints because a
-      // document changed, and §8.2 is the only channel that says so — the
+      // document changed, and D2 §8.2 is the only channel that says so — the
       // alternative was six call sites remembering to ask, which is the same
       // second route the index just stopped needing and fails the same silent
       // way when a seventh surface forgets. The tabs' titles and dirty marks
@@ -2011,7 +2011,7 @@ class WebworkAppState extends ChangeNotifier
     sync.recordConflicts(locator, document.conflicts);
   }
 
-  /// Retires every flagged §8.4 record whose section the document no longer
+  /// Retires every flagged D1 §8.4 record whose section the document no longer
   /// lists as unsettled. Records only: a rich conflict is the view's to retire.
   void _retireDroppedRecords(String locator, WebworkDocument document) {
     final flagged = sync.statusFor(locator)?.conflicts;
@@ -2104,10 +2104,10 @@ class WebworkAppState extends ChangeNotifier
   /// The nearest [WebworkAppState], or null when there is none.
   ///
   /// For a surface that is useful *without* the shell and gains something with
-  /// it — the §3.7 script editor renders and edits standalone, and offers its
-  /// §5.1 keyboard shortcut only where there is a controller to run against.
-  /// A body that asserted would be a body the D5 §5 merge view and a content
-  /// package's own widget test could not draw at all.
+  /// it — the D33 §3.7 script editor renders and edits standalone, and offers
+  /// its D33 §5.1 keyboard shortcut only where there is a controller to run
+  /// against. A body that asserted would be a body the D5 §5 merge view and a
+  /// content package's own widget test could not draw at all.
   static WebworkAppState? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_WebworkAppScope>()?.state;
 

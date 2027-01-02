@@ -7,9 +7,9 @@
 /// appointment has the calendar, a comment has nothing else at all.
 ///
 /// The tests are written against the panel's contract rather than its layout,
-/// because two of the rules here are ones a plausible implementation gets
-/// wrong in exactly the same way: "resolved collapses, never deletes" (§1.2)
-/// and "an orphaned anchor degrades in presentation only" (§7.2, D2 §4.2). A
+/// because two of the rules here are ones a plausible implementation gets wrong
+/// in exactly the same way: "resolved collapses, never deletes" (D11 §1.2) and
+/// "an orphaned anchor degrades in presentation only" (D11 §7.2, D2 §4.2). A
 /// panel is precisely where somebody would be tempted to tidy either away.
 ///
 /// The todo and appointment editors are **injected** (seam S26 forbids
@@ -40,7 +40,7 @@ const locator = '/docs/handbook.webwork.kdbx';
 /// A store that keeps its buckets in memory but is otherwise the real
 /// [TomAnnotationStoreBase] — the same nine mutators, the same change
 /// stream, the same duplicate/missing gates. The panel must not depend on
-/// which container form is underneath (§9: "both backends").
+/// which container form is underneath (D11 §9: "both backends").
 final class _MemoryStore extends TomAnnotationStoreBase {
   _MemoryStore(this.scope);
 
@@ -211,7 +211,7 @@ TomAnnotatedTodo _todo(String id, String title) => TomAnnotatedTodo(
 );
 
 void main() {
-  group('comments (§1.2)', () {
+  group('comments (D11 §1.2)', () {
     testWidgets('a comment can be added from the panel', (tester) async {
       final h = _harness();
       await _open(tester, h.app);
@@ -242,7 +242,7 @@ void main() {
       expect(
         comment.updated,
         isNotNull,
-        reason: '§1.2: an edit stamps updated',
+        reason: 'D11 §1.2: an edit stamps updated',
       );
       h.app.dispose();
     });
@@ -298,7 +298,7 @@ void main() {
       expect(find.byKey(const Key('tom-comment-c1')), findsOneWidget);
       expect(find.byKey(const Key('tom-comment-reply-c2')), findsOneWidget);
 
-      // A reply to a reply is flattened onto the same one level (§1.2: the
+      // A reply to a reply is flattened onto the same one level (D11 §1.2: the
       // thread is flat, one level) — under the *root* of the thread.
       await h.store.addComment(
         idText,
@@ -431,7 +431,7 @@ void main() {
     });
   });
 
-  group('todos (§1.3)', () {
+  group('todos (D11 §1.3)', () {
     testWidgets('an anchored todo can be added, edited and removed', (
       tester,
     ) async {
@@ -464,7 +464,7 @@ void main() {
       tester,
     ) async {
       final h = _harness();
-      await h.store.addTodo(idText, _todo('t1', 'review §8'));
+      await h.store.addTodo(idText, _todo('t1', 'review part 8'));
       await _open(tester, h.app);
 
       await tester.tap(find.byKey(const Key('webwork-annotated-todo-done-t1')));
@@ -487,12 +487,13 @@ void main() {
     ) async {
       // The real editor lives in `tom_webwork_todos`, which `tom_webwork_ui`
       // may not depend on (S26). A build that wired none must still show the
-      // todo — silently hiding an annotation is the one thing §7.2 rules out.
+      // todo — silently hiding an annotation is the one thing D11 §7.2 rules
+      // out.
       final h = _harness(todoEditor: false);
-      await h.store.addTodo(idText, _todo('t1', 'review §8'));
+      await h.store.addTodo(idText, _todo('t1', 'review part 8'));
       await _open(tester, h.app);
 
-      expect(find.text('review §8'), findsOneWidget);
+      expect(find.text('review part 8'), findsOneWidget);
       final add = innerWidget<IconButton>(
         tester,
         find.byKey(const Key('tom-annotation-add-todo')),
@@ -506,7 +507,7 @@ void main() {
     });
   });
 
-  group('appointments (§1.4)', () {
+  group('appointments (D11 §1.4)', () {
     testWidgets('the D9 editor is what opens — the panel builds no form', (
       tester,
     ) async {
@@ -681,7 +682,8 @@ void main() {
 
     testWidgets('every write is flushed to the backend', (tester) async {
       // A comment that only ever reached memory is a comment the user believes
-      // they filed and nobody will ever see (§7.3 journals, it does not drop).
+      // they filed and nobody will ever see (D11 §7.3 journals, it does not
+      // drop).
       final h = _harness();
       await _open(tester, h.app);
       final before = h.store.persists;

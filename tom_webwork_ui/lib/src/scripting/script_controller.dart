@@ -98,8 +98,8 @@ class WebworkScriptController extends ChangeNotifier {
   int _nextRunId = 1;
 
   /// The session's runs, the user's and the agents', oldest first; at most
-  /// [webworkScriptHistoryLimit], and only of documents still open (D4
-  /// §2.11's run list).
+  /// [webworkScriptHistoryLimit], and only of documents still open (D4 §2.11's
+  /// run list).
   List<WebworkScriptRunEntry> get history => List.unmodifiable(_history);
 
   /// The run with [id], or null when it is no longer listed.
@@ -210,8 +210,8 @@ class WebworkScriptController extends ChangeNotifier {
   /// The D32 §1.2 gate, and the only one.
   ///
   /// Free to read — a field access — because the frame bar asks it on every
-  /// rebuild. §1.2 makes a false answer mean *no host is linked*, which is the
-  /// S25 capability seam rather than a transient failure: the affordance is
+  /// rebuild. D32 §1.2 makes a false answer mean *no host is linked*, which is
+  /// the S25 capability seam rather than a transient failure: the affordance is
   /// **hidden**, not disabled, because nothing a user can do in this build will
   /// turn it on.
   bool get isAvailable => _host.isAvailable;
@@ -223,8 +223,9 @@ class WebworkScriptController extends ChangeNotifier {
   /// widget is how a disabled button and a refusing method come to disagree.
   ///
   /// It answers only about *this section*. Whether scripting exists at all is
-  /// [isAvailable], and the two are deliberately separate: §1.2's absence is a
-  /// property of the build, §5.1's disablement is a property of the body.
+  /// [isAvailable], and the two are deliberately separate: D32 §1.2's absence
+  /// is a property of the build, D33 §5.1's disablement is a property of the
+  /// body.
   String? cannotRunReason(WebworkSection section) {
     if (section.type != WebworkBodyKind.script) {
       return 'Only a script section can be run.';
@@ -233,28 +234,29 @@ class WebworkScriptController extends ChangeNotifier {
         .scriptFromContent(section.content)
         .language;
     if (language != WebworkScript.defaultLanguage) {
-      // §5.1 — disabled rather than absent: the language is a body field, so
-      // editing it is exactly the thing that turns this back on.
+      // D33 §5.1 — disabled rather than absent: the language is a body field,
+      // so editing it is exactly the thing that turns this back on.
       return 'Run needs language "${WebworkScript.defaultLanguage}"; '
           'this section declares "$language".';
     }
     return null;
   }
 
-  /// What the §5.4 panel is showing for this section.
+  /// What the D33 §5.4 panel is showing for this section.
   WebworkScriptRunState stateFor(String locator, String sectionId) =>
       _runFor(locator, sectionId)?.state ?? WebworkScriptRunState.idle;
 
   /// The last finished run, or null while one is in flight or none has run.
   ///
-  /// Null **during** a run, which §5.4 requires — a running panel offers Cancel
-  /// and no verdict, and a previous result left readable would be attributed to
-  /// the run now going. It holds because [run] *replaces* the entry rather than
-  /// reusing it, so a fresh run carries no result to return; a read-time check
-  /// on the state was written first and removed when a mutation showed it could
-  /// never fail. Keeping the property in one place is also what makes it
-  /// survive: a guard here and a replacement there are two mechanisms for one
-  /// rule, and the second reader has to work out which is load-bearing.
+  /// Null **during** a run, which D33 §5.4 requires — a running panel offers
+  /// Cancel and no verdict, and a previous result left readable would be
+  /// attributed to the run now going. It holds because [run] *replaces* the
+  /// entry rather than reusing it, so a fresh run carries no result to return;
+  /// a read-time check on the state was written first and removed when a
+  /// mutation showed it could never fail. Keeping the property in one place is
+  /// also what makes it survive: a guard here and a replacement there are two
+  /// mechanisms for one rule, and the second reader has to work out which is
+  /// load-bearing.
   WebworkScriptResult? resultFor(String locator, String sectionId) =>
       _runFor(locator, sectionId)?.result;
 
@@ -281,7 +283,7 @@ class WebworkScriptController extends ChangeNotifier {
     return run.watch.elapsed;
   }
 
-  /// Whether a run is in flight for this section (§5.5 — at most one).
+  /// Whether a run is in flight for this section (D33 §5.5 — at most one).
   bool isRunning(String locator, String sectionId) =>
       stateFor(locator, sectionId) == WebworkScriptRunState.running;
 
@@ -291,8 +293,8 @@ class WebworkScriptController extends ChangeNotifier {
   /// so nothing here wraps it in a second: two groups would make the outer one
   /// reversible on its own and the inner one invisible.
   ///
-  /// The source is read **once, here**, which is what §5.5's "the run uses the
-  /// snapshot taken at invocation" means — editing the body while it runs
+  /// The source is read **once, here**, which is what D33 §5.5's "the run uses
+  /// the snapshot taken at invocation" means — editing the body while it runs
   /// changes the next run and not this one.
   Future<WebworkScriptResult?> run({
     required WebworkDocument document,
@@ -314,9 +316,9 @@ class WebworkScriptController extends ChangeNotifier {
       return null;
     }
     if (isRunning(locator, section.id)) {
-      // §5.5 — refused with a notice rather than queued. A queue would make a
-      // double press run the program twice, the second time against a document
-      // the first run had already changed.
+      // D33 §5.5 — refused with a notice rather than queued. A queue would make
+      // a double press run the program twice, the second time against a
+      // document the first run had already changed.
       _refuse(
         locator,
         section.id,
@@ -360,11 +362,11 @@ class WebworkScriptController extends ChangeNotifier {
               if (open != locator) open,
           ],
           cancellation: run.cancellation.token,
-          // §5.4 asks the panel to stream *while the run is in flight*, so the
-          // lines arrive as they happen rather than with the verdict. Notifying
-          // per line is not per rebuild: Flutter marks dirty and repaints once a
-          // frame however many times it is told, so a chatty run costs one
-          // rebuild per frame and not one per `print`.
+          // D33 §5.4 asks the panel to stream *while the run is in flight*, so
+          // the lines arrive as they happen rather than with the verdict.
+          // Notifying per line is not per rebuild: Flutter marks dirty and
+          // repaints once a frame however many times it is told, so a chatty
+          // run costs one rebuild per frame and not one per `print`.
           onOutput: (line) {
             // A run whose entry has been dropped — a closed tab — has nowhere to
             // put a line, and re-creating the entry would put a transcript back
@@ -429,11 +431,11 @@ class WebworkScriptController extends ChangeNotifier {
     );
   }
 
-  /// Asks the in-flight run to stop (§5.4's Cancel control).
+  /// Asks the in-flight run to stop (D33 §5.4's Cancel control).
   ///
   /// The token is the host's own cancellation, so a cancelled run rolls back
-  /// exactly as a failed one does (§5.6) — there is no second stop path to keep
-  /// in step with the first.
+  /// exactly as a failed one does (D33 §5.6) — there is no second stop path to
+  /// keep in step with the first.
   void cancel(String locator, String sectionId) {
     final run = _runFor(locator, sectionId);
     if (run == null || run.state != WebworkScriptRunState.running) return;
@@ -453,16 +455,17 @@ class WebworkScriptController extends ChangeNotifier {
     run.cancellation.cancel('Cancelled.');
   }
 
-  /// Whether the §5.4 panel for this section is expanded. Expanded by default.
+  /// Whether the D33 §5.4 panel for this section is expanded. Expanded by
+  /// default.
   ///
-  /// **Device state, held here rather than in the body's `State`** (§5.4). The
-  /// widget would have been the obvious home and is the wrong one for a
+  /// **Device state, held here rather than in the body's `State`** (D33 §5.4).
+  /// The widget would have been the obvious home and is the wrong one for a
   /// concrete reason: D4 §3.1 lets a tab be dragged between panes, which
   /// re-parents the subtree and takes its `State` with it — so a panel the user
   /// had collapsed would spring open because they moved the tab. Holding it
   /// beside the run state it annotates also gives it one lifetime rather than
   /// two: [forgetDocument] drops both when the document leaves the open set,
-  /// which is what §5.4 means by "discarded when the tab closes".
+  /// which is what D33 §5.4 means by "discarded when the tab closes".
   ///
   /// It is deliberately **not** on the run itself. A re-run replaces that, and
   /// collapsing a panel is a statement about this screen rather than about the

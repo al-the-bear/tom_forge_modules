@@ -7,8 +7,8 @@
 ///
 ///  * **Absent vs disabled.** D32 §1.2 hides every script affordance when no
 ///    host is linked, because that is the S25 capability seam and nothing the
-///    user does will open it. §5.1's `language` gate is the other kind — a body
-///    field — so it disables and says which value would work.
+///    user does will open it. D33 §5.1's `language` gate is the other kind — a
+///    body field — so it disables and says which value would work.
 ///  * **The editor writes through the D2 §2.3 API.** A body that kept its own
 ///    buffer would look identical until somebody pressed undo.
 library;
@@ -98,7 +98,7 @@ Future<void> pumpRunning(WidgetTester tester) async {
 
 void main() {
   // ───────────────────────────────────────────────────────────────────────
-  group('R1 the §5.1 affordance', () {
+  group('R1 the D33 §5.1 affordance', () {
     testWidgets('WONEPRPC108-W1: no host linked, no control at all [0923]',
         (tester) async {
       // D32 §1.2 — "every script-triggered affordance is hidden rather than
@@ -113,8 +113,9 @@ void main() {
       await tester.pumpWidget(host(state));
 
       expect(find.byKey(const Key('webwork-action-script')), findsNothing);
-      // ...and the body still renders, because §3.7 is an editor, not a gate:
-      // reading and editing a script never depended on being able to run it.
+      // ...and the body still renders, because D33 §3.7 is an editor, not a
+      // gate: reading and editing a script never depended on being able to run
+      // it.
       expect(find.byKey(const Key('webwork-script-source')), findsOneWidget);
     });
 
@@ -171,16 +172,16 @@ void main() {
       final button = find.byKey(const Key('webwork-action-script'));
       final widget = tester.widget<PopupMenuButton<WebworkScriptAction>>(button);
       expect(widget.enabled, isFalse,
-          reason: '§5.1 — disabled, because the language is a body field the '
+          reason: 'D33 §5.1 — disabled, because the language is a body field the '
               'user can change');
       expect(widget.tooltip, contains('python'));
     });
 
     testWidgets('WONEPRPC108-W4: a second run is refused on screen [0923]',
         (tester) async {
-      // §5.5 — "refused with an 'already running' notice rather than queued".
-      // Run therefore stays *enabled* during a run: a refusal the user can hear
-      // beats a control that has quietly gone grey.
+      // D33 §5.5 — "refused with an 'already running' notice rather than
+      // queued". Run therefore stays *enabled* during a run: a refusal the user
+      // can hear beats a control that has quietly gone grey.
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -204,7 +205,7 @@ void main() {
   });
 
   // ───────────────────────────────────────────────────────────────────────
-  group('R2 the §3.7 degraded editor', () {
+  group('R2 the D33 §3.7 degraded editor', () {
     testWidgets('WONEPRPC108-W5: typing writes through the D2 §2.3 API [0923]',
         (tester) async {
       // The property a hand-rolled buffer would fail: an edit is a *document*
@@ -255,7 +256,7 @@ void main() {
               'rather than merely applied');
     });
 
-    testWidgets('WONEPRPC108-W6: the §5.1 keyboard shortcut runs it [0923]',
+    testWidgets('WONEPRPC108-W6: the D33 §5.1 keyboard shortcut runs it [0923]',
         (tester) async {
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1;
@@ -274,7 +275,7 @@ void main() {
       await pumpRunning(tester);
 
       expect(scriptHost.runs, hasLength(1),
-          reason: '§5.1 asks for a shortcut as well as the menu item, and it '
+          reason: 'D33 §5.1 asks for a shortcut as well as the menu item, and it '
               'is scoped to the editor so it means "run the thing I am looking '
               'at"');
     });

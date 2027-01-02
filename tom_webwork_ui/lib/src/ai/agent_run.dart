@@ -1,7 +1,7 @@
 /// D35 §7.4 in the shell: an agent run, previewed before it is kept, docked in
 /// its session's tab of the trail view (D13 §12.5).
 ///
-/// Offered only when the provider reports `canUseTools` (§7.3) — absent
+/// Offered only when the provider reports `canUseTools` (D35 §7.3) — absent
 /// otherwise, never a control that fails when pressed. The run is core's
 /// [AgentRun]: every call the model makes lands in one group per
 /// document, the user sees the result in place while deciding, accepting keeps
@@ -31,7 +31,7 @@ import '../texts/package_scope.dart';
 
 /// The binding for one agent request over the documents [app] has open.
 ///
-/// Every open document is offered. Each call asks the D13 §4.2 withholding
+/// Every open document is offered. Each call asks the D13 §4 rule 2 withholding
 /// resolver the prompt is assembled through — extended by `agentTools.enabled`
 /// (D35 §10) — whether a document's AI state is on: one it is off for is not
 /// listed or searched, and a call naming it is told why rather than told it
@@ -121,7 +121,7 @@ class WebworkDockedAgentRun extends TomDockedAiRun {
   /// The instruction being written, kept here so switching tabs keeps it.
   final TextEditingController instruction = TextEditingController();
 
-  /// Whether the user asked to let the agent run scripts (§5.2).
+  /// Whether the user asked to let the agent run scripts (D35 §5.2).
   bool allowScripts = false;
 
   WebworkAgentRunPhase _phase = WebworkAgentRunPhase.asking;
@@ -188,7 +188,7 @@ class WebworkDockedAgentRun extends TomDockedAiRun {
   }
 
   /// Starts the run with [invocation] — minted plainly, or granted script
-  /// execution by the §5.2 dialog the view raised.
+  /// execution by the D35 §5.2 dialog the view raised.
   Future<void> start(AgentInvocation invocation) async {
     final text = instruction.text.trim();
     if (text.isEmpty) return;
@@ -338,7 +338,7 @@ class _AgentRunView extends StatelessWidget {
     final app = run.app;
     final AgentInvocation invocation;
     if (run.allowScripts) {
-      // §5.2: consent is a per-invocation act, asked for here, every time.
+      // D35 §5.2: consent is a per-invocation act, asked for here, every time.
       final granted = await showWebworkScriptExecutionGrant(context, app.ai);
       if (granted == null || run.isDisposed) return;
       invocation = granted;
@@ -361,7 +361,7 @@ class _AgentRunView extends StatelessWidget {
         child: const Text('Run'),
       ),
     ],
-    // §7.4: a run can be stopped while the model works; what it wrote so
+    // D35 §7.4: a run can be stopped while the model works; what it wrote so
     // far is rolled back.
     WebworkAgentRunPhase.running => [
       TextButton(

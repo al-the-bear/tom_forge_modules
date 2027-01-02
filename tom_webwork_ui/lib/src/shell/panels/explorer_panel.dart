@@ -552,7 +552,7 @@ class _TreeRowState extends State<_TreeRow> {
           : node.unresolved
           ? null
           : () => _activate(app),
-      // §8: printing is invokable "at any node of the tree", and this is
+      // D5 §8: printing is invokable "at any node of the tree", and this is
       // the tree. The menu is on the row rather than on a per-row button
       // because a button would sit on every row of a large document to be
       // used on almost none of them.
@@ -652,8 +652,8 @@ class _TreeRowState extends State<_TreeRow> {
 
   /// The row's menu: the shared `webwork.*` actions offered at this node
   /// (D12 §3.3 — the same table Forge's commands are generated from), then the
-  /// §7/§8 host commands on the node they were invoked on, and the §6.1 bulk
-  /// operations on the selection the node belongs to.
+  /// D5 §7/§8 host commands on the node they were invoked on, and the D4 §6.1
+  /// bulk operations on the selection the node belongs to.
   ///
   /// The host commands are offered only when a host is bound — an item that
   /// can never work is worse than an absent one. Document properties (D4

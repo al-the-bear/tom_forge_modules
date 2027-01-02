@@ -7,7 +7,7 @@ import '../../collaboration/section_annotation_panel.dart'
     show showWebworkBackendMigration;
 import '../app_state.dart';
 
-/// The Collaboration activity area (spec_app_shell §5): the read-only index
+/// The Collaboration activity area (D4 §2.1): the read-only index
 /// of every annotation the open folders hold. The D11 §8.1 authoring panel
 /// on the active section moved to the right panel's Activity tab (D4 §2.10,
 /// `WebworkActivityAnnotations`), so every write goes through the one panel
@@ -121,7 +121,7 @@ class WebworkCollaborationPanel extends StatelessWidget {
     ];
   }
 
-  /// Opens the §5 switch for [scope].
+  /// Opens the D11 §5 switch for [scope].
   static void _openMigration(
     BuildContext context,
     WebworkAppState app,

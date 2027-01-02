@@ -424,7 +424,7 @@ class WebworkInlineChoice {
   });
 }
 
-/// The §3.1 sentence every inline shows: what cannot be seen from here.
+/// The D5 §3.1 sentence every inline shows: what cannot be seen from here.
 const String webworkUnloadedReferencesCaveat =
     'Documents that are not open may still reference this section, and that '
     'cannot be checked from here.';
@@ -543,7 +543,7 @@ class _InlineDialogState extends State<_InlineDialog> {
           ),
         // Moving out a shared part would leave its other sites reading
         // content that now also lives here, under the same identities — so a
-        // shared part is copied or left alone (§3.1).
+        // shared part is copied or left alone (D5 §3.1).
         if (chosen.refusal == null && !chosen.shared && !external)
           FilledButton(
             key: const Key('webwork-inline-move'),

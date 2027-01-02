@@ -19,12 +19,12 @@ import 'section_source_view.dart';
 /// annotation counts — around a pluggable per-type body from the
 /// [WebworkContentViewRegistry].
 ///
-/// The §1.3 source view is the **frame's**, not a body's: it is the section's
-/// canonical §3.4 fragment, which is the same text for every type, so it is
-/// drawn here once ([WebworkSectionSourceView]) rather than by each registered
-/// body. A tab shows the rendered body, the source, or — on desktop/tablet —
-/// both side by side ([webworkEffectiveViewMode]). Password sections never
-/// expose a source view, so the toggle is hidden for them.
+/// The D4 §1.3 source view is the **frame's**, not a body's: it is the
+/// section's canonical D1 §3.4 fragment, which is the same text for every type,
+/// so it is drawn here once ([WebworkSectionSourceView]) rather than by each
+/// registered body. A tab shows the rendered body, the source, or — on
+/// desktop/tablet — both side by side ([webworkEffectiveViewMode]). Password
+/// sections never expose a source view, so the toggle is hidden for them.
 ///
 /// The frame depends on the [WebworkSectionEditorHost] above it and on
 /// nothing of the shell's: it names a section by a [WebworkSectionTarget] and
@@ -34,7 +34,7 @@ class WebworkSectionEditor extends StatefulWidget {
   /// The section shown.
   final WebworkSectionTarget target;
 
-  /// The view the section is shown in (§1.3).
+  /// The view the section is shown in (D4 §1.3).
   final WebworkViewMode viewMode;
 
   /// Switches the view; null hides the toggle.
@@ -183,9 +183,9 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
         fillsHeight: true,
         data: WebworkContentViewContext(
           // Depth 0 — a tab draws the section *as itself*: no rebasing, no
-          // indent, no headline in the body, because `_FrameBar` above
-          // already names it. The §3.7 frame is for a section drawn inside
-          // another's scope, which a tab is not.
+          // indent, no headline in the body, because `_FrameBar` above already
+          // names it. The strategy section 3.7 frame is for a section drawn
+          // inside another's scope, which a tab is not.
           scope: host.renderScopeFor(doc),
           section: section,
           // The tab's own section seeds the D5 §6 path, so a section that
@@ -209,7 +209,7 @@ class _WebworkSectionEditorState extends State<WebworkSectionEditor> {
           annotations: host.annotationsFor(target.documentLocator),
           author: host.authorId,
           // No stamp bump here any more: the body write itself went
-          // through the §2.3 mutation API, which owns `updated`. Stamping
+          // through the D2 §2.3 mutation API, which owns `updated`. Stamping
           // again from the frame would be the second write path seam S8
           // exists to prevent — and would move the stamp even for a view
           // that reported a change it did not make.
@@ -503,7 +503,7 @@ class WebworkFrameOverflowMenu extends StatelessWidget {
       );
 }
 
-/// The view modes a tab may be switched to in [layout] (§1.3): the phone has
+/// The view modes a tab may be switched to in [layout] (D4 §1.3): the phone has
 /// no room for two editors, so it toggles rendered and source only.
 List<WebworkViewMode> webworkViewModesFor(WebworkLayoutMode layout) =>
     layout == WebworkLayoutMode.phone

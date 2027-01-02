@@ -1,8 +1,8 @@
 /// The D9 §6.2 iCalendar import flow: source → decode → **review** → apply.
 ///
-/// §6.2 requires the warnings report to be "shown to the user before the import
-/// is applied". The whole reason the codec takes a `TZID=` wall-clock as UTC
-/// rather than rejecting the file is that the user is *told* — so a report
+/// D9 §6.2 requires the warnings report to be "shown to the user before the
+/// import is applied". The whole reason the codec takes a `TZID=` wall-clock as
+/// UTC rather than rejecting the file is that the user is *told* — so a report
 /// nobody reads would reinstate, one layer up, the exact silence the codec's
 /// warning set removed. This file is where the telling happens.
 ///
@@ -272,7 +272,7 @@ class _SourceDialogState extends State<_SourceDialog> {
   }
 }
 
-/// The review step (§6.2): what would be written, where the decoded `VTODO`s
+/// The review step (D9 §6.2): what would be written, where the decoded `VTODO`s
 /// should go, and everything the decode reinterpreted or discarded.
 ///
 /// Returns the destination to apply with, or null when the user cancelled.
@@ -362,8 +362,8 @@ class _ReviewDialogState extends State<_ReviewDialog> {
               Text('Tasks this calendar section cannot hold',
                   style: theme.textTheme.titleSmall),
               const SizedBox(height: 4),
-              // The report is unconditional (§6.2): a VTODO is listed whether
-              // or not a destination was picked. Only its fate changes.
+              // The report is unconditional (D9 §6.2): a VTODO is listed
+              // whether or not a destination was picked. Only its fate changes.
               for (final todo in plan.unplacedTodos)
                 _Line('${todo.todo.headline} — ${_fate()}'),
               const SizedBox(height: 8),

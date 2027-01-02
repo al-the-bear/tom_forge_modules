@@ -7,10 +7,10 @@
 /// kind that teaches a user to dismiss the *import's* report unread.
 ///
 /// What is left is the one decision an export genuinely has: how much to
-/// write. A calendar section's §5.3 body is not the whole of what a user sees
-/// on the calendar — the §6.1 sidecar contributes section-anchored
-/// appointments to the same view — so "export this calendar" is ambiguous until
-/// asked.
+/// write. A calendar section's body (the Webwork strategy, section 5.3) is not
+/// the whole of what a user sees on the calendar — the sidecar (strategy
+/// section 6.1) contributes section-anchored appointments to the same view — so
+/// "export this calendar" is ambiguous until asked.
 ///
 /// **Tasks leave the same way.** The action appears with a task-list section
 /// as it does with a calendar one, and writes that list's items as `VTODO`s.
@@ -28,7 +28,8 @@ import '../shell/host_io.dart';
 
 /// How much of the calendar an export writes.
 enum WebworkICalExportScope {
-  /// The active calendar section's own §5.3 appointments.
+  /// The active calendar section's own body appointments (strategy
+  /// section 5.3).
   ///
   /// This is the scope that round-trips: re-importing the result into the same
   /// section is a fixed point, because every component came out of that body
@@ -36,7 +37,8 @@ enum WebworkICalExportScope {
   section,
 
   /// Everything `WebworkEventIndex` aggregates for this document — every
-  /// calendar section in it, plus the folder's §6.1 sidecar appointments.
+  /// calendar section in it, plus the folder's sidecar (strategy section 6.1)
+  /// appointments.
   ///
   /// The sidecar half is anchored on sections that are not calendars, so this
   /// is an export **of the view**, not of one body, and re-importing it into a

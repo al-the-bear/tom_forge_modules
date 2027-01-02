@@ -45,7 +45,7 @@ class WebworkOverlayCluster extends StatefulWidget {
   /// How long a hold without moving lasts before it toggles the arrangement.
   static const holdToToggle = Duration(seconds: 2);
 
-  /// The cluster's opacity while dimmed (§3.2: "~40 %").
+  /// The cluster's opacity while dimmed (D4 §3.2: "~40 %").
   static const dimmedOpacity = 0.4;
 
   /// The gap between the cluster and the edges of the area it overlays.

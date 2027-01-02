@@ -9,7 +9,7 @@
 /// read cannot be checked.
 ///
 /// A password section of a KDBX document is offered to every document,
-/// plaintext ones included (D10 §3.4): a reference moves no content.
+/// plaintext ones included (D10 §3 rule 4): a reference moves no content.
 library;
 
 import 'dart:math' as math;
@@ -149,7 +149,7 @@ class _SectionPickerState extends State<_SectionPicker> {
     for (final entry in app.workspace.documents.entries) {
       final matching = [
         for (final section in entry.value.sections.values)
-          // D10 §3.4: a password section is a reference target like any
+          // D10 §3 rule 4: a password section is a reference target like any
           // other — a plaintext document MAY `$ref` one in a KDBX document,
           // and the content stays where it is. The frame draws it as its
           // projection, the headline alone (`WebworkSectionView`).

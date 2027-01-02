@@ -44,7 +44,7 @@ class WebworkCreateRequest {
   const WebworkCreateRequest({required this.title, required this.format});
 }
 
-/// What the W10 create dialog collected, in the §4.1 order: name, what it
+/// What the W10 create dialog collected, in the D4 §4.1 order: name, what it
 /// starts with, format, location, and for KDBX the key.
 class WebworkCreateChoice {
   final String title;

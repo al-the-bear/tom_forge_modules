@@ -2,7 +2,7 @@
 ///
 ///  * §2.1 / §7: the action dialog shows the completion as it streams, and
 ///    closing it cancels the request (5).
-///  * §4.2 rule 2 / §5.5: a `$ref` into an opted-out document contributes
+///  * §4 rule 2 / §5.5: a `$ref` into an opted-out document contributes
 ///    nothing to the request, which lists it as excluded (2, 4).
 ///  * §5.3: the categorization vocabulary is the folder's, not only the
 ///    document's (6).
@@ -12,6 +12,7 @@
 ///  * §9: `ai.semanticSearch` gates the §6 affordance together with the
 ///    provider (3).
 library;
+// Section references: D13
 
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'dart:async';
@@ -324,7 +325,7 @@ void main() {
     });
   });
 
-  group('WONEQR51-2 / -4 §4.2: an opted-out document contributes nothing', () {
+  group('WONEQR51-2 / -4 §4 rule 2: an opted-out document contributes nothing', () {
     testWidgets('WONEQR51-2-E: a summarize over a \$ref into an opted-out open '
         'document sends none of it and names it as excluded', (tester) async {
       final h = _harness();

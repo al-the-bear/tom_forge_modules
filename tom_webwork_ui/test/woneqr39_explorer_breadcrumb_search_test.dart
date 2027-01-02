@@ -1,6 +1,6 @@
 /// woneqr39 items 7–9 — the D4 §6 navigation surfaces: the Explorer (§6.1,
 /// W2), the breadcrumb's sibling dropdown (§6.2) and the Search area's
-/// category filter and match snippet (§6.4, W16).
+/// category filter and match snippet (D4 §6.4, W16).
 ///
 /// Ids: C70–C79 are the Explorer, C80–C81 the breadcrumb, C90–C92 search. The
 /// ranges are per item so that the other woneqr39 items, written beside these,

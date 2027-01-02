@@ -1,7 +1,7 @@
 /// woneprpc18 — the D3 §1.2 `identity` group, where a person sets it.
 ///
 /// The group existed, the container read and wrote it, and the annotation
-/// controller stamped it on everything the §8.1 panel authored. What was
+/// controller stamped it on everything the D11 §8.1 panel authored. What was
 /// missing is the one thing that makes it a *setting* rather than a constant:
 /// somewhere to say who you are. Without it every installation writes the
 /// sentinel and every annotation in a shared folder is attributed to `unknown`.

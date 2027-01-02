@@ -9,25 +9,26 @@ import 'section_editor_hosting.dart';
 
 /// Everything rendering a section needs that is not the section itself.
 ///
-/// It exists because §3.7 rendering is **recursive**: a section embedded in a
-/// spreadsheet cell may itself hold a `webwork-embed` block, and drawing that
-/// one needs the same three things over again — which document the rendering is
-/// rooted in, the one registry that maps a type to a body, and the resolver
-/// that turns a `$ref` into a section. Passed as three parameters they were
-/// three chances to drop one; passed as a scope they travel together.
+/// It exists because scope-aware rendering (the Webwork strategy, section 3.7)
+/// is **recursive**: a section embedded in a spreadsheet cell may itself hold a
+/// `webwork-embed` block, and drawing that one needs the same three things over
+/// again — which document the rendering is rooted in, the one registry that
+/// maps a type to a body, and the resolver that turns a `$ref` into a section.
+/// Passed as three parameters they were three chances to drop one; passed as a
+/// scope they travel together.
 ///
 /// It is also what keeps the type dispatch single. Before this, an embedded
-/// section was drawn by a second `switch` inside the §3.7 renderer, which knew
-/// two of the nine types and answered `[spreadsheet section <uuid>]` for the
-/// rest. Carrying the [registry] into the recursion is what lets the frame
-/// delegate instead of guessing.
+/// section was drawn by a second `switch` inside the scope-aware renderer
+/// (strategy section 3.7), which knew two of the nine types and answered
+/// `[spreadsheet section <uuid>]` for the rest. Carrying the [registry] into
+/// the recursion is what lets the frame delegate instead of guessing.
 class WebworkRenderScope {
   /// The document this rendering is **rooted** in — the one the references
   /// [resolver] reads are written in.
   ///
   /// A cross-document `$ref` resolves to a section owned elsewhere, and its
   /// own references are written relative to *its* document (format spec
-  /// §4.1): `#<uuid>` names a section of that document and `../x.webwork` a
+  /// D1 §4.1): `#<uuid>` names a section of that document and `../x.webwork` a
   /// file beside its folder. So the frame draws such a section in
   /// [rootedIn] its document, never in this one.
   final WebworkDocument document;
@@ -92,7 +93,7 @@ class WebworkRenderScope {
   /// user picked nothing. Null where there is no shell to ask.
   ///
   /// The formula's own reference is a value, not a transclusion, so the
-  /// picker refuses no cycle here: two sheets reading each other is §4.3's
+  /// picker refuses no cycle here: two sheets reading each other is D7 §4.3's
   /// `#CYCLE!`, not a section embedding itself.
   final Future<WebworkRef?> Function(BuildContext context, WebworkSection host)?
   pickSheetReference;

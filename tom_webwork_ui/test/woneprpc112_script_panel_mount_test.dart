@@ -1,4 +1,4 @@
-/// woneprpc112 — the §5.4 panel where a person can actually reach it.
+/// woneprpc112 — the D33 §5.4 panel where a person can actually reach it.
 ///
 /// The item's premise was that `WebworkScriptResultPanel` "exists, is exported
 /// and is tested, and nothing in the shell renders it" — so the D32 §4.3.2
@@ -11,14 +11,14 @@
 ///    start) runs under the host's locator. A *read-only* body is the D5 §5
 ///    merge pane, which draws three historical versions of one section: three
 ///    panels, one live verdict, about none of the three. Both are now excluded
-///    by the same predicate that gates §5.1's keyboard shortcut, because the
-///    shortcut mis-fires for exactly the same reasons.
+///    by the same predicate that gates D33 §5.1's keyboard shortcut, because
+///    the shortcut mis-fires for exactly the same reasons.
 ///  * **Where the collapse flag lives.** In the body's `State` it would have
 ///    been lost the moment a tab was dragged between panes (D4 §3.1), which
 ///    re-parents the subtree — a panel springing open because the user moved
 ///    the tab. It is device state on the controller, beside the run state it
 ///    annotates, so the two have one lifetime.
-///  * **That none of it reaches the document.** §5.4 is emphatic: not
+///  * **That none of it reaches the document.** D33 §5.4 is emphatic: not
 ///    serialized, does not dirty, discarded when the tab closes.
 library;
 
@@ -88,7 +88,7 @@ WebworkAppState buildState(FakeScriptHost host) {
   return state;
 }
 
-/// [finder] inside the Scripts tab's result area, where the §5.4 panel is
+/// [finder] inside the Scripts tab's result area, where the D33 §5.4 panel is
 /// (D4 §2.11 moved it there from under the editor).
 Finder inResult(Finder finder) => find.descendant(
       of: find.byKey(WebworkScriptsPanel.resultKey),
@@ -128,7 +128,7 @@ WebworkScriptResult resultOf(
       value: value,
     );
 
-/// Presses Run from the §5.1 menu and leaves the run in flight.
+/// Presses Run from the D33 §5.1 menu and leaves the run in flight.
 Future<void> startRun(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('webwork-action-script')));
   await tester.pumpAndSettle();
@@ -241,7 +241,7 @@ void main() {
   group('M3 the transcript arrives through the mount', () {
     testWidgets('WONEPRPC112-M7: a line printed mid-run is on screen before '
         'the verdict is [0923]', (tester) async {
-      // §5.4 streams rather than buffering, and the mount is what hands the
+      // D33 §5.4 streams rather than buffering, and the mount is what hands the
       // live transcript over. Asserting it after the run would pass for a
       // mount that only showed a settled one.
       await pumpShell(tester);
@@ -331,9 +331,9 @@ void main() {
       await tester.pump();
 
       expect(document.sections[idScript]!.content, before,
-          reason: '§5.4 — not serialized into `content`');
+          reason: 'D33 §5.4 — not serialized into `content`');
       expect(document.dirty, isFalse,
-          reason: '§5.4 — running and collapsing do not dirty a document');
+          reason: 'D33 §5.4 — running and collapsing do not dirty a document');
     });
 
     testWidgets('WONEPRPC112-M11: closing the document discards it [0923]',
@@ -349,7 +349,7 @@ void main() {
       await tester.pump();
 
       expect(state.scripts.expandedFor('a.webwork', idScript), isTrue,
-          reason: '§5.4 — device state is discarded when the tab closes, and '
+          reason: 'D33 §5.4 — device state is discarded when the tab closes, and '
               'the collapse flag has the same lifetime as the verdict it '
               'annotates rather than one of its own');
       expect(state.scripts.resultFor('a.webwork', idScript), isNull);
@@ -432,7 +432,7 @@ void main() {
       expect(find.textContaining('Succeeded in 42 ms'), findsNothing);
     });
 
-    testWidgets('WONEPRPC112-M13: the §5.1 shortcut is inert there too [0923]',
+    testWidgets('WONEPRPC112-M13: the D33 §5.1 shortcut is inert there too [0923]',
         (tester) async {
       // The same predicate gates both, because the shortcut mis-fires for the
       // same reason the panel mis-reports: it would run the embedded section

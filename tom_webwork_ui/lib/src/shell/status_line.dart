@@ -44,7 +44,7 @@ import '../texts/package_scope.dart';
 /// while there is nothing to report. The sign-in (D3 §5) is the Account
 /// area's.
 ///
-/// The storage-state and merge-state fields of §2.3 are **one** indicator:
+/// The storage-state and merge-state fields of D4 §2.3 are **one** indicator:
 /// they report the same fact from the same status, and it becomes choosable
 /// when the state is `conflicted`, which is what the merge field was for.
 ///
@@ -228,7 +228,7 @@ String? _locationWorthShowing(WebworkAppState app, String locator) {
   return null;
 }
 
-/// The §2.3 format-mode label of [format]: the words W4 and D1 use for the
+/// The D4 §2.3 format-mode label of [format]: the words W4 and D1 use for the
 /// three containers.
 String webworkFormatModeLabel(WebworkDocumentFormat format) => switch (format) {
   WebworkDocumentFormat.folderBundle => 'dir',
@@ -250,7 +250,7 @@ String webworkDocumentDisplayName(String locator) {
       : last;
 }
 
-/// `…--3f9a12bc`: the short id §2.3 shows, in the shape a part file carries
+/// `…--3f9a12bc`: the short id D4 §2.3 shows, in the shape a part file carries
 /// it ([tomShortId]).
 String webworkStatusShortId(String sectionId) => '…--${tomShortId(sectionId)}';
 
@@ -490,8 +490,8 @@ class _DirtyField extends StatelessWidget {
   }
 }
 
-/// The §2.3 view-mode field: the active tab's mode, and the menu that changes
-/// it — the click W4 asks for ("toggle rendered / source").
+/// The D4 §2.3 view-mode field: the active tab's mode, and the menu that
+/// changes it — the click W4 asks for ("toggle rendered / source").
 class _ViewModeField extends StatelessWidget {
   final WebworkTab tab;
 
@@ -506,7 +506,7 @@ class _ViewModeField extends StatelessWidget {
     final current = section == null
         ? tab.viewMode
         : webworkEffectiveViewMode(tab.viewMode, section.type, layout);
-    // A password section has no source view (§1.3): the field still says
+    // A password section has no source view (D4 §1.3): the field still says
     // what the tab shows, and has nothing to switch to.
     if (section == null || section.type == WebworkBodyKind.password) {
       return Tooltip(
@@ -553,7 +553,7 @@ class _ViewModeField extends StatelessWidget {
 }
 
 /// One choosable status-line field whose choice opens a detail popover
-/// (§2.3: "Choosing a field opens its detail popover"), drawn as its
+/// (D4 §2.3: "Choosing a field opens its detail popover"), drawn as its
 /// [grade] says.
 class _PopoverField extends StatelessWidget {
   /// The field's key; its popover is keyed `<id>-popover`.

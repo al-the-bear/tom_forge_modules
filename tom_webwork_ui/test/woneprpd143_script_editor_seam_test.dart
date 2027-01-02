@@ -8,6 +8,7 @@
 /// that diagnostics are advisory and gate nothing, and that an editor that
 /// declines or fails leaves the §3.7 field.
 library;
+// Section references: D33
 
 import 'dart:io';
 

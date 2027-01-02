@@ -3,11 +3,12 @@
 /// `woneprpb16` moved `WebworkSectionView` next to `WebworkContentViewRegistry`
 /// and exposed what the move had been hiding: the two files did the same job
 /// twice. The registry dispatched on `WebworkSection.type` to a registered
-/// editor; the §3.7 renderer dispatched on the same enum to a `switch` of its
-/// own that knew `text` and `todo` and answered `[<type> section <uuid>]` for
-/// the other seven. Two tables meant two places a content type had to be
-/// registered, and **one of them failed soft** — an embedded spreadsheet
-/// looked like a deliberate placeholder rather than a missing registration.
+/// editor; the strategy section 3.7 renderer dispatched on the same enum to a
+/// `switch` of its own that knew `text` and `todo` and answered
+/// `[<type> section <uuid>]` for the other seven. Two tables meant two places a
+/// content type had to be registered, and **one of them failed soft** — an
+/// embedded spreadsheet looked like a deliberate placeholder rather than a
+/// missing registration.
 ///
 /// The registry's own doc comment already argued the general case: rather than
 /// grow a second, read-only renderer per content type — which drifts from the
@@ -18,9 +19,9 @@
 ///
 ///  * the frame delegates, so an unregistered type reaches the **one**
 ///    failure (C55-01/02) rather than a second, softer one;
-///  * `depth` reaches the registered body (C55-03) — without it the frame
-///    could rebase its own headline and still hand the body a scope it cannot
-///    see, which is how §3.7 rebasing silently stops one level down;
+///  * `depth` reaches the registered body (C55-03) — without it the frame could
+///    rebase its own headline and still hand the body a scope it cannot see,
+///    which is how strategy section 3.7 rebasing silently stops one level down;
 ///  * a tab and a merge pane render at depth 0 (C55-05/06), which is what the
 ///    todo means by "the merge view is unchanged";
 ///  * the recursion carries the registry (C55-04), because that is the whole
@@ -78,7 +79,9 @@ Widget host(Widget child) =>
     MaterialApp(home: Scaffold(body: SingleChildScrollView(child: child)));
 
 void main() {
-  group('WONEPRPC55 the §3.7 frame delegates to the one table', () {
+  group(
+      'WONEPRPC55 the strategy section 3.7 frame delegates to the one table',
+      () {
     testWidgets(
         'C55-01: an unregistered type reaches the registry fallback, not a '
         'second placeholder [0921]', (tester) async {
@@ -139,7 +142,8 @@ void main() {
 
       expect(seen, [3],
           reason: 'a body that cannot see the depth cannot rebase its own '
-              'headings, and §3.7 would stop one level below the frame');
+              'headings, and strategy section 3.7 would stop one level below '
+              'the frame');
       final headline = tester.widget<WebworkHeadline>(
           find.byType(WebworkHeadline));
       expect(headline.level, 3);
@@ -253,7 +257,7 @@ void main() {
     });
 
     testWidgets(
-        'C55-12: past the §6 nesting limit an embed collapses instead of '
+        'C55-12: past the D5 §6 nesting limit an embed collapses instead of '
         'being followed [0921]', (tester) async {
       // A chain with no repeat, so only the depth limit can stop it. This is
       // why the cycle guard is not enough on its own: a `$ref` graph can be

@@ -1,7 +1,7 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../texts/resolve_text.dart';
 
-/// A node in the Explorer tree (D4 §5.1). One node per child slot
+/// A node in the Explorer tree (D4 §6.1). One node per child slot
 /// in the rendered tree: a section reached from its parent through a
 /// [WebworkChild]. The root section is the single top-level node.
 ///
@@ -39,7 +39,7 @@ class WebworkTreeNode {
   final bool external;
 
   /// Whether this node stands in for a `$ref` that could not be resolved
-  /// (rendered as a broken-reference placeholder, §5.1).
+  /// (rendered as a broken-reference placeholder, D4 §6.1).
   final bool unresolved;
 
   /// Why an [unresolved] node does not resolve — a document that is not
@@ -82,7 +82,7 @@ class WebworkTreeNode {
 }
 
 /// Builds [WebworkTreeNode] trees from a [WebworkDocument] for the Explorer and
-/// breadcrumb (D4 §5).
+/// breadcrumb (D4 §6).
 class WebworkTreeBuilder {
   const WebworkTreeBuilder();
 
@@ -109,7 +109,7 @@ class WebworkTreeBuilder {
 
   /// The ancestor path from the root to [sectionId] (inclusive), or an empty
   /// list when the section is unreachable from the root. Drives the breadcrumb
-  /// (§5.2). The first matching primary path wins.
+  /// (D4 §6.2). The first matching primary path wins.
   List<WebworkTreeNode> pathTo(
     WebworkDocument document,
     String sectionId, {
@@ -207,7 +207,7 @@ class WebworkTreeBuilder {
         continue;
       }
       // A reference is relative to the document holding it (format spec
-      // §4.1): past a cross-document edge, the next level resolves from the
+      // D1 §4.1): past a cross-document edge, the next level resolves from the
       // referenced document, not from the one the tree started in.
       node.children.add(
         _node(

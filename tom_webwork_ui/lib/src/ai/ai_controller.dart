@@ -129,7 +129,7 @@ class WebworkAiController extends ChangeNotifier {
   /// A callback rather than a settings store, for the reason
   /// `WebworkSyncController.persistSettings` is one: D3 §1.1 makes the
   /// settings location a deployment decision. `false` is the case that matters
-  /// — §1.3 permits no plaintext copy, so before any P8 key exists there is
+  /// — D3 §1.3 permits no plaintext copy, so before any P8 key exists there is
   /// nowhere to put them, and the edit is live but will not survive a restart.
   final Future<bool> Function(WebworkAiSettings settings)? persistSettings;
 
@@ -225,7 +225,7 @@ class WebworkAiController extends ChangeNotifier {
         operation: failed ? 'ai.install.failed' : 'ai.install.succeeded',
         level: failed ? TomDiagnosticLevel.warn : TomDiagnosticLevel.info,
         // The log takes the developer form (`agentSdk.<code> (...)`), the
-        // type alone for an unexpected error (§7.1).
+        // type alone for an unexpected error (D3 §7.1).
         fields: {
           'reason': ?failure?.toString(),
           'error': ?crash?.runtimeType.toString(),
@@ -298,7 +298,7 @@ class WebworkAiController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The §8 gate, and the only one.
+  /// The D13 §8 gate, and the only one.
   ///
   /// Free to read — a plain conjunction over fields, no probing and no
   /// allocation — because the editor asks it on every rebuild. A gate that
@@ -316,8 +316,9 @@ class WebworkAiController extends ChangeNotifier {
       _provider.isAvailable &&
       _provider.capabilities.canComplete;
 
-  /// The D13 §4.2 switch for one document — the AND of the global setting, the
-  /// folder rule covering [locator]'s folder, and the document's own opt-out.
+  /// The D13 §4 rule 2 switch for one document — the AND of the global setting,
+  /// the folder rule covering [locator]'s folder, and the document's own
+  /// opt-out.
   ///
   /// Separate from [isAvailable] because the two answer different questions and
   /// a caller usually needs both: reachability is a property of the machine,
@@ -341,15 +342,15 @@ class WebworkAiController extends ChangeNotifier {
         preferences: document?.preferences,
       );
 
-  /// The §8 gate **for a document**: reachable, and not switched off by any
+  /// The D13 §8 gate **for a document**: reachable, and not switched off by any
   /// layer.
   bool isAvailableFor(WebworkDocument? document, {String? locator}) =>
       isAvailable && switchFor(document, locator: locator).isOn;
 
-  /// Whether the §6 semantic affordance may exist at all: the provider can
+  /// Whether the D13 §6 semantic affordance may exist at all: the provider can
   /// embed **and** the user has `ai.semanticSearch` on (D13 §9).
   ///
-  /// False for every wave-1 provider. The §6 amendment makes the
+  /// False for every wave-1 provider. The D13 §6 amendment makes the
   /// no-embed branch *the* wave-1 branch rather than a fallback, so the correct
   /// behaviour is an absent affordance, not a present one that degrades — and
   /// the setting, which defaults off, cannot change that on its own.
@@ -358,15 +359,15 @@ class WebworkAiController extends ChangeNotifier {
       _provider.capabilities.canEmbed &&
       _settings.semanticSearch;
 
-  /// D13 §4.2's **context resolver** over [base]: every document whose
+  /// D13 §4 rule 2's **context resolver** over [base]: every document whose
   /// effective AI state is off is withheld.
   ///
-  /// Every §5 point and the agent run build their context through this, so a
-  /// `$ref` from an allowed document into an opted-out one contributes
-  /// nothing to the prompt — not its text, not its headline — and is listed
-  /// as excluded in the context metadata instead. The verdict is asked per
-  /// lookup, through the same [switchFor] the gate uses, so "AI is off for
-  /// this document" means one thing whether the document is the focus or the
+  /// Every D13 §5 point and the agent run build their context through this, so
+  /// a `$ref` from an allowed document into an opted-out one contributes
+  /// nothing to the prompt — not its text, not its headline — and is listed as
+  /// excluded in the context metadata instead. The verdict is asked per lookup,
+  /// through the same [switchFor] the gate uses, so "AI is off for this
+  /// document" means one thing whether the document is the focus or the
   /// target of a reference.
   WebworkWithholdingResolver contextResolver(WebworkDocumentResolver base) =>
       WebworkWithholdingResolver(
@@ -375,8 +376,8 @@ class WebworkAiController extends ChangeNotifier {
             switchFor(document, locator: locator).isOn,
       );
 
-  /// The D35 §10 effective state for the agent surface on one document: the
-  /// D13 §4.2 AND with `agentTools.enabled` conjoined (never an exception to
+  /// The D35 §10 effective state for the agent surface on one document: the D13
+  /// §4 rule 2 AND with `agentTools.enabled` conjoined (never an exception to
   /// it).
   @visibleForTesting
   WebworkAiSwitch agentSwitchFor(
@@ -391,15 +392,15 @@ class WebworkAiController extends ChangeNotifier {
 
   /// Whether the agent action exists at all (D35 §7.3, §10): the provider can
   /// use tools and `agentTools.enabled` is on. Absent rather than disabled
-  /// otherwise — never a control that fails when pressed. Whether the §8 gate
-  /// is open is a separate question, asked by the menu the action sits in.
+  /// otherwise — never a control that fails when pressed. Whether the D13 §8
+  /// gate is open is a separate question, asked by the menu the action sits in.
   bool get canUseAgentTools =>
       _provider.capabilities.canUseTools && _agentToolSettings.enabled;
 
-  /// [contextResolver] for the agent surface: the same D13 §4.2 withholding
-  /// rule, asked through [agentSwitchFor]. An agent run's tools and its prompt
-  /// read documents through this one resolver, so a document a tool may not
-  /// list is one the prompt does not quote.
+  /// [contextResolver] for the agent surface: the same D13 §4 rule 2
+  /// withholding rule, asked through [agentSwitchFor]. An agent run's tools and
+  /// its prompt read documents through this one resolver, so a document a tool
+  /// may not list is one the prompt does not quote.
   WebworkWithholdingResolver agentContextResolver(
     WebworkDocumentResolver base,
   ) => WebworkWithholdingResolver(
@@ -617,14 +618,14 @@ class WebworkAiController extends ChangeNotifier {
 
   /// Starts one request and streams its answer (D13 §2.1).
   ///
-  /// [onText] is told the text received so far after every chunk, so a §5
+  /// [onText] is told the text received so far after every chunk, so a D13 §5
   /// surface can show the completion as it arrives; nothing is written until
-  /// the user accepts the whole of it (§7). [WebworkAiCompletion.cancel] —
+  /// the user accepts the whole of it (D13 §7). [WebworkAiCompletion.cancel] —
   /// which a surface calls when it is closed — cancels the subscription, and
   /// cancelling the subscription is how a transport aborts the remote
   /// completion.
   ///
-  /// A failure is logged here, once: the §5 surface that asked shows only
+  /// A failure is logged here, once: the D13 §5 surface that asked shows only
   /// [describeFailure]'s sentence, so the transport id and kind that make a
   /// failure diagnosable have to go to the D3 §7 sink or they go nowhere. A
   /// cancellation is not a failure and is not logged as one.
@@ -637,17 +638,17 @@ class WebworkAiController extends ChangeNotifier {
   /// that has nothing to show until it is complete.
   Future<String> run(LlmRequest request) => start(request).done;
 
-  /// The sentence a §5 surface shows for a failed request.
+  /// The sentence a D13 §5 surface shows for a failed request.
   ///
   /// A [LlmTransportException] is a failure the provider *stated*, and
-  /// its `message` is written for a user (§4 rule 3 keeps it free of content
-  /// and credentials). Anything else is a failure nobody described, and its
-  /// `toString()` is neither safe nor meaningful to show — it names a runtime
-  /// type and may carry whatever the error was built from — so it becomes one
-  /// generic sentence pointing at the log.
+  /// its `message` is written for a user (D13 §4 rule 3 keeps it free of
+  /// content and credentials). Anything else is a failure nobody described, and
+  /// its `toString()` is neither safe nor meaningful to show — it names a
+  /// runtime type and may carry whatever the error was built from — so it
+  /// becomes one generic sentence pointing at the log.
   ///
   /// Neither is phrased as "AI is unavailable": this is one request failing,
-  /// and §8 reserves unavailability for the gate.
+  /// and D13 §8 reserves unavailability for the gate.
   ///
   /// A failure whose cause is a value (an `AgentSdkMessage`) is worded from
   /// it; an `unreachable` one with no value, while the provider accounts for
@@ -670,7 +671,7 @@ class WebworkAiController extends ChangeNotifier {
 
   void _logFailure(LlmRequest request, Object error) {
     // Structural fields only. The transport's message is safe to log by the
-    // same §4 rule-3 contract that makes it safe to show; an unexpected
+    // same D13 §4 rule-3 contract that makes it safe to show; an unexpected
     // error's text is not, so only its type is recorded.
     diagnostics.log(switch (error) {
       LlmSessionBusyException(:final sessionId) => TomDiagnosticEvent(
@@ -709,11 +710,11 @@ class WebworkAiController extends ChangeNotifier {
   );
 
   void _onNotice(Object notice) {
-    // The log takes the value's developer form (`toString`). §7.1's redaction
-    // rule holds by construction rather than by care: the value is about
-    // transport reachability, and no wave-1 transport carries a credential
-    // the shell could interpolate — the hosted one never sees a key and the
-    // standalone child inherits it from the environment.
+    // The log takes the value's developer form (`toString`). D3 §7.1's
+    // redaction rule holds by construction rather than by care: the value is
+    // about transport reachability, and no wave-1 transport carries a
+    // credential the shell could interpolate — the hosted one never sees a key
+    // and the standalone child inherits it from the environment.
     diagnostics.log(
       TomDiagnosticEvent(
         operation: 'ai.unavailable',

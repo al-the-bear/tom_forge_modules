@@ -84,7 +84,7 @@ class WebworkMergeView extends StatelessWidget {
   /// else, and [locator] is ignored.
   ///
   /// They are resolved like the queue's: the chosen version is written into
-  /// the document open at their locator, the §8.4 record is retired, and the
+  /// the document open at their locator, the D1 §8.4 record is retired, and the
   /// workspace's flag for the section — if the queue held one too — is
   /// cleared. A confirmed row leaves the list.
   final WebworkDocumentConflicts? conflicts;
@@ -127,7 +127,7 @@ class WebworkMergeView extends StatelessWidget {
           _ConflictRow.of(
             locator: group.locator,
             conflict: conflict,
-            // A reopened §8.4 record carries only the version that *lost*;
+            // A reopened D1 §8.4 record carries only the version that *lost*;
             // the one that won is whatever the live document holds now.
             document: app.workspace.documents[group.locator],
           ),
@@ -153,7 +153,7 @@ class WebworkMergeView extends StatelessWidget {
         final document = app.workspace.documents[row.locator];
         if (document != null) {
           // One group, through core (D5 §9): the chosen version is written
-          // with the §2.3 field updates, so the section keeps its identity,
+          // with the D2 §2.3 field updates, so the section keeps its identity,
           // and the record's retirement is the last step of the same group —
           // one decision, one undo entry (D2 §7).
           webworkResolveSectionConflict(
@@ -293,7 +293,7 @@ sealed class _ConflictRow extends TomMergeRow {
 /// can reach the view in.
 ///
 /// Both settle the same way — write the chosen version into the open document,
-/// clear the §8.4 record, retire the flag — so [WebworkMergeView._confirm]
+/// clear the D1 §8.4 record, retire the flag — so [WebworkMergeView._confirm]
 /// matches this rather than each subclass, and adding a third grade of section
 /// conflict would not give it a third branch to forget.
 sealed class _SectionScopedRow extends _ConflictRow {

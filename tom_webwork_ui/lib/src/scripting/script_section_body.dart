@@ -19,21 +19,21 @@ import '../texts/resolve_text.dart';
 
 /// The body of a D33 `script` section: the §3 analyzer-backed editor where the
 /// composition root supplies one ([WebworkSectionEditorHost.scriptSourceEditor]), and
-/// the §3.7 **degraded editor** — plain monospaced source with line numbers,
-/// no analyzer — where it does not, or where the one it supplied declines or
-/// fails.
+/// the D33 §3.7 **degraded editor** — plain monospaced source with line
+/// numbers, no analyzer — where it does not, or where the one it supplied
+/// declines or fails.
 ///
-/// §3.7 is explicit that the fallback is *part of C9, not an outage*:
+/// D33 §3.7 is explicit that the fallback is *part of C9, not an outage*:
 /// "editing, saving, extraction, serialization and **execution** all work
 /// unchanged; only authoring assistance is lost." That holds because
 /// everything except the surface is this widget's: the writes, the
-/// reconciliation, the shortcut, the §5.4 panel and its jump work the same
+/// reconciliation, the shortcut, the D33 §5.4 panel and its jump work the same
 /// over either surface.
 ///
-/// **Diagnostics are advisory** (§5.3). They are shown in a strip below the
+/// **Diagnostics are advisory** (D33 §5.3). They are shown in a strip below the
 /// editor and read by nothing else: they are computed from the section's own
 /// source, so they are wrong by construction for a name a spliced section
-/// supplies (§3.4), and Run neither waits for them nor asks about them.
+/// supplies (D33 §3.4), and Run neither waits for them nor asks about them.
 ///
 /// **It lives in the shell rather than in a content-type package**, which is
 /// the one thing about it that needs saying. Every other body lives with its
@@ -65,13 +65,13 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
   late final ScrollController _gutter;
   late final ScrollController _editor;
 
-  /// Focused when a §5.4 frame is activated, so the caret the jump moved is a
-  /// caret the reader can see and type from.
+  /// Focused when a D33 §5.4 frame is activated, so the caret the jump moved is
+  /// a caret the reader can see and type from.
   late final FocusNode _focus;
   late String _lastStored;
 
   /// The analyzer-backed session, when the root supplied an editor and it
-  /// accepted this section; null means the §3.7 field is showing.
+  /// accepted this section; null means the D33 §3.7 field is showing.
   WebworkScriptEditorSession? _session;
 
   /// Set once the root's editor declined or failed for this section, so a
@@ -101,7 +101,7 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
   WebworkScriptController? _scripts;
 
   /// Whether this rendering is the section's **own live editor**, which is the
-  /// only place §5.4's panel and §5.1's shortcut belong.
+  /// only place D33 §5.4's panel and D33 §5.1's shortcut belong.
   ///
   /// Two contexts are excluded and each would have been wrong in its own way.
   /// An **embed** (`depth > 0`) draws a section that lives somewhere else while
@@ -124,7 +124,7 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
     _scripts?.removeListener(_onScripts);
     _scripts = scripts;
     scripts?.addListener(_onScripts);
-    // A tab opened by a jump from another section's panel (§6.3) finds its
+    // A tab opened by a jump from another section's panel (D33 §6.3) finds its
     // reveal waiting; after the frame, so the field and focus exist.
     WidgetsBinding.instance.addPostFrameCallback((_) => _takeReveal());
   }
@@ -156,7 +156,7 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
       );
     } on Object {
       // An editor that throws while opening is one that cannot analyse here;
-      // §3.6 says that is a fallback, not a failure of the section.
+      // D33 §3.6 says that is a fallback, not a failure of the section.
       _fellBack = true;
       return;
     }
@@ -190,9 +190,9 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
     );
   }
 
-  /// §3.6 / §3.7: the session failed after it opened. The plain field takes
-  /// over, over the source as it now is, and nothing is written — the field
-  /// is only being shown what is already stored.
+  /// D33 §3.6 / D33 §3.7: the session failed after it opened. The plain field
+  /// takes over, over the source as it now is, and nothing is written — the
+  /// field is only being shown what is already stored.
   void _fallBack() {
     if (!mounted || _session == null) return;
     final session = _session!;
@@ -334,13 +334,13 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
       return _withMarkersReplaced(theme, mono, mismatch);
     }
     // Nullable, because this body is useful without a shell around it: the
-    // D5 §5 merge view draws a section read-only, and §3.7's editor is an
+    // D5 §5 merge view draws a section read-only, and D33 §3.7's editor is an
     // editor rather than a run button. Where there is no controller there is
-    // nothing for the shortcut to reach, and no menu either — the §5.1
+    // nothing for the shortcut to reach, and no menu either — the D33 §5.1
     // affordance lives on the shell's own frame bar.
     final host = widget.data.scope.host;
 
-    // §5.1 — "plus a keyboard shortcut". Scoped to the editor rather than
+    // D33 §5.1 — "plus a keyboard shortcut". Scoped to the editor rather than
     // installed on the shell, so it means "run the thing I am looking at": a
     // global chord would need the active tab to be the authority, which is a
     // second answer to a question the focused body already has.
@@ -358,12 +358,13 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // The editor fills what is left where there is a bottom to fill
-            // to, and takes a capped slice where there is not. The §3.7 frame
-            // lays a body out inside a `Column`, which hands a non-flex child
-            // an unbounded height — so a flex child there is not a layout that
-            // looks wrong but an assertion during layout. Same decision, and
-            // for the same reason, as the D9 day list.
+            // The editor fills what is left where there is a bottom to fill to,
+            // and takes a capped slice where there is not. The section frame
+            // (the Webwork strategy, section 3.7) lays a body out inside a
+            // `Column`, which hands a non-flex child an unbounded height — so a
+            // flex child there is not a layout that looks wrong but an
+            // assertion during layout. Same decision, and for the same reason,
+            // as the D9 day list.
             if (constraints.hasBoundedHeight)
               Expanded(child: _surface(mono, lineCount))
             else
@@ -549,12 +550,12 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
   /// lines, which is enough for a program to be recognisable as one.
   static const _minEditorHeight = 180.0;
 
-  /// And the largest. A long script scrolls rather than pushing the §5.4 panel
-  /// off the bottom of an embedding host, which is the one place the panel
-  /// would be unreachable rather than merely far away.
+  /// And the largest. A long script scrolls rather than pushing the D33 §5.4
+  /// panel off the bottom of an embedding host, which is the one place the
+  /// panel would be unreachable rather than merely far away.
   static const _maxEditorHeight = 520.0;
 
-  /// The analyzer-backed session where one is mounted, the §3.7 field
+  /// The analyzer-backed session where one is mounted, the D33 §3.7 field
   /// otherwise.
   Widget _surface(TextStyle? mono, int lineCount) {
     final session = _session;
@@ -565,9 +566,9 @@ class _WebworkScriptSectionBodyState extends State<WebworkScriptSectionBody> {
     );
   }
 
-  /// §3.5's diagnostics strip — collapsible, and **advisory** (§5.3): it says
-  /// so, because a reader who sees a red count next to a Run button will
-  /// otherwise assume one gates the other.
+  /// D33 §3.5's diagnostics strip — collapsible, and **advisory** (D33 §5.3):
+  /// it says so, because a reader who sees a red count next to a Run button
+  /// will otherwise assume one gates the other.
   Widget _diagnosticsStrip(ThemeData theme) {
     final errors = _diagnostics.where((d) => d.isError).length;
     final summary = errors == _diagnostics.length

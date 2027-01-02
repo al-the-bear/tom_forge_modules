@@ -170,7 +170,7 @@ void main() {
       c.openDocument(open);
       expect(c.hasDirtyDocuments, isFalse);
 
-      // No shell-side marking: a §2.3 mutation is the only way a document
+      // No shell-side marking: a D2 §2.3 mutation is the only way a document
       // becomes dirty, and the controller reads the document.
       open.document.updateHeadline(open.document.rootId, 'Edited');
       expect(c.isDirty('a.webwork'), isTrue);

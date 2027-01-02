@@ -1,12 +1,12 @@
 /// The D4 §5.1 document-properties surface.
 ///
-/// Document preferences (format §5.7 / §6.7) travel with the document, which is
-/// why they may only **narrow**: a file can arrive from anyone's repository,
-/// and reading a grant out of one would make opening it a privilege decision.
-/// Two groups exist — D13 §4.2's AI opt-out and D32 §4.3.2's scripting
-/// narrowing — and until this surface nothing in the shell could read or write
-/// either, so a user could not exercise the §4.2 right to opt a document out
-/// of AI at all.
+/// Document preferences (format D1 §5.7 / D1 §6.7) travel with the document,
+/// which is why they may only **narrow**: a file can arrive from anyone's
+/// repository, and reading a grant out of one would make opening it a privilege
+/// decision. Two groups exist — D13 §4 rule 2's AI opt-out and D32 §4.3.2's
+/// scripting narrowing — and until this surface nothing in the shell could read
+/// or write either, so a user could not exercise the D13 §4 rule 2 right to opt
+/// a document out of AI at all.
 ///
 /// **Not the settings panel**, which is app-scoped: mixing two lifetimes in one
 /// surface would make "this document" and "this machine" look like the same
@@ -15,8 +15,8 @@
 ///
 /// Every write goes through D2 §2.3's `updatePreferences` — one undo entry per
 /// change, dirtying the document, on the change stream. A group this build does
-/// not know is **shown, read-only**: §5.7 preserves it verbatim, and hiding it
-/// would let a user believe the document says nothing it does not say.
+/// not know is **shown, read-only**: D1 §5.7 preserves it verbatim, and hiding
+/// it would let a user believe the document says nothing it does not say.
 library;
 
 import 'package:material_ui/material_ui.dart';

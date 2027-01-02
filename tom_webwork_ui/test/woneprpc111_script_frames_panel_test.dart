@@ -20,6 +20,7 @@
 /// request needs the document's locator, which is null in every context with no
 /// shell around it, so the editor would have ignored a jump with no diagnosis.
 library;
+// Section references: D33
 
 import 'dart:async';
 

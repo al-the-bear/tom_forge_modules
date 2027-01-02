@@ -16,9 +16,9 @@
 /// have one.
 ///
 /// **The save affordance is driven at both breakpoints, in one file on
-/// purpose** (`woneprpc48`): the §2.4 icon bar on desktop and its §3.1
+/// purpose** (`woneprpc48`): the D4 §2.4 icon bar on desktop and its D4 §3.1
 /// reduced row on the phone. Both are `WebworkIconBar`, and the phone layout
-/// differs enough — a different scaffold, the §3.2 overlay cluster over the
+/// differs enough — a different scaffold, the D4 §3.2 overlay cluster over the
 /// editor — that "reachable and wired" can break on one and not the other.
 library;
 
@@ -229,12 +229,12 @@ void main() {
   // ── The phone breakpoint ────────────────────────────────────────────────
   //
   // Everything above taps `webwork-action-save` on the desktop shell. On a
-  // phone the same button sits in the §3.1 reduced row
+  // phone the same button sits in the D4 §3.1 reduced row
   // (`WebworkIconBar(compact: true)`), under a different scaffold and beside
-  // the §3.2 overlay cluster — which carries no save of its own (W8: menu,
+  // the D4 §3.2 overlay cluster — which carries no save of its own (W8: menu,
   // switch, create). Nothing would notice the phone row losing its wiring on
   // any machine a developer tests on, since the phone shell is not built above
-  // the §3.9 breakpoint at all.
+  // the breakpoint at all (the Webwork strategy, section 3.9).
 
   /// A phone-sized surface. 360×800 is the sweep's own "phone portrait", and
   /// `layoutFor` is asserted rather than assumed — a breakpoint change would
@@ -288,7 +288,7 @@ void main() {
 
     // The cluster's create button is the control: it DOES need a host, so a
     // change that enabled everything would satisfy the line above while
-    // breaking §3.2.
+    // breaking D4 §3.2.
     final open = tester.widget<FloatingActionButton>(
       find.byKey(const Key('webwork-overlay-new')),
     );
@@ -317,7 +317,7 @@ void main() {
     await tester.pumpAndSettle();
     // THEIRS, deliberately — and this is the whole point of the case. The save
     // that produced the conflict did not fail: it committed the merged
-    // document, and a §8.3 merge that cannot settle a section keeps OURS and
+    // document, and a D1 §8.3 merge that cannot settle a section keeps OURS and
     // records the conflict. So the container already holds 'ours'. Resolving to
     // 'ours' would agree with disk by accident and prove nothing; resolving to
     // 'theirs' is the only choice that can show the gap.

@@ -42,7 +42,8 @@ class WebworkDocumentState {
   WebworkItemIndex? items;
 
   /// The D9 §5 event index — the **workspace** half of D9 §5 (a calendar
-  /// section's editor builds its own over that body and the §6.1 sidecar).
+  /// section's editor builds its own over that body and the sidecar, the
+  /// Webwork strategy's section 6.1).
   WebworkEventIndex? events;
 
   /// The D2 §5 search index's subscription. `WebworkSearch.follow` owns the
@@ -50,8 +51,8 @@ class WebworkDocumentState {
   /// after the index would miss the events in between.
   StreamSubscription<WebworkChangeEvent>? searchFeed;
 
-  /// The shell's reactions to the document's §8.2 stream: the §8.4 conflict
-  /// relay, the indexes and the repaint, on one subscription.
+  /// The shell's reactions to the document's D2 §8.2 stream: the D1 §8.4
+  /// conflict relay, the indexes and the repaint, on one subscription.
   StreamSubscription<WebworkChangeEvent>? reactions;
 
   /// The autosave's subscription (D4 §4.3): every change but a load

@@ -19,6 +19,7 @@
 /// The model and store halves are in `tom_webwork_core`'s
 /// `woneqr48_d11_residuals_test.dart`.
 library;
+// Section references: D11
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
 import 'package:material_ui/material_ui.dart';

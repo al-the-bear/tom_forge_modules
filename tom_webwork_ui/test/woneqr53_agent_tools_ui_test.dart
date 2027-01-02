@@ -1,8 +1,8 @@
 /// woneqr53 — the D35 residuals in the shell: AI-off documents are not offered
-/// to the agent's discovery (§3.2), the preview says which calls a dry run
-/// would refuse (§7.4, D31 §3.2), the `agentTools` master switch and default
-/// scope (§10), and the residual-risk statement in the user documentation
-/// (§5.4).
+/// to the agent's discovery (D35 §3.2), the preview says which calls a dry run
+/// would refuse (D35 §7.4, D31 §3.2), the `agentTools` master switch and
+/// default scope (D35 §10), and the residual-risk statement in the user
+/// documentation (D35 §5.4).
 library;
 
 import 'dart:io';
@@ -135,7 +135,7 @@ WebworkDocument _doc() => WebworkDocument.of(
   ],
 );
 
-/// A document that has AI switched off in itself (D13 §4.2).
+/// A document that has AI switched off in itself (D13 §4 rule 2).
 WebworkDocument _offDoc() => WebworkDocument.of(
   rootId: idRootOff,
   sections: [

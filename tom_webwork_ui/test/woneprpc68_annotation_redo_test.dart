@@ -200,7 +200,7 @@ void main() {
         identity.authorId,
         reason:
             'restored whole — payload and stamps together, which is what '
-            'keeps an undone delete from losing a later §7.2 comparison',
+            'keeps an undone delete from losing a later D11 §7.2 comparison',
       );
 
       await _undo(app).redo();
@@ -348,7 +348,7 @@ void main() {
         _comments(store),
         hasLength(1),
         reason:
-            'applied locally — §7.3 keeps "what happened to the '
+            'applied locally — D11 §7.3 keeps "what happened to the '
             'annotation" and "did it reach the backend" apart',
       );
       final notices = app.annotations!.takeNotices();
@@ -362,7 +362,7 @@ void main() {
         notices.single.finding.fields['error'],
         'StateError',
         reason:
-            'the class, not the content — §7.1 forbids putting what a '
+            'the class, not the content — D3 §7.1 forbids putting what a '
             'person wrote into a log that may be attached to a bug report',
       );
       expect(

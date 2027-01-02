@@ -11,6 +11,7 @@
 /// * 4 — W9: the shell's one document switcher, with dirty, lock and pending
 ///   badges and an "open another document…" row through the host.
 library;
+// Section references: D4
 
 import 'package:tom_core_sync/tom_core_sync.dart';
 import 'package:flutter/gestures.dart';

@@ -2,6 +2,8 @@
 /// §5.4 statement, and the §10 `agentTools` section carries the budgets.
 library;
 
+// Section references: D35
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_core_agentic/agent_tools.dart';

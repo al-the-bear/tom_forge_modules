@@ -81,9 +81,9 @@ class _WebworkShellState extends State<WebworkShell> {
   /// need a navigator. Desktop platforms route a quit request through it; a
   /// browser tab has no exit request to intercept, so there it is inert.
   ///
-  /// It also writes every pending local copy when the app is hidden (D4
-  /// §4.3): a browser tab moved to the background or closed, a phone app
-  /// sent away — after which the operating system may end it without asking.
+  /// It also writes every pending local copy when the app is hidden (D4 §4.3):
+  /// a browser tab moved to the background or closed, a phone app sent away —
+  /// after which the operating system may end it without asking.
   late final AppLifecycleListener _exit = AppLifecycleListener(
     onExitRequested: _onExitRequested,
     onHide: _flushLocalCopies,
@@ -158,10 +158,11 @@ class _WebworkShellState extends State<WebworkShell> {
     _onAiChanged();
     // The same hazard on the annotation side: a folder retained before the
     // shell was inserted notified a listener that did not exist yet, and its
-    // §4.1 warning would sit in the controller forever. Only the notices are
-    // drained here, not `_onAnnotationsChanged` wholesale — an *error* opens a
-    // modal, and raising one out of `didChangeDependencies` would build a route
-    // while the tree that owns the navigator is still resolving dependencies.
+    // D11 §4.1 warning would sit in the controller forever. Only the notices
+    // are drained here, not `_onAnnotationsChanged` wholesale — an *error*
+    // opens a modal, and raising one out of `didChangeDependencies` would build
+    // a route while the tree that owns the navigator is still resolving
+    // dependencies.
     final annotations = app.annotations;
     if (annotations != null) _showAnnotationNotices(annotations);
     // And the composition root's own queue, for the same reason: the D3 §1.4

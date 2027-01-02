@@ -154,7 +154,7 @@ void main() {
       });
       expect(titlesOf(state.eventIndexFor('a.webwork')), ['Converged'],
           reason: 'the superseded model must not reach the locator that moved '
-              'on — the §8.3 merge case');
+              'on — the D1 §8.3 merge case');
     });
 
   });

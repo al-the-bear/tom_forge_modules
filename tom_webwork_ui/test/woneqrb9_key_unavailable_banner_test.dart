@@ -1,7 +1,7 @@
 /// woneqrb9 — the Settings area says that the device's secret store could not
 /// be reached, and offers to ask it again.
 ///
-/// A fifth state beside woneprpd155's four: the §1.4 bootstrap asked the
+/// A fifth state beside woneprpd155's four: the D3 §1.4 bootstrap asked the
 /// keychain and it could not answer. The banner names the store, says that
 /// this session's edits are not saved and that documents are unaffected, and
 /// carries a "Try again" that runs the root's bootstrap again and adopts the

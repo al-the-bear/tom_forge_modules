@@ -23,11 +23,11 @@ import 'section_editor.dart';
 import 'status_line.dart';
 import '../texts/package_scope.dart';
 
-/// The phone shell (D4 §3.1, W6): the active section fills the
-/// screen, with a reduced icon row, a compact status strip with a details
-/// sheet (W7), the activity areas in a drawer, and the floating overlay button
-/// cluster (§3.2, W8) — whose hamburger is the drawer's one way in, as W6 draws
-/// it: the reduced row is save, undo, redo, formatting and overflow.
+/// The phone shell (D4 §3.1, W6): the active section fills the screen, with a
+/// reduced icon row, a compact status strip with a details sheet (W7), the
+/// activity areas in a drawer, and the floating overlay button cluster
+/// (D4 §3.2, W8) — whose hamburger is the drawer's one way in, as W6 draws it:
+/// the reduced row is save, undo, redo, formatting and overflow.
 class WebworkPhoneShell extends StatelessWidget {
   const WebworkPhoneShell({super.key});
 
@@ -71,9 +71,9 @@ class WebworkPhoneShell extends StatelessWidget {
 /// One drawer tab: the area it shows, its icon and its label.
 typedef _DrawerTab = ({String id, IconData icon, String label, Widget body});
 
-/// The §3.1 drawer: the six desktop activity areas, each the **same** area as
-/// on the desktop, plus the TOC, which has its own tab here (D4 §6.3) because
-/// the phone's Explorer leaves out the sub-panel it has on desktop.
+/// The D4 §3.1 drawer: the six desktop activity areas, each the **same** area
+/// as on the desktop, plus the TOC, which has its own tab here (D4 §6.3)
+/// because the phone's Explorer leaves out the sub-panel it has on desktop.
 class _PhoneDrawer extends StatelessWidget {
   const _PhoneDrawer();
 
@@ -102,8 +102,9 @@ class _PhoneDrawer extends StatelessWidget {
       label: 'Categories',
       body: WebworkCategoriesPanel(),
     ),
-    // §3.9 puts the advanced surfaces in the hamburger on a phone; boards and
-    // annotations are the same areas as on the desktop, not reduced variants.
+    // The Webwork strategy, section 3.9, puts the advanced surfaces in the
+    // hamburger on a phone; boards and annotations are the same areas as on the
+    // desktop, not reduced variants.
     (
       id: 'boards',
       icon: Icons.view_kanban_outlined,
@@ -149,7 +150,7 @@ class _PhoneDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final tabs = _tabsFor(WebworkAppState.of(context));
     return Drawer(
-      // §3.1: a full-screen drawer — the areas are the desktop's, at the
+      // D4 §3.1: a full-screen drawer — the areas are the desktop's, at the
       // desktop's width as near as a phone allows, not a side strip.
       width: MediaQuery.sizeOf(context).width,
       child: SafeArea(
@@ -203,7 +204,7 @@ class _PhoneDrawer extends StatelessWidget {
   }
 }
 
-/// The §3.1 reduced status panel: the dirty dot, the section headline, the
+/// The D4 §3.1 reduced status panel: the dirty dot, the section headline, the
 /// sync and AI badges, and the details icon that opens W7.
 class _CompactStatus extends StatelessWidget {
   const _CompactStatus();
@@ -296,7 +297,7 @@ class _CompactStatus extends StatelessWidget {
   }
 }
 
-/// W7 — the full §2.3 field list for the phone: document and key state,
+/// W7 — the full D4 §2.3 field list for the phone: document and key state,
 /// section with its short id, storage, conflicts with the way to resolve them,
 /// the last save, and the view toggle.
 ///
@@ -442,8 +443,8 @@ class _DetailsSheet extends StatelessWidget {
   }
 }
 
-/// W7's "View rendered ⇄ source": the phone's two modes (§1.3 — no split on a
-/// phone), or the plain mode for a password section, which has no source.
+/// W7's "View rendered ⇄ source": the phone's two modes (D4 §1.3 — no split on
+/// a phone), or the plain mode for a password section, which has no source.
 class _ViewRow extends StatelessWidget {
   final WebworkTab tab;
   final WebworkSection? section;
