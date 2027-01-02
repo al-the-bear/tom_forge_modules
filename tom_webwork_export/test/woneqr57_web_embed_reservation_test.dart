@@ -1,8 +1,8 @@
-/// woneqr57 — the D29 `web_embed` reservation: the block's model and
-/// validation (§9.2), the sanitizer that runs on store and on render (§9.3)
-/// with the D3 §1.2 `publishing.embedHosts` setting, the per-target
-/// projection through the D5 §7 visitor (§9.4), and the publish-root refusal
-/// of §11.
+/// woneqr57 — the D29 `web_embed` reservation: the block's model and validation
+/// (D29 §9.2), the sanitizer that runs on store and on render (D29 §9.3) with
+/// the D3 §1.2 `publishing.embedHosts` setting, the per-target projection
+/// through the D5 §7 visitor (D29 §9.4), and the publish-root refusal of
+/// D29 §11.
 library;
 
 import 'package:test/test.dart';
@@ -108,7 +108,7 @@ void expectSafe(String html) {
 
 void main() {
   // ───────────────────────────────────────────────────────────────────────
-  group('1 — §9.2 the block model and its validation', () {
+  group('1 — D29 §9.2 the block model and its validation', () {
     test('WONEQR57-1-D: an invalid block is kept verbatim by the write and '
         'shown as a marker that does not echo its html [1005]', () {
       final invalid = webEmbed({
@@ -139,7 +139,7 @@ void main() {
   });
 
   // ───────────────────────────────────────────────────────────────────────
-  group('2 — §9.3 the sanitizer', () {
+  group('2 — D29 §9.3 the sanitizer', () {
     test('WONEQR57-2-E: a body changed outside the app is sanitized again on '
         'render, with a warning on the stream [1005]', () {
       final document = documentWith([
@@ -159,7 +159,7 @@ void main() {
   });
 
   // ───────────────────────────────────────────────────────────────────────
-  group('3 — §9.4 per-target projection through the one walk', () {
+  group('3 — D29 §9.4 per-target projection through the one walk', () {
     final iframeDoc = documentWith([iframeEmbed()]);
     final htmlDoc = documentWith([
       htmlEmbed('<p>Hello <strong>web</strong></p>', caption: 'Snippet'),
@@ -328,7 +328,7 @@ void main() {
   });
 
   // ───────────────────────────────────────────────────────────────────────
-  group('4 — §11 the publish root', () {
+  group('4 — D29 §11 the publish root', () {
     test('WONEQR57-4-A: a password section is refused as a publish root '
         '[1005]', () {
       final document = documentWith(const []);

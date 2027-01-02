@@ -368,7 +368,7 @@ void main() {
   });
 
   // ───────────────────────────────────────────────────────────────────────
-  group('R5 interpreter confinement (arc §5 rule 4)', () {
+  group('R5 interpreter confinement (arc section 5 rule 4)', () {
     final core = '${tomFindRepositoryRoot().path}/tom_webwork_core';
 
     test('B29-15: core declares neither tom_d4rt nor dcli', () {
@@ -465,7 +465,7 @@ String main() {
 
       expect(result.error?.message, isNull);
       // The snapshot is built through `WebworkSectionCodec`, which withholds a
-      // password body (format §7.6) — so the exclusion is a property of what
+      // password body (format D1 §7.6) — so the exclusion is a property of what
       // crossed the boundary, not of a check the worker could skip.
       expect(result.value, 'Bank|password|0');
       // And the owner's copy is untouched by the round trip.

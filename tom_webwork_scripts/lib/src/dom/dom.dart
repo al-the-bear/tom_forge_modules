@@ -16,18 +16,18 @@ import '../texts/scripts_text.dart';
 /// Two implementations exist because a run happens in a worker isolate: the
 /// owner applies straight onto the real document, the worker applies onto its
 /// replica *and* forwards. Both route through [webworkApplyDomCommand], so
-/// there is exactly one place a script write becomes a §2.3 mutation.
+/// there is exactly one place a script write becomes a D2 §2.3 mutation.
 abstract interface class WebworkDomSink {
   /// Applies one write. Throws [WebworkDomBudgetException] once the run has
   /// spent its mutation budget.
   void apply(WebworkDomCommand command);
 
-  /// How many writes have been applied — the §6.2 mutation budget's meter and
-  /// the `mutationCount` a [ScriptRunRecord] reports.
+  /// How many writes have been applied — the D32 §6.2 mutation budget's meter
+  /// and the `mutationCount` a [ScriptRunRecord] reports.
   int get mutationCount;
 }
 
-/// Raised when a run exceeds its §6.2 mutation budget.
+/// Raised when a run exceeds its D32 §6.2 mutation budget.
 ///
 /// It is a throw rather than a silent stop because a partially-applied run must
 /// roll back, and the only thing that triggers a rollback is an exception
@@ -60,7 +60,7 @@ class WebworkDomException implements Exception, WebworkUserFacing {
   String toString() => 'WebworkDomException: $message';
 }
 
-/// The owner-side sink: applies each command to [document] through §2.3.
+/// The owner-side sink: applies each command to [document] through D2 §2.3.
 class WebworkLocalDomSink implements WebworkDomSink {
   final WebworkDocument document;
   final int budget;
@@ -253,7 +253,7 @@ class WebworkDomContext {
 /// It holds no state of its own beyond those references, so a handle can
 /// never go stale in a way the document has not.
 class WebworkDom {
-  /// §2.1 `currentDocument` — the document the DOM (and a run) is bound to.
+  /// D32 §2.1 `currentDocument` — the document the DOM (and a run) is bound to.
   final WebworkDocumentHandle currentDocument;
 
   /// What the owner lends beyond [currentDocument].
@@ -301,7 +301,7 @@ class WebworkDom {
   /// because a formula is not allowed to abort.
   WebworkDocumentResolver get resolver => _DomDocuments(this);
 
-  /// §2.1 — the locators of every open document, [currentDocument]'s first
+  /// D32 §2.1 — the locators of every open document, [currentDocument]'s first
   /// when the owner gave it one.
   List<String> get documents => [
     if (context.locator != null) context.locator!,
@@ -309,8 +309,8 @@ class WebworkDom {
       if (locator != context.locator) locator,
   ];
 
-  /// §2.1 — the document open under [locator], or null when [locator] does not
-  /// resolve.
+  /// D32 §2.1 — the document open under [locator], or null when [locator] does
+  /// not resolve.
   ///
   /// [currentDocument] answers for its own locator. Another open document is
   /// reached through the owner's [WebworkDomContext.documentAt]; one the owner
@@ -360,8 +360,8 @@ class WebworkDom {
     );
   }
 
-  /// §2.1 — a reference string in the format §4.1 form, parsed by the one
-  /// parser ([WebworkRef.parse]). A script never assembles one by
+  /// D32 §2.1 — a reference string in the format D1 §4.1 form, parsed by the
+  /// one parser ([WebworkRef.parse]). A script never assembles one by
   /// concatenation (S2).
   WebworkRef parseRef(String encoded) => WebworkRef.parse(encoded);
 }
@@ -390,7 +390,7 @@ final class WebworkScopedDom extends WebworkDom {
 
 /// Which sections a scoped handle leaves out (D35 §4.1).
 ///
-/// It asks the one S9 predicate and holds no type test of its own (§4.5).
+/// It asks the one S9 predicate and holds no type test of its own (D35 §4.5).
 class WebworkDomScope {
   const WebworkDomScope();
 
@@ -506,7 +506,7 @@ final class _DomDocuments implements WebworkDocumentResolver {
   }
 }
 
-/// §2.2 — the document handle.
+/// D32 §2.2 — the document handle.
 class WebworkDocumentHandle {
   final WebworkDocument _document;
   final WebworkDomSink _sink;
@@ -603,8 +603,8 @@ class WebworkDocumentHandle {
         WebworkScriptsText('dom.noSectionMessage.text', params: {'id': id}),
       ));
 
-  /// §2.2 `find`, over the **D8 §5.2 `match:` grammar** rather than a second
-  /// query language, in the **D8 §5.3** deterministic order.
+  /// D32 §2.2 `find`, over the **D8 §5.2 `match:` grammar** rather than a
+  /// second query language, in the **D8 §5.3** deterministic order.
   ///
   /// [match] is the same map a board column's `match:` block holds, so a script
   /// that filters sections and a board that groups them are saying the same
@@ -623,7 +623,7 @@ class WebworkDocumentHandle {
   /// last whatever the direction, and ties break by UUID ascending. `due` and
   /// `priority` are item facets and read as unset on a section, so they order
   /// nothing — exactly as they do for a board's section cards. Absent or empty
-  /// is §5.3's source order: tree order.
+  /// is D8 §5.3's source order: tree order.
   List<WebworkSectionHandle> find(
     Map<String, Object?> match, {
     List<String>? sort,
@@ -673,7 +673,7 @@ class WebworkDocumentHandle {
         key.sorter<WebworkSection>(
           value: (section) => switch (key) {
             WebworkBoardSortKeys.headline => section.headline,
-            // Item facets: a section carries neither (§2.2).
+            // Item facets: a section carries neither (D32 §2.2).
             WebworkBoardSortKeys.due || WebworkBoardSortKeys.priority => null,
             WebworkBoardSortKeys.created => section.created,
             WebworkBoardSortKeys.updated => section.updated,
@@ -692,7 +692,8 @@ class WebworkDocumentHandle {
     };
   }
 
-  /// §2.3 `createSection`, optionally slotting the new section under [parentId].
+  /// D2 §2.3 `createSection`, optionally slotting the new section under
+  /// [parentId].
   WebworkSectionHandle createSection({
     required String id,
     required WebworkBodyKind type,
@@ -737,9 +738,9 @@ class WebworkDocumentHandle {
     return require(id);
   }
 
-  /// §2.2 `deleteSection` — D2 §2.3's operation verbatim: the section and
+  /// D32 §2.2 `deleteSection` — D2 §2.3's operation verbatim: the section and
   /// every internal child slot that names it. A handle to it then throws on
-  /// any access (§2.3).
+  /// any access (D32 §2.3).
   void deleteSection(String id) => _sink.apply(
     WebworkDomCommand(WebworkDomCommandKind.deleteSection, {'id': id}),
   );
@@ -878,14 +879,14 @@ class WebworkDocumentHandle {
     WebworkDomCommand(WebworkDomCommandKind.shrinkItem, {'id': id}),
   );
 
-  /// §2.2 `save()` — the owner's D3 save path, the shell's own.
+  /// D32 §2.2 `save()` — the owner's D3 save path, the shell's own.
   ///
   /// Refused with a [WebworkDomException] unless the resolved permissions say
-  /// `allowSave` (§4.3.1 — a `full` run may, an `agent` run may not) **and**
-  /// the owner bound a save. Inside a script run the save is a command the
-  /// owner performs once the run has kept its writes, so the future completes
-  /// with null there: the outcome does not exist until the run has ended, and
-  /// it is on the run's result. A run that fails never saves.
+  /// `allowSave` (D32 §4.3.1 — a `full` run may, an `agent` run may not)
+  /// **and** the owner bound a save. Inside a script run the save is a command
+  /// the owner performs once the run has kept its writes, so the future
+  /// completes with null there: the outcome does not exist until the run has
+  /// ended, and it is on the run's result. A run that fails never saves.
   Future<WebworkSaveResult?> save() {
     if (!_context.allowSave) {
       throw const WebworkDomException(
@@ -939,13 +940,13 @@ class WebworkDocumentHandle {
   }
 }
 
-/// §2.3 — one section, as reached by one path.
+/// D32 §2.3 — one section, as reached by one path.
 ///
 /// **An address, not a reference to an object.** A handle holds the
 /// document, the section's id and the path it was reached by, and resolves the
 /// section on every access — so it is live, it never caches content, and once
 /// the section is deleted every accessor, read or write, throws [StateError]
-/// (§2.3). An undo that restores the section makes the handle good again,
+/// (D32 §2.3). An undo that restores the section makes the handle good again,
 /// because the address is good again.
 ///
 /// Every setter is a command; nothing here touches a section field. That is not
@@ -958,7 +959,7 @@ class WebworkSectionHandle {
   final WebworkDomSink _sink;
   final WebworkDomScope? _scope;
 
-  /// §2.3 `path` — the `(parent, index)` chain this handle was reached by.
+  /// D32 §2.3 `path` — the `(parent, index)` chain this handle was reached by.
   final WebworkTreePath path;
 
   /// The owner's resolver of the words the DOM hands a script
@@ -990,7 +991,7 @@ class WebworkSectionHandle {
   String get headline => _section.headline;
   WebworkBodyKind get type => _section.type;
 
-  /// §2.3 — the **verbatim** stored list (D2 §3.1).
+  /// D32 §2.3 — the **verbatim** stored list (D2 §3.1).
   List<String> get categories => _section.categories;
 
   /// The body — **empty for a password section** on every DOM, scoped or not
@@ -1003,7 +1004,7 @@ class WebworkSectionHandle {
   DateTime get created => _section.created;
   DateTime get updated => _section.updated;
 
-  /// §2.3 `effectiveCategories` — resolved for **this handle's** [path]
+  /// D32 §2.3 `effectiveCategories` — resolved for **this handle's** [path]
   /// (D2 §3.3), by `WebworkCategoryResolver`, never re-derived. A handle
   /// reached by another path may answer differently; that is what the path
   /// is for. The root context is empty, as `find`'s is.
@@ -1016,8 +1017,8 @@ class WebworkSectionHandle {
     return const WebworkCategoryResolver().effectiveForPath(_document, path);
   }
 
-  /// §2.3 `parent` — the section this handle was reached through, on the path
-  /// above it; null at the path's start, and null when a scope leaves the
+  /// D32 §2.3 `parent` — the section this handle was reached through, on the
+  /// path above it; null at the path's start, and null when a scope leaves the
   /// parent out.
   WebworkSectionHandle? get parent {
     _ensureLive();
@@ -1045,11 +1046,12 @@ class WebworkSectionHandle {
   /// password section an unowned copy with the body withheld (D32 §2.4 / §5),
   /// on every DOM, scoped or not.
   ///
-  /// Exposed for the §2.4 content views, which project a *typed* reading of the
-  /// same body and need the section to hand to a codec or to the one S9
-  /// plain-text visitor. It is a read door and not a write one: `WebworkSection`
-  /// carries no public setters, and seam S8 fails the build for any file in core
-  /// that reaches its `@internal` write hand outside the mutation API.
+  /// Exposed for the D32 §2.4 content views, which project a *typed* reading of
+  /// the same body and need the section to hand to a codec or to the one S9
+  /// plain-text visitor. It is a read door and not a write one:
+  /// `WebworkSection` carries no public setters, and seam S8 fails the build
+  /// for any file in core that reaches its `@internal` write hand outside the
+  /// mutation API.
   WebworkSection get rawSection {
     final section = _section;
     if (!webworkWithholdsPasswordContent(section)) return section;
@@ -1074,7 +1076,7 @@ class WebworkSectionHandle {
   /// The D32 §2.4 typed view of this section's body.
   WebworkContentView get view => webworkContentViewFor(this);
 
-  /// §2.3 `contentAs<T>()` — [view] as [T], or an [ArgumentError] when this
+  /// D32 §2.3 `contentAs<T>()` — [view] as [T], or an [ArgumentError] when this
   /// section's type has another view.
   T contentAs<T extends WebworkContentView>() {
     final view = this.view;
@@ -1102,7 +1104,7 @@ class WebworkSectionHandle {
     }),
   );
 
-  /// Replaces the whole body. Whole-body rather than per-key because §2.3's
+  /// Replaces the whole body. Whole-body rather than per-key because D2 §2.3's
   /// `updateContent` is whole-body, and a per-key setter would have to read,
   /// merge and write — three steps whose inverse is the same one write, but
   /// which a concurrent merge could interleave.
@@ -1129,8 +1131,8 @@ class WebworkSectionHandle {
     }),
   );
 
-  /// §2.3 `categories =` — stores the list **verbatim**. A name D2 §3.2
-  /// forbids is refused (§7.4), and the run fails.
+  /// D32 §2.3 `categories =` — stores the list **verbatim**. A name D2 §3.2
+  /// forbids is refused (D32 §7.4), and the run fails.
   void setCategories(List<String> categories) => _sink.apply(
     WebworkDomCommand(WebworkDomCommandKind.updateCategories, {
       'id': _section.id,
@@ -1160,7 +1162,7 @@ class WebworkSectionHandle {
   String toString() => 'WebworkSectionHandle($id)';
 }
 
-/// §2.3 — a section's child slots, as a list-ish surface.
+/// D32 §2.3 — a section's child slots, as a list-ish surface.
 class WebworkChildList {
   final WebworkSectionHandle _owner;
 
@@ -1225,7 +1227,7 @@ class WebworkChildList {
   );
 }
 
-/// §2.3 — one child slot.
+/// D32 §2.3 — one child slot.
 ///
 /// A slot is a *position*, not a section: [ref], [embedded] and [alias] belong
 /// to the slot, and the same section may appear in two slots under two aliases.
@@ -1334,16 +1336,16 @@ class WebworkDomVisibilityException extends WebworkDomException {
 ///
 /// Two refusals, and they are different on purpose:
 /// * a command that **names** an absent section fails exactly as it would for
-///   an id that was never allocated (§4.3);
+///   an id that was never allocated (D35 §4.3);
 /// * a command whose **effect** reaches one — deleting, moving or unlinking a
-///   subtree that holds it — is a [WebworkDomVisibilityException] (§4.4):
+///   subtree that holds it — is a [WebworkDomVisibilityException] (D35 §4.4):
 ///   Webwork does not half-delete a subtree, and it does not let a caller
 ///   relocate what it cannot see.
 ///
 /// Used on both sides of the isolate boundary: the worker validates against
 /// its replica, and the owner validates again against the real document
-/// before it applies — §4.4's re-check on the real model, not a trust in what
-/// the worker sent.
+/// before it applies — D35 §4.4's re-check on the real model, not a trust in
+/// what the worker sent.
 class WebworkScopedDomSink implements WebworkDomSink {
   final WebworkDocument document;
   final WebworkDomSink inner;

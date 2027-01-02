@@ -12,6 +12,7 @@
 /// `WebworkScriptResult`, so there is exactly one place to write, and these
 /// tests walk the endings to prove that place is on all of them.
 library;
+// Section references: D32
 
 import 'package:test/test.dart';
 import 'package:tom_basics/diagnostics.dart';

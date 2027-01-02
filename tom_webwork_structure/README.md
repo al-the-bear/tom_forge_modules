@@ -80,7 +80,7 @@ calls each one is, D5 §9's table, is asserted against what each records
   `webworkPromoteTodoItems` (D8 §3.4) is the todo row. A selection that holds
   an embedded section is refused with the units named — an embed block in a
   text range, an embed marker in a script range, a **section cell** in a sheet
-  range — since an embedded section is already a part (§1.2).
+  range — since an embedded section is already a part (D5 §1.2).
 - `webworkInlineEmbedded` is the inverse: extract-then-inline returns the body
   it started from. A part of another type is converted by the same matrix,
   read from the part's side, except where inlining would destroy what
@@ -192,9 +192,10 @@ encrypted.
   external with its locator re-relativized against the saving document
   (`webworkRelativeLocator`); one back into the saving document becomes
   internal.
-- **Passwords.** A plaintext document never takes a password section (D10
-  §3.4): it stays an external reference and is reported in `keptExternal` as
-  "kept external: passwords cannot be integrated into a plaintext document".
+- **Passwords.** A plaintext document never takes a password section
+  (D10 §3 rule 4): it stays an external reference and is reported in
+  `keptExternal` as "kept external: passwords cannot be integrated into a
+  plaintext document".
 - **One act.** The whole set is one undo group. Every source, selected section
   and backend is checked before the first write — `WebworkIntegrationRefused`
   for a source that cannot be read or a selection that is not referenced,

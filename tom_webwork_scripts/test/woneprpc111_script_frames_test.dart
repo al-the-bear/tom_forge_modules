@@ -19,7 +19,7 @@
 ///
 /// One runtime failure still carries no frames, and that is the interpreter's
 /// to answer: an undefined name (WONEPRPC111-5) reaches the host with an empty
-/// `lastErrorTrace`. The panel degrades to the message alone, as §5.4 asks.
+/// `lastErrorTrace`. The panel degrades to the message alone, as D33 §5.4 asks.
 library;
 
 import 'package:test/test.dart';
@@ -210,9 +210,9 @@ String main() {
 
     test('WONEPRPC111-7: the D3 §7 log carries positions and no source [0923]',
         () async {
-      // §7.1 logs locators and never contents. A line number is a coordinate; a
-      // function name is a fragment of the program, so `member` is on the frame
-      // and deliberately not in its log form.
+      // D3 §7.1 logs locators and never contents. A line number is a
+      // coordinate; a function name is a fragment of the program, so `member`
+      // is on the frame and deliberately not in its log form.
       const frame = WebworkScriptFrame(line: 4, column: 9, member: 'tidyUp');
       expect(frame.toDiagnostics(), {'line': 4, 'column': 9});
       expect(frame.toMap()['member'], 'tidyUp');

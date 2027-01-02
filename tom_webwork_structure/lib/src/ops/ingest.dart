@@ -1,4 +1,4 @@
-/// The reusable **ingest group** of arc seam S18 (D17 §4, D1 §3.1 field 11):
+/// The reusable **ingest group** of arc seam S18 (D17 §4, D1 §3.1 field 17):
 /// one undoable group that creates the sections an import brings in and
 /// stamps each with the external anchor it came from.
 ///
@@ -25,7 +25,7 @@ final class WebworkIngestItem {
   final List<String> categories;
   final Map<String, Object?>? content;
 
-  /// The external anchor (§3.1 field 11) — `mail:acct/INBOX/42#2`,
+  /// The external anchor (D1 §3.1 field 17) — `mail:acct/INBOX/42#2`,
   /// `web:https://…`, `ical:<UID>`, any `<scheme>:<rest>`.
   final String source;
 
@@ -52,15 +52,15 @@ final class WebworkIngestItem {
 /// each section carrying its [WebworkIngestItem.source] — and answers the
 /// sections created, in order.
 ///
-/// Built over [WebworkDocument.runGroup] from the ordinary §2.3 mutations
+/// Built over [WebworkDocument.runGroup] from the ordinary D2 §2.3 mutations
 /// (`createSection`, `insertChild`, `updateSource`), so it adds no write path
 /// (seam S8): one Undo removes the whole import, and a batch that fails
 /// part-way — a parent that does not exist, an id already taken — leaves the
 /// document exactly as it was.
 ///
-/// Checked before anything is written: every anchor against the field-11
+/// Checked before anything is written: every anchor against the field-17
 /// grammar, and no item may be of a type that withholds its content — a
-/// password section carries no anchor (§3.1 field 11), and a connector that
+/// password section carries no anchor (D1 §3.1 field 17), and a connector that
 /// asked for one has a bug the group should name rather than half-apply.
 ///
 /// Composes: inside an enclosing group (an agent run, a larger import) the

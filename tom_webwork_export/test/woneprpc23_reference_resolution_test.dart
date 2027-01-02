@@ -272,7 +272,7 @@ void main() {
     });
   });
 
-  group('the §8 entry points carry it through', () {
+  group('the D5 §8 entry points carry it through', () {
     test(
       'WONEPRPC23-7: a print rendering reports its unloaded documents [0918]',
       () {

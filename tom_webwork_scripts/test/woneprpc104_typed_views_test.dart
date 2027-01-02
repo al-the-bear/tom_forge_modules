@@ -1,4 +1,4 @@
-/// woneprpc104 — the §2.4 typed views, reached from a real script.
+/// woneprpc104 — the D32 §2.4 typed views, reached from a real script.
 ///
 /// The core suite proves the views are projections over the mutation API. This
 /// one proves they are *reachable*: that the bridge corpus resolves them, that
@@ -208,9 +208,9 @@ List<String> main() {
       () async {
         // Two mechanisms, and the test has to reach past the first to be worth
         // anything. The snapshot a run reads withholds a password body entirely
-        // (format §7.6), so `fieldNames` is empty inside a run — which is why
-        // `content` is asked for too: it is the raw map, and the *only* reason it
-        // is empty is the snapshot, not a check the view makes.
+        // (format, D1 §7.6), so `fieldNames` is empty inside a run — which is
+        // why `content` is asked for too: it is the raw map, and the *only*
+        // reason it is empty is the snapshot, not a check the view makes.
         final doc = sampleDoc();
         // The user's path: the password view exists there, and yields no value.
         final result = await runScript(doc, '''

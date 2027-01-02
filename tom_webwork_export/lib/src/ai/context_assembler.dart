@@ -19,8 +19,8 @@ import '../texts/export_text.dart';
 /// Two reasons a section is not in the text, and they are kept apart because a
 /// model should treat them differently: [elidedSectionIds] were dropped to fit
 /// the budget and say nothing about the material, while [excludedSectionIds]
-/// belong to a document whose effective AI state is off (§4.2) — the user
-/// decided they are not to be read. Both travel on the request
+/// belong to a document whose effective AI state is off (D13 §4 rule 2) — the
+/// user decided they are not to be read. Both travel on the request
 /// ([LlmRequest.contextMetadata]), and a provider tells the model about
 /// both ([webworkAiElisionNote]).
 class WebworkAiContextMetadata {
@@ -39,8 +39,8 @@ class WebworkAiContextMetadata {
   final List<String> elidedSectionIds;
 
   /// The sections left out because their document's effective AI state is
-  /// off (§4.2, §5.5), in walk order, by the id the reference names. Their
-  /// text, headline included, is in no page.
+  /// off (D13 §4 rule 2, D13 §5.5), in walk order, by the id the reference
+  /// names. Their text, headline included, is in no page.
   final List<String> excludedSectionIds;
 
   const WebworkAiContextMetadata({
@@ -123,7 +123,7 @@ class WebworkAiAssembledContext {
   });
 }
 
-/// How the assembler obtains the §7 rendering. [webworkRenderContext] in
+/// How the assembler obtains the D5 §7 rendering. [webworkRenderContext] in
 /// every build; a test supplies another to show what the check refuses.
 typedef WebworkContextRenderer = WebworkContextRendering Function({
   required WebworkDocument document,
@@ -163,7 +163,7 @@ class WebworkAiContextAssembler {
   /// kept. What was dropped is in
   /// [WebworkAiContextMetadata.elidedSectionIds].
   ///
-  /// A [WebworkWithholdingResolver] is D13 §4.2's context resolver: a
+  /// A [WebworkWithholdingResolver] is D13 §4 rule 2's context resolver: a
   /// reference into a document it withholds contributes nothing and is listed
   /// in [WebworkAiContextMetadata.excludedSectionIds]. When it withholds
   /// [document] itself, the context is empty and the focus is the excluded
@@ -230,7 +230,7 @@ class WebworkAiContextAssembler {
   /// rendering — the focus's document and every document a `$ref` reached.
   ///
   /// The guarantee is structural and is not made here: a password section's
-  /// fields are in no §7 projection, so there is nothing to filter. This
+  /// fields are in no D5 §7 projection, so there is nothing to filter. This
   /// checks that the structure is still what it is believed to be — that the
   /// page of a password section is its heading line and nothing else — and
   /// throws [WebworkAiPasswordContextError] if a projection is ever

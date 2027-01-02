@@ -2,13 +2,13 @@
 /// interpreter side of W4, behind an entry point of its own.
 ///
 /// This entry point is **the one place in the product that may name an
-/// interpreter** (arc §5 rule 4); only a composition root (and Webforge's
-/// module) imports it. The package's default entry point,
-/// `tom_webwork_scripts.dart`, is interpreter-free: the script DOM and the
-/// D35 agent document tools, which the shell may name. `tom_webwork_core` declares the port and
-/// depends on neither `tom_d4rt` nor `dcli`; `tool/package_seams.dart` fails the
-/// build, at source level rather than at the pubspec, if that ever stops being
-/// true.
+/// interpreter** (arc section 5, rule 4); only a composition root (and
+/// Webforge's module) imports it. The package's default entry point,
+/// `tom_webwork_scripts.dart`, is interpreter-free: the script DOM and the D35
+/// agent document tools, which the shell may name. `tom_webwork_core` declares
+/// the port and depends on neither `tom_d4rt` nor `dcli`;
+/// `tool/package_seams.dart` fails the build, at source level rather than at
+/// the pubspec, if that ever stops being true.
 ///
 /// What a run gets is a [ScriptPermissions] resolved once per run from three
 /// layers (built-in defaults ∧ D3 §1.2 settings ∧ D1 §5.7 document

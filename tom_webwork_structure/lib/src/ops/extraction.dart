@@ -1,10 +1,11 @@
 /// D5 §1–§2 — extracting a selection into its own section, with or without a
 /// change of type.
 ///
-/// One entrance, [webworkExtractSelection], over the whole §2 matrix. A row is
-/// a function from a selection to the new section's body plus what is left of
-/// the host; the structural half — one new section, an embedded `$ref` in the
-/// host, one undo group — is [webworkExtractToEmbedded], the same for every row.
+/// One entrance, [webworkExtractSelection], over the whole D5 §2 matrix. A row
+/// is a function from a selection to the new section's body plus what is left
+/// of the host; the structural half — one new section, an embedded `$ref` in
+/// the host, one undo group — is [webworkExtractToEmbedded], the same for every
+/// row.
 ///
 /// **Where the host keeps the position.** Every extraction leaves an embedded
 /// child slot, which is what makes the new part reachable from the tree.
@@ -104,7 +105,7 @@ class WebworkLineRange extends WebworkSelection {
 // The matrix (D5 §2)
 // ---------------------------------------------------------------------------
 
-/// The §2 matrix: the target types a selection in a [source] section may
+/// The D5 §2 matrix: the target types a selection in a [source] section may
 /// become. Empty where the type has no extraction at all.
 ///
 /// Exhaustive over the section types, so a type added later has to be given a
@@ -124,8 +125,8 @@ Set<WebworkBodyKind> webworkExtractionTargets(WebworkBodyKind source) =>
         WebworkBodyKind.list,
         WebworkBodyKind.spreadsheet,
       },
-      // A board card is the todo item behind it (§1.2), so the board's row is
-      // the todo row.
+      // A board card is the todo item behind it (D5 §1.2), so the board's row
+      // is the todo row.
       WebworkBodyKind.list || WebworkBodyKind.kanban => const {
         WebworkBodyKind.richtext,
         WebworkBodyKind.list,
@@ -141,7 +142,7 @@ Set<WebworkBodyKind> webworkExtractionTargets(WebworkBodyKind source) =>
         WebworkBodyKind.richtext,
         WebworkBodyKind.script,
       },
-      // Protected content is never moved by selection (§1.2).
+      // Protected content is never moved by selection (D5 §1.2).
       WebworkBodyKind.password => const {},
       // D25 gives the dataset no extraction adapter.
       WebworkBodyKind.dataset => const {},
@@ -189,7 +190,7 @@ class WebworkExtraction {
   /// Selected units whose facets did not all survive, by id or position.
   final List<String> lossyItems;
 
-  /// Whether the target's editor should open at once for completion (§2
+  /// Whether the target's editor should open at once for completion (D5 §2
   /// rule 1) — the result is held by the target but is not yet what the user
   /// will want it to be.
   final bool opensEditor;
@@ -201,13 +202,13 @@ class WebworkExtraction {
   });
 }
 
-/// Raised when a selection cannot be extracted — §2's "a programmatic attempt
-/// MUST be refused with the reason named". Nothing has been written.
+/// Raised when a selection cannot be extracted — D5 §2's "a programmatic
+/// attempt MUST be refused with the reason named". Nothing has been written.
 class WebworkExtractionRefused implements Exception, WebworkUserFacing {
   final WebworkBodyKind source;
   final WebworkBodyKind target;
 
-  /// Why, for the user (§2: "refused with the reason named").
+  /// Why, for the user (D5 §2: "refused with the reason named").
   final ForgeText reason;
 
   @override
@@ -706,7 +707,7 @@ WebworkExtraction _fromSheet(_Job job, WebworkCellRange selection) {
       ),
     );
   }
-  // §1.2: a section cell is an embedded section, already a part. Moving it
+  // D5 §1.2: a section cell is an embedded section, already a part. Moving it
   // would carry the reference into the new sheet and leave the host's slot
   // behind with nothing in its body placing it.
   final embedded =
@@ -969,7 +970,7 @@ WebworkExtraction _fromCalendar(
       );
 
     case WebworkBodyKind.richtext:
-      // Title and date text, as the type's own §7 projection words it.
+      // Title and date text, as the type's own D5 §7 projection words it.
       return job.commit(
         headline: headline,
         content: _textBody([

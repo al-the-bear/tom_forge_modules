@@ -32,7 +32,7 @@ Future<void> main(List<String> args) async {
         row.id,
   ];
   if (disagreements.isNotEmpty) {
-    stdout.writeln('§4.4 disagreements: ${disagreements.join(', ')}');
+    stdout.writeln('D34 §4.4 disagreements: ${disagreements.join(', ')}');
   }
 
   final report = await runFormulaPromotionGate(

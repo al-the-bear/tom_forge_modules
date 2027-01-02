@@ -3,7 +3,7 @@
 /// ten tools run against.
 ///
 /// The framework is `tom_core_agentic`'s `agent_tools.dart`: the argument schema, the tool and
-/// its `call` (validation, the declared write, the §6 audit recording), the
+/// its `call` (validation, the declared write, the D35 §6 audit recording), the
 /// registry and its presentations. Webwork supplies what is about documents.
 ///
 /// **A write goes through the DOM, never through the model.** A tool reaches
@@ -32,13 +32,13 @@ import 'package:tom_webwork_export/tom_webwork_export.dart';
 /// of [AgentToolErrorCode].
 abstract final class WebworkAgentErrorCodes {
   /// A write whose transitive effect would reach a section not present in the
-  /// handle (§4.4). Says exactly that, and never says `password`.
+  /// handle (D35 §4.4). Says exactly that, and never says `password`.
   static const subtreeNotFullyVisible = AgentToolErrorCode(
     'E_SUBTREE_NOT_FULLY_VISIBLE',
     'subtree-not-fully-visible',
   );
 
-  /// Execution is not enabled for this invocation (§5).
+  /// Execution is not enabled for this invocation (D35 §5).
   static const scriptExecutionDisabled = AgentToolErrorCode(
     'E_SCRIPT_EXECUTION_DISABLED',
     'script-execution-disabled',
@@ -54,7 +54,7 @@ abstract final class WebworkAgentErrorCodes {
   /// The document's effective AI state is off (D13 §4 rule 2).
   static const aiDisabled = AgentToolErrorCode('E_AI_DISABLED', 'ai-disabled');
 
-  /// The whole §3.6 set a Webwork tool can refuse with — the general codes
+  /// The whole D35 §3.6 set a Webwork tool can refuse with — the general codes
   /// and the four above. Closed: a tool refuses with nothing else.
   static const all = [
     AgentToolErrorCode.invalidArgument,
@@ -128,7 +128,7 @@ class WebworkAgentDocument {
   String get title => _document.sections[_document.rootId]?.headline ?? '';
 
   /// The sections the proxy carries — an absent section is not counted, or
-  /// the count would be a way to learn it exists (§4.2).
+  /// the count would be a way to learn it exists (D35 §4.2).
   int get sectionCount => dom.currentDocument.sections.length;
 
   /// The D2 §6 headline walk, less every entry the proxy leaves out. One walk
@@ -162,18 +162,18 @@ const webworkCurrentDocumentLocator = '(current document)';
 /// What one invocation may reach, and what it is allowed to do (D35 §3.1).
 ///
 /// The invocation carries the D31 §2.1 [scope], which the one guard reads
-/// through [admit], and [allowExecution]. The D13 §4 rule 2 AI gate is a per-document verdict
-/// and is asked of [withholding] — the D13 §4.2 context resolver the shell's
-/// prompts are assembled through, so "AI is off for this document" is **one
-/// rule** whether a prompt or a tool is asking. [admits] is the one place it
-/// is asked.
+/// through [admit], and [allowExecution]. The D13 §4 rule 2 AI gate is a
+/// per-document verdict and is asked of [withholding] — the D13 §4 rule 2
+/// context resolver the shell's prompts are assembled through, so "AI is off
+/// for this document" is **one rule** whether a prompt or a tool is asking.
+/// [admits] is the one place it is asked.
 class WebworkAgentToolContext extends AgentToolContext {
   /// Every document offered to this invocation, AI-off ones included: a call
   /// that names one is told why it is refused rather than told it does not
   /// exist. What a call may *discover* is [reachable].
   final List<WebworkAgentDocument> documents;
 
-  /// D13 §4.2's withholding resolver, or null when nothing is withheld — a
+  /// D13 §4 rule 2's withholding resolver, or null when nothing is withheld — a
   /// script's own agents corpus, whose one document is the one it runs in.
   ///
   /// Asked per call, by locator, never cached: a document's opt-out can change
@@ -187,7 +187,8 @@ class WebworkAgentToolContext extends AgentToolContext {
     this.withholding,
   });
 
-  /// The §6 entry names a call's target by these arguments, first present wins.
+  /// The D35 §6 entry names a call's target by these arguments, first present
+  /// wins.
   @override
   List<String> get auditTargetKeys => const [
     'sectionId',
@@ -202,9 +203,9 @@ class WebworkAgentToolContext extends AgentToolContext {
   @override
   List<String> get createdIdKeys => const ['sectionId'];
 
-  /// §6.3: every DOM write a call makes is one mutation entry. The writes are
-  /// seen at [webworkApplyDomCommand], the one function every DOM write runs
-  /// through on both sides of the isolate boundary, so an agent-initiated
+  /// D35 §6.3: every DOM write a call makes is one mutation entry. The writes
+  /// are seen at [webworkApplyDomCommand], the one function every DOM write
+  /// runs through on both sides of the isolate boundary, so an agent-initiated
   /// script run — whose writes the owner replays inside the caller's zone — is
   /// observed by the call that started it.
   @override
@@ -251,7 +252,7 @@ class WebworkAgentToolContext extends AgentToolContext {
   ///   (D35 §4.3), the audit told `password-excluded`;
   /// * gate 2 — `E_READ_ONLY`;
   /// * gates 3 and 4 — `E_OUT_OF_SCOPE`, naming the gate and never the
-  ///   target's type (§3.6).
+  ///   target's type (D35 §3.6).
   WebworkSection admit(WebworkAgentDocument document, String id) {
     final section = document._document.sections[id];
     if (section == null) {
@@ -296,8 +297,8 @@ class WebworkAgentToolContext extends AgentToolContext {
       case null:
         return;
       case AgentScopeGate.excluded:
-        // Gate 1 here is the password exclusion; the caller is told the
-        // section does not exist, the §6 trail is told the truth (§4.3).
+        // Gate 1 here is the password exclusion; the caller is told the section
+        // does not exist, the D35 §6 trail is told the truth (D35 §4.3).
         throw const AgentToolException(
           AgentToolErrorCode.notFound,
           'No such section.',
@@ -336,7 +337,8 @@ class WebworkAgentToolContext extends AgentToolContext {
   /// default.
   WebworkAgentDocument resolve(String? locator) {
     final document = _resolve(locator);
-    // The §6 entry names the document the call reached, however it was named.
+    // The D35 §6 entry names the document the call reached, however it was
+    // named.
     agentAuditResolved(document.locator);
     if (!admits(document)) {
       throw const AgentToolException(
@@ -435,8 +437,8 @@ class WebworkAgentToolContext extends AgentToolContext {
     }
     // The index covers every section, as it must for the user; the answer
     // leaves out what the guard refuses a read of — what the proxy does not
-    // carry (gate 1: by headline too, and under a `type:` filter too, D35
-    // §4.1) and what the scope does not reach (gates 3 and 4).
+    // carry (gate 1: by headline too, and under a `type:` filter too,
+    // D35 §4.1) and what the scope does not reach (gates 3 and 4).
     final byLocator = {for (final d in documents) d.locator: d};
     return [
       for (final entry in index.query(query))
@@ -446,7 +448,7 @@ class WebworkAgentToolContext extends AgentToolContext {
     ];
   }
 
-  /// Runs a D33 `script` section (§3.5).
+  /// Runs a D33 `script` section (D35 §3.5).
   ///
   /// The base implementation refuses, because the base context grants no
   /// execution consent. A presentation that has a script host and an
@@ -466,9 +468,10 @@ class WebworkAgentToolContext extends AgentToolContext {
 /// A context that runs `webwork_run_script` on a D32 host (D35 §3.5).
 ///
 /// The run is **agent-initiated**: `ScriptProfile.agent`, so its document is
-/// the §4 proxy and neither the dcli nor the agents corpus is registered, and
-/// it is bounded by the invocation's step and wall-clock budgets — exceeding
-/// either aborts it and rolls it back. A failed run is `E_SCRIPT_FAILED`.
+/// the D35 §4 proxy and neither the dcli nor the agents corpus is registered,
+/// and it is bounded by the invocation's step and wall-clock budgets —
+/// exceeding either aborts it and rolls it back. A failed run is
+/// `E_SCRIPT_FAILED`.
 ///
 /// The tools check `allowScriptExecution` before they get here; this checks it
 /// again, because a context that runs code must not depend on every caller
@@ -519,7 +522,7 @@ class WebworkHostedAgentToolContext extends WebworkAgentToolContext {
     // D33 §6.3: what runs is the source with its extracted parts put back,
     // exactly as a user's run of the same section would.
     final spliced = webworkSpliceScript(section);
-    // §6.3: the run's own writes are observed by the call that started it —
+    // D35 §6.3: the run's own writes are observed by the call that started it —
     // the owner replays them inside this zone — and framed by the entries the
     // report below adds.
     agentAuditExecutionStarted();
@@ -551,13 +554,13 @@ class WebworkHostedAgentToolContext extends WebworkAgentToolContext {
             ? AgentAuditOutcome.rolledBack
             : AgentAuditOutcome.failed,
         mutationCount: mutationCount,
-        // A size, never the text (§6.2).
+        // A size, never the text (D35 §6.2).
         logBytes: utf8.encode(log.join('\n')).length,
       ),
     );
     if (!result.ok) {
-      // §3.5: the failed step is the one the run did not complete — one past
-      // the mutations it had applied, which are now rolled back.
+      // D35 §3.5: the failed step is the one the run did not complete — one
+      // past the mutations it had applied, which are now rolled back.
       final step = mutationCount + 1;
       throw AgentToolException(
         WebworkAgentErrorCodes.scriptFailed,

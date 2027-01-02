@@ -156,8 +156,8 @@ String main() => Platform.pathSeparator;
   group('R2 it streams', () {
     test('WONEPRPC110-4: every line reaches the caller before the run ends '
         '[0923]', () async {
-      // §5.4 streams rather than buffering to completion. Asserting that the
-      // settled transcript matches would pass for a host that gathered
+      // D33 §5.4 streams rather than buffering to completion. Asserting that
+      // the settled transcript matches would pass for a host that gathered
       // everything and handed it over at the end, so the discriminator is that
       // the caller *already had* the lines when the future completed.
       final live = <String>[];

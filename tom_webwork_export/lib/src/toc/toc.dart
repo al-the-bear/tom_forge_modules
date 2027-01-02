@@ -164,12 +164,12 @@ extension WebworkTocGeneratorKindCreate on WebworkTocGeneratorKind {
 /// * Every entry's heading is rebased onto its host by
 ///   [WebworkRebasedHeading] (D5 §6): a slot under a host at level `H` renders
 ///   its headline at `min(H + 1, 6)`, clamped beyond that.
-/// * An **embedded** slot (`child.embedded`) is part of its host's page
-///   (strategy §3.7): it is rebased under the host like any slot, and what
-///   travels with it is its own body and its own embeds — not its child
-///   sections, which render where the section is a page of its own. So below
-///   an embedded slot the walk follows embedded slots only, exactly as the
-///   serialize visitor and the on-screen embed frame draw it.
+/// * An **embedded** slot (`child.embedded`) is part of its host's page (the
+///   Webwork strategy, section 3.7): it is rebased under the host like any
+///   slot, and what travels with it is its own body and its own embeds — not
+///   its child sections, which render where the section is a page of its own.
+///   So below an embedded slot the walk follows embedded slots only, exactly as
+///   the serialize visitor and the on-screen embed frame draw it.
 class WebworkTocVisitor {
   const WebworkTocVisitor();
 

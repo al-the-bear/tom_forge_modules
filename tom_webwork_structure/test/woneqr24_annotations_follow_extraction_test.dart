@@ -217,7 +217,7 @@ void main() {
       expect(ids(store, idHost), [
         'on-keep',
         'on-section',
-      ], reason: 'a kept block and the section itself stay (§1.1)');
+      ], reason: 'a kept block and the section itself stay (D5 §1.1)');
       expect(store.annotationsFor(idHost).todos, isEmpty);
     });
 
@@ -233,7 +233,7 @@ void main() {
       expect(
         moved.editedBy,
         'grace',
-        reason: 'the move is an edit, so it names its editor (§8.1 rule 7)',
+        reason: 'the move is an edit, so it names its editor (D11 §8.1 rule 7)',
       );
       final todo = store.annotationsFor(idNew).todos.single;
       expect(todo.item.updated, later);

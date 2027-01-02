@@ -6,6 +6,7 @@
 /// effect would reach one is refused naming visibility, never the reason.
 /// The user's own handle is untouched (§4.7).
 library;
+// Section references: D35
 
 import 'package:test/test.dart';
 import 'package:tom_core_agentic/agent_tools.dart';

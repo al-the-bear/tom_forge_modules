@@ -81,7 +81,7 @@ class WebworkHtmlEmitter {
       case WebworkListItemBlock():
         _emitList([block], out);
       case WebworkCodeBlock(:final language, :final source):
-        // §7: rendered as code, never as executable.
+        // D5 §7: rendered as code, never as executable.
         out.writeln(
           '<pre><code class="language-${escape(language)}">'
           '${escape(source)}</code></pre>',
@@ -91,7 +91,7 @@ class WebworkHtmlEmitter {
       case WebworkDividerBlock():
         out.writeln('<hr>');
       case WebworkImageBlock(:final url, :final assetId, :final kind, :final alt):
-        // A reference, never a fetch. §8 makes this document self-contained,
+        // A reference, never a fetch. D5 §8 makes this document self-contained,
         // and D21 forbids downloading an external image: an `<img src>` would
         // do the first wrong for an asset (the id is not an address) and the
         // second for a URL, the moment the print view loaded. Drawing the
@@ -193,7 +193,7 @@ class WebworkHtmlEmitter {
 
   /// Whether [href] may be emitted as a link target.
   ///
-  /// §8's HTML is self-contained and carries **no script**; a `javascript:`
+  /// D5 §8's HTML is self-contained and carries **no script**; a `javascript:`
   /// href is script, so emitting one would make that guarantee false in an
   /// artifact a user mails to someone else. A refused href loses the link and
   /// keeps the text — the reader sees the words, not a live scheme nobody

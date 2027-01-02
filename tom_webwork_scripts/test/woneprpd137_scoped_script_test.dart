@@ -2,7 +2,7 @@
 ///
 /// Three facts, each across the isolate boundary: an agent-initiated run's own
 /// `document` does not carry a password section; a user-initiated run's does
-/// (§4.7); and an agent tool call from a user's script is scoped anyway,
+/// (D35 §4.7); and an agent tool call from a user's script is scoped anyway,
 /// because every agent tool call receives the proxy.
 library;
 
@@ -82,7 +82,7 @@ List<Object?> main() {
   }, timeout: const Timeout(Duration(seconds: 90)));
 
   test(
-    'WONEPRPD137-S2: a user-initiated run\'s document is untouched (§4.7)',
+    'WONEPRPD137-S2: a user-initiated run\'s document is untouched (D35 §4.7)',
     () async {
       final result = await runScript(
         host,

@@ -1,3 +1,5 @@
+// Section references: D5
+
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../texts/export_text.dart';
 
@@ -622,8 +624,8 @@ class _Run {
       _holder(holder).resolveRef(ref, resolver: resolver);
 
   /// Whether [ref], held by [holder], names a document the resolver
-  /// **withholds** rather than one that is not loaded — D13 §4.2's opt-out,
-  /// which a reference must honour by contributing nothing.
+  /// **withholds** rather than one that is not loaded — D13 §4 rule 2's
+  /// opt-out, which a reference must honour by contributing nothing.
   ///
   /// Only a [WebworkWithholdingResolver] withholds; every other resolver
   /// answers false here, so print, copy and the editor keep their markers.

@@ -1,11 +1,11 @@
 /// Webwork's part of the D32 §6.2 worker isolate: the replica, the DOM and the
 /// command channel. The worker itself — residency, one interpreter per bridge
-/// set, the §6.1 parsed-program cache, output capture and the error report —
-/// is `tom_d4rt_host`'s.
+/// set, the D32 §6.1 parsed-program cache, output capture and the error report
+/// — is `tom_d4rt_host`'s.
 ///
 /// ## Why a replica, and not marshalled calls
 ///
-/// §6.2 describes the DOM as marshalled across the isolate boundary. Taken
+/// D32 §6.2 describes the DOM as marshalled across the isolate boundary. Taken
 /// literally that means a blocking call per DOM access — and it is not
 /// implementable, for one hard reason: `D4rt.execute` is **synchronous**, and
 /// Dart offers no synchronous cross-isolate call. A script's `document.root`
@@ -82,11 +82,11 @@ class WebworkScriptPayload {
 
   /// Whether the script's own `document` is the D35 §4 scope-bound proxy —
   /// true for an **agent-initiated** run (`ScriptProfile.agent`). A
-  /// user-initiated run's handle is D32's decision and stays whole (§4.7).
+  /// user-initiated run's handle is D32's decision and stays whole (D35 §4.7).
   /// The agents corpus is scoped either way: every agent tool call is.
   final bool scopedDocument;
 
-  /// The §6.2 mutation budget.
+  /// The D32 §6.2 mutation budget.
   final int budget;
 
   /// The invoking section — the script's `section` global (D32 §4.2).
@@ -296,8 +296,8 @@ class WebworkScriptWorkerDelegate extends D4rtWorkerDelegate<Object?> {
         ],
         // D35 §5: consent is per invocation and default-false, and a script is
         // never an invocation that carries it. This is the second half of the
-        // §2 recursion guard — the first is that `webwork_run_script` is not in
-        // the script presentation at all — and it is what refuses
+        // D35 §2 recursion guard — the first is that `webwork_run_script` is
+        // not in the script presentation at all — and it is what refuses
         // `webwork_create_script_section` with `run: true`.
         invocation: webworkAgentInvocation(),
       ),
@@ -358,7 +358,8 @@ class WebworkScriptWorkerDelegate extends D4rtWorkerDelegate<Object?> {
     _payload = null;
   }
 
-  /// The §6.2 budget failure — the one §6.2 mechanism a user can act on.
+  /// The D32 §6.2 budget failure — the one D32 §6.2 mechanism a user can act
+  /// on.
   ///
   /// A script's overrun happens inside an interpreted frame, and d4rt reports
   /// it as `RuntimeD4rtException: Runtime Error: Unexpected error: <the

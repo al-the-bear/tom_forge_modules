@@ -71,7 +71,7 @@ WebworkAgentDocument offer(String locator, WebworkDocument document) =>
       document: document,
     );
 
-/// The D13 §4.2 withholding resolver over [open], refusing the locators in
+/// The D13 §4 rule 2 withholding resolver over [open], refusing the locators in
 /// [off] — what the shell builds from its AI switches.
 WebworkWithholdingResolver aiOff(
   Map<String, WebworkDocument> open,
@@ -108,7 +108,7 @@ Future<String> Function(AgentToolBinding<WebworkAgentToolContext>) script(
 };
 
 void main() {
-  group('WONEPRPD140 one registry, two presentations (§7.1)', () {
+  group('WONEPRPD140 one registry, two presentations (D35 §7.1)', () {
     List<String> mcpNames(Map<String, Object?>? answer) => [
       for (final tool
           in ((answer!['result']! as Map)['tools']! as List).cast<Map>())
@@ -182,7 +182,7 @@ void main() {
     });
   });
 
-  group('WONEPRPD140 the in-process MCP server (§7.2)', () {
+  group('WONEPRPD140 the in-process MCP server (D35 §7.2)', () {
     test('WONEPRPD140-4: initialize, ping, notifications, errors', () async {
       final server = AgentInProcessMcpServer(
         bind([offer('a', docA())]),
@@ -305,7 +305,7 @@ void main() {
     });
   });
 
-  group('WONEPRPD140 the multi-call run (§7.4)', () {
+  group('WONEPRPD140 the multi-call run (D35 §7.4)', () {
     test('WONEPRPD140-7: an accepted run keeps its writes as one undo entry '
         'per document written', () async {
       final a = docA();

@@ -1,13 +1,12 @@
 /// What Webwork asks a model for, and the one place such a request is built.
 ///
-/// The provider port is `tom_llm`'s: a provider implements `LlmProvider`
-/// and answers an `LlmRequest` with a stream of `LlmEvent`s (spec_ai_integration
-/// §2). Webwork adds what a request is *for* — the [WebworkAiTask] — and
-/// [webworkAiRequest] builds the request from what an integration point holds:
-/// the instruction, the context the §3 assembler produced and what it left
-/// out, and the tools an agent run may call. The task travels as the
-/// request's purpose, so a provider and the session registry route on it
-/// without naming Webwork.
+/// The provider port is `tom_llm`'s: a provider implements `LlmProvider` and
+/// answers an `LlmRequest` with a stream of `LlmEvent`s (D13 §2). Webwork adds
+/// what a request is *for* — the [WebworkAiTask] — and [webworkAiRequest]
+/// builds the request from what an integration point holds: the instruction,
+/// the context the D13 §3 assembler produced and what it left out, and the
+/// tools an agent run may call. The task travels as the request's purpose, so a
+/// provider and the session registry route on it without naming Webwork.
 ///
 /// The context is already assembled and **password-free**; a provider sends
 /// it verbatim and never re-reads the document. Keeping assembly out of the
@@ -48,7 +47,7 @@ enum WebworkAiTask {
 /// The request for [task] with [instruction], sent with the assembled
 /// [context].
 ///
-/// The context goes to the model's system channel, followed by §3's note on
+/// The context goes to the model's system channel, followed by D13 §3's note on
 /// what it leaves out ([webworkAiElisionNote]), so a context that is
 /// incomplete never reads as complete; the instruction is the user channel.
 /// [contextMetadata] is summarised on the request for the trail, which records

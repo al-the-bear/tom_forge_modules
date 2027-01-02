@@ -8,7 +8,7 @@
 /// comment about a paragraph shown beside a reference to it. So every
 /// annotation anchored on a moved unit moves to the bucket of the section the
 /// unit went to. Section-level annotations of the host stay with the host
-/// (§1.1). Inline is the inverse: when the part is deleted, everything on it
+/// (D5 §1.1). Inline is the inverse: when the part is deleted, everything on it
 /// moves to the host.
 ///
 /// Each move is two [TomAnnotationEdit]s — added to the new bucket, then

@@ -384,7 +384,7 @@ String main() {
     );
   });
 
-  group('WONEQR52-S5 the §2.1–§2.3 members are bridged', () {
+  group('WONEQR52-S5 the D32 §2.1–§2.3 members are bridged', () {
     test('WONEQR52-S5-A: dom — documents, currentDocument, document(), '
         'parseRef', () async {
       final result = await run(

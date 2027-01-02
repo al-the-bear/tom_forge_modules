@@ -414,7 +414,7 @@ void main() {
     ]);
   });
 
-  group('WONEQRB6-5 the §6 guards hold for the newly placed embeds', () {
+  group('WONEQRB6-5 the D5 §6 guards hold for the newly placed embeds', () {
     test('WONEQRB6-5-A: a cycle through a sheet cell is a non-expanding marker '
         '[1005]', () {
       final d = documentWith([
@@ -456,7 +456,7 @@ void main() {
         final out = plain.emit(s.blocks);
         expect(out, contains('# S1'));
         expect(out, contains('${'#' * 6} S6'));
-        // S7 onwards is past level 6 — a bold paragraph, §6.
+        // S7 onwards is past level 6 — a bold paragraph, D5 §6.
         expect(out, contains('**S9**'));
         expect(out, contains('[embedded section: S10]'));
         expect(out, isNot(contains('leaf();')));

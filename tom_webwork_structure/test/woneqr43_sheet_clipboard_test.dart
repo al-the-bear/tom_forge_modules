@@ -3,6 +3,7 @@
 /// the row-height and column-width writes (§6). Every write is one undo
 /// entry.
 library;
+// Section references: D7
 
 import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_sheet/tom_sheet.dart';

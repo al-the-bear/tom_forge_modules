@@ -1,8 +1,9 @@
 /// woneqr53 — the D35 residuals in core: AI-off documents are not discovered
-/// (§3.2, D13 §4 rule 2), `E_SCRIPT_FAILED` names its step (§3.6), the MCP
-/// server stamps its own entries (§6.2), the registry is closed by type
-/// (§7.1), the preview's dry run (§7.4, D31 §3.2), the `agentTools` master
-/// switch and default scope (§10), and the D35-2 audit against the real tree.
+/// (D35 §3.2, D13 §4 rule 2), `E_SCRIPT_FAILED` names its step (D35 §3.6), the
+/// MCP server stamps its own entries (D35 §6.2), the registry is closed by type
+/// (D35 §7.1), the preview's dry run (D35 §7.4, D31 §3.2), the `agentTools`
+/// master switch and default scope (D35 §10), and the D35-2 audit against the
+/// real tree.
 library;
 
 import 'package:test/test.dart';
@@ -117,7 +118,7 @@ class _FakeHost implements WebworkScriptHost {
 }
 
 void main() {
-  group('WONEQR53-1 AI-off documents are not discovered (§3.2, D13 §4 r2)', () {
+  group('WONEQR53-1 AI-off documents are not discovered (D35 §3.2, D13 §4 r2)', () {
     late WebworkDocument a;
     late WebworkDocument b;
     late Set<String> off;
@@ -131,7 +132,7 @@ void main() {
         documents: [offer('a.webwork', a), offer('b.webwork', b)],
         invocation: webworkAgentInvocation(),
         audit: AgentMemoryAuditLog(),
-        // The woneqr51 rule, reused: the shell's D13 §4.2 resolver.
+        // The woneqr51 rule, reused: the shell's D13 §4 rule 2 resolver.
         withholding: WebworkWithholdingResolver(
           WebworkOpenDocuments({'a.webwork': a, 'b.webwork': b}),
           admits: (_, locator) => !off.contains(locator),
@@ -210,7 +211,7 @@ void main() {
     });
   });
 
-  group('WONEQR53-2 E_SCRIPT_FAILED names the failed step (§3.6)', () {
+  group('WONEQR53-2 E_SCRIPT_FAILED names the failed step (D35 §3.6)', () {
     WebworkHostedAgentToolContext hosted(WebworkScriptHost host) =>
         WebworkHostedAgentToolContext(
           maxResultTokens: 8000,
@@ -266,7 +267,7 @@ void main() {
     });
   });
 
-  group('WONEQR53-5 the MCP server stamps entry: mcp itself (§6.2, §7.2)', () {
+  group('WONEQR53-5 the MCP server stamps entry: mcp itself (D35 §6.2, §7.2)', () {
     test('WONEQR53-5: one binding, two presentations — each call records '
         'the surface it arrived on, whatever the context says', () async {
       final document = docA();
@@ -295,7 +296,7 @@ void main() {
           'arguments': {'sectionId': idNoteA, 'headline': 'Over MCP'},
         },
       });
-      // A refusal and an unknown tool are calls too (§6.3).
+      // A refusal and an unknown tool are calls too (D35 §6.3).
       await AgentInProcessMcpServer(
         binding,
         serverName: webworkAgentServerName,
@@ -317,7 +318,7 @@ void main() {
     });
   });
 
-  group('WONEQR53-6 the binding takes the closed registry (§7.1)', () {
+  group('WONEQR53-6 the binding takes the closed registry (D35 §7.1)', () {
     test('WONEQR53-6-A: a registry can only be the closed set or a subset of '
         'it, and its list cannot be extended afterwards', () {
       final subset = webworkAgentTools.where((t) => !t.isWrite);
@@ -342,7 +343,7 @@ void main() {
   });
 
   group(
-    'WONEQR53-7 the preview carries the run\'s dry run (§7.4, D31 §3.2)',
+    'WONEQR53-7 the preview carries the run\'s dry run (D35 §7.4, D31 §3.2)',
     () {
       test('WONEQR53-7-A: replayed from where the run started, a section the '
           'run created is followed by its new id', () async {
@@ -447,7 +448,7 @@ void main() {
     },
   );
 
-  group('WONEQR53-8 agentTools.enabled and agentTools.defaultScope (§10)', () {
+  group('WONEQR53-8 agentTools.enabled and agentTools.defaultScope (D35 §10)', () {
     test('WONEQR53-8-C: an invocation is minted with the default scope', () {
       const readOnly = WebworkAgentToolSettings(
         defaultScope: WebworkAgentDefaultScope(allowWrite: false),

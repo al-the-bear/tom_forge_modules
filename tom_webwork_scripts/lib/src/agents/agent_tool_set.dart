@@ -1,9 +1,9 @@
 /// The D35 §3.2–§3.3 tool set: four read tools, six write tools, closed.
 ///
 /// Closed means the list in [webworkAgentTools] is the whole surface. A
-/// presentation renders it and never adds to it (§3.1), so a capability that is
-/// not here is one no agent and no script can reach, whatever a presentation
-/// offers.
+/// presentation renders it and never adds to it (D35 §3.1), so a capability
+/// that is not here is one no agent and no script can reach, whatever a
+/// presentation offers.
 ///
 /// Every write composes D2 §2.3 mutations **through the DOM** (seam S8). None
 /// of them touches the model: in a worker isolate the model is a replica, and a
@@ -30,8 +30,8 @@ const _sectionCodec = WebworkSectionCodec();
 /// Every authorable type but `password` — an opaque section (D6 §1) is loaded,
 /// never made. D35 §4 makes password sections structurally
 /// absent from the surface, so a tool that could *create* one would mint an
-/// object the same surface then refuses to show — and §3.3 names exactly this
-/// as `E_INVALID_ARGUMENT` ("unknown or non-permitted type").
+/// object the same surface then refuses to show — and D35 §3.3 names exactly
+/// this as `E_INVALID_ARGUMENT` ("unknown or non-permitted type").
 final List<String> webworkAgentCreatableTypes = [
   for (final type in WebworkBodyKind.authorable)
     if (!webworkTypeWithholdsContent(type)) type.name,
@@ -42,8 +42,8 @@ typedef _Tool = AgentTool<WebworkAgentToolContext>;
 
 /// The closed wave-1 registry (D35 §3).
 ///
-/// **Closed by construction** (§3.1, §7.1): this is the one registry Webwork
-/// builds, and every other set is derived from it by
+/// **Closed by construction** (D35 §3.1, §7.1): this is the one registry
+/// Webwork builds, and every other set is derived from it by
 /// [AgentToolRegistry.where], which can only remove. The package seam audit
 /// (D35-2) refuses an `AgentToolRegistry` constructed anywhere else in
 /// Webwork, so a presentation cannot be handed a set holding a tool this one
@@ -67,7 +67,7 @@ final AgentToolRegistry<WebworkAgentToolContext> webworkAgentTools =
 ///
 /// Derived rather than listed, which is what makes the agent → script → agent
 /// guard structural: a later tool that executes something declares
-/// `needsExecution` because §5 requires it to, and is excluded from
+/// `needsExecution` because D35 §5 requires it to, and is excluded from
 /// scripts by that same declaration rather than by somebody remembering.
 ///
 /// `webwork_create_script_section` stays in — authoring a script is not running
@@ -95,7 +95,7 @@ const _sectionId = AgentToolArgument(
 );
 
 // ---------------------------------------------------------------------------
-// §3.2 read tools
+// D35 §3.2 read tools
 // ---------------------------------------------------------------------------
 
 final _listDocuments = _Tool(
@@ -137,7 +137,7 @@ final _getSection = _Tool(
       arguments['sectionId']! as String,
     );
     // The one fragment producer, which withholds a password section's body at
-    // source (format §7.6). Nothing here re-decides that.
+    // source (format D1 §7.6). Nothing here re-decides that.
     final fragment = _scopedFragment(handle);
     if (arguments['includeChildren'] == false) fragment.remove('children');
     return fragment;
@@ -316,7 +316,7 @@ final _getToc = _Tool(
 );
 
 // ---------------------------------------------------------------------------
-// §3.3 write tools
+// D35 §3.3 write tools
 // ---------------------------------------------------------------------------
 
 final _createSection = _Tool(
@@ -425,7 +425,7 @@ final _updateSection = _Tool(
     });
     // The same handle, deliberately not re-resolved. `WebworkDom`'s contract
     // is that a handle "can never go stale in a way the document has not", and
-    // it holds because the §2.3 API mutates a section in place rather than
+    // it holds because the D2 §2.3 API mutates a section in place rather than
     // replacing it — so this fragment is the one *after* the writes. A
     // re-resolve here was written first and removed when a mutation proved it
     // could not fail: code kept for a reason that is not true is worse than no
@@ -551,8 +551,8 @@ final _createScriptSection = _Tool(
       create();
       return {'sectionId': id};
     }
-    // §3.3: the run's writes join the create's group — one undo entry for the
-    // call, or nothing at all if the run fails. A section the run did not
+    // D35 §3.3: the run's writes join the create's group — one undo entry for
+    // the call, or nothing at all if the run fails. A section the run did not
     // survive is not left behind to look like a finished artefact.
     agentAuditCallIsOneGroup();
     return document.runAsOneGroup(const WebworkScriptsText('undo.createAndRunScriptText.label'), () async {
@@ -578,8 +578,8 @@ final _runScript = _Tool(
     final document = context.resolve(arguments['documentLocator'] as String?);
     final sectionId = arguments['sectionId']! as String;
     final handle = _admitted(context, document, sectionId);
-    // §3.4: the target is a section, never inline source — so a target of the
-    // wrong type is a malformed call rather than something to coerce.
+    // D35 §3.4: the target is a section, never inline source — so a target of
+    // the wrong type is a malformed call rather than something to coerce.
     if (handle.type != WebworkBodyKind.script) {
       throw const AgentToolException(
         AgentToolErrorCode.invalidArgument,
@@ -618,10 +618,10 @@ WebworkSectionHandle _admitted(
   return _requireSection(document, id);
 }
 
-/// [id]'s handle, or the §3.6 refusal.
+/// [id]'s handle, or the D35 §3.6 refusal.
 ///
 /// One message for every absence — unknown id, absent section, a section the
-/// handle does not carry — because §4.3 requires the surface not to be an
+/// handle does not carry — because D35 §4.3 requires the surface not to be an
 /// existence oracle.
 WebworkSectionHandle _requireSection(
   WebworkAgentDocument document,
@@ -631,8 +631,8 @@ WebworkSectionHandle _requireSection(
     (throw AgentToolException(
       AgentToolErrorCode.notFound,
       'No such section.',
-      // The caller is told the same thing either way; the §6 trail is told
-      // the truth (§4.3).
+      // The caller is told the same thing either way; the D35 §6 trail is told
+      // the truth (D35 §4.3).
       auditReason: document.hides(id) ? webworkAuditPasswordExcluded : null,
     ));
 
@@ -686,7 +686,7 @@ Map<String, Object?>? _bodyOf(Object? raw) => raw == null
 /// groups are; outside one it is the call's own undo entry. Over a replica it
 /// is not opened at all (see [WebworkAgentDocument.replica]).
 ///
-/// `E_TRANSACTION_FAILED` names the step that failed (§3.6): one past the
+/// `E_TRANSACTION_FAILED` names the step that failed (D35 §3.6): one past the
 /// mutations the call applied before it — counted on the handle's own meter,
 /// which counts a mutation once it has applied.
 ///
@@ -697,7 +697,7 @@ Map<String, Object?>? _bodyOf(Object? raw) => raw == null
 T _write<T>(WebworkAgentDocument document, ForgeText label, T Function() body) {
   final before = document.dom.mutationCount;
   int step() => document.dom.mutationCount - before + 1;
-  // When the group rolls back, the §6 trail marks what the call wrote as
+  // When the group rolls back, the D35 §6 trail marks what the call wrote as
   // rolled back rather than applied.
   if (!document.replica) agentAuditCallIsOneGroup();
   try {
@@ -707,7 +707,7 @@ T _write<T>(WebworkAgentDocument document, ForgeText label, T Function() body) {
   } on WebworkDomBudgetException {
     rethrow;
   } on WebworkDomVisibilityException catch (e) {
-    // §4.4: the refusal names visibility, never what is not visible.
+    // D35 §4.4: the refusal names visibility, never what is not visible.
     throw AgentToolException(
       WebworkAgentErrorCodes.subtreeNotFullyVisible,
       e.message,

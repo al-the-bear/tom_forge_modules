@@ -19,6 +19,7 @@
 ///   broken run left behind can reach the next one;
 /// * two runs cannot interleave.
 library;
+// Section references: D32
 
 import 'dart:async';
 

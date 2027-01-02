@@ -1,6 +1,7 @@
 /// woneprpd138 — the D35 §5.1 invocation record, §5.2's consent, the §10
 /// `agentTools` budgets, and the §5.4 statement.
 library;
+// Section references: D35
 
 import 'package:test/test.dart';
 import 'package:tom_core_agentic/agent_tools.dart';

@@ -14,7 +14,7 @@ import 'package:tom_core_agentic/agent_tools.dart';
 import 'agent_scope.dart';
 import '../texts/scripts_text.dart';
 
-/// §5.4 — the statement a user MUST be shown where script execution is
+/// D35 §5.4 — the statement a user MUST be shown where script execution is
 /// granted, and that the product documentation carries.
 ///
 /// **The one place it is written** is this package's resource file
@@ -22,8 +22,8 @@ import '../texts/scripts_text.dart';
 /// and every language's file beside it: the grant affordance renders this
 /// reference in the user's language, and
 /// [webworkAgentInvocationWithScriptExecution] refuses to mint a grant unless
-/// handed exactly the text that rendering gave. §5.4 forbids rewording it to
-/// imply a guarantee, and the D32 §4.3.2 framing audit, which elsewhere
+/// handed exactly the text that rendering gave. D35 §5.4 forbids rewording it
+/// to imply a guarantee, and the D32 §4.3.2 framing audit, which elsewhere
 /// forbids the words it has to use, names that entry as the one place those
 /// words are the honest ones — and fails if they stop being said.
 const ForgeText webworkAgentResidualRiskStatement = WebworkScriptsText(

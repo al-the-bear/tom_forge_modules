@@ -2,14 +2,14 @@
 ///
 /// The todo-flavoured entrance to the D5 §2 extraction machinery, and its first
 /// caller: `webworkExtractToEmbedded` has existed since the mutation API landed and
-/// nothing had used it, so the §2 type matrix was a table with no
+/// nothing had used it, so the D5 §2 type matrix was a table with no
 /// implementation behind any of its rows. This implements the **todo items**
 /// row — `todo → todo` verbatim, `todo → text`, `todo → calendar` — and reuses
 /// the extraction rather than re-cutting it, which is what keeps "one new UUID,
 /// embedded `$ref` in the host, one undo group" a property of the operation
 /// instead of something each entrance re-derives.
 ///
-/// §3.4 says extraction **moves** the items: they leave `content.items` and
+/// D8 §3.4 says extraction **moves** the items: they leave `content.items` and
 /// arrive in the new section with their ids retained. The link back is the
 /// host's embedded `$ref` child, which is what D5 §2 means by "the result stays
 /// in place as an embedded section" — not a stub item left in the list.
@@ -21,7 +21,7 @@ import 'extraction.dart';
 import 'package:tom_todo_model/tom_todo_model.dart';
 import '../texts/structure_text.dart';
 
-/// The §2 matrix row: which types a todo selection may become.
+/// The D5 §2 matrix row: which types a todo selection may become.
 ///
 /// `spreadsheet`, `kanban`, `container` and `script` are absent because the
 /// matrix does not list them — an unlisted combination is refused, and an enum
@@ -63,9 +63,9 @@ WebworkExtraction webworkPromoteTodoItems({
   final list = _todoCodec.listFromSection(host);
   final selected = <TomItem>[];
   final wanted = itemIds.toSet();
-  // Body order, not argument order: §3.4 derives the headline from "the first
-  // item's title", and which item is first must not depend on how a caller
-  // happened to sort a set of ids.
+  // Body order, not argument order: D8 §3.4 derives the headline from "the
+  // first item's title", and which item is first must not depend on how a
+  // caller happened to sort a set of ids.
   for (final item in list.items) {
     if (wanted.remove(item.id)) selected.add(item);
   }
@@ -120,7 +120,7 @@ WebworkExtraction webworkPromoteTodoItems({
   return WebworkExtraction(section: section, lossyItems: lossy);
 }
 
-/// §3.4's derived headline: the first item's title, capped at 80 characters.
+/// D8 §3.4's derived headline: the first item's title, capped at 80 characters.
 ///
 /// Public because the cap is a *format* fact a caller may want to show before
 /// committing, and a second `substring(0, 80)` elsewhere is a second cap.

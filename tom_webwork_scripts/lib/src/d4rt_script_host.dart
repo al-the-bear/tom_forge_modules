@@ -14,17 +14,17 @@ import 'script_worker.dart';
 
 /// The D32 §4.1 [WebworkScriptHost], over the D4rt interpreter.
 ///
-/// This is the only class in the product that names an interpreter (arc §5
-/// rule 4, enforced at source level by `tool/package_seams.dart`).
+/// This is the only class in the product that names an interpreter (arc
+/// section 5 rule 4, enforced at source level by `tool/package_seams.dart`).
 ///
 /// ## The shape of a run
 ///
 /// 1. Permissions resolve **once**, at the top of [run], from three inputs the
-///    caller cannot vary independently (§4.3.2). Everything downstream reads the
-///    resolved set; nothing re-derives it, so the run and its record cannot
-///    disagree about what was permitted.
+///    caller cannot vary independently (D32 §4.3.2). Everything downstream
+///    reads the resolved set; nothing re-derives it, so the run and its record
+///    cannot disagree about what was permitted.
 /// 2. The document opens **one** group, and the whole run happens inside it
-///    (§3.1). A run that fails, times out or is cancelled rolls back
+///    (D32 §3.2). A run that fails, times out or is cancelled rolls back
 ///    newest-first and pushes no undo entry — that is
 ///    [WebworkDocument.runGroupAsync]'s contract, not something re-implemented
 ///    here.
@@ -37,12 +37,12 @@ import 'script_worker.dart';
 ///    a resolution — so a record cannot be minted that claims a permission set
 ///    the run did not have.
 ///
-/// A script's own failure is a **value**, never a throw (§3.3 rule 4). [run]
-/// throwing means the *host* failed, which is a different thing and should not
-/// be caught by the same handler.
+/// A script's own failure is a **value**, never a throw (D32 §3.3 rule 4).
+/// [run] throwing means the *host* failed, which is a different thing and
+/// should not be caught by the same handler.
 class WebworkD4rtScriptHost implements WebworkScriptHost {
-  /// The §6.2 mutation budget: how many document mutations one run may apply
-  /// before it is stopped.
+  /// The D32 §6.2 mutation budget: how many document mutations one run may
+  /// apply before it is stopped.
   ///
   /// A budget rather than no limit because a runaway loop that mutates is worse
   /// than one that spins — the spin ends at the timeout with nothing to undo,
@@ -50,20 +50,20 @@ class WebworkD4rtScriptHost implements WebworkScriptHost {
   @visibleForTesting
   final int mutationBudget;
 
-  /// Cache of [analyze] results, keyed on `sourceHash` (§6.1).
+  /// Cache of [analyze] results, keyed on `sourceHash` (D32 §6.1).
   ///
   /// The **analysis** cache, on this side of the port. The parsed-AST cache
-  /// §6.1 requires lives in the resident worker, which is where the interpreter
-  /// that runs a program is (`tom_d4rt_host`'s `D4rtProgramCache`); this host
-  /// reports its effect through [programParseCount].
+  /// D32 §6.1 requires lives in the resident worker, which is where the
+  /// interpreter that runs a program is (`tom_d4rt_host`'s `D4rtProgramCache`);
+  /// this host reports its effect through [programParseCount].
   final Map<String, WebworkScriptAnalysis> _analyses = {};
 
-  /// Where the §7.6 audit line goes (D3 §7).
+  /// Where the D32 §7.6 audit line goes (D3 §7).
   ///
-  /// The **host** logs it, not the caller. §7.6 calls the record an audit, and
-  /// an audit that happens only when the caller remembers to ask for it is a
-  /// report rather than an audit. The host is also the only place that holds a
-  /// record before anyone else does, so there is exactly one site to write.
+  /// The **host** logs it, not the caller. D32 §7.6 calls the record an audit,
+  /// and an audit that happens only when the caller remembers to ask for it is
+  /// a report rather than an audit. The host is also the only place that holds
+  /// a record before anyone else does, so there is exactly one site to write.
   ///
   /// Defaults to the discard sink, so a build that binds no diagnostics needs no
   /// null check here and no ceremony at its call sites.
@@ -71,8 +71,8 @@ class WebworkD4rtScriptHost implements WebworkScriptHost {
 
   final Uuid _uuid;
 
-  /// The resident worker and its §6.1 parsed-program cache (`tom_d4rt_host`),
-  /// over Webwork's delegate.
+  /// The resident worker and its D32 §6.1 parsed-program cache
+  /// (`tom_d4rt_host`), over Webwork's delegate.
   final D4rtHost _host = D4rtHost(
     webworkScriptWorkerDelegate,
     debugName: 'webwork-script',
@@ -136,7 +136,7 @@ class WebworkD4rtScriptHost implements WebworkScriptHost {
       //
       // A run with no section behind it is not a C9 run at all: D34's lowered
       // formulas and a host-synthesized program both arrive with
-      // `sectionId: null`, and §5.6 says nothing about them. They keep a
+      // `sectionId: null`, and D33 §5.6 says nothing about them. They keep a
       // generic label rather than borrowing a headline they do not have.
       value = await run.document.runGroupAsync(
         _undoLabel(run),
@@ -188,7 +188,7 @@ class WebworkD4rtScriptHost implements WebworkScriptHost {
         // count is what the budget meters, and reporting zero for a failed run
         // would hide the case the budget exists for.
         mutationCount: sink.mutationCount,
-        // Counts, never text (§7.1): the transcript itself rides on the
+        // Counts, never text (D3 §7.1): the transcript itself rides on the
         // result, which is not what the log is written from.
         outputLines: output.lines.length + output.droppedLines,
         droppedOutputLines: output.droppedLines,
@@ -206,7 +206,7 @@ class WebworkD4rtScriptHost implements WebworkScriptHost {
       output: output,
       sheetShifts: status == ScriptRunStatus.ok ? sink.sheetShifts : const [],
       // A run that did not survive was rolled back by its group, the tool
-      // calls' writes with it (§6.3 keeps the record of the attempt).
+      // calls' writes with it (D35 §6.3 keeps the record of the attempt).
       agentAudit: status == ScriptRunStatus.ok
           ? List.unmodifiable(transcript.audit)
           : [for (final entry in transcript.audit) entry.asRolledBack()],
@@ -281,13 +281,14 @@ class WebworkD4rtScriptHost implements WebworkScriptHost {
         sourceHash: run.source.sourceHash,
         entryPoint: run.source.entryPoint,
         arguments: run.arguments,
-        // D3 §1.2: the machine's settings group sizes the §6.1 cache.
+        // D3 §1.2: the machine's settings group sizes the D32 §6.1 cache.
         programCacheCapacity: run.settings.effectiveAstCacheCapacity,
         payload: WebworkScriptPayload(
           // Encoded through `WebworkSectionCodec`, which withholds a password
-          // section's body (format §7.6) — so no password content crosses into
-          // the interpreter's isolate at all. §5's exclusion holds here by the
-          // shape of the snapshot, not by a check the worker could skip.
+          // section's body (format D1 §7.6) — so no password content crosses
+          // into the interpreter's isolate at all. D32 §5's exclusion holds
+          // here by the shape of the snapshot, not by a check the worker could
+          // skip.
           snapshot: webworkEncodeDocumentSnapshot(run.document),
           dcliBridges: permissions.dcliBridges,
           agentsApi: permissions.agentsApi,

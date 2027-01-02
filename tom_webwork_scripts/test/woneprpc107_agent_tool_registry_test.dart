@@ -13,8 +13,8 @@
 ///    from reaching the execution half of the tool surface. That is expressed
 ///    once, as `needsExecution` on a tool, and consumed once, as the
 ///    filter that builds the script presentation. An eleventh tool that runs a
-///    program is excluded from scripts by the declaration §5 already requires
-///    it to carry — not by somebody remembering.
+///    program is excluded from scripts by the declaration D35 §5 already
+///    requires it to carry — not by somebody remembering.
 /// 2. **A tool is not a second write path.** Every write goes through the DOM
 ///    (seam S8), which in a worker isolate is the only route that reaches the
 ///    owner at all: a tool that touched the model would change a replica and
@@ -163,7 +163,7 @@ void main() {
         expect(
           tool.name,
           startsWith('webwork_'),
-          reason: '§3.1 — stable, snake_case, webwork_-prefixed',
+          reason: 'D35 §3.1 — stable, snake_case, webwork_-prefixed',
         );
         expect(tool.summary, isNotEmpty);
         expect(tool.result, isNotEmpty);
@@ -283,9 +283,9 @@ void main() {
         contains('must be a string'),
       );
 
-      // §3.3 — "unknown or non-permitted type". A password section is
-      // structurally absent from the surface (§4), so a tool that could create
-      // one would mint an object the same surface then refuses to show.
+      // D35 §3.3 — "unknown or non-permitted type". A password section is
+      // structurally absent from the surface (D35 §4), so a tool that could
+      // create one would mint an object the same surface then refuses to show.
       final e = refusal(
         () => call(h.context, 'webwork_create_section', {
           'type': 'password',
@@ -303,16 +303,17 @@ void main() {
       expect(
         h.sink.mutationCount,
         0,
-        reason: '§3.1 step 1 — validated before any document access',
+        reason: 'D35 §3.1 step 1 — validated before any document access',
       );
     });
 
     test(
       'WONEPRPC107-6: absence has one message, whatever caused it [0922]',
       () {
-        // §4.3 — the surface must not be an existence oracle. The proxy that
-        // makes sections *absent* is a later item; what is fixed now is that
-        // every absence already answers alike, so the proxy has nothing to add.
+        // D35 §4.3 — the surface must not be an existence oracle. The proxy
+        // that makes sections *absent* is a later item; what is fixed now is
+        // that every absence already answers alike, so the proxy has nothing to
+        // add.
         final h = harness();
         final unknown = refusal(
           () => call(h.context, 'webwork_get_section', {
@@ -360,7 +361,7 @@ void main() {
       ]);
 
       // Not a fragment with an empty body: absent, and answered exactly as an
-      // id that was never allocated (§4.3).
+      // id that was never allocated (D35 §4.3).
       final secret = refusal(
         () => call(h.context, 'webwork_get_section', {'sectionId': idSecret}),
       );
@@ -407,7 +408,7 @@ void main() {
         hasLength(1),
       );
       // Two, not one: `category` matches the **effective** set, and the
-      // sub-chapter inherits `handbook` from its parent (D2 §3.2). A tool that
+      // sub-chapter inherits `handbook` from its parent (D2 §3.3). A tool that
       // had filtered on the verbatim list would have answered one, and the
       // difference is exactly the inheritance the index exists to resolve.
       expect(
@@ -565,7 +566,7 @@ void main() {
         'Household chores',
         reason:
             'the fragment reports the section after the writes — which '
-            'holds because the §2.3 API mutates in place, so the handle the '
+            'holds because the D2 §2.3 API mutates in place, so the handle the '
             'tool started from is still the live section',
       );
       expect(updated['categories'], ['home']);
@@ -691,9 +692,9 @@ void main() {
       );
       expect(e.code, WebworkAgentErrorCodes.scriptExecutionDisabled);
       expect(e.message, 'Script execution is not enabled for this invocation.');
-      // §3.6 — it states the fact and must not suggest a *way* to enable it.
-      // What that forbids is nameable: the flag, the settings group, and any
-      // instruction to the caller.
+      // D35 §3.6 — it states the fact and must not suggest a *way* to enable
+      // it. What that forbids is nameable: the flag, the settings group, and
+      // any instruction to the caller.
       for (final leak in const [
         'allowScriptExecution',
         'setting',
@@ -719,8 +720,8 @@ void main() {
                   as Map)['sectionId']!
               as String;
 
-      // §3.4 — the target is a section of the right type. A text section is a
-      // malformed call, not something to coerce.
+      // D35 §3.4 — the target is a section of the right type. A text section is
+      // a malformed call, not something to coerce.
       expect(
         refusal(
           () => call(h.context, 'webwork_run_script', {'sectionId': idNote}),
@@ -758,7 +759,7 @@ void main() {
   });
 
   // ───────────────────────────────────────────────────────────────────────
-  group('R6 the schema is renderable, because §7 renders it', () {
+  group('R6 the schema is renderable, because D35 §7 renders it', () {
     test('WONEPRPC107-17: every tool produces an MCP-shaped declaration '
         '[0922]', () {
       for (final tool in webworkAgentTools.tools) {
@@ -793,7 +794,7 @@ void main() {
       );
     });
 
-    test('WONEPRPC107-18: the error codes are the §3.6 set [0922]', () {
+    test('WONEPRPC107-18: the error codes are the D35 §3.6 set [0922]', () {
       expect(WebworkAgentErrorCodes.all.map((c) => c.wire).toSet(), {
         'E_INVALID_ARGUMENT',
         'E_NOT_FOUND',

@@ -41,12 +41,13 @@ enum WebworkBackendTarget {
   };
 }
 
-/// The §7 stream of [rootId] for [target] — the published IR (S21).
+/// The D5 §7 stream of [rootId] for [target] — the published IR (S21).
 ///
 /// The same visitor, projections and S9 password exclusion as every other
 /// entrance; only the profile's target differs. [today] anchors anything
-/// relative in a projection (a board's `due` window). [embedHosts] is the D3
-/// §1.2 `publishing.embedHosts` a `web_embed` is sanitized against on render.
+/// relative in a projection (a board's `due` window). [embedHosts] is the
+/// D3 §1.2 `publishing.embedHosts` a `web_embed` is sanitized against on
+/// render.
 /// [text] words the markers in the reader's language (D5 §7).
 WebworkSerializedStream webworkRenderBackendStream({
   required WebworkDocument document,
@@ -73,9 +74,9 @@ WebworkSerializedStream webworkRenderBackendStream({
 /// Why [section] may not be the root of a publish, or null when it may
 /// (D29 §11).
 ///
-/// A password section is never published. The visitor already keeps one out
-/// of every stream it reaches by traversal, but a publish *rooted* at one
-/// would be an explicit selection — the one case in which the §8 print shows a
+/// A password section is never published. The visitor already keeps one out of
+/// every stream it reaches by traversal, but a publish *rooted* at one would be
+/// an explicit selection — the one case in which the D5 §8 print shows a
 /// password's Title — and a site is public. So the wave-4 publish flow asks
 /// this before it starts, and refuses at author time rather than emitting a
 /// site whose only page is a marker.
@@ -123,8 +124,8 @@ class WebworkExportBackendAvailability<T extends Enum> {
               )),
       });
 
-  /// The §8 destinations, from what the host can do: a printer path, a way to
-  /// write a file.
+  /// The D5 §8 destinations, from what the host can do: a printer path, a way
+  /// to write a file.
   static WebworkExportBackendAvailability<WebworkPrintTarget> forPrint({
     required bool canPrint,
     required bool canWriteFiles,

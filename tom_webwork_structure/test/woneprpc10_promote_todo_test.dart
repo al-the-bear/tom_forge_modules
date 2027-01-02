@@ -1,11 +1,11 @@
 /// woneprpc10 — D8 §3.4 item promotion, and the D5 §2 matrix row behind it.
 ///
-/// `webworkExtractToEmbedded` had no callers at all: the §2 type matrix was a table
-/// with no implementation behind any row. This is the first one, and the tests
-/// are about the three things that make it an *extraction* rather than a
-/// bespoke copy — the items move, the host gains an embedded `$ref`, and both
-/// arrive as one undo entry — plus the one place the spec asks for something
-/// the model cannot express.
+/// `webworkExtractToEmbedded` had no callers at all: the D5 §2 type matrix was
+/// a table with no implementation behind any row. This is the first one, and
+/// the tests are about the three things that make it an *extraction* rather
+/// than a bespoke copy — the items move, the host gains an embedded `$ref`, and
+/// both arrive as one undo entry — plus the one place the spec asks for
+/// something the model cannot express.
 library;
 
 import 'package:test/test.dart';
@@ -97,7 +97,7 @@ void main() {
           itemsOf(host).map((i) => i.id),
           ['i1', 'i3'],
           reason:
-              '§3.4: extraction MOVES the items — a stub left behind would '
+              'D8 §3.4: extraction MOVES the items — a stub left behind would '
               'be a second copy of the same todo',
         );
         final promoted = itemsOf(result.section).single;
@@ -241,7 +241,7 @@ void main() {
     );
   });
 
-  group('WONEPRPC10 — the §2 matrix row', () {
+  group('WONEPRPC10 — the D5 §2 matrix row', () {
     test('WONEPRPC10-7: todo → todo is verbatim', () {
       final document = documentWith();
       final result = webworkPromoteTodoItems(
@@ -255,7 +255,7 @@ void main() {
     });
 
     test('WONEPRPC10-8: todo → text is one CHECKBOX block per item, carrying '
-        'the §3.1 projection', () {
+        'the D8 §3.1 projection', () {
       final document = documentWith();
       final result = webworkPromoteTodoItems(
         host: hostOf(document),
@@ -287,7 +287,7 @@ void main() {
         result.lossyItems,
         isEmpty,
         reason:
-            '§3.1 is the normative lossy path and it renders every facet '
+            'D8 §3.1 is the normative lossy path and it renders every facet '
             'there is — nothing was dropped in silence',
       );
     });

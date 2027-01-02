@@ -41,7 +41,7 @@ class WebworkTemplateRefused implements Exception, WebworkUserFacing {
 /// * **One fresh UUID per copied section**, from [newId]; `created` and
 ///   `updated` are [now]. The instance shares no UUID with the template —
 ///   which is the whole difference from `$ref` transclusion.
-/// * **The remap rule (§3.3)**: a reference is rewritten iff it is internal
+/// * **The remap rule (D27 §3.3)**: a reference is rewritten iff it is internal
 ///   and its target was copied. That holds wherever a section holds a
 ///   reference — child slots (keeping `embedded` and `alias`), `webwork_embed`
 ///   blocks, sheet section cells, script embed markers, and the sheet a
@@ -253,6 +253,6 @@ WebworkSection _copy(
   presentation: original.presentationView,
   template: template,
   record: original,
-  // No `source` (§3.1 field 11): an anchor names one external object, and a
+  // No `source` (D1 §3.1 field 17): an anchor names one external object, and a
   // stamped copy is a new section that was ingested from nowhere.
 );

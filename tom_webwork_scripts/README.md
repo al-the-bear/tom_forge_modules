@@ -14,18 +14,18 @@ level rather than at the pubspec, if that ever stops being true.
   `ScriptRunRecord.fromResolution`, which is the only constructor that takes a
   resolution.
 - **`registerWebworkScriptBridges`** — furnishes the interpreter for one run:
-  the §2 DOM bridge corpus unconditionally, the `tom_d4rt_dcli` corpus **only**
+  the D32 §2 DOM bridge corpus unconditionally, the `tom_d4rt_dcli` corpus **only**
   when the resolved permissions say `dcliBridges`. That gate is what makes
   `dcliBridges: false` a fact about a *program* rather than about a data
   structure: an unregistered library does not resolve, so
   `import 'package:tom_dcli/dcli.dart'` fails at load rather than at first use.
 - **`WebworkScriptWorkerDelegate`** (`script_worker.dart`) — Webwork's part of
-  the far side of §6.2: the replica, the DOM and the command channel, inside
+  the far side of D32 §6.2: the replica, the DOM and the command channel, inside
   `tom_d4rt_host`'s resident worker.
-- **The §7.6 audit line** — the host takes a `diagnostics:` sink (a core
+- **The D32 §7.6 audit line** — the host takes a `diagnostics:` sink (a core
   `TomDiagnostics`) defaulting to the **discard** sink rather than being
   nullable, so there is no null check at the log site and no build in which
-  forgetting to bind diagnostics changes what a script does. §7.6 calls the
+  forgetting to bind diagnostics changes what a script does. D32 §7.6 calls the
   record an audit, and an audit written when the caller remembers to call the
   logger is a report — present on the path its author was thinking about and
   absent on the one that actually went wrong. So the host writes it itself, at
@@ -37,7 +37,7 @@ level rather than at the pubspec, if that ever stops being true.
   somebody pasted into a document and a log that quoted it would be a log that
   cannot be attached to a bug report.
 
-A script's own failure is a **value**, never a throw (§3.3 rule 4). `run`
+A script's own failure is a **value**, never a throw (D32 §3.3 rule 4). `run`
 throwing means the *host* failed, which is a different thing.
 
 ## Where W4 sits among the Webwork modules
@@ -78,7 +78,7 @@ message derived from it, may describe a preference as containing a script.
 
 ## Why the DOM is replicated rather than marshalled
 
-§6.2 describes the DOM as marshalled across the isolate boundary. Taken
+D32 §6.2 describes the DOM as marshalled across the isolate boundary. Taken
 literally that would mean a blocking call per DOM access, and it is not
 implementable: `D4rt.execute` is **synchronous**, and Dart offers no
 synchronous cross-isolate call. A script's `document.root` cannot await
@@ -100,12 +100,12 @@ So the boundary is crossed once in each direction instead of once per access:
 The owner's document therefore trails the worker's replica by the port's
 latency. Nothing reads the owner's document during a run — the run *is* the
 editor's operation — and a run that fails, times out or is cancelled rolls back
-whatever had landed, newest-first, which is what §3.1 requires either way.
+whatever had landed, newest-first, which is what D32 §3.3 requires either way.
 
 **The password exclusion comes free at that boundary.** The snapshot is encoded
 through `WebworkSectionCodec`, which withholds a password section's body (format
-§7.6), so no password content crosses into the interpreter's isolate at all.
-§5's exclusion holds by the shape of the snapshot rather than by a check the
+D1 §7.6), so no password content crosses into the interpreter's isolate at all.
+D32 §5's exclusion holds by the shape of the snapshot rather than by a check the
 worker could skip.
 
 ## What `analyze` is, and is not
@@ -116,7 +116,7 @@ there is no source for an analyzer to read. D33 §3 gives the *editor* a real
 `AnalysisDriver` over a summary bundle; this is the cheap gate in front of a
 run, not a second implementation of that.
 
-Analyses are cached on `sourceHash`. That is the gate's cache; the §6.1 AST
+Analyses are cached on `sourceHash`. That is the gate's cache; the D32 §6.1 AST
 cache, which saves the interpreter's own parse, lives in the worker — see
 below.
 
@@ -167,7 +167,7 @@ is `WebworkScriptWorkerDelegate`, built inside the worker by
 
 - **The interpreter key is the bridge set** — `(dcliBridges, agentsApi)`, so
   four interpreters at most. An `agent` run reaches an interpreter into which
-  neither corpus was ever registered, so §4.3.1 is a fact about a program; a key
+  neither corpus was ever registered, so D32 §4.3.1 is a fact about a program; a key
   on one flag would hand a run the other corpus because an earlier run with the
   same key had registered it.
 - **The DOM is supplied, not captured.** The bridges are registered once and
@@ -179,9 +179,9 @@ is `WebworkScriptWorkerDelegate`, built inside the worker by
   the run's zone, so it joins the run's undo group, and a command the document
   refuses fails the run and discards the worker, because the script is still
   running and nobody can describe its state.
-- **The §6.2 budget is recognised by name.** A script's overrun reaches the
+- **The D32 §6.2 budget is recognised by name.** A script's overrun reaches the
   worker wrapped by d4rt; the delegate finds `WebworkDomBudgetException` in it
-  and reports `kind: 'budget'`, the one §6.2 failure a user can act on.
+  and reports `kind: 'budget'`, the one D32 §6.2 failure a user can act on.
 
 A timeout, a cancellation, a refused write and an isolate death discard the
 worker; a script that merely *failed* keeps it.
@@ -263,7 +263,7 @@ id stays on the record, where a log can use it.
 `WebworkScriptSource.sourceHash` is **derived, never supplied**: the SHA-256 of
 the source, computed in core by the product's one hash (`tomSha256OfText`,
 which also names a D21 asset). The shell, this host and an agent tool therefore
-cannot name the same program two ways, and the §6.1 cache key and the §7.6
+cannot name the same program two ways, and the D32 §6.1 cache key and the D32 §7.6
 record's `sourceHash` are the same string by construction.
 
 ## The scripting DOM's typed content views
@@ -281,14 +281,14 @@ inverse of any view operation is the previous body, which the mutation API
 already computes, so a script's tenth todo tick reverses exactly like its first.
 
 The dispatch is **total over `WebworkBodyKind.values`** and asserted on every
-run, for the reason the §5.2 search extractors and the §7 print projections are:
+run, for the reason the D2 §5.2 search extractors and the D5 §7 print projections are:
 a type absent from the table answers with *nothing*, which reads exactly like a
 body that has nothing in it.
 
 Three of the surfaces are deliberately narrower than D32 §2.4's table, and each
 says why at its declaration:
 
-- **`WebworkTextContentView` carries no `EditorState`.** §2.5 specifies one;
+- **`WebworkTextContentView` carries no `EditorState`.** D32 §2.5 specifies one;
   `appflowy_editor` is Flutter-only and a run executes in a plain-Dart worker
   isolate, so there is no arrangement in which a script holds a live editor.
   What it gets instead is the stored block list — `serialized`, `lines`, `text`
@@ -308,7 +308,7 @@ says why at its declaration:
   `text` is the section's **own** words — an embed block has none, which is
   also how the index counts them. `expandedLines` / `expandedText` are the
   section as a reader sees it, embeds expanded in place, read through
-  `webworkRenderText` (a fourth §8 entry point, so the DOM never walks); a
+  `webworkRenderText` (a fourth D5 §8 entry point, so the DOM never walks); a
   reference that cannot be expanded is a marker line naming it, not a gap,
   in the owner's words (`WebworkDomContext.text`): in a run, the root's texts,
   which the host hands the worker with every run (`WebworkScriptPayload.texts`).
@@ -403,8 +403,8 @@ a network surface — it is logic over D2 and D32 (D35 §1.3, seam S26).
 Three properties carry the design.
 
 **One registry, several presentations.** A presentation renders the registry; it
-never extends it (§7.1). Two exist: the script-facing bridge corpus
-`tom_webwork_scripts` registers under `agentsApi`, and the agent-facing one §7
+never extends it (D35 §7.1). Two exist: the script-facing bridge corpus
+`tom_webwork_scripts` registers under `agentsApi`, and the agent-facing one D35 §7
 describes. Both call the same `AgentTool<WebworkAgentToolContext>` objects with the same
 `WebworkAgentToolContext` shape, which is what makes "not two definitions"
 structural. The registry is **closed by type**: `AgentToolRegistry<WebworkAgentToolContext>` has
@@ -412,15 +412,15 @@ no public constructor, so the only values are `webworkAgentTools` and the
 subsets `where` filters out of it, and a presentation cannot be handed a tool
 the closed set does not hold.
 
-**The recursion guard is derived, not listed.** §2 forbids a script from
+**The recursion guard is derived, not listed.** D35 §2 forbids a script from
 reaching the execution half of the surface, because a script that could call
 `webwork_run_script` would make the agent → script → agent call graph unbounded.
 That is expressed once, as `needsExecution` on a tool, and consumed once,
 as `webworkScriptAgentTools` — the registry filtered by it. An eleventh tool
-that runs a program is excluded from scripts by the declaration §5 already
+that runs a program is excluded from scripts by the declaration D35 §5 already
 requires it to carry, and seam **D35-2** fails the build if a presentation
 reaches for the unfiltered set instead. Authoring stays offered: creating a
-`script` section is not running one, which is §3.4's whole point.
+`script` section is not running one, which is D35 §3.4's whole point.
 
 **A tool is not a second write path.** Every write goes through the DOM (seam
 S8). In a worker isolate that is not a preference — the model there is a
@@ -483,23 +483,23 @@ call applied, on the handle's meter — in the message and as `step`. A document
 over a replica (`replica: true`, a script's agents corpus in the worker) opens
 no group: its writes are forwarded as they are made, and the run's group on
 the owner is what rolls them back. `AgentInvocation.mint` cannot grant script execution;
-`withScriptExecution` grants it only when handed the §5.4 residual-risk
+`withScriptExecution` grants it only when handed the D35 §5.4 residual-risk
 statement verbatim, as proof it was shown. That statement is written once, as
 `webworkAgentResidualRiskStatement`, and the framing audit fails if it is
-softened or removed. The invocation also carries the §10 run budgets, which
+softened or removed. The invocation also carries the D35 §10 run budgets, which
 come from the `agentTools` settings group (`WebworkAgentToolSettings`). That
 group refuses a fragment claiming `allowScriptExecution`, because consent is
 never a setting. Nor is it anything else that arrives:
-`test/woneqr58_consent_test.dart` (§6.7) feeds the record every settings layer
+`test/woneqr58_consent_test.dart` (arc section 6.7) feeds the record every settings layer
 carrying the flag at any depth (each refuses it), every accepted settings value
-(each mints without it), credentials as the §5.4 proof (refused), and every
+(each mints without it), credentials as the D35 §5.4 proof (refused), and every
 remote origin spelling (refused), and checks that neither factory takes a
 credential, an origin or the flag; the D35-5.2 seam holds the call sites. The group also carries the agent surface's master switch,
 `agentTools.enabled` (default on), and its default scope,
 `agentTools.defaultScope` (`WebworkAgentDefaultScope`: `allowWrite`, and
 `allowedTypes` — null for every type, otherwise a list of format types in the
 format's order, `password` refused by the decoder).
-`webworkAiSwitchFor(agentTools: …)` conjoins the switch to the D13 §4.2 AND
+`webworkAiSwitchFor(agentTools: …)` conjoins the switch to the D13 §4 rule 2 AND
 (`WebworkAiSwitch.offByAgentTools`). `WebworkHostedAgentToolContext` is the
 context over a real `WebworkScriptHost`: its `webwork_run_script` runs the
 section under `ScriptProfile.agent` with those budgets, so exceeding either
@@ -543,7 +543,7 @@ registry, so no presentation holds a tool list of its own:
 - `AgentInProcessMcpServer` is the MCP presentation. It is a JSON-RPC handler
   called directly (`initialize`, `ping`, `tools/list`, `tools/call`) and binds
   nothing.
-- `AgentRun.execute` is the §7.4 multi-call run, a proposal under
+- `AgentRun.execute` is the D35 §7.4 multi-call run, a proposal under
   `AgentPreviewThenApply` (below). The model runs inside one D2 group per
   offered document (`runAtomically`), so a failed call or an unreachable model
   rolls everything back and names the 1-based step. A successful run is
@@ -562,11 +562,11 @@ registry, so no presentation holds a tool list of its own:
 confirm → apply inside a `AgentAtomicScope` — one D2 group per document it may
 write (`webworkAtomicOver`, or the agent context's `runAtomically`). A proposal
 that writes while it is made (an agent run) writes into those groups; one that
-is text until accepted (a §5 completion) writes in `apply`, inside the same
+is text until accepted (a D13 §5 completion) writes in `apply`, inside the same
 groups. Rejecting, a refusal and any failure are the groups' newest-first
 rollback with nothing recorded; acceptance is one undo entry per document. The
 outcome (`AgentProposalOutcome`: accepted, rejected or failed, with the
-proposal, the refusal or the error) is returned, never thrown. The shell's §5
+proposal, the refusal or the error) is returned, never thrown. The shell's D13 §5
 actions and `AgentRun` both go through it; neither keeps a second one.
 
 A document whose effective AI state is off (D13 §4 rule 2) is decided by the
@@ -700,7 +700,7 @@ names.
 
 The corpus is hand-written rather than generated because it is small, closed,
 and deliberately **not** a mirror of the Dart API — `Section.type` is a string
-here, matching the D1 §3.1 `type:` key the document itself uses, and the §2.4
+here, matching the D1 §3.1 `type:` key the document itself uses, and the D32 §2.4
 typed content views are not in it at all.
 
 ## The rest of the D32 §2 surface
@@ -765,7 +765,7 @@ suite (`test/woneqr15_differential_suite_test.dart`) runs every row of
 `tom_formula`'s conformance corpus (`FormulaCorpus`, from
 `package:tom_formula/testing.dart` — seven classes, one row per case)
 through both backends and requires structurally equal results; a catalog
-addition adds rows, not code. `tool/formula_backend_benchmark.dart` is the §4.5
+addition adds rows, not code. `tool/formula_backend_benchmark.dart` is the D34 §4.5
 promotion gate (G1–G5, `runFormulaPromotionGate`) with the native backend
 measured in the same run. On the
 development MacBook Pro it reports G1 and G4 failing — a cold load of 10 000
@@ -780,7 +780,7 @@ as its `document`: a password section is not there at all, and its slot in a
 parent reads `isOpaque`, keeping its index. The owner applies such a run's
 writes through the proxy's sink again, against the real document, rather than
 trusting what the worker's replica accepted. A user-initiated run's `document`
-is the whole document (§4.7). Every **agent tool call** receives the proxy
+is the whole document (D35 §4.7). Every **agent tool call** receives the proxy
 whatever the profile, so a user's script calling `agents.invoke` meets the same
 absence an agent does.
 
@@ -835,10 +835,10 @@ achieve.
 `webwork_run_script` is not in this presentation at all — `webworkScriptAgentTools`
 is the registry filtered by `needsExecution`, and seam **D35-2** fails the
 build if this package reaches for the unfiltered set — so calling it is
-`E_INVALID_ARGUMENT: No tool named …`, indistinguishable from a typo, as §3.6
+`E_INVALID_ARGUMENT: No tool named …`, indistinguishable from a typo, as D35 §3.6
 requires. And the tool context grants no execution consent, so
 `webwork_create_script_section` with `run: true` is refused before the section
-is created. Authoring *is* offered, because §3.4's point is that an
+is created. Authoring *is* offered, because D35 §3.4's point is that an
 agent-written script is a reviewable artefact before it is a running program.
 
 License: BSD-3-Clause (see `LICENSE`). The dependency arrow

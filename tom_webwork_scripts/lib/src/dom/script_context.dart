@@ -12,10 +12,10 @@ import 'dom.dart';
 /// is resident, so these are read per access from the run in flight and never
 /// captured at registration.
 ///
-/// The cancellation, the deadline and the sinks §4.2 also lists are the
+/// The cancellation, the deadline and the sinks D32 §4.2 also lists are the
 /// host's, on the other side of the port, because a synchronous interpreter
 /// cannot observe them: the deadline is the owner's and a cancellation kills
-/// the worker (§6.1).
+/// the worker (D32 §6.1).
 class WebworkScriptContext {
   WebworkScriptContext({
     required this.dom,
@@ -42,9 +42,9 @@ class WebworkScriptContext {
   /// The arguments the run was invoked with.
   final List<Object?> args;
 
-  /// The run's role (§4.3).
+  /// The run's role (D32 §4.3).
   final ScriptProfile profile;
 
-  /// The permissions resolved for this run, once (§4.3.2).
+  /// The permissions resolved for this run, once (D32 §4.3.2).
   final ScriptPermissions permissions;
 }

@@ -217,9 +217,10 @@ void main() {
     test(
       'WONEPRPC104-1: the dispatch is total over the section types [0922]',
       () {
-        // The failure this prevents is the one the §5.2 extractors and the §7
-        // projections were each fixed for: a type absent from the table answers
-        // with nothing, which reads exactly like a body that has nothing in it.
+        // The failure this prevents is the one the D2 §5.2 extractors and the
+        // D5 §7 projections were each fixed for: a type absent from the table
+        // answers with nothing, which reads exactly like a body that has
+        // nothing in it.
         expect(
           webworkContentViewBuilders.keys.toSet(),
           WebworkBodyKind.values.toSet(),
@@ -497,7 +498,7 @@ void main() {
         'UserName',
         'Password',
         'URL',
-      }, reason: 'names, which is what §2.4 asks for');
+      }, reason: 'names, which is what D32 §2.4 asks for');
 
       // Every string this surface can produce, and none of them is a value.
       final surfaced = [

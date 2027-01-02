@@ -22,15 +22,15 @@ class WebworkSlide {
   final int slideIndex;
 
   /// The page the visitor produced — headline, body and embedded sections,
-  /// already rebased. Exporters render this and never the tree (§8.1).
+  /// already rebased. Exporters render this and never the tree (D22 §8.1).
   final WebworkSerializedPage page;
 
-  /// The section's §2.1 marker, or null (also for a placeholder).
+  /// The section's D22 §2.1 marker, or null (also for a placeholder).
   final WebworkPresentation? presentation;
 
   /// True for a reference that did not resolve, or closed a cycle: the slide
   /// keeps its slot so the deck's numbering does not depend on resolvability
-  /// (§3.1), and its body is the D5 §7 marker.
+  /// (D22 §3.1), and its body is the D5 §7 marker.
   final bool placeholder;
 
   const WebworkSlide({
@@ -42,7 +42,7 @@ class WebworkSlide {
   });
 
   /// Presenter notes — for the presenter view and the PPTX/ODP notes page;
-  /// never on the slide face (§2.1).
+  /// never on the slide face (D22 §2.1).
   String? get notes => presentation?.notes;
 }
 
@@ -54,7 +54,7 @@ class WebworkSlideList {
   final WebworkDeckFilter filter;
   final WebworkDeckAspect aspect;
 
-  /// The deck-default background (§5); a slide's own overrides it.
+  /// The deck-default background (D22 §5); a slide's own overrides it.
   final String? background;
 
   final List<ForgeText> warnings;
@@ -73,7 +73,7 @@ class WebworkSlideList {
   bool get isEmpty => slides.isEmpty;
 }
 
-/// The deck rooted at [rootId] (§3).
+/// The deck rooted at [rootId] (D22 §3).
 ///
 /// [filter] overrides the root's own `presentation.filter`; the default is
 /// `all`. Under `slides` only sections marked `presentation.slide: true`
@@ -82,7 +82,7 @@ class WebworkSlideList {
 ///
 /// A password section is excluded entirely — no slide, its subtree not
 /// walked — and a password **root** yields an empty deck rather than the
-/// Title-only page plain print gives it (§8.1: stricter than D5 §8).
+/// Title-only page plain print gives it (D22 §8.1: stricter than D5 §8).
 WebworkSlideList webworkSlideList({
   required WebworkDocument document,
   required String rootId,
@@ -214,9 +214,9 @@ class WebworkPresentationRendering {
 /// reach the face.
 ///
 /// Rendered from the IR alone — it takes no document, which is what makes
-/// "exporters never re-walk the tree" (§8.1) structural. Overflow clips at
+/// "exporters never re-walk the tree" (D22 §8.1) structural. Overflow clips at
 /// the slide box; reporting which slides overflowed is a render-backend
-/// measurement this document cannot take (§3.3).
+/// measurement this document cannot take (D22 §3.3).
 ///
 /// Backgrounds: a `#RRGGBB` colour is drawn. A built-in template id or a D21
 /// asset id is carried on the slide as `data-background` for a backend that

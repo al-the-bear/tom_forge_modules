@@ -1,15 +1,15 @@
 /// woneqr11 — the D21 §3 content-addressed asset store, in both
 /// serializations (format spec §5.6 / §6.6).
 ///
-/// What the tests hold, in the order D21 states it: identity is the SHA-256
-/// of the bytes and identical bytes are one asset (§3.1); the bundle and the
-/// KDBX container hold the same assets under the same ids and convert into
-/// each other byte for byte (§3.2); an asset lives while a live section names
-/// it, is retired into the history area by a save and never inline, and
-/// comes back from there when an undo names it again (§3.3); a missing asset
-/// is a placeholder and a corrupted one an error. Plus the `webwork_image`
-/// block's one-of rule and the D5 §7 rule that the print IR carries a
-/// reference and never bytes.
+/// What the tests hold, in the order D21 states it: identity is the SHA-256 of
+/// the bytes and identical bytes are one asset (D21 §3.1); the bundle and the
+/// KDBX container hold the same assets under the same ids and convert into each
+/// other byte for byte (D21 §3.2); an asset lives while a live section names
+/// it, is retired into the history area by a save and never inline, and comes
+/// back from there when an undo names it again (D21 §3.3); a missing asset is a
+/// placeholder and a corrupted one an error. Plus the `webwork_image` block's
+/// one-of rule and the D5 §7 rule that the print IR carries a reference and
+/// never bytes.
 library;
 
 import 'dart:typed_data';
@@ -88,7 +88,7 @@ Map<String, Object?> get emptyBody => {
 Future<KdbxFile> sealed(WebworkKdbxStore store, WebworkDocument doc) async =>
     store.load(await store.saveBytes(store.create(doc, key)), key);
 
-/// The §6.6 reserved entry, found the way a reader must find it: by type.
+/// The D1 §6.6 reserved entry, found the way a reader must find it: by type.
 KdbxEntry assetEntry(KdbxFile file) => file.body.rootGroup.entries.firstWhere(
   (e) =>
       e.getString(WebworkKdbxStore.keyType)?.getText() ==

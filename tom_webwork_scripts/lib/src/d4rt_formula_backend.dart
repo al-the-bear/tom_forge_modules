@@ -1,8 +1,9 @@
 /// D34 §4.3 — the formula backend that interprets the **lowered** expression.
 ///
 /// Here rather than in core because it names an interpreter, and only this
-/// package may (arc §5 rule 4, S29): the engine, and everything that reuses
-/// it, stays interpreter-free behind the `FormulaEvaluationBackend` port.
+/// package may (arc section 5 rule 4, S29): the engine, and everything that
+/// reuses it, stays interpreter-free behind the `FormulaEvaluationBackend`
+/// port.
 ///
 /// It is **not** the default and is not offered as one until the D34 §4.5 gate
 /// holds; a composition root selects it only when device settings ask for the
@@ -15,12 +16,12 @@ import 'package:tom_d4rt/d4rt.dart';
 /// The import URI the two formula bridges are registered under.
 ///
 /// Distinct from `package:webwork/webwork.dart`: a lowered expression reaches
-/// the formula library and its own sheet and nothing else (§7), so it is
+/// the formula library and its own sheet and nothing else (D34 §7), so it is
 /// evaluated against an interpreter that has **only** this library — never the
 /// script host's, which carries the DOM, the agent tools and `dart:io`.
 const webworkFormulaLibrary = 'package:webwork/formula.dart';
 
-/// Evaluates a formula by interpreting its lowered Dart expression (§4.3).
+/// Evaluates a formula by interpreting its lowered Dart expression (D34 §4.3).
 ///
 /// One interpreter per **nesting depth**: a D7 §2.3 reference into another
 /// sheet evaluates that sheet's formula from inside a bridge call of the
@@ -32,7 +33,7 @@ const webworkFormulaLibrary = 'package:webwork/formula.dart';
 /// the bridges hand the interpreter the library's own results and take them
 /// back unchanged, so a `#DIV/0!` inside an interpreted expression is the same
 /// object the native backend would have produced. The differential suite
-/// (§4.4) is what holds that to be true.
+/// (D34 §4.4) is what holds that to be true.
 final class D4rtFormulaBackend implements FormulaEvaluationBackend {
   D4rtFormulaBackend();
 
@@ -165,7 +166,7 @@ BridgedClass _namespaceBridge() => BridgedClass(
       },
     );
 
-/// A catalog call, in the argument shape the lowerer wrote (§2.5).
+/// A catalog call, in the argument shape the lowerer wrote (D34 §2.5).
 ///
 /// A list member takes one list; a branching function (`IF`) takes its
 /// condition and then thunks; every other member takes its values
@@ -195,7 +196,8 @@ FormulaValue _callCatalog(
   return function([for (final value in positional) () => _value(value)]);
 }
 
-/// The sheet bridge: `cell` and `range`, by 0-based index (§2.2), read-only.
+/// The sheet bridge: `cell` and `range`, by 0-based index (D34 §2.2),
+/// read-only.
 BridgedClass _sheetBridge() => BridgedClass(
       nativeType: _D4rtSheet,
       name: 'FormulaSheet',

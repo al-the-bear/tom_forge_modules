@@ -1,8 +1,8 @@
 /// swd22 — Core AI layer (S6): the [LlmProvider] port and the pure
 /// [WebworkAiContextAssembler].
 ///
-/// Normative reference: `spec_ai_integration.webwork.md` §2 (port), §3 (context
-/// assembly), §4 (privacy — password sections never sent), §8 (offline gate).
+/// Normative reference: D13 §2 (port), §3 (context assembly), §4 (privacy —
+/// password sections never sent), §8 (offline gate).
 library;
 
 import 'package:test/test.dart';
@@ -89,7 +89,7 @@ class FakeWebworkAiProvider extends LlmProvider {
 }
 
 void main() {
-  group('LlmProvider port (§2, §8)', () {
+  group('LlmProvider port (D13 §2, §8)', () {
     test('an unavailable provider gates every feature off', () {
       const provider = LlmUnavailableProvider();
       expect(provider.isAvailable, isFalse);
@@ -120,7 +120,7 @@ void main() {
     );
   });
 
-  group('WebworkAiContextAssembler (§3)', () {
+  group('WebworkAiContextAssembler (D13 §3)', () {
     WebworkDocument buildDoc() {
       final d = WebworkDocument(rootId: idRoot);
       d
@@ -187,7 +187,7 @@ void main() {
       expect(result.text, isNot(contains('Child')));
     });
 
-    test('password sections never contribute body text (§4)', () {
+    test('password sections never contribute body text (D13 §4)', () {
       final d = WebworkDocument(rootId: idFocus)
         ..attachSection(
           textSection(
@@ -219,7 +219,7 @@ void main() {
 
     test('a rendering that gives a password section a body fails loudly '
         '(the backstop)', () {
-      // The guarantee is structural: no §7 projection holds a password's
+      // The guarantee is structural: no D5 §7 projection holds a password's
       // fields. The assertion checks the structure is still that, so what is
       // shown here is a rendering nothing in the product produces.
       final leaky = WebworkAiContextAssembler(

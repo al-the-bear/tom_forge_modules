@@ -156,8 +156,8 @@ String main() => formula.nosuchfunction(1).toString();
 
     test('WONEPRPC105-S4: the namespace cannot write [0922]', () async {
       // D34 §5.4: it exposes the catalog, and no scheduler, no dependency
-      // graph, and no way to write. The document is reached through the §2.4
-      // views; `formula` computes and nothing else.
+      // graph, and no way to write. The document is reached through the
+      // D32 §2.4 views; `formula` computes and nothing else.
       final doc = sampleDoc();
       final result = await runScript(doc, '''
 import 'package:webwork/webwork.dart';
@@ -175,7 +175,7 @@ int main() {
     }, timeout: const Timeout(Duration(seconds: 90)));
 
     test('WONEPRPC105-S5: a cell handle passes as a scalar [0922]', () async {
-      // The bridge marshals the §2.4 handles rather than making a script
+      // The bridge marshals the D32 §2.4 handles rather than making a script
       // unwrap them: a `RangeHandle` becomes the list of computed values a
       // range argument is, and a `CellHandle` becomes its value.
       final doc = sampleDoc();

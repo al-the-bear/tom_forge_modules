@@ -10,7 +10,7 @@
 /// - (3) D31 §2.2: one guard, gates 1 → 5 in the fixed order on reads and
 ///   writes alike, each denial naming its gate in the audit; gates 3 and 4
 ///   raise `E_OUT_OF_SCOPE`.
-/// - (4) D31 §10 / §16: the D31-16 seam — nothing under `lib/src/agents/`
+/// - (4) D31 §10 / §2.3: the D31-16 seam — nothing under `lib/src/agents/`
 ///   reaches the collaboration store.
 /// - (5) D35 §3.1 step 4: each plain write tool call is one D2 group, inside a
 ///   run and outside one.
@@ -382,7 +382,11 @@ void main() {
         expect(e.code, AgentToolErrorCode.outOfScope, reason: tool);
         expect(e.message, contains('gate 3'));
         for (final type in WebworkBodyKind.values) {
-          expect(e.message, isNot(contains(type.name)), reason: '$tool §3.6');
+          expect(
+            e.message,
+            isNot(contains(type.name)),
+            reason: '$tool D35 §3.6',
+          );
         }
         expect(lastEntry(h.audit).gate, 3, reason: tool);
         expect(lastEntry(h.audit).denyReason, 'type-out-of-scope');

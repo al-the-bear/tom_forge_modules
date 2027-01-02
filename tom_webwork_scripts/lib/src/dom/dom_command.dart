@@ -20,7 +20,7 @@ import '../texts/scripts_text.dart';
 /// * There is no `attachSection` / `detachSection`. Both move sections between
 ///   documents, and a run is scoped to one document.
 ///
-/// Every other §2.3 call has a member here, so the omissions are decisions
+/// Every other D2 §2.3 call has a member here, so the omissions are decisions
 /// rather than gaps.
 enum WebworkDomCommandKind {
   createSection,
@@ -90,8 +90,8 @@ enum WebworkDomCommandKind {
 /// in a worker isolate (D32 §6.2) and a `WebworkDocument` cannot cross an
 /// isolate boundary — it owns a broadcast `StreamController`. So the worker
 /// emits commands, the owner applies them, and [webworkApplyDomCommand] is the
-/// single place a script write becomes a §2.3 call. That is exactly seam S27:
-/// the DOM is a façade over the mutation API, never a second write path.
+/// single place a script write becomes a D2 §2.3 call. That is exactly seam
+/// S27: the DOM is a façade over the mutation API, never a second write path.
 ///
 /// [args] holds primitives only (strings, ints, bools, lists and maps of
 /// those), which is what makes a command sendable and, incidentally, loggable.
@@ -136,8 +136,8 @@ void webworkApplyDomCommand(
   String? documentLocator,
 }) {
   _applyCommand(document, command, origin, documentLocator);
-  // After the write, so an observer sees only writes that happened. The D35
-  // §6 audit recording is the observer: it installs itself for the duration
+  // After the write, so an observer sees only writes that happened. The
+  // D35 §6 audit recording is the observer: it installs itself for the duration
   // of one tool call, and this is the one function every DOM write runs
   // through on either side of the isolate boundary.
   (Zone.current[webworkDomCommandObserverKey]

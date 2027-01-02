@@ -89,7 +89,7 @@ WebworkBacklinkIndex followed(Map<String, WebworkDocument> docs) {
 }
 
 void main() {
-  group('§3 alias', () {
+  group('D26 §3 alias', () {
     test('WONEQR13-11: an alias survives integration and is never an '
         'identity — the target resolves by \$ref alone [1001]', () {
       final host = WebworkDocument(rootId: idRootA)

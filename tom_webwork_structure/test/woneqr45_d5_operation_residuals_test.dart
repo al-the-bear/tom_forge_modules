@@ -4,7 +4,7 @@
 /// * D5 §1.2: a sheet range holding a section cell is refused, as a text range
 ///   holding an embed block already was. The cell used to move into the new
 ///   sheet and leave the host's slot behind with nothing placing it.
-/// * §9: every structural operation is a set of D2 §2.3 calls in one group.
+/// * D5 §9: every structural operation is a set of D2 §2.3 calls in one group.
 ///   The table below is §9's, asserted against what each operation records —
 ///   including merge resolution, which wrote a conflict's chosen version by
 ///   detaching the section and attaching another.
@@ -105,7 +105,7 @@ String Function() counter([String prefix = 'n']) {
   return () => '$prefix${next++}';
 }
 
-// ── §9: the D2 calls a recorded group is made of ───────────────────────────
+// ── D5 §9: the D2 calls a recorded group is made of ────────────────────────
 
 /// Collects the one top-level inverse each operation records.
 class _Recorder implements WebworkMutationRecorder {
@@ -131,7 +131,7 @@ class _Recorder implements WebworkMutationRecorder {
 /// called: a [WebworkSectionAdded] is `createSection` (or its structural half,
 /// `attachSection`), a [WebworkSectionRemoved] `deleteSection`, a
 /// [WebworkChildrenEdit] the slot calls (`insertChild` / `removeChild` /
-/// `setChildren` — one primitive), a [WebworkConflictEdit] the §8.4 record's
+/// `setChildren` — one primitive), a [WebworkConflictEdit] the D1 §8.4 record's
 /// retirement. A [WebworkSectionEdit] names the field updates it reverses —
 /// a group keeps one per section, so the fields that differ between its
 /// capture and the section now are the `update*` calls made.
@@ -515,7 +515,7 @@ void main() {
         expect(
           steps.last,
           isA<WebworkConflictEdit>(),
-          reason: 'the record retires after the write (§8.4)',
+          reason: 'the record retires after the write (D1 §8.4)',
         );
       });
 

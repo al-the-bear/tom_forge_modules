@@ -1,7 +1,7 @@
 /// woneqr52 — D32's DOM, complete, over a **host-side** DOM.
 ///
-/// The members §2.1–§2.3 name and the rules §2.4, §3.3 and §7.4 attach to
-/// them, each asserted on the in-process DOM a host Dart caller holds. The
+/// The members D32 §2.1–§2.3 name and the rules D32 §2.4, §3.3 and §7.4 attach
+/// to them, each asserted on the in-process DOM a host Dart caller holds. The
 /// same surface inside a script run is `tom_webwork_scripts`'
 /// `woneqr52_dom_completeness_script_test.dart`.
 library;
@@ -353,7 +353,7 @@ void main() {
     },
   );
 
-  group('WONEQR52-5 the §2.1–§2.3 members', () {
+  group('WONEQR52-5 the D32 §2.1–§2.3 members', () {
     test('WONEQR52-5-A: WebworkDom — documents, currentDocument, '
         'document(locator), parseRef', () {
       final document = fixture();

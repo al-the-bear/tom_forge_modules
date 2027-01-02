@@ -13,6 +13,7 @@
 /// backend gets a second chance at it — the emitters receive a stream in which
 /// a password body was never present.
 library;
+// Section references: D5
 
 import 'package:test/test.dart';
 import 'package:tom_crypto/protected_value.dart';

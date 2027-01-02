@@ -1,6 +1,7 @@
 /// The §8 **document** assembly: a [WebworkSerializedStream] wrapped into one
 /// standalone HTML file.
 library;
+// Section references: D5
 
 import 'package:tom_webwork_core/tom_webwork_core.dart'
     show ForgeText, webworkUnresolvedText;

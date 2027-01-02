@@ -2,15 +2,15 @@
 /// was a hole in.
 ///
 /// The entry it replaces was a placeholder that returned `const []`. That is
-/// the one shape where §7's totality assertion passes and the behaviour is
+/// the one shape where D5 §7's totality assertion passes and the behaviour is
 /// still wrong: a registered projection emitting nothing produces exactly the
 /// silent outcome totality exists to prevent.
 ///
 /// The line this file draws is **stored vs computed**, which is D25 §3.1's own,
 /// not "wave 1 vs wave 2". A body carrying `records` holds its whole table in
-/// the section and needs no index to print. A §2.3 section-backed one does not,
-/// and neither do `formula`/`rollup` columns — so those are *reported*, never
-/// rendered as blanks, because a blank is a claim.
+/// the section and needs no index to print. A D25 §2.3 section-backed one does
+/// not, and neither do `formula`/`rollup` columns — so those are *reported*,
+/// never rendered as blanks, because a blank is a claim.
 library;
 
 import 'package:test/test.dart';
@@ -68,8 +68,8 @@ const rowBody = <String, Object?>{
   ],
 };
 
-/// Runs the real §7 walk and returns (lines, warnings) — the two things a §8
-/// flow actually consumes.
+/// Runs the real D5 §7 walk and returns (lines, warnings) — the two things a
+/// D5 §8 flow actually consumes.
 ({List<String> lines, List<String> warnings}) serialize(
   WebworkSection section,
 ) {
@@ -237,7 +237,7 @@ void main() {
         '# Clients',
         '[dataset rows are computed and were not rendered]',
       ]);
-      expect(result.warnings.single, contains('§2.3'));
+      expect(result.warnings.single, contains('D25 §2.3'));
     });
 
     test(
@@ -278,8 +278,8 @@ void main() {
   group('the projection warn sink', () {
     test('WONEPRPC21-11: a projection\'s warning lands on the same stream the '
         'visitor\'s own exclusions do [0918]', () {
-      // One list for a §8 flow to surface, which is the whole point of routing
-      // it here rather than inventing a second channel.
+      // One list for a D5 §8 flow to surface, which is the whole point of
+      // routing it here rather than inventing a second channel.
       final document = documentWith([
         WebworkSection(
           id: idRoot,

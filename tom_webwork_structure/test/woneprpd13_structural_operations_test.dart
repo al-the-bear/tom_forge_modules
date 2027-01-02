@@ -319,7 +319,7 @@ void main() {
       expect(
         result.section.categories,
         isEmpty,
-        reason: '§1.1: categories start empty, so they inherit',
+        reason: 'D5 §1.1: categories start empty, so they inherit',
       );
     });
 
@@ -466,7 +466,8 @@ void main() {
         expect(
           result.opensEditor,
           isTrue,
-          reason: '§2 rule 1: a script holds the text, which is not yet Dart',
+          reason:
+              'D5 §2 rule 1: a script holds the text, which is not yet Dart',
         );
       },
     );
@@ -857,7 +858,7 @@ void main() {
       expect(
         document.sections.containsKey(idNew),
         isTrue,
-        reason: '§3.1: undo restores the \$ref and the part',
+        reason: 'D5 §3.1: undo restores the \$ref and the part',
       );
       expect(host.children.single.ref, const WebworkRef.section(idNew));
     });

@@ -21,7 +21,7 @@ class WebworkSearchEntry {
   /// The effective category set resolved for the section's primary path.
   final Set<String> categoriesEffective;
 
-  /// Extracted plain body text (§5.2).
+  /// Extracted plain body text (D2 §5.2).
   final String text;
 
   WebworkSearchEntry({
@@ -44,7 +44,7 @@ class WebworkSearchQuery {
   /// Restrict to a single section type.
   final WebworkBodyKind? type;
 
-  /// Restrict to a category and its descendants (hierarchy-expanding, §3.2),
+  /// Restrict to a category and its descendants (hierarchy-expanding, D2 §3.2),
   /// matched against `categoriesEffective`.
   final String? category;
 
@@ -64,10 +64,10 @@ class WebworkSearchQuery {
 /// updated incrementally via [addDocument]/[removeDocument]/[reindexSection]/
 /// [removeSection].
 ///
-/// [follow] binds those primitives to a document's §8.2 change stream, which is
-/// how the shell holds a live index: the index becomes a function of the stream
-/// rather than of a rebuild schedule, so an edit, an undo, a script run and a
-/// merge all converge it the same way.
+/// [follow] binds those primitives to a document's D2 §8.2 change stream, which
+/// is how the shell holds a live index: the index becomes a function of the
+/// stream rather than of a rebuild schedule, so an edit, an undo, a script run
+/// and a merge all converge it the same way.
 class WebworkSearch {
   final WebworkCategoryResolver _resolver;
   final Map<WebworkBodyKind, WebworkSectionTextExtractor> _extractors;
@@ -137,26 +137,27 @@ class WebworkSearch {
     _byDocument[locator]?.remove(sectionId);
   }
 
-  // ── §8.2 subscription ───────────────────────────────────────────────────
+  // ── D2 §8.2 subscription ────────────────────────────────────────────────
 
   /// Indexes [document] under [locator] and then keeps the index current from
-  /// the §8.2 change stream, returning the subscription to cancel on close.
+  /// the D2 §8.2 change stream, returning the subscription to cancel on close.
   ///
   /// This is what the D2 §5 index being *incremental* is for. Without it every
   /// consumer that wants a live index has to re-run [addDocument] on a timer or
   /// after each edit, which is a rebuild wearing an update's clothes: it costs
   /// the whole document per keystroke and it is wrong in between. With it the
   /// index is a function of the stream, so a script run, a merge and a human
-  /// edit converge it identically — which is the property §8.2 exists to give.
+  /// edit converge it identically — which is the property D2 §8.2 exists to
+  /// give.
   ///
   /// The initial [addDocument] is part of `follow` rather than the caller's job
   /// because the two must not be separable: a subscription opened *after* the
   /// initial index would miss every event in between, and one opened before it
   /// would have its work overwritten by the full index that followed.
   ///
-  /// [documentDefaults] are the §3 root-context categories, and they are held
-  /// for the life of the subscription — the sweep below re-resolves inheritance
-  /// against them, so a caller that changes them re-`follow`s.
+  /// [documentDefaults] are the D2 §3 root-context categories, and they are
+  /// held for the life of the subscription — the sweep below re-resolves
+  /// inheritance against them, so a caller that changes them re-`follow`s.
   StreamSubscription<WebworkChangeEvent> follow(
     String locator,
     WebworkDocument document, {
@@ -168,11 +169,11 @@ class WebworkSearch {
     );
   }
 
-  /// Folds one §8.2 event into the index.
+  /// Folds one D2 §8.2 event into the index.
   ///
   /// The two document-scoped kinds are skipped on the event's own authority
   /// ([WebworkChangeEvent.isSectionScoped]): preferences hold no indexed text
-  /// and a §8.4 conflict record is the document's memory of a merge, not
+  /// and a D1 §8.4 conflict record is the document's memory of a merge, not
   /// content.
   void _applyEvent(
     String locator,
@@ -187,8 +188,8 @@ class WebworkSearch {
     final section = document.sections[id];
     if (section == null) {
       // `removed`, or a kind whose section has since gone. Detaching a section
-      // can orphan its subtree, and an orphan resolves at root context (§3), so
-      // the sweep is not optional here.
+      // can orphan its subtree, and an orphan resolves at root context (D2 §3),
+      // so the sweep is not optional here.
       removeSection(locator, id);
       _sweepInheritance(locator, document, documentDefaults);
       return;
@@ -196,10 +197,10 @@ class WebworkSearch {
 
     if (event.kind == WebworkChangeKind.contentChanged) {
       // A body edit is the one section-scoped kind that provably cannot move a
-      // descendant's effective set: §3 inheritance reads `categories` and the
-      // child graph, neither of which lives in `content`. So this is the hot
-      // path — one extraction, no walk — and it is the shape of the events a
-      // typing user actually produces.
+      // descendant's effective set: D2 §3 inheritance reads `categories` and
+      // the child graph, neither of which lives in `content`. So this is the
+      // hot path — one extraction, no walk — and it is the shape of the events
+      // a typing user actually produces.
       final entry = _byDocument[locator]?[id];
       reindexSection(
         locator,
@@ -218,7 +219,7 @@ class WebworkSearch {
     _sweepInheritance(locator, document, documentDefaults, always: {id});
   }
 
-  /// Re-resolves §3 inheritance for the whole document and re-indexes every
+  /// Re-resolves D2 §3 inheritance for the whole document and re-indexes every
   /// section whose effective set moved, plus [always].
   ///
   /// "Whose effective set moved" is the point: this is not [addDocument] under

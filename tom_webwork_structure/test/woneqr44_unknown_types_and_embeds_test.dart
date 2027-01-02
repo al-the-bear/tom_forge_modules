@@ -5,15 +5,15 @@
 ///   loads as an **opaque** section — [WebworkBodyKind.foreign], its
 ///   fragment kept verbatim — in a bundle and in a KDBX container, round-trips
 ///   byte-for-byte, prints as a placeholder, and is never edited or authored.
-/// - §2.3 / S20 (item 3): the stored delta is normalized on write through the
-///   projection's one merge function.
-/// - §3.1 (item 4): an embed carries no children — the projection does not
+/// - D6 §2.3 / S20 (item 3): the stored delta is normalized on write through
+///   the projection's one merge function.
+/// - D6 §3.1 (item 4): an embed carries no children — the projection does not
 ///   walk them and the write normalization drops them; a malformed `ref` is a
 ///   placeholder rather than an exception (item 6).
-/// - §3.3 (item 7): writing a text body that lost an embed block removes its
+/// - D6 §3.3 (item 7): writing a text body that lost an embed block removes its
 ///   child slot in the same undo group.
-/// - §5 (item 8, 9): an embed contributes its headline only, to plain text and
-///   to search; heading blocks never reach the TOC.
+/// - D6 §5 (item 8, 9): an embed contributes its headline only, to plain text
+///   and to search; heading blocks never reach the TOC.
 ///
 /// The decision behind item 1 is recorded on [WebworkBodyKind.foreign] and
 /// in D6 §1's woneqr44 amendment: an enum member, so every table keyed on the
@@ -38,9 +38,9 @@ final t0 = DateTime.utc(2026, 10, 4, 9);
 Credentials get key => Credentials(ProtectedValue.fromString('woneqr44'));
 
 /// A later build's section, deliberately **not** in this build's canonical
-/// form — a comment, a quoted scalar, a flow mapping, keys out of §3.4 order,
-/// a field §3.1 does not have — so that "byte-for-byte" is tested rather than
-/// "re-emitted the same canonical text".
+/// form — a comment, a quoted scalar, a flow mapping, keys out of D1 §3.4
+/// order, a field D1 §3.1 does not have — so that "byte-for-byte" is tested
+/// rather than "re-emitted the same canonical text".
 const diagramFragment =
     '# written by a build that knows diagrams\n'
     'id: $idDiagram\n'
@@ -86,7 +86,7 @@ WebworkDocument baseDocument() => WebworkDocument(rootId: idRoot)
   ..attachSection(
     WebworkSection(
       id: idDiagram,
-      // The later build's headline, so the bundle's file name (§5.2) is the
+      // The later build's headline, so the bundle's file name (D1 §5.2) is the
       // one that build would have chosen.
       headline: 'Flow chart',
       type: WebworkBodyKind.richtext,
@@ -128,7 +128,7 @@ Map<String, Object?> embed(String id, Object? ref, {List<Object?>? children}) =>
     };
 
 void main() {
-  group('WONEQR44-7: deleting an embed block removes its slot (§3.3)', () {
+  group('WONEQR44-7: deleting an embed block removes its slot (D6 §3.3)', () {
     WebworkDocument withEmbed() {
       final doc = baseDocument();
       webworkInsertReference(

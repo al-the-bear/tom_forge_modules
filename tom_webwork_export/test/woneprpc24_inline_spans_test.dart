@@ -1,4 +1,4 @@
-/// woneprpc24 — inline formatting survives from a text body into both §7
+/// woneprpc24 — inline formatting survives from a text body into both D5 §7
 /// flavors.
 ///
 /// `WebworkRichTextCodec` concatenated each block's delta runs into one string,
@@ -10,9 +10,9 @@
 ///
 /// Two properties hold this file together. **`text` is still the plain
 /// concatenation**, which is what let every other projection stay untouched and
-/// what keeps the woneprpb7 equality assertions and the §5.2 extractors exactly
-/// as they were. And **one nesting order serves both flavors**, so the HTML and
-/// the Markdown cannot come to disagree about which mark wraps which.
+/// what keeps the woneprpb7 equality assertions and the D2 §5.2 extractors
+/// exactly as they were. And **one nesting order serves both flavors**, so the
+/// HTML and the Markdown cannot come to disagree about which mark wraps which.
 library;
 
 import 'package:test/test.dart';
@@ -151,8 +151,8 @@ void main() {
 
     test('WONEPRPC24-9: a `javascript:` href loses the link and keeps the text '
         '[0918]', () {
-      // §8's HTML is self-contained and carries no script. A `javascript:` href
-      // *is* script, so emitting one would make that guarantee false in an
+      // D5 §8's HTML is self-contained and carries no script. A `javascript:`
+      // href *is* script, so emitting one would make that guarantee false in an
       // artifact a user mails to somebody else.
       final content = body([
         run('click me', {'href': 'javascript:alert(1)'}),
@@ -180,8 +180,8 @@ void main() {
         final span = paragraph.spans.single;
         expect(span.bold, isTrue);
         expect(span.extra, {'sparkle': 'rainbow'});
-        // Unrenderable, but not lost: a later build can render it, and §2.3 says
-        // unknown inline attributes are preserved verbatim.
+        // Unrenderable, but not lost: a later build can render it, and D6 §2.3
+        // says unknown inline attributes are preserved verbatim.
         expect(htmlOf(content), contains('<strong>x</strong>'));
       },
     );
@@ -250,7 +250,7 @@ void main() {
       expect(textOf(content), '```dart\nfinal x = 1;\n```');
     });
 
-    test('WONEPRPC24-17: a §2.2 table becomes a table, not four loose lines '
+    test('WONEPRPC24-17: a D6 §2.2 table becomes a table, not four loose lines '
         '[0918]', () {
       // Found while testing the spans: `table` had no case at all, so it fell
       // to `default` (which emits nothing for a node with no delta) and then
@@ -292,8 +292,8 @@ void main() {
 
     test('WONEPRPC24-19: a forced page break reaches the IR, which is the only '
         'reason the block exists [0918]', () {
-      // §2.2 declares `webwork_page_break` and D5 §8 promises to honour it, but
-      // the projection had no case for it — so the one block whose entire
+      // D6 §2.2 declares `webwork_page_break` and D5 §8 promises to honour it,
+      // but the projection had no case for it — so the one block whose entire
       // purpose is to reach the print backend never reached the IR.
       final content = <String, Object?>{
         'format': webworkDocFormat,

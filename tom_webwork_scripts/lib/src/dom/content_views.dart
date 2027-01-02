@@ -25,9 +25,9 @@
 ///
 /// ## The dispatch is total
 ///
-/// [webworkContentViewFor] is total over `WebworkBodyKind.values`, asserted
-/// on every run, for the reason the §5.2 extractors and the §7 projections are:
-/// a type absent from the table would answer with *nothing*, which reads
+/// [webworkContentViewFor] is total over `WebworkBodyKind.values`, asserted on
+/// every run, for the reason the D2 §5.2 extractors and the D5 §7 projections
+/// are: a type absent from the table would answer with *nothing*, which reads
 /// exactly like a body that has nothing in it. A tenth section type is a
 /// compile-time hole here, not a silent no-op.
 library;
@@ -118,7 +118,8 @@ class WebworkTextBlock {
       .where((line) => line.isNotEmpty)
       .join('\n');
 
-  /// The block as the §7 IR sees it — heading level, list state, inline runs.
+  /// The block as the D5 §7 IR sees it — heading level, list state, inline
+  /// runs.
   ///
   /// The structured read a script gets instead of the raw map: `spans` carries
   /// the D6 §2.3 attributes, so a script can tell a bold phrase from a link.
@@ -133,14 +134,14 @@ class WebworkTextBlock {
 /// The `text` view (D32 §2.4).
 ///
 /// **It carries no `EditorState`, and that is a limit rather than an
-/// omission.** §2.5 specifies `TextView` over `appflowy_editor`'s public
+/// omission.** D32 §2.5 specifies `TextView` over `appflowy_editor`'s public
 /// `EditorState`/`Transaction` API; that package is Flutter-only and lives in
 /// `tom_webwork_documents`, while this view must run in `tom_webwork_core` and,
 /// at run time, inside a plain-Dart worker isolate with no Flutter binding.
 /// There is no arrangement in which a script holds a live editor.
 ///
 /// So the surface is the one a script can actually be given: the stored block
-/// list, read as blocks and edited as blocks. It is strictly less than §2.5
+/// list, read as blocks and edited as blocks. It is strictly less than D32 §2.5
 /// asks for and it is honest about which part.
 class WebworkTextContentView extends WebworkContentView {
   WebworkTextContentView(super.section);
@@ -180,7 +181,7 @@ class WebworkTextContentView extends WebworkContentView {
   /// with every embedded section expanded in place (D5 §7, the section's page
   /// — its sub-sections are pages of their own and not included).
   ///
-  /// Read through `webworkRenderText`, the §8 entry point, so it is the same
+  /// Read through `webworkRenderText`, the D5 §8 entry point, so it is the same
   /// walk print and copy use. A reference that cannot be expanded — to a
   /// section that is not there, to a document that is not loaded, or in a
   /// cycle — is a **marker line** naming it, never a silent gap: a script
@@ -863,10 +864,11 @@ class WebworkKanbanContentView extends WebworkContentView {
 
 /// The `calendar` view (D32 §2.4).
 ///
-/// Times are **UTC**, as the model stores them (D9 §3.2). The local-display
-/// conversion is a UI boundary and lives in `tom_webwork_calendars`; a script
-/// that saw local times would be a second place that boundary is decided, and
-/// the one place a sync job and an agent must agree is the stored instant.
+/// Times are **UTC**, as the model stores them (D9 §3 rule 1). The
+/// local-display conversion is a UI boundary and lives in
+/// `tom_webwork_calendars`; a script that saw local times would be a second
+/// place that boundary is decided, and the one place a sync job and an agent
+/// must agree is the stored instant.
 class WebworkCalendarContentView extends WebworkContentView {
   WebworkCalendarContentView(super.section);
 
@@ -988,12 +990,12 @@ class WebworkCalendarContentView extends WebworkContentView {
 /// **No member returns a field value, under any profile.** Two things hold it,
 /// neither of them a check in this class. Inside a run, the isolate snapshot is
 /// encoded through `WebworkSectionCodec`, which withholds a password body
-/// entirely (format §7.6), so there is no value to return. On every DOM, the
-/// section handle's own `content` and `rawSection` withhold the body through
-/// the one S9 predicate, so a host-side DOM over a loaded document shows a
-/// script no more than a run does. [fieldNames] reports what the body actually
-/// carries — keys, never values — and is empty inside a run, instead of naming
-/// fields that are not there.
+/// entirely (format, D1 §7.6), so there is no value to return. On every DOM,
+/// the section handle's own `content` and `rawSection` withhold the body
+/// through the one S9 predicate, so a host-side DOM over a loaded document
+/// shows a script no more than a run does. [fieldNames] reports what the body
+/// actually carries — keys, never values — and is empty inside a run, instead
+/// of naming fields that are not there.
 ///
 /// [plainText] is the Title only (D32 §2.4, the D2 §5.2 rule): the one S9
 /// visitor gives a password section no body text, and what remains is the
@@ -1011,8 +1013,8 @@ class WebworkPasswordContentView extends WebworkContentView {
   /// Which fields the body carries — **names, never values**.
   ///
   /// Read from the model section, because the handle's own `content` and
-  /// `rawSection` withhold a password body on every DOM (§2.4 / §5): this is
-  /// the one reader that may look, and it returns keys only. Empty inside a
+  /// `rawSection` withhold a password body on every DOM (D32 §2.4 / §5): this
+  /// is the one reader that may look, and it returns keys only. Empty inside a
   /// script run, because the snapshot carries no password body at all — the
   /// exclusion there is the shape of the data, not a rule this getter applies.
   Set<String> get fieldNames => section.modelSection.content.keys.toSet();
@@ -1067,11 +1069,11 @@ class WebworkScriptContentView extends WebworkContentView {
 ///
 /// D32 §2.4's table predates D25, so this type has no row in it; the dispatch
 /// below is total over the enum, which is what surfaced the gap. Reading is
-/// implemented because the search extractor and the §7 projection already read
-/// the same table; **writing is not**, because a dataset's editing surface —
-/// property kinds, relations, rollups — is D25's and is not in wave 1. A script
-/// that needs to write one writes the body through `setContent`, which is the
-/// unsweetened route that exists for exactly this case.
+/// implemented because the search extractor and the D5 §7 projection already
+/// read the same table; **writing is not**, because a dataset's editing surface
+/// — property kinds, relations, rollups — is D25's and is not in wave 1. A
+/// script that needs to write one writes the body through `setContent`, which
+/// is the unsweetened route that exists for exactly this case.
 class WebworkDatasetContentView extends WebworkContentView {
   WebworkDatasetContentView(super.section);
 
@@ -1082,7 +1084,7 @@ class WebworkDatasetContentView extends WebworkContentView {
     for (final property in _dataset.schema) property.name,
   ];
 
-  /// Stored records, each as a property-name → value map. Empty for a §2.3
+  /// Stored records, each as a property-name → value map. Empty for a D25 §2.3
   /// section-backed dataset, whose rows live in the sections it selects.
   List<Map<String, Object?>> get rows => [
     for (final record in _dataset.records)
@@ -1093,7 +1095,8 @@ class WebworkDatasetContentView extends WebworkContentView {
   /// empty here, and this is the only way to tell that from an empty one.
   bool get wellFormed => _dataset.wellFormed;
 
-  /// Whether the rows are declared by a §2.3 `source` query rather than stored.
+  /// Whether the rows are declared by a D25 §2.3 `source` query rather than
+  /// stored.
   bool get sectionBacked => _dataset.sectionBacked;
 }
 
@@ -1134,8 +1137,8 @@ webworkContentViewBuilders = {
 ///
 /// Raises rather than returning null for an unregistered type: a missing view
 /// would otherwise be answered with a bodyless one, which reads exactly like a
-/// section that has no body — the failure mode the §5.2 extractors and the §7
-/// projections were each fixed for.
+/// section that has no body — the failure mode the D2 §5.2 extractors and the
+/// D5 §7 projections were each fixed for.
 WebworkContentView webworkContentViewFor(WebworkSectionHandle section) {
   final build = webworkContentViewBuilders[section.type];
   if (build == null) {

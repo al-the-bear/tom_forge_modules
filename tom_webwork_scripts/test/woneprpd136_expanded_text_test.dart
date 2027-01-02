@@ -3,7 +3,7 @@
 /// `TextView.text` is a section's own words; an embed block carries none, so
 /// a section that embeds another read as the prose around a silent hole. The
 /// two-section case below is the one that was silently wrong: the host's
-/// `expandedText` now carries the embedded section's words, through the §8
+/// `expandedText` now carries the embedded section's words, through the D5 §8
 /// entry point `webworkRenderText` — the one walk, never a second — and an
 /// embed that cannot be expanded is a marker naming it.
 library;

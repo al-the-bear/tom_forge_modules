@@ -1,9 +1,10 @@
 import 'package:tom_webwork_core/tom_webwork_core.dart';
 import '../texts/structure_text.dart';
 
-/// "Extract to embedded section" (§3.1/§3.2): converts part of a host section
-/// into its own part — a new section with a **stable id** — leaving a `$ref`
-/// child with an `embedded` marker in the host.
+/// "Extract to embedded section" (the Webwork strategy, sections 3.1 and
+/// 3.2): converts part of a host section into its own part — a new section
+/// with a **stable id** — leaving a `$ref` child with an `embedded` marker in
+/// the host.
 ///
 /// The extraction may change type (e.g. text → todo), so the content stays in
 /// the document *and* surfaces in the matching cross-cutting view.

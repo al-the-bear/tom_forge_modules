@@ -10,6 +10,7 @@
 /// for that part alone (§2.5): the rest of the document loads, and the next
 /// save does not turn the broken part into a deletion.
 library;
+// Section references: D33
 
 import 'dart:convert';
 

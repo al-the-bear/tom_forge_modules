@@ -10,7 +10,7 @@
 /// - (3) D31 §2.2: one guard, gates 1 → 5 in the fixed order on reads and
 ///   writes alike, each denial naming its gate in the audit; gates 3 and 4
 ///   raise `E_OUT_OF_SCOPE`.
-/// - (4) D31 §10 / §16: the D31-16 seam — nothing under `lib/src/agents/`
+/// - (4) D31 §10 / D31 §2.3: the D31-16 seam — nothing under `lib/src/agents/`
 ///   reaches the collaboration store.
 /// - (5) D35 §3.1 step 4: each plain write tool call is one D2 group, inside a
 ///   run and outside one.
@@ -93,7 +93,7 @@ WebworkDocument sampleDoc() => WebworkDocument.of(
 void main() {
   // ── (1) field 11 ──────────────────────────────────────────────────────────
 
-  group('WONEQR56-1 the source anchor, §3.1 field 11 (S18)', () {
+  group('WONEQR56-1 the source anchor, D1 §3.1 field 11 (S18)', () {
     test('WONEQR56-1-F: webworkIngestGroup creates and anchors a batch as one '
         'Undo, nested items included', () async {
       final doc = sampleDoc();

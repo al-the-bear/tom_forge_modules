@@ -137,7 +137,7 @@ void main() {
       // The reader's flavor keeps the markup, because a print, an export and a
       // copy-with-formatting all render from it. The stored `level: 2` renders
       // as `###`: the section's own headline is level 1, so a body heading sits
-      // one below it (§6 rebasing).
+      // one below it (D5 §6 rebasing).
       expect(codec.plainTextLines(content), [
         '### The Title',
         'Hello **world**',
@@ -148,7 +148,7 @@ void main() {
       // depend on whether it was written bold.
       // Four entries, not three: the embed **is** in the IR, and contributes
       // no words. Expanding it needs the document and the resolver, which only
-      // the §7 visitor has — so the codec reports the block and leaves its
+      // the D5 §7 visitor has — so the codec reports the block and leaves its
       // content to the walk that can reach it. The reader's flavor drops the
       // empty line; the words' flavor keeps the position, which is what lets a
       // caller line entries up with `blocks`.

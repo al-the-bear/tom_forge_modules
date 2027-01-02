@@ -223,7 +223,7 @@ void main() {
     },
   );
 
-  group('WONEPRPD139 the true reason (§4.3)', () {
+  group('WONEPRPD139 the true reason (D35 §4.3)', () {
     test('WONEPRPD139-5: a password section is not-found to the caller and '
         'password-excluded to the trail', () {
       final h = harness();
@@ -259,7 +259,7 @@ void main() {
     });
   });
 
-  group('WONEPRPD139 completeness (§6.3)', () {
+  group('WONEPRPD139 completeness (D35 §6.3)', () {
     test('WONEPRPD139-7: every tool in the registry leaves exactly one entry '
         'per call, whatever the call', () {
       for (final tool in webworkAgentTools.tools) {
@@ -382,7 +382,7 @@ void main() {
     });
   });
 
-  group('WONEPRPD139 the device-local stream (§6.1)', () {
+  group('WONEPRPD139 the device-local stream (D35 §6.1)', () {
     AgentAuditEntry entryAt(DateTime at, String op) => AgentAuditEntry(
       op: op,
       targetId: idNote,
@@ -482,7 +482,7 @@ void main() {
     });
   });
 
-  group('WONEPRPD139 retention is a setting (§10)', () {
+  group('WONEPRPD139 retention is a setting (D35 §10)', () {
     test('WONEPRPD139-15: auditRetention round-trips and must be positive', () {
       const settings = WebworkAgentToolSettings(
         auditRetention: Duration(days: 14),

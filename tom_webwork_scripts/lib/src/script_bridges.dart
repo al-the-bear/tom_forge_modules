@@ -330,7 +330,7 @@ BridgedClass _agentToolExceptionBridge() => BridgedClass(
   },
 );
 
-/// The §2 DOM bridge set: the four structural classes plus the §2.4 typed
+/// The D32 §2 DOM bridge set: the four structural classes plus the §2.4 typed
 /// content views.
 ///
 /// Hand-written rather than generated because the surface is small, closed, and
@@ -353,7 +353,7 @@ List<BridgedClass> webworkDomBridges() => [
   _childListBridge(),
   _childSlotBridge(),
   _refBridge(),
-  // §2.4 — one per section type, plus the two cell handles the sheet view
+  // D32 §2.4 — one per section type, plus the two cell handles the sheet view
   // hands out and the read-only text block.
   _contentViewBridge(),
   _textViewBridge(),
@@ -398,9 +398,10 @@ class WebworkScriptOutputSink {
   /// Writes [object] as one line.
   ///
   /// `write` and `writeln` are the same act here, which is a deliberate
-  /// narrowing: a transcript is a list of lines (§5.4 interleaves *lines*), and
-  /// honouring `write`'s no-terminator contract would mean buffering a partial
-  /// line whose interleaving with the other stream nobody could then state.
+  /// narrowing: a transcript is a list of lines (D33 §5.4 interleaves *lines*),
+  /// and honouring `write`'s no-terminator contract would mean buffering a
+  /// partial line whose interleaving with the other stream nobody could then
+  /// state.
   void write(Object? object) =>
       _scope().output(stream, object == null ? 'null' : '$object');
 
@@ -606,7 +607,7 @@ BridgedClass _sectionPathBridge() => BridgedClass(
   },
 );
 
-/// A section reference (format §4.1) — what `dom.parseRef` returns and a
+/// A section reference (format D1 §4.1) — what `dom.parseRef` returns and a
 /// child slot's `ref` is. `encode()` gives back the string the document
 /// stores.
 BridgedClass _refBridge() => BridgedClass(
@@ -625,8 +626,8 @@ BridgedClass _refBridge() => BridgedClass(
   },
 );
 
-/// The bridged names of the §2.4 views `contentAs<T>()` accepts, each with the
-/// test that says whether a view is one.
+/// The bridged names of the D32 §2.4 views `contentAs<T>()` accepts, each with
+/// the test that says whether a view is one.
 final Map<String, bool Function(WebworkContentView)> _viewTypes = {
   'ContentView': (v) => true,
   'TextView': (v) => v is WebworkTextContentView,
@@ -688,7 +689,7 @@ BridgedClass _sectionBridge() => BridgedClass(
     'created': (_, target) => (target as WebworkSectionHandle).created,
     'updated': (_, target) => (target as WebworkSectionHandle).updated,
     'children': (_, target) => (target as WebworkSectionHandle).children,
-    // §2.4 — the typed reading of this section's body. One getter rather
+    // D32 §2.4 — the typed reading of this section's body. One getter rather
     // than a per-type family, because a script that has a section has not
     // yet chosen a type, and `section.view` is where it finds out.
     'view': (_, target) => (target as WebworkSectionHandle).view,
@@ -782,7 +783,7 @@ BridgedClass _childSlotBridge() => BridgedClass(
   },
 );
 
-// ── §2.4 typed content views ────────────────────────────────────────────────
+// ── D32 §2.4 typed content views ─────────────────────────────────────────────
 
 /// The common base. Registered so `plainText` resolves on a view a script has
 /// not narrowed to a type — which is the one thing every view can answer.
@@ -1124,7 +1125,7 @@ BridgedClass _appointmentBridge() => BridgedClass(
     'title': (_, target) => (target as CalendarAppointment).title,
     'description': (_, target) => (target as CalendarAppointment).description,
     'location': (_, target) => (target as CalendarAppointment).location,
-    // UTC, as stored (D9 §3.2). The local-display conversion is a UI
+    // UTC, as stored (D9 §3 rule 2). The local-display conversion is a UI
     // boundary and is not one a script crosses.
     'start': (_, target) => (target as CalendarAppointment).start,
     'end': (_, target) => (target as CalendarAppointment).end,
@@ -1136,9 +1137,9 @@ BridgedClass _appointmentBridge() => BridgedClass(
 /// `password` — the one view whose shape is the point.
 ///
 /// No member returns a field value, and none could: the isolate snapshot a run
-/// reads withholds a password body entirely (format §7.6), so `fieldNames` is
-/// empty inside a run. Registered rather than omitted so that a script asking
-/// gets the honest thin answer instead of an unresolvable type.
+/// reads withholds a password body entirely (format D1 §7.6), so `fieldNames`
+/// is empty inside a run. Registered rather than omitted so that a script
+/// asking gets the honest thin answer instead of an unresolvable type.
 BridgedClass _passwordViewBridge() => BridgedClass(
   nativeType: WebworkPasswordContentView,
   name: 'PasswordView',
@@ -1197,9 +1198,9 @@ BridgedClass _datasetViewBridge() => BridgedClass(
 /// also have.
 ///
 /// Arguments are normalized once, on the way in: an interpreted list becomes a
-/// plain list, and a §2.4 [WebworkRangeHandle] becomes the list of its computed
-/// values — which is exactly what an aggregate expects and what the grid hands
-/// its own functions for a range argument.
+/// plain list, and a D32 §2.4 [WebworkRangeHandle] becomes the list of its
+/// computed values — which is exactly what an aggregate expects and what the
+/// grid hands its own functions for a range argument.
 BridgedClass _formulaNamespaceBridge() => BridgedClass(
   nativeType: FormulaNamespace,
   name: 'Formula',
@@ -1259,10 +1260,10 @@ BridgedClass _formulaSheetBridge() => BridgedClass(
 
 /// One formula argument, as the library expects it.
 ///
-/// A §2.4 cell handle is its **formula value**, so a cell holding an error or a
-/// section stays one rather than being flattened to null; a range handle is a
-/// range of those; an interpreted list is a range of its entries. Anything else
-/// is a plain value, or a [FormulaError] the script got back earlier.
+/// A D32 §2.4 cell handle is its **formula value**, so a cell holding an error
+/// or a section stays one rather than being flattened to null; a range handle
+/// is a range of those; an interpreted list is a range of its entries. Anything
+/// else is a plain value, or a [FormulaError] the script got back earlier.
 Object? _formulaArgument(Object? value) {
   if (value is WebworkRangeHandle) {
     return FormulaRange([for (final cell in value) cell.formulaValue]);

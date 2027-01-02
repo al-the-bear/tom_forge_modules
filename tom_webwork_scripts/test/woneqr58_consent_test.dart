@@ -1,11 +1,11 @@
-/// woneqr58 (6) — §6.7 / D35 §5.2: no token, no settings value and no
-/// non-`local-agent` origin produces an invocation that may run scripts.
+/// woneqr58 (6) — arc section 6.7 / D35 §5.2: no token, no settings value and
+/// no non-`local-agent` origin produces an invocation that may run scripts.
 ///
 /// WONEPRPD138-1…4 show that the record is built safe: `mint` cannot set the
-/// flag, `withScriptExecution` wants the §5.4 statement verbatim, and the
-/// origin enum has one value. §8's item is the other direction — that nothing
-/// *arriving* can get there — so this file feeds the record every input the
-/// three named sources can produce and checks what comes out:
+/// flag, `withScriptExecution` wants the D35 §5.4 statement verbatim, and the
+/// origin enum has one value. Arc section 8's item is the other direction —
+/// that nothing *arriving* can get there — so this file feeds the record every
+/// input the three named sources can produce and checks what comes out:
 ///
 /// * **settings** — every layer that stores scripting or agent data refuses a
 ///   fragment carrying the flag, at any depth, and every fragment it accepts
@@ -25,7 +25,7 @@ import 'package:tom_webwork_core/tom_webwork_core.dart';
 import 'package:tom_webwork_scripts/tom_webwork_scripts.dart';
 
 void main() {
-  group('WONEQR58-6 §6.7 — nothing arriving grants script execution', () {
+  group('WONEQR58-6 arc section 6.7 — nothing arriving grants script execution', () {
     test('WONEQR58-6-E: every settings value that is accepted mints an '
         'invocation without the flag', () {
       final accepted = [

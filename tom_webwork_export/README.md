@@ -46,7 +46,7 @@ itself, because none of them is handed a tree — they are handed the visitor's
 sealed block list, and the plain-text (Markdown-structured) and HTML flavors are
 **emitters over that list**, not second walks.
 
-The visitor owns the traversal, the §6 heading/indent rebasing, the §8 tree cut
+The visitor owns the traversal, the D5 §6 heading/indent rebasing, the D5 §8 tree cut
 (subtree vs this-page) and the assembly. It owns **no per-type formatting at
 all**: how a todo line, a sheet row or a fenced script region looks belongs to
 the type, next to the type, bound through a registry that is total over the
@@ -60,7 +60,7 @@ against each type's own projection, substitutes a sentinel projection to prove
 there is no second path, and guards the visitor's **source text** against any
 mention of `WebworkBodyKind` — so a `switch (section.type)` fails the suite.
 
-**The IR carries inline runs, not just block structure.** §7 says "text → rich
+**The IR carries inline runs, not just block structure.** D5 §7 says "text → rich
 text verbatim"; it was verbatim in structure only, because the projection
 concatenated each block's delta runs into one string and the formatting was gone
 before the IR existed. `WebworkInlineSpan` carries the D6 §2.3 attribute set —
@@ -73,7 +73,7 @@ HTML.
 
 The reason this cost the other eight content types nothing is one property:
 **`text` is still the plain concatenation and `spans` defaults to empty.** A
-projection that hands over a string gets one unstyled run, and the §5.2
+projection that hands over a string gets one unstyled run, and the D2 §5.2
 extractors, the D11 quote projection and the projection's equality assertions see
 exactly what they always saw.
 
@@ -89,14 +89,14 @@ invents one; a non-text insert is kept and never merged across.
 section's own content: the projection does not walk nodes stored under a
 `webwork_embed` block, `webworkBodyRefs` does not read them, and
 `webworkNormalizeTextBlocks` drops them on write. A `ref` that is missing or
-not a §4.1 reference projects as a marker naming what was stored
+not a D1 §4.1 reference projects as a marker naming what was stored
 (`webworkEmbedRef`, `webworkInvalidEmbedLabel`) — never an exception.
 
 **An embed contributes its headline only** to the D6 §5 plain-text projection
 and to search: `plainTextLines` / `textLines` take a `resolve` callback, and an
 embed whose reference resolves contributes the section's headline as one line.
 The search extractor resolves through the section's own document, so a body is
-found under its own section and not a second time under every host. The §7
+found under its own section and not a second time under every host. The D5 §7
 visitor still expands an embed in place for print, export and the clipboard.
 The TOC is section headlines only; heading blocks in a body never reach it.
 
@@ -142,7 +142,7 @@ makes every cell safe to sit in one, whichever projection built the table
 a code span or a link target, and a line break becomes a space. The HTML flavor
 renders the pipe as it is and the break as `<br>`.
 
-**A cross-document reference resolves through a port, not a map.** §7 requires
+**A cross-document reference resolves through a port, not a map.** D5 §7 requires
 the visitor to be pure and synchronous *and* calls for lazy ref resolution;
 those fit together only if loading happens outside the walk. The map that used
 to carry it asked the caller for the transitive closure of the ref graph before
@@ -192,7 +192,7 @@ list, so the assertion passed while a dataset section printed as nothing — the
 exact silent outcome totality exists to prevent, with the guard satisfied. A
 projection that has something to report now has somewhere to report it:
 `WebworkProjectionContext` carries a `warn` sink wired to the same `warnings`
-list the visitor's own exclusions use, so a §8 flow has one list to surface. It
+list the visitor's own exclusions use, so a D5 §8 flow has one list to surface. It
 defaults to a const no-op rather than being nullable, for the reason
 `TomNullDiagnostics` does.
 
@@ -201,7 +201,7 @@ is **stored vs computed** — D25 §3.1's own line, not a wave boundary. A body
 carrying `records` holds its whole table in the section and prints without an
 index; `formula`/`rollup` columns are **omitted and named in a warning** rather
 than shown blank, because a declared column with empty cells reads as "no
-values", which is false; and a §2.3 section-backed dataset renders a marker,
+values", which is false; and a D25 §2.3 section-backed dataset renders a marker,
 because an empty table would assert "no rows" about a dataset that has them.
 
 A record's id is a UUID (D25 §2.2): a row without one is refused by the reader
@@ -224,11 +224,11 @@ body with no text. Contributing nothing stays a legitimate answer (`container`,
 `password`); it is now spelled `_extractNone` rather than omitted. The D2 §4.1
 **anchor** path gained the dataset too: a record's id is minted in the one UUID
 space (D25 §2.2), so a D11 annotation quotes `#<section>!<record>` exactly as it
-quotes a checklist row — through the same codec the §7 table uses, so a quote
+quotes a checklist row — through the same codec the D5 §7 table uses, so a quote
 and a printed row show the same cells in the same order.
 
 The map has **one consumer**, `WebworkSearch`, which runs it twice — once on
-the bulk index and again on every §8.2 `contentChanged` event, so an extractor
+the bulk index and again on every D2 §8.2 `contentChanged` event, so an extractor
 registered for one path only would leave a typing user unable to find what
 they just wrote. It spreads the defaults before any caller-supplied overrides,
 so a partial override map narrows nothing.
@@ -252,7 +252,7 @@ differs from the others in one place only — a password section reached by the
 walk contributes its title, which D13 §4 permits, where print and copy leave it
 out.
 
-**A document that opted out of AI contributes nothing** (D13 §4.2 rule 2,
+**A document that opted out of AI contributes nothing** (D13 §4 rule 2,
 §5.5). `WebworkWithholdingResolver` wraps any resolver and withholds the
 documents its `admits` predicate refuses; to a projection or a formula such a
 document is simply not loaded, and the visitor renders a reference into it as
@@ -297,7 +297,7 @@ folder. Every completed run carries the `LlmCallReport` it is attributed by,
 kept from the run's own events by an `LlmRunAccount`.
 
 This is also why the **sheet model and the formula engine live here** rather
-than in `tom_webwork_spreadsheets`: §7 requires a sheet to project computed
+than in `tom_webwork_spreadsheets`: D5 §7 requires a sheet to project computed
 values, not formulas, and the visitor runs headless in export backends, print
 jobs and D35 agent tools, none of which can reach an evaluator parked behind a
 Flutter widget package.
@@ -329,7 +329,7 @@ as every other entrance, so a backend this build does not have consumes the
 page IR (and the slide-list IR through `webworkSlideList`) without naming the
 visitor (S10). `WebworkExportBackendAvailability` is the S22 report a caller
 decides link-vs-warning from: total over its target enum, each line available
-or unavailable with a reason. `forPrint` reports the §8 destinations from what
+or unavailable with a reason. `forPrint` reports the D5 §8 destinations from what
 the host can do, and the shell's print flow reads it; `forBackends` reports the
 office and site writers, which wave 1 does not have.
 

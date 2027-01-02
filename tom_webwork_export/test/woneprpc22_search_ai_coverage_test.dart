@@ -1,17 +1,17 @@
-/// woneprpc22 — the §5.2 extractor map seen from its **consumers**.
+/// woneprpc22 — the D2 §5.2 extractor map seen from its **consumers**.
 ///
 /// `woneprpc21` wrote the two missing extractors, made the map total and
 /// asserted that totality (`WONEPRPC21-13`). What it asserted was the *map*.
 /// This file asserts the two things that actually use it, because a registered
 /// extractor a consumer bypasses is exactly as invisible as a missing one — and
 /// the consumers are not alike: `WebworkSearch` runs it twice, once on the bulk
-/// index and again on every §8.2 `contentChanged` event, while
+/// index and again on every D2 §8.2 `contentChanged` event, while
 /// `WebworkAiContextAssembler` runs it inside a walk of its own with a privacy
 /// backstop wrapped round it.
 ///
 /// The claim is behavioural throughout — "a term in a script's source finds the
 /// section", not "the assembled string equals this" — because how context is
-/// *framed* is D13 §3's business and is being re-pointed at the §7 visitor
+/// *framed* is D13 §3's business and is being re-pointed at the D5 §7 visitor
 /// under `woneprpd25`. A test that pinned the framing would have to be deleted
 /// by that work rather than survive it.
 library;
@@ -136,7 +136,7 @@ void main() {
             hits(search, secret),
             isEmpty,
             reason:
-                '§5.2: secrets never '
+                'D2 §5.2: secrets never '
                 'enter the index',
           );
         }
@@ -151,10 +151,11 @@ void main() {
       'WONEPRPC22-4: the incremental path extracts too — an edited script is '
       'findable by its new source [0918]',
       () async {
-        // A different code path from `addDocument`: the §8.2 `contentChanged`
-        // route re-runs the extractor for one section. An extractor registered
-        // for the bulk index only would pass every assertion above and leave a
-        // typing user unable to find what they just wrote.
+        // A different code path from `addDocument`: the D2 §8.2
+        // `contentChanged` route re-runs the extractor for one section. An
+        // extractor registered for the bulk index only would pass every
+        // assertion above and leave a typing user unable to find what they just
+        // wrote.
         final document = buildDoc();
         final search = WebworkSearch();
         final subscription = search.follow(locator, document);
@@ -219,24 +220,24 @@ void main() {
 
     test('WONEPRPC22-9: there is no extractor map here to remove one from '
         '[0918]', () {
-      // The assembler holds no per-type table of its own: what reaches a
-      // model is the §7 projection, whose registry is total by its own guard.
-      // So a type cannot be dropped from the context without being dropped
-      // from print and copy, where it would be seen.
+      // The assembler holds no per-type table of its own: what reaches a model
+      // is the D5 §7 projection, whose registry is total by its own guard. So a
+      // type cannot be dropped from the context without being dropped from
+      // print and copy, where it would be seen.
       final context = contextFor();
       expect(context, contains('isStale'));
       expect(context, contains('Acme'));
       expect(
         context,
         contains('```dart'),
-        reason: 'a script reaches the model as §7 renders it',
+        reason: 'a script reaches the model as D5 §7 renders it',
       );
     });
   });
 
   group('the two registries stay total together', () {
-    test('WONEPRPC22-10: §5.2 extraction and §7 projection agree on which types '
-        'exist [0918]', () {
+    test('WONEPRPC22-10: D2 §5.2 extraction and D5 §7 projection agree on '
+        'which types exist [0918]', () {
       // Each is asserted total on its own — woneprpb7 for projections,
       // WONEPRPC21-13 for extractors. What this adds is that they are total
       // over the *same* set: the failure both guards exist for is a later spec

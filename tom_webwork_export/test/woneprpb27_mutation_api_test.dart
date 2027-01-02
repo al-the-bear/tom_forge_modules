@@ -9,13 +9,13 @@
 ///
 /// * every [WebworkChangeKind] value is observed on the stream, with the right
 ///   `sectionId` and `origin`;
-/// * a section index converges **from events**, with no rebuild — the §5 search
-///   index bound through [WebworkSearch.follow];
+/// * a section index converges **from events**, with no rebuild — the D2 §5
+///   search index bound through [WebworkSearch.follow];
 /// * the undo of a composed group restores the exact pre-mutation state.
 ///
 /// The third is the one worth being pedantic about. "Exact" includes
 /// `updated`: a restored body under a fresh stamp is a section that still
-/// looks edited, and the next §8.3 merge believes stamps.
+/// looks edited, and the next D1 §8.3 merge believes stamps.
 library;
 
 import 'package:tom_core_sync/tom_core_sync.dart';
@@ -63,7 +63,8 @@ WebworkDocument documentWithRoot({String rootId = 'root'}) {
 }
 
 void main() {
-  group('WONEPRPB27 §5 — the index converges from events, not a rebuild', () {
+  group('WONEPRPB27 D2 §5 — the index converges from events, not a rebuild',
+      () {
     test('WONEPRPB27-13: a body edit reaches the index with no addDocument '
         '[0810]', () {
       final doc = documentWithRoot();
@@ -149,7 +150,7 @@ void main() {
 
       // One `metaChanged` on the parent. The child's own list is untouched, so
       // an index that reindexed only the event's section would keep answering
-      // "no" here — which is the failure mode the §3 sweep exists for.
+      // "no" here — which is the failure mode the D2 §3 sweep exists for.
       doc.updateCategories('parent', ['alpha']);
 
       final hits = search.query(const WebworkSearchQuery(category: 'alpha'));

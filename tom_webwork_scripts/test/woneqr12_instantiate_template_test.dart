@@ -1,10 +1,11 @@
 /// woneqr12 — D27 §3's `instantiateTemplate`, the twelfth D2 §2.3 operation.
 ///
 /// A template is stamped into a deep copy under fresh UUIDs. The tests hold the
-/// §3.3 remap rule in every place a section can hold a reference (child slots,
-/// embed blocks, sheet section cells, the sheet a formula names, script
-/// markers), the boundaries that are copied verbatim, one undo entry, the D2
-/// §8.2 events, the password exclusion, and the D32 DOM route a script takes.
+/// D27 §3.3 remap rule in every place a section can hold a reference (child
+/// slots, embed blocks, sheet section cells, the sheet a formula names, script
+/// markers), the boundaries that are copied verbatim, one undo entry, the
+/// D2 §8.2 events, the password exclusion, and the D32 DOM route a script
+/// takes.
 library;
 
 import 'package:test/test.dart';
@@ -29,7 +30,7 @@ final t1 = DateTime.utc(2026, 10, 1, 10);
 /// subtree), a sheet (a section cell on the notes, a formula on its own sheet),
 /// a script (embedding the notes), plus three boundary slots — a
 /// cross-document section, a broken reference and a password section. A child
-/// slot is what makes a section part of the subtree (§3.1), so the outside
+/// slot is what makes a section part of the subtree (D27 §3.1), so the outside
 /// section is reached only from a body.
 WebworkDocument fixture() {
   final doc = WebworkDocument(rootId: idHome);

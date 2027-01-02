@@ -3,6 +3,7 @@
 /// itself (§3.4), `E_SCRIPT_FAILED` names its step (§3.6), and the owner's
 /// re-check refuses a write the worker's replica allowed (§4.4).
 library;
+// Section references: D35
 
 import 'package:test/test.dart';
 import 'package:tom_basics/utilities.dart';

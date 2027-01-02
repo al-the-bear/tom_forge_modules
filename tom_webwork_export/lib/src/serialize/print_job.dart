@@ -19,21 +19,21 @@ import 'html_emitter.dart';
 import 'serialize_visitor.dart';
 import '../texts/export_text.dart';
 
-/// Where §8 output goes.
+/// Where D5 §8 output goes.
 ///
-/// **Two members, not the three §8 names**, and the missing one is the point.
-/// §8 lists printer, PDF file and HTML file, and says all three "render the
-/// same HTML-equivalent layout via the platform/print backend" — so on every
-/// platform wave 1 targets, *PDF is what the platform's print dialog produces*
-/// and is not a separate rendering at all. A third member would be an enum
-/// value with no implementation anywhere, which is the shape that invites a
-/// later edit to switch on a capability the product does not have; a second
+/// **Two members, not the three D5 §8 names**, and the missing one is the
+/// point. D5 §8 lists printer, PDF file and HTML file, and says all three
+/// "render the same HTML-equivalent layout via the platform/print backend" — so
+/// on every platform wave 1 targets, *PDF is what the platform's print dialog
+/// produces* and is not a separate rendering at all. A third member would be an
+/// enum value with no implementation anywhere, which is the shape that invites
+/// a later edit to switch on a capability the product does not have; a second
 /// Dart-side PDF writer would be worse, since it would be a second layout
-/// engine and §7 admits exactly one. D23 owns real file-format export and may
-/// add a member when it has a backend behind it.
+/// engine and D5 §7 admits exactly one. D23 owns real file-format export and
+/// may add a member when it has a backend behind it.
 enum WebworkPrintTarget {
   /// The platform print pipeline, from which the platform's own "Save as PDF"
-  /// produces the PDF file §8 asks for — same HTML, same renderer.
+  /// produces the PDF file D5 §8 asks for — same HTML, same renderer.
   printer,
 
   /// One self-contained `.html` file: inline styles, no external references.
@@ -54,9 +54,9 @@ ForgeText webworkPrintTargetLabel(WebworkPrintTarget target) =>
       ),
     };
 
-/// §8 headers and footers, each suppressible.
+/// D5 §8 headers and footers, each suppressible.
 ///
-/// Three independent switches because §8 names three independent facts. They
+/// Three independent switches because D5 §8 names three independent facts. They
 /// are not one "chrome on/off" flag: a handout wants the title and not the
 /// date, and an archive copy wants the date and not the page count.
 class WebworkPrintChrome {
@@ -100,9 +100,9 @@ class WebworkPrintChrome {
       );
 }
 
-/// What the §8 dialog collected.
+/// What the D5 §8 dialog collected.
 class WebworkPrintRequest {
-  /// The §8 tree cut — subtree (deep) or this page (shallow).
+  /// The D5 §8 tree cut — subtree (deep) or this page (shallow).
   final WebworkSerializeScope scope;
   final WebworkPrintTarget target;
   final WebworkPrintChrome chrome;
@@ -114,17 +114,17 @@ class WebworkPrintRequest {
   });
 }
 
-/// A finished §8 rendering, plus everything a caller needs to report it.
+/// A finished D5 §8 rendering, plus everything a caller needs to report it.
 class WebworkPrintRendering {
-  /// One self-contained HTML document — the canonical §8 rendering, which the
-  /// printer path lays out and the file path writes verbatim.
+  /// One self-contained HTML document — the canonical D5 §8 rendering, which
+  /// the printer path lays out and the file path writes verbatim.
   final String html;
 
-  /// §7 notes: a truncated embed, a cycle, an unresolved ref, an excluded
+  /// D5 §7 notes: a truncated embed, a cycle, an unresolved ref, an excluded
   /// password. The caller surfaces them; this layer never swallows one.
   final List<ForgeText> warnings;
 
-  /// How many §8 *pages* (sections) the cut produced — not sheets of paper,
+  /// How many D5 §8 *pages* (sections) the cut produced — not sheets of paper,
   /// which only the renderer knows.
   final int pageCount;
 
@@ -150,7 +150,7 @@ class WebworkPrintRendering {
 
 /// Both clipboard flavors of one section cut, produced together.
 ///
-/// §7: "copy with formatting" puts **HTML and plain text** on the clipboard,
+/// D5 §7: "copy with formatting" puts **HTML and plain text** on the clipboard,
 /// both flavors always. They are one object rather than two calls precisely so
 /// that a host cannot place one and forget the other — the failure that
 /// sentence exists to forbid is not a missing feature, it is a paste that
@@ -172,7 +172,7 @@ class WebworkClipboardRendering {
   });
 }
 
-/// Renders [rootId] of [document] for §8 output.
+/// Renders [rootId] of [document] for D5 §8 output.
 ///
 /// [sectionPath] is the trail of headlines from the document root to the
 /// printed section, for the header. The **caller** supplies it rather than
@@ -212,7 +212,7 @@ WebworkPrintRendering webworkRenderPrint({
     chrome: request.chrome,
     printedAt: printedAt,
     text: text,
-    // §8: "each top-level child section in subtree scope SHOULD start a new
+    // D5 §8: "each top-level child section in subtree scope SHOULD start a new
     // page". In `thisPage` scope there are no child pages to break before, so
     // the rule is not suppressed here — it simply has nothing to apply to.
     pageBreakPerTopLevelChild: request.scope == WebworkSerializeScope.subtree,
@@ -226,7 +226,7 @@ WebworkPrintRendering webworkRenderPrint({
   );
 }
 
-/// Renders both §7 clipboard flavors of [rootId].
+/// Renders both D5 §7 clipboard flavors of [rootId].
 ///
 /// Same visitor, same walk, one difference from [webworkRenderPrint]: the
 /// target is `clipboard`, and the HTML is a **fragment** rather than a
@@ -368,14 +368,14 @@ class WebworkContextPage {
   });
 }
 
-/// The §7 rendering a model's context is assembled from (D13 §3).
+/// The D5 §7 rendering a model's context is assembled from (D13 §3).
 class WebworkContextRendering {
   /// In walk order; the first is the root.
   final List<WebworkContextPage> pages;
   final List<ForgeText> warnings;
   final Set<String> unloadedDocuments;
 
-  /// Sections left out because their document is withheld — D13 §4.2's
+  /// Sections left out because their document is withheld — D13 §4 rule 2's
   /// opt-out, applied by a [WebworkWithholdingResolver]. They are in no page.
   final List<String> excludedSectionIds;
 

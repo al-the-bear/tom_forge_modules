@@ -6,9 +6,9 @@
 /// variant and the error code, not the displayed text. The native result must
 /// equal the row's `expected`: the native backend defines the D7 semantics.
 ///
-/// It is also gate G5 of §4.5, which is why the benchmark reads this suite's
-/// verdict rather than re-running the corpus. The corpus's own coverage, and
-/// the lowered form of every row, are `tom_formula`'s tests.
+/// It is also gate G5 of D34 §4.5, which is why the benchmark reads this
+/// suite's verdict rather than re-running the corpus. The corpus's own
+/// coverage, and the lowered form of every row, are `tom_formula`'s tests.
 library;
 
 import 'package:test/test.dart';

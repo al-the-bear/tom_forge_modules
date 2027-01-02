@@ -1,8 +1,7 @@
-/// swd19 — Core cross-cutting services: category resolver (S2, §3), search
-/// index (S4, §5), and TOC generation (S5, §6) in `tom_webwork_core`.
+/// swd19 — Core cross-cutting services: category resolver (S2, D2 §3), search
+/// index (S4, D2 §5), and TOC generation (S5, D2 §6) in `tom_webwork_core`.
 ///
-/// Normative references: `spec_core_model.webwork.md` §3/§5/§6 and the
-/// per-type body schemas of `specification.webwork.docspecs.md` §7.
+/// Normative references: D2 §3/§5/§6 and the per-type body schemas of D1 §7.
 library;
 
 import 'package:test/test.dart';
@@ -29,7 +28,7 @@ WebworkSection container(
 );
 
 void main() {
-  group('WebworkTocVisitor headline generator (§6)', () {
+  group('WebworkTocVisitor headline generator (D2 §6)', () {
     const visitor = WebworkTocVisitor();
 
     test('depth-first pre-order with nesting depth', () {
@@ -97,7 +96,7 @@ void main() {
     });
   });
 
-  group('WebworkSearch (§5)', () {
+  group('WebworkSearch (D2 §5)', () {
     WebworkDocument buildDoc() {
       final doc = WebworkDocument(rootId: idRoot);
       doc.attachSection(

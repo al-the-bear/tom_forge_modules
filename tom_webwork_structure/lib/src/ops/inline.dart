@@ -4,7 +4,7 @@
 /// the reference's position, and the part is deleted **iff** that leaves it
 /// unreferenced and the caller asked for the deletion.
 ///
-/// A part of another type is converted by the **same** §2 conversion an
+/// A part of another type is converted by the **same** D5 §2 conversion an
 /// extraction would use, read with the part as the source and the host's type
 /// as the target — there is one matrix, not one per direction. Two kinds of
 /// conversion are withheld from inlining although extraction offers them,
@@ -113,7 +113,7 @@ class WebworkInline {
 /// Inlines the section [ref] names into [host], which must hold that
 /// reference.
 ///
-/// [deletePart] is the explicit confirmation §3.1 requires before a part is
+/// [deletePart] is the explicit confirmation D5 §3.1 requires before a part is
 /// deleted; without it the part is left in the document, unreferenced by this
 /// host. Sharing is the caller's question to ask first, through
 /// [webworkReferenceSites].
@@ -250,7 +250,7 @@ WebworkInline webworkInlineEmbedded({
 }
 
 // ---------------------------------------------------------------------------
-// Conversion — the §2 matrix, read from the part's side
+// Conversion — the D5 §2 matrix, read from the part's side
 // ---------------------------------------------------------------------------
 
 ({Map<String, Object?> content, List<String> lossy}) _convert(

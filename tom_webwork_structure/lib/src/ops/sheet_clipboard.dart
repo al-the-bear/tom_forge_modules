@@ -186,7 +186,7 @@ bool webworkClearSheetCells(
 
 /// Writes [height] as row [row]'s D7 §1.1 `rows:` override in [host] — what
 /// dragging the row divider sets. Null removes the override, so the row goes
-/// back to the §6 default. Returns whether the body changed. One undo entry.
+/// back to the D7 §6 default. Returns whether the body changed. One undo entry.
 bool webworkSetSheetRowHeight(
   WebworkSection host,
   int row,
