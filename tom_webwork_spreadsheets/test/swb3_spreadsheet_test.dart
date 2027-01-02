@@ -1,4 +1,5 @@
-/// swb3 — SP-SHEET validation experiment (strategy §2.3 C2, §5.3, §9 item 3).
+/// swb3 — SP-SHEET validation experiment (the Webwork strategy, sections 2.3
+/// C2 and 5.3; its decision history, section 3 item 3).
 ///
 /// Confirms the "PlutoGrid + formula engine + section-in-cell" trial decision:
 ///
@@ -9,9 +10,10 @@
 ///    place via a custom cell renderer — realized at the Webwork layer,
 ///    where the per-cell kind takes precedence over any column-wide default;
 /// 3. each cell is exactly one of value / formula / embedded-section per
-///    the §5.3 format;
-/// 4. round-trip through the §5.3 YAML body preserves values, formulas,
-///    and refs (deterministic, byte-identical re-encode).
+///    the format of the Webwork strategy, section 5.3;
+/// 4. round-trip through the YAML body (Webwork strategy, section 5.3)
+///    preserves values, formulas, and refs (deterministic, byte-identical
+///    re-encode).
 library;
 
 import 'package:tom_formula/tom_formula.dart';
@@ -29,13 +31,14 @@ const idText = '66666666-6666-4666-8666-666666666666';
 
 final fixedCreated = DateTime.utc(2026, 7, 20, 10);
 
-/// The §5.3 spreadsheet section used across the suite: values, formulas
-/// (chained), and two section-in-cell refs in the same column as a plain
-/// value (per-cell precedence evidence) — **owned by a document**.
+/// The spreadsheet section (Webwork strategy, section 5.3) used across the
+/// suite: values, formulas (chained), and two section-in-cell refs in the
+/// same column as a plain value (per-cell precedence evidence) — **owned by a
+/// document**.
 ///
 /// Ownership is load-bearing: since woneprpb27 a cell edit is a D2 §2.3
 /// `updateContent` on the owning document, so an orphan section would not be
-/// editable at all and the §7 inverse the grid reports would have nothing to
+/// editable at all and the D2 §7 inverse the grid reports would have nothing to
 /// replay against. For the same reason [cells] exists rather than a test poking
 /// the body afterwards: `content` is unmodifiable, so a variant sheet is a
 /// *different fixture*, not an edited one.
@@ -339,7 +342,7 @@ void main() {
       final section = sheetSection();
       var changes = 0;
       // The grid hands no inverse out (woneprpc8); the document's recorder is
-      // where its §2.3 write lands, so that is where the undo is checked.
+      // where its D2 §2.3 write lands, so that is where the undo is checked.
       final stack = WebworkUndoStack(section.document!);
       addTearDown(stack.dispose);
       final key = GlobalKey<WebworkSheetSectionViewState>();
@@ -365,16 +368,17 @@ void main() {
       expect(find.text('20'), findsOneWidget); // B1 = =A1*2
       expect(find.text('21'), findsOneWidget); // C1 = =B1+1
       expect(find.text('84'), findsNothing);
-      // The §5.3 body was rewritten: new value, formulas + refs intact. Since
-      // woneprpb27 the body the grid wrote *is* the section's body — the write
-      // went through the D2 §2.3 mutation API rather than out through a
-      // content callback the host had to plumb back in.
+      // The body (Webwork strategy, section 5.3) was rewritten: new value,
+      // formulas + refs intact. Since woneprpb27 the body the grid wrote *is*
+      // the section's body — the write went through the D2 §2.3 mutation API
+      // rather than out through a content callback the host had to plumb back
+      // in.
       final cells = section.content['cells'] as Map<String, Object?>;
       expect((cells['A1'] as Map)['value'], 10);
       expect((cells['B1'] as Map)['formula'], '=A1*2');
       expect((cells['A2'] as Map)[r'$ref'], '#$idTodo');
-      // …and it reported both halves of that write: one §7 entry on the undo
-      // stack, one change notification for the host.
+      // …and it reported both halves of that write: one D2 §7 entry on the
+      // undo stack, one change notification for the host.
       expect(changes, 1);
       expect(stack.undoCount, 1);
       await stack.undo();
@@ -457,7 +461,7 @@ void main() {
     });
   });
 
-  group('SHEET-4 §5.3 YAML round-trip (assertion 4)', () {
+  group('SHEET-4 YAML round-trip, strategy section 5.3, (assertion 4)', () {
     test('SHEET-4.1: section YAML → sheet → content preserves values, '
         'formulas, and refs', () {
       const sectionCodec = WebworkSectionCodec();
@@ -474,7 +478,7 @@ void main() {
       expect(sheet.columns.first.width, 120.0);
 
       // Content emitted from the reloaded sheet is structurally identical
-      // to the §5.3 body it came from.
+      // to the body (Webwork strategy, section 5.3) it came from.
       expect(
         webworkDeepEquals(codec.contentFromSheet(sheet), original.content),
         isTrue,

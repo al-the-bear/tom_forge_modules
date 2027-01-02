@@ -86,9 +86,9 @@ WebworkForgeSettingsOpener webworkForgeDeviceSettings({
       diagnostics: diagnostics,
     );
 
-/// What the module's session state is built over: the keys, the §6
-/// diagnostics sink, the §5 settings container — and the session's document
-/// store, sync loop and annotation controller (D11 §1.1, D28 §9).
+/// What the module's session state is built over: the keys, the D12 §6
+/// diagnostics sink, the D12 §5 settings container — and the session's
+/// document store, sync loop and annotation controller (D11 §1.1, D28 §9).
 class WebworkForgeHosting {
   const WebworkForgeHosting({
     required this.keys,
@@ -203,7 +203,7 @@ class WebworkForgeHosting {
 
   /// D33 §3's analyzer-backed script editor, as the host proved it at
   /// start-up — the summary bundles are a root's assets — or null, which
-  /// leaves the §3.7 editor.
+  /// leaves the D33 §3.7 editor.
   final WebworkScriptEditorOpening? scriptEditor;
 
   /// The D35 §6 audit trail, persisted by the host; null keeps it in memory.
@@ -443,8 +443,8 @@ String webworkForgeDeclinedMessage(String locator, ForgeTextScope textScope) {
 /// **One `WebworkAppState` per session, one editor per document.** The
 /// session state ([app]) holds every document Forge has open — what the
 /// standalone shell's state holds — so the Explorer, Search and Boards views
-/// span all of them, as they do standalone. Forge owns the tabs (§4.2): each
-/// `ForgeWebworkEditor` renders one document of that state
+/// span all of them, as they do standalone. Forge owns the tabs (D12 §4.2):
+/// each `ForgeWebworkEditor` renders one document of that state
 /// (`WebworkDocumentView`), its sections' tabs and the one last
 /// in front. The two fronts follow each other: activating a Forge tab puts its
 /// document's latest section in front of the session workspace, and opening a
@@ -461,7 +461,7 @@ String webworkForgeDeclinedMessage(String locator, ForgeTextScope textScope) {
 /// encrypted container would not survive.
 ///
 /// **Settings and remembered keys are Webwork's, in Webwork's container
-/// (§5).** Given [openSettings], the module opens the D3 §1.1 device
+/// (D12 §5).** Given [openSettings], the module opens the D3 §1.1 device
 /// container on [activate] — the same `WebworkAppSettings` the standalone
 /// root binds, from `tom_webwork_desktop` — moves [keys] onto its `keys`
 /// group, and binds the session state's settings callbacks over
@@ -493,13 +493,13 @@ String webworkForgeDeclinedMessage(String locator, ForgeTextScope textScope) {
 /// [activate] the module builds the session's document store, its D28 §9 sync
 /// loop over the D3 §4 commit journal, and one `TomAnnotationController`
 /// — folder-scoped stores built by the D11 factory `tom_webwork_desktop`
-/// supplies to both desktop hosts, the §7.3 annotation queue and the §7.1.1
-/// unpushed queue in the module's [dataDirectory], the §4.2 converter and the
-/// collaboration sync units, each joining the loop through `trackUnit` as the
-/// standalone shell's do. The session state carries that controller, so the
-/// D11 §8.1 annotation panel (`webwork.annotate`), the Collaboration view
-/// and the Collaboration and Identity settings sections are present in Forge
-/// as they are standalone.
+/// supplies to both desktop hosts, the D11 §7.3 annotation queue and the
+/// D11 §7.1.1 unpushed queue in the module's [dataDirectory], the D11 §4.2
+/// converter and the collaboration sync units, each joining the loop through
+/// `trackUnit` as the standalone shell's do. The session state carries that
+/// controller, so the D11 §8.1 annotation panel (`webwork.annotate`), the
+/// Collaboration view and the Collaboration and Identity settings sections
+/// are present in Forge as they are standalone.
 class WebworkForgeModule extends ForgeModule
     implements WebworkForgeLocations, ForgeModuleExtrasProvider {
   WebworkForgeModule({
@@ -544,7 +544,7 @@ class WebworkForgeModule extends ForgeModule
   /// The D13 §2.3 transports for an `ai` settings value — the host's
   /// decision, like the standalone root's: a desktop host passes
   /// `webworkDesktopAiTransports` over its data directory (the hosted VS Code
-  /// CLI server and the standalone Node child), given the module's §6
+  /// CLI server and the standalone Node child), given the module's D12 §6
   /// diagnostics, so the Node search is logged into Forge's Problems panel. Null configures none, and the
   /// hosted shell then shows no AI, as a build without transports does: which
   /// transports exist is a parameter rather than a literal because probing
@@ -559,7 +559,7 @@ class WebworkForgeModule extends ForgeModule
 
   /// D33 §3's analyzer-backed script editor as the host proved it at
   /// start-up (the summary bundles are the host's assets); null leaves the
-  /// §3.7 editor.
+  /// D33 §3.7 editor.
   final WebworkScriptEditorOpening? scriptEditor;
 
   /// The D35 §6 audit trail the host persists; null keeps it in memory.
@@ -644,7 +644,7 @@ class WebworkForgeModule extends ForgeModule
   final TomPrintHtml? _printHtml;
   final TomPlaceOnClipboard? _placeOnClipboard;
 
-  /// The §5 container, once opened and read; null before that, and for a
+  /// The D12 §5 container, once opened and read; null before that, and for a
   /// module given no [openSettings].
   WebworkAppSettings? get settings => _settings;
   WebworkAppSettings? _settings;
@@ -678,14 +678,14 @@ class WebworkForgeModule extends ForgeModule
 
   /// The P8 keys, shared by every document this module opens and held by
   /// Webwork's own key store: a key entered in the prompt goes here and
-  /// nowhere else — never into Forge's config, storage or secrets (§5).
+  /// nowhere else — never into Forge's config, storage or secrets (D12 §5).
   late final WebworkKeyController keys = WebworkKeyController(
     provider: _keyProvider,
     collaborationProvider: _collaborationKeys,
     store: _keyStore,
   );
 
-  /// The §6 binding, created on [activate] from the shell's diagnostics.
+  /// The D12 §6 binding, created on [activate] from the shell's diagnostics.
   TomDiagnostics _diagnostics = const TomNullDiagnostics();
   ForgeDiagnosticCollection? _collection;
 
@@ -769,7 +769,7 @@ class WebworkForgeModule extends ForgeModule
   @override
   List<ForgeEditor> get editors => const [];
 
-  // ── Lifecycle (§4.3) ──
+  // ── Lifecycle (D12 §4.3) ──
 
   @override
   void activate(ForgeShellApi shell) {
@@ -976,7 +976,7 @@ class WebworkForgeModule extends ForgeModule
   }
 
   /// Releases every document this module opened and its state. Nothing is
-  /// saved here: a save is the user's act (§2.3), and Forge's own close
+  /// saved here: a save is the user's act (D12 §2.3), and Forge's own close
   /// prompt is what asks about unsaved tabs.
   @override
   void deactivate() {
@@ -1040,7 +1040,7 @@ class WebworkForgeModule extends ForgeModule
     _shell = null;
   }
 
-  // ── Settings (§5) ──
+  // ── Settings (D12 §5) ──
 
   /// Opens the container, moves [keys] onto its `keys` group, and hands each
   /// group to every open document — the standalone root's hydration, with
@@ -1107,7 +1107,7 @@ class WebworkForgeModule extends ForgeModule
       // standalone root uses.
       await _deviceBinding?.bind(settings.device);
       // The sentences the settings layer queued for the user; their events
-      // are already in the §6 log, and so in the Problems panel.
+      // are already in the D12 §6 log, and so in the Problems panel.
       for (final notice in settings.takeNotices()) {
         unawaited(shell.notifications.showWarning(webworkNoticeText(notice)));
       }
@@ -1117,7 +1117,7 @@ class WebworkForgeModule extends ForgeModule
   }
 
   /// The banner's "Try again" over a secret store that could not be asked:
-  /// the §1.4 bootstrap again and, if the store now answers, the
+  /// the D3 §1.4 bootstrap again and, if the store now answers, the
   /// container read and the session state told, as [_loadSettings] tells
   /// them. The `keys` group is adopted too, so a key remembered while the
   /// store was down is carried into it. Hosted, the sentence goes to Forge's
@@ -1203,8 +1203,9 @@ class WebworkForgeModule extends ForgeModule
     unawaited(shell.editorHost.closeEditor(editor));
   }
 
-  /// Builds the session's shared objects over the §6 diagnostics [activate]
-  /// has just bound: the document store, the D28 loop and the D11 controller.
+  /// Builds the session's shared objects over the D12 §6 diagnostics
+  /// [activate] has just bound: the document store, the D28 loop and the D11
+  /// controller.
   ///
   /// The standalone root's `initState`, for the objects that are one per
   /// process there and one per Forge session here. The settings callbacks are
@@ -1672,7 +1673,7 @@ class WebworkForgeModule extends ForgeModule
       return null;
     } catch (error) {
       // One notice, two destinations, as in the standalone shell: the event to
-      // the §6 log (and so to Forge's Problems panel), the sentence to the
+      // the D12 §6 log (and so to Forge's Problems panel), the sentence to the
       // user.
       final notice = webworkStorageFailureNotice(
         step: WebworkStorageStep.open,
@@ -1748,7 +1749,7 @@ class WebworkForgeModule extends ForgeModule
   }
 
   /// Opens [locator], asking for its P8 key whenever the store reports that no
-  /// key it holds opens it (§5), and for an access token whenever the
+  /// key it holds opens it (D12 §5), and for an access token whenever the
   /// backend has none for the host or the host refused the one it had (D3
   /// §1.2 `tokens`) — the shell's own key and token flows, run here because
   /// a module open has no `WebworkAppState` on screen to run them from.
@@ -1854,7 +1855,7 @@ class WebworkForgeModule extends ForgeModule
     return openDocument(locator);
   }
 
-  // ── Actions (§4.1) ──
+  // ── Actions (D12 §4.1) ──
 
   bool _hasActiveEditor() => activeEditor.value?.hostContext != null;
 
@@ -2476,11 +2477,11 @@ class WebworkForgeModule extends ForgeModule
     return shell.contextMenus.show(target, request.at);
   }
 
-  // ── Views, status, settings (§4.1, §4.2) ──
+  // ── Views, status, settings (D12 §4.1, §4.2) ──
 
   /// D4's activity areas as Forge side-panel views, each following the
   /// active Webwork editor. Cross-document search is one of them — a module
-  /// view, not the per-editor `supportsFind` (§3.2).
+  /// view, not the per-editor `supportsFind` (D12 §3.2).
   ///
   /// Each is graded under the module's scope as `views.<id>View`
   /// ([forgeViewAuthId]) and draws its body through [forgeViewBody].
@@ -2669,7 +2670,7 @@ class WebworkForgeCollaboration {
   /// The D3 §1.2 `tokens` group, for the GitHub Issues backend.
   final TomTokenSource tokens;
 
-  /// Where the §7.3 and §7.1.1 queues live: the module's data directory.
+  /// Where the D11 §7.3 and §7.1.1 queues live: the module's data directory.
   final TomBundleMedium journalMedium;
 
   /// The same set the documents resolve through.
@@ -2763,7 +2764,7 @@ class _ActiveScope extends StatelessWidget {
   );
 }
 
-/// One of D4's activity areas contributed as a Forge view (§4.1).
+/// One of D4's activity areas contributed as a Forge view (D12 §4.1).
 class _WebworkPanelView extends ForgeView {
   _WebworkPanelView(this.module, this.id, String title, this.icon, this.panel)
     : title = ValueNotifier<String>(title) {

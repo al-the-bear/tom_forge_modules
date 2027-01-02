@@ -6,7 +6,7 @@
 /// compile.
 ///
 /// It is safe to run with no AI server anywhere: `initialize` never throws and
-/// the §8 gate is then shut, so the example prints the context and stops.
+/// the D13 §8 gate is then shut, so the example prints the context and stops.
 library;
 
 // ignore_for_file: avoid_print
@@ -43,7 +43,7 @@ Future<void> main() async {
     );
 
   // The context is assembled from the document regardless of availability:
-  // §4 assembly is a pure, local walk that never reaches the network.
+  // D13 §3 assembly is a pure, local walk that never reaches the network.
   final context = WebworkAiContextAssembler().assemble(document, sectionId);
   print(context.text);
   // # Release notes

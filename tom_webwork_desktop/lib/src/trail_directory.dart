@@ -19,7 +19,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-/// The §12.6 rule that chose a trail directory.
+/// The D13 §12.6 rule that chose a trail directory.
 enum WebworkAiTrailDirectoryRule {
   settings('set in settings'),
   commandLine('from the command line'),
@@ -43,7 +43,7 @@ class WebworkAiTrailDirectory {
   String toString() => '$path (${rule.reason})';
 }
 
-/// The §12.6 trail directory.
+/// The D13 §12.6 trail directory.
 ///
 /// [setting] is the device key, [commandLine] the `--trail-dir` value,
 /// [workingDirectory] the process's — null where the caller is not a launched

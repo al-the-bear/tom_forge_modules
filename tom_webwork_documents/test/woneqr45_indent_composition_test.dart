@@ -3,13 +3,13 @@
 /// "List/indent depth inside the section is rendered relative to the embed's
 /// own indentation; host indent + local indent compose additively."
 ///
-/// Two things broke that. The §3.7 frame padded itself by `depth - 1` steps
-/// although it is drawn inside its host's frame, which had already applied
-/// its own: every level was counted again at every level below it, so three
-/// embeds down a section stood six steps in rather than two. And the text
-/// body drew an embed at the left edge even when it sat under a list item, so
-/// the host's list depth was dropped. The serialize visitor's half is
-/// `WONEQR45-3` in `tom_webwork_core`.
+/// Two things broke that. The section frame (the Webwork strategy, section 3.7)
+/// padded itself by `depth - 1` steps although it is drawn inside its host's
+/// frame, which had already applied its own: every level was counted again at
+/// every level below it, so three embeds down a section stood six steps in
+/// rather than two. And the text body drew an embed at the left edge even when
+/// it sat under a list item, so the host's list depth was dropped. The
+/// serialize visitor's half is `WONEQR45-3` in `tom_webwork_core`.
 library;
 
 import 'package:material_ui/material_ui.dart';

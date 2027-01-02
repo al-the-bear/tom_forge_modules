@@ -56,6 +56,6 @@ Future<void> copyAndPrint(String html, String text) async {
   final placed = await webworkRichClipboard.place(html: html, text: text);
   print(placed); // TomClipboardPlacement.both on macOS, Linux and Windows
 
-  // The §8 rendering, handed to the platform's own print pipeline.
+  // The D5 §8 rendering, handed to the platform's own print pipeline.
   print(await tomPrintHtmlWithPlatform('Handbook', html));
 }

@@ -99,7 +99,7 @@ List<TomItem> itemsOf(WebworkSection section) =>
     todoCodec.listFromSection(section).items;
 
 void main() {
-  group('§4 checklist editor', () {
+  group('D8 §4 checklist editor', () {
     testWidgets('renders one row per item with its facet badges [0803]', (
       tester,
     ) async {
@@ -109,7 +109,7 @@ void main() {
 
       expect(find.byType(Checkbox), findsNWidgets(3));
       expect(find.text('Write the spec'), findsOneWidget);
-      // The blocked status badges (§4) because the checkbox cannot express it.
+      // The blocked status badges (D8 §4) because the checkbox cannot express it.
       expect(find.text('blocked'), findsOneWidget);
       expect(find.text('high'), findsOneWidget);
       expect(find.text('2026-08-10'), findsOneWidget);
@@ -224,7 +224,7 @@ void main() {
 
       expect(find.text('Celebrate'), findsNothing);
       expect(find.text('Write the spec'), findsOneWidget);
-      // Device-local view state (§4) — the body is untouched.
+      // Device-local view state (D8 §4) — the body is untouched.
       expect(section.content, before);
     });
 
@@ -285,7 +285,7 @@ void main() {
       await tester.pump();
 
       expect(stack.undoCount, 1,
-          reason: 'the write goes through the §2.3 API, so the document\'s '
+          reason: 'the write goes through the D2 §2.3 API, so the document\'s '
               'recorder holds it — the editor hands nothing out');
       expect(itemsOf(section).first.status, TomTodoStatus.completed);
 
@@ -318,7 +318,7 @@ void main() {
     });
   });
 
-  group('§7 board', () {
+  group('D8 §7 board', () {
     WebworkSection boardSection({List<Map<String, Object?>>? columns}) =>
         WebworkSection(
           id: idBoard,
@@ -468,7 +468,7 @@ void main() {
       expect(columns.map((c) => c.name), ['Done', 'Focus']);
     });
 
-    testWidgets('tapping a card opens the §7.2 overlay on its section [0803]', (
+    testWidgets('tapping a card opens the D8 §7.2 overlay on its section [0803]', (
       tester,
     ) async {
       final todos = todoSection();
@@ -522,7 +522,7 @@ void main() {
       expect(draggables, findsWidgets);
     });
 
-    // ── §7.1 condition-directed drop, over the §3.3 write-through ─────────
+    // ── D8 §7.1 condition-directed drop, over the D8 §3.3 write-through ───
     //
     // The drop no longer writes the item's body itself: it routes through
     // `WebworkItemIndex`, so the write is asynchronous. These drive the real
@@ -546,7 +546,7 @@ void main() {
     }
 
     testWidgets(
-      'a condition-directed drop applies the derived edit through the §3.3 '
+      'a condition-directed drop applies the derived edit through the D8 §3.3 '
       'write-through [0803]',
       (tester) async {
         final todos = todoSection();
@@ -634,7 +634,7 @@ void main() {
         expect(
           itemsOf(todos).map((i) => i.toMap()),
           before,
-          reason: 'a refusal is decided before any mutation (§7.1)',
+          reason: 'a refusal is decided before any mutation (D8 §7.1)',
         );
       },
     );

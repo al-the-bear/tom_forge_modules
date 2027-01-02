@@ -17,7 +17,7 @@ import 'texts/spreadsheets_text.dart';
 /// The headlines of the sheets [formula] reads through D7 §2.3 references,
 /// each as `'<reference>' → <headline>`, in source order and without repeats.
 ///
-/// What the editor shows beside a cross-section reference (§2.3: "display
+/// What the editor shows beside a cross-section reference (D7 §2.3: "display
 /// uses the target's headline as a tooltip; the stored form is always the
 /// UUID reference"). [resolve] is the render scope's resolver; a reference it
 /// cannot place is named [notFound] rather than vanishing from the list.
@@ -52,17 +52,19 @@ List<String> webworkFormulaReferenceHeadlines(
   return out;
 }
 
-/// A Webwork spreadsheet section (§5.3 body) in `tom_sheet_ui`'s grid.
+/// A Webwork spreadsheet section (strategy section 5.3 body) in
+/// `tom_sheet_ui`'s grid.
 ///
 /// The grid draws and computes; this binding is the section's part: it reads
 /// the body through [WebworkSheetCodec] — or takes the sheet and engine from
 /// the shell's [WebworkSheetEngines], so an edit here reaches every open
 /// sheet that reads this one (D7 §2.3) — and it is the grid's
 /// [TomSheetEditor], writing every change through core's operations, each one
-/// undo group. A section cell (§5.2) is drawn by [WebworkEmbedView] at
-/// §3.7 depth 3 and opened as a tab; *Embed section in cell…* runs the
-/// shell's flow; the grid's commands are the frame's overflow menu (D7 §5.3)
-/// and its row and column commands the D12 §3.3 `webwork.sheet.*` actions.
+/// undo group. A section cell (D7 §5.2) is drawn by [WebworkEmbedView] at
+/// strategy section 3.7 depth 3 and opened as a tab; *Embed section in cell…*
+/// runs the shell's flow; the grid's commands are the frame's overflow menu
+/// (D7 §5.3) and its row and column commands the D12 §3.3 `webwork.sheet.*`
+/// actions.
 class WebworkSheetSectionView extends StatefulWidget {
   const WebworkSheetSectionView({
     this.onBlockSelected,
@@ -462,7 +464,7 @@ class WebworkSheetSectionViewState extends State<WebworkSheetSectionView>
     _afterWrite(changed: !identical(before, section.content));
   }
 
-  /// Opens the section a section cell at [address] embeds as a tab (§5.2).
+  /// Opens the section a section cell at [address] embeds as a tab (D7 §5.2).
   void _openSectionAt(CellAddress address) {
     final ref = _sheet.cells[address]?.ref;
     final open = widget.scope.onOpenSection;
@@ -514,7 +516,7 @@ class WebworkSheetSectionViewState extends State<WebworkSheetSectionView>
 
   @override
   bool storeCellEdit(CellAddress address) {
-    // Neither captures an inverse nor stamps `updated` — the §2.3 mutation
+    // Neither captures an inverse nor stamps `updated` — the D2 §2.3 mutation
     // the codec performs owns both.
     final undo = _codec.storeSheetInSection(
       widget.section,

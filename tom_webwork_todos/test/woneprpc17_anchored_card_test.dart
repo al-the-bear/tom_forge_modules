@@ -87,7 +87,7 @@ WebworkDocument _document(List<WebworkSection> sections) {
       ),
     ],
   );
-  // Slotted under the root: a board projects what the tree reaches (§6.1).
+  // Slotted under the root: a board projects what the tree reaches (D8 §6.1).
   for (final s in sections) {
     d
       ..attachSection(s)

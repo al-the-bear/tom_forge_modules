@@ -1,9 +1,9 @@
 /// woneprpd82 — the grid renders where nothing bounds its height.
 ///
-/// A PlutoGrid lays itself out to fill its constraints, so under the §3.7
-/// frame's unbounded `Column` it asserted, and the section was a red box
-/// wherever a sheet was embedded — in a text host, or in a cell of another
-/// sheet (D7 §5). The grid now takes its rows' own height there, up to a cap.
+/// A PlutoGrid lays itself out to fill its constraints, so under the
+/// unbounded `Column` of the section frame (the Webwork strategy, section 3.7)
+/// it asserted, and the section was a red box wherever a sheet was embedded —
+/// in a text host, or in a cell of another sheet (D7 §5). The grid now takes its rows' own height there, up to a cap.
 library;
 
 import 'package:material_ui/material_ui.dart';

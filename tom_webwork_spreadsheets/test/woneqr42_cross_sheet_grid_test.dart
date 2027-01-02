@@ -2,7 +2,8 @@
 /// shell's [WebworkSheetEngines] registry, so an edit in one grid repaints
 /// every open grid that reads the edited cell; without a registry it resolves
 /// a cross-document reference through the scope's open set rather than
-/// reading `#REF!`; and a body whose column keys break §1.1 shows the reason.
+/// reading `#REF!`; and a body whose column keys break D7 §1.1 shows the
+/// reason.
 library;
 
 import 'package:tom_formula/tom_formula.dart';

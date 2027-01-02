@@ -1,16 +1,16 @@
 /// woneprpd81 — every registered body renders where nothing bounds its height.
 ///
-/// The §3.7 frame lays a body out inside a `Column`, which hands a non-flex
-/// child an unbounded height. A body built around `Expanded` there does not
-/// look wrong — it asserts during layout, and the section is a red box in
-/// every place it is embedded and in the board's §7.2 card overlay, which
-/// draws the card's section through the same frame. The calendar and the
-/// script body decide this themselves (fill where there is a bottom, take a
-/// slice where there is not); this file asserts the property for **every**
-/// type the real registration serves, through the real shell, embedding each
-/// in a text host. The stub bodies the content packages' own overlay tests
-/// register cannot see it — which is how a checklist that had never been
-/// drawn inside a frame passed every test it had.
+/// The section frame (the Webwork strategy, section 3.7) lays a body out inside
+/// a `Column`, which hands a non-flex child an unbounded height. A body built
+/// around `Expanded` there does not look wrong — it asserts during layout, and
+/// the section is a red box in every place it is embedded and in the board's
+/// D8 §7.2 card overlay, which draws the card's section through the same frame.
+/// The calendar and the script body decide this themselves (fill where there is
+/// a bottom, take a slice where there is not); this file asserts the property
+/// for **every** type the real registration serves, through the real shell,
+/// embedding each in a text host. The stub bodies the content packages' own
+/// overlay tests register cannot see it — which is how a checklist that had
+/// never been drawn inside a frame passed every test it had.
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';

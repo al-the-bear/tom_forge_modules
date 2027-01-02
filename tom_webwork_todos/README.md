@@ -15,7 +15,7 @@ is scoped to exactly what needs a widget tree.
 
 ## What is here
 
-- **`WebworkTodoSectionView`** — the §4 checklist editor of a todo section:
+- **`WebworkTodoSectionView`** — the D8 §4 checklist editor of a todo section:
   `tom_todo_ui`'s `TomTodoChecklist`, constructed under the scope
   `tom_todo_ui` (where the roots mount its texts), bound to the section. The
   checklist — one row per item with checkbox, title, badges, row menu and
@@ -46,12 +46,12 @@ is scoped to exactly what needs a widget tree.
   to `completed` records `completed_date` and `completed_by`; reopening
   clears both.
 
-  Given `focusItemId` — the §7.2 overlay passes it for an item card — the
+  Given `focusItemId` — the D8 §7.2 overlay passes it for an item card — the
   checklist opens **on that item**: the row is marked, scrolled into view and,
   where the list is editable, its title takes the cursor.
 
   Where nothing bounds its height — an embedded todo section, or the card's
-  section in the board's §7.2 overlay — it **shrink-wraps** and lets the host
+  section in the board's D8 §7.2 overlay — it **shrink-wraps** and lets the host
   scroll (D6 §1). It fills the height where there is one.
 
 - **`TomTodoRow`** (`tom_todo_ui`) — one todo, as the checklist renders
@@ -70,18 +70,18 @@ is scoped to exactly what needs a widget tree.
   an anchored todo is one annotation with its own provenance, and D11 §7.2 keeps
   deletion an explicit act that the panel owns.
 
-- **`WebworkBoardView`** — the §7 board: `tom_board_ui`'s `TomBoardView`
+- **`WebworkBoardView`** — the D8 §7 board: `tom_board_ui`'s `TomBoardView`
   hosted over a `kanban` section, constructed under the scope `tom_board_ui`,
   where the roots mount the widget's texts. The widget — columns, cards, drag
   and menu moves, column management and its dialogs — is the module's; this
   host supplies what is Webwork's. Its projection is
   `webworkBoardProjection`, recomputed on every build, which is what makes a
   relative `due` window and a condition-directed drop both correct with no
-  refresh step (§6). Where nothing bounds its height the columns take a fixed
+  refresh step (D8 §6). Where nothing bounds its height the columns take a fixed
   band, `WebworkBoardView.embeddedHeight` (D6 §1). It reports **no D2 §4.1
   block selection** and takes no reporter, by decision: a card is a todo that
   lives in another section or in the D11 store, already anchored there by
-  §5.4's `#<section>!<item>`, and a report from a tab can only name the tab's
+  D8 §5.4's `#<section>!<item>`, and a report from a tab can only name the tab's
   own section — so a comment about a card is written from the todo's own
   editor. A **read-only** board (an embed, a merge pane) always draws its
   column scrollbar, so a column cut off at the frame's edge is discoverable.
@@ -100,10 +100,10 @@ is scoped to exactly what needs a widget tree.
   write lands. Dragging onto a **manual** column pins the card's
   `#<uuid>[!<item-uuid>]` anchor (one body write through the D2 §2.3
   mutation API), and a card already pinned elsewhere **moves** (`Board.pin`):
-  an anchor sits in at most one manual column (§5.4). Unresolvable anchors
+  an anchor sits in at most one manual column (D8 §5.4). Unresolvable anchors
   render as placeholder cards and are never silently removed.
 
-  The board projects the §6.1 scope: what the document's tree reaches from the
+  The board projects the D8 §6.1 scope: what the document's tree reaches from the
   root, transcluded sections of other documents included (resolved through the
   render scope's `documents`), orphans excluded.
 
@@ -111,11 +111,11 @@ is scoped to exactly what needs a widget tree.
   *Done* condition columns (core's `webworkDefaultBoard`), so a new board
   shows the document's todos at once.
 
-  The column menu's **Edit condition…** gets the §5.2 facets as rows (section
+  The column menu's **Edit condition…** gets the D8 §5.2 facets as rows (section
   type, category, status, priority, due, tag), with the scope's effective
   categories (each with its ancestors) and its items' tags offered; **Pin…**
   on a manual column lists the board's scope without password sections.
-  Tapping a card opens its section over the board in the §7.2 overlay — for an
+  Tapping a card opens its section over the board in the D8 §7.2 overlay — for an
   item card, on that item — with **Promote to section** (a body item only) and
   **Details**.
 
@@ -141,27 +141,27 @@ is scoped to exactly what needs a widget tree.
 
 - **Promote to section (D8 §3.4)** — the todo-flavoured entrance to the D5 §2
   extraction machinery, and its first caller: `webworkExtractToEmbedded` had existed
-  with no callers at all, so the §2 type matrix was a table with no
+  with no callers at all, so the D5 §2 type matrix was a table with no
   implementation behind any row. `webworkPromoteTodoItems` (in
   `tom_webwork_core`) implements the **todo items** row — `todo → todo`
-  verbatim, `todo → text` as checkbox blocks carrying the §3.1 projection,
+  verbatim, `todo → text` as checkbox blocks carrying the D8 §3.1 projection,
   `todo → calendar` as all-day appointments dated from `due`. The items **move**
   (ids retained) and the host keeps an embedded `$ref`; it is one undo entry.
-  The gesture is offered from the §4 row menu and the §7.2 card overlay, and is
+  The gesture is offered from the D8 §4 row menu and the D8 §7.2 card overlay, and is
   **absent** from the D11 §8 annotation row, where an anchored todo has no
   `content.items` to be moved out of.
 - **Undo is the document's, not the editor's.** Neither editor hands an inverse
   out. Every write goes through the D2 §2.3 mutation API, so the owning
   document's recorder — the shell's `WebworkUndoStack` — records it; a second
   handle on the same reversal is the parallel bookkeeping seam S8-R forbids.
-  The §7.1 condition-directed drop writes **two** bodies (the item's section and
+  The D8 §7.1 condition-directed drop writes **two** bodies (the item's section and
   the board's) and is still **one** entry, because the board runs both writes
   inside `WebworkDocument.runGroupAsync`. Undoing it cannot leave the card
   unpinned with its facets restored — a state the gesture never produced.
 
-- **Two origins, one card — except twice.** §6.2 projects a C3 body item and a
+- **Two origins, one card — except twice.** D8 §6.2 projects a C3 body item and a
   D11 todo anchored on a section as the same card, with the same
-  `#<uuid>[!<item-uuid>]` anchor: §5.4 has no marker for the store and needs
+  `#<uuid>[!<item-uuid>]` anchor: D8 §5.4 has no marker for the store and needs
   none, and a pin resolves by consulting the body first and the sidecar second.
   (Body-first is the collision rule. Nothing forbids an annotation whose id
   equals a body item's on the same section — different subsystems mint them —
@@ -170,7 +170,7 @@ is scoped to exactly what needs a widget tree.
   A drop on an anchored card also stamps the item's `updated` and
   `edited_by` (D11 §1.3), so the board takes an `author` beside the store —
   the two are one capability. Without it the edit goes out unattributed, which
-  a §7.2 merge view then shows as the answer to "who changed this".
+  a D11 §7.2 merge view then shows as the answer to "who changed this".
 
   The card still carries its `WebworkIndexSource`, because two things depend on
   it and neither can be guessed from the section. **Promotion** moves an item
@@ -269,10 +269,10 @@ void main() {
 ```
 
 A board is the same shape plus the document it projects over — a column matches
-sections and items the board section does not itself contain — and the §3.7
-render scope, which the shell hands every content view
-(`WebworkAppState.renderScopeFor`). The scope carries the `$ref` resolver *and*
-the one content-view registry, which is what lets a card's overlay draw an
+sections and items the board section does not itself contain — and the render
+scope (the Webwork strategy, section 3.7), which the shell hands every content
+view (`WebworkAppState.renderScopeFor`). The scope carries the `$ref` resolver
+*and* the one content-view registry, which is what lets a card's overlay draw an
 embedded section of any type through the same table that draws it in a tab:
 
 ```dart

@@ -10,7 +10,7 @@
 ///
 /// **The headline is the condition-directed drop.** It writes two bodies — the
 /// item's section and the board's — and must arrive as ONE entry. Before this
-/// todo it arrived as two: both writes went through the §2.3 API and reached
+/// todo it arrived as two: both writes went through the D2 §2.3 API and reached
 /// the recorder independently, while the widget assembled a group only a
 /// caller-supplied sink could have seen. Undoing once left the card unpinned
 /// with its facets restored, which is a state the gesture never produced.
@@ -80,7 +80,7 @@ WebworkDocument documentWith(List<WebworkSection> sections) {
       ),
     ],
   );
-  // Slotted under the root: a board projects what the tree reaches (§6.1).
+  // Slotted under the root: a board projects what the tree reaches (D8 §6.1).
   for (final section in sections) {
     document
       ..attachSection(section)
@@ -107,7 +107,7 @@ Future<void> dragCardOnto(WidgetTester tester, Finder card, Finder onto) async {
 }
 
 void main() {
-  group('§4 checklist — one gesture, one entry', () {
+  group('D8 §4 checklist — one gesture, one entry', () {
     testWidgets('WONEPRPC8-1: a checklist edit is undone by the stack', (
       t,
     ) async {
@@ -168,7 +168,7 @@ void main() {
     });
   });
 
-  group('§7 board — one gesture, one entry', () {
+  group('D8 §7 board — one gesture, one entry', () {
     testWidgets('WONEPRPC8-3: a column rename is undone by the stack', (
       t,
     ) async {
@@ -306,8 +306,8 @@ void main() {
     ) async {
       final todos = todoSection();
       // `category` is a precondition rather than a derivable facet, so the
-      // drop is refused before anything is written (§7.1). A refusal that left
-      // an entry would put a keypress on the stack that undoes nothing.
+      // drop is refused before anything is written (D8 §7.1). A refusal that
+      // left an entry would put a keypress on the stack that undoes nothing.
       final board = WebworkSection(
         id: idBoard,
         headline: 'Sprint board',
@@ -357,7 +357,7 @@ void main() {
     });
   });
 
-  group('§7 board — an anchored card is one entry too (woneprpd8)', () {
+  group('D8 §7 board — an anchored card is one entry too (woneprpd8)', () {
     Future<({_Store store, WebworkUndoStack stack})> anchoredBoard(
       WidgetTester t,
     ) async {

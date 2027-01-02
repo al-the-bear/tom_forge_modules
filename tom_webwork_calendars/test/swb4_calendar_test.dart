@@ -1,10 +1,11 @@
-/// swb4 — Validation experiment SP-CAL (strategy §2.3 C5, §9 item 4).
+/// swb4 — Validation experiment SP-CAL (Webwork strategy, section 2.3 C5;
+/// strategy decision history, section 3 item 4).
 ///
 /// Asserts, over `table_calendar` + Webwork's own appointment model:
-///  (1) appointment sections (§5.3 calendar body) render as events on the
-///      calendar with day/week/month navigation;
-///  (2) sidecar-collaboration appointments (§6.1, keyed by section UUID)
-///      surface on the same calendar;
+///  (1) appointment sections (strategy section 5.3 calendar body) render as
+///      events on the calendar with day/week/month navigation;
+///  (2) sidecar-collaboration appointments (strategy section 6.1, keyed by
+///      section UUID) surface on the same calendar;
 ///  (3) selecting an event opens the section (overlay-editor pattern, C4/o);
 ///  (4) iCalendar (RFC 5545) export round-trip preserves the appointments.
 library;
@@ -116,8 +117,8 @@ TomCollaboration collaboration() {
   return collab;
 }
 
-/// The §6.1 sidecar as the calendar actually receives it: a loaded
-/// [TomAnnotationStore], not a bare [TomCollaboration].
+/// The strategy section 6.1 sidecar as the calendar actually receives it: a
+/// loaded [TomAnnotationStore], not a bare [TomCollaboration].
 ///
 /// The index takes the D11 §3 interface so that a GitHub-Issues-backed folder
 /// aggregates exactly like a sidecar one and the calendar never learns which is
@@ -176,8 +177,8 @@ void main() {
   const collabCodec = TomCollaborationCodec();
   const icalCodec = WebworkICalendarCodec();
 
-  group('CAL-1 appointment model + §5.3 body', () {
-    test('CAL-1.1: §5.3 calendar body parses at the §2.2 field forms', () {
+  group('CAL-1 appointment model + strategy section 5.3 body', () {
+    test('CAL-1.1: strategy section 5.3 calendar body parses at the D9 §2.2 field forms', () {
       final appointments =
           calendarCodec.appointmentsFromSection(calendarSection());
       expect(appointments, hasLength(2));
@@ -205,7 +206,7 @@ void main() {
           throwsArgumentError);
     });
 
-    test('CAL-1.4: §6.1 collaboration store round-trips deterministically',
+    test('CAL-1.4: strategy section 6.1 collaboration store round-trips deterministically',
         () {
       final collab = collaboration();
       final encoded = collabCodec.encode(collab);
@@ -228,7 +229,7 @@ void main() {
       expect(CalendarAppointment.encodeTime(a.end), '2026-07-22T10:00:00Z');
     });
 
-    test('CAL-1.6: the §2.2 wire form is the canonical string, literally',
+    test('CAL-1.6: the D9 §2.2 wire form is the canonical string, literally',
         () {
       // The day-grouping tests derive their fixtures from the device's clock,
       // so they cannot say what the bytes are. This one does, and touches no
@@ -270,7 +271,7 @@ void main() {
   });
 
   group('CAL-2 calendar rendering + navigation', () {
-    testWidgets('CAL-2.1: §5.3 appointments render as events on the calendar',
+    testWidgets('CAL-2.1: strategy section 5.3 appointments render as events on the calendar',
         (tester) async {
       final index =
           WebworkEventIndex.build(sections: [calendarSection()]);
@@ -289,7 +290,7 @@ void main() {
     });
 
     testWidgets(
-        'CAL-2.2: §6.1 collaboration appointments surface on the same calendar',
+        'CAL-2.2: strategy section 6.1 collaboration appointments surface on the same calendar',
         (tester) async {
       final store = await annotationStore();
       final index = WebworkEventIndex.build(

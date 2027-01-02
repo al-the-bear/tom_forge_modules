@@ -57,7 +57,7 @@ and the file actions.
   passphrase or asking for one. `WebworkAppTokenSource` takes the root's
   session source and whether a token is kept beyond the session, which in a
   browser changes at unlock.
-- **A secret store that fails is a state, not a crash.** The §1.4
+- **A secret store that fails is a state, not a crash.** The D3 §1.4
   bootstrap reaches the platform keychain, and a keychain can be locked or
   denied, missing an entitlement, or behind a channel that errors. `local`
   never throws for it: the object comes back in `keyUnavailable`, one
@@ -91,10 +91,10 @@ and the file actions.
 - **`webworkAnnotationStores`**, **`webworkCollaborationConverter`**,
   **`webworkCollaborationSyncUnits`** — the D11 collaboration builders both
   desktop hosts hand their `TomAnnotationController`: the store factory
-  (the sidecar in either §4.2 form over the backend that can reach the
+  (the sidecar in either D11 §4.2 form over the backend that can reach the
   folder, GitHub Issues for a `github:` folder with a token, a refusal —
   `TomAnnotationBackendUnavailable` — rather than a silent fallback when
-  the configured backend cannot be built), the §4.2 container-form conversion,
+  the configured backend cannot be built), the D11 §4.2 container-form conversion,
   and the D28 §9 sync-unit factory that puts a folder's container on the
   host's loop. One builder with two callers, so the standalone root and the
   Forge module cannot drift into two refusal policies. The factory *chooses*
@@ -288,7 +288,7 @@ Future<void> copyAndPrint(String html, String text) async {
   final placed = await webworkRichClipboard.place(html: html, text: text);
   print(placed); // TomClipboardPlacement.both on macOS, Linux and Windows
 
-  // The §8 rendering, handed to the platform's own print pipeline.
+  // The D5 §8 rendering, handed to the platform's own print pipeline.
   print(await tomPrintHtmlWithPlatform('Handbook', html));
 }
 ```

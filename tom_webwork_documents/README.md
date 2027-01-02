@@ -2,7 +2,7 @@
 
 Webwork's **document (rich text) content type** — the rich-text editor of
 `tom_rich_text_editor` (`tom_ai/modules`) over Webwork's own persistence
-(strategy §2.3 C1).
+(the Webwork strategy, section 2.3, C1).
 
 The editor itself is the module's: an editor with no history of its own, every
 transaction written through and never debounced, reloading when the stored text
@@ -18,17 +18,17 @@ registration (`tom_webwork_views`) names one by one.
   with the file name it is offered under (`webworkMarkdownFileName`).
 - **`WebworkBlocksCodec`** — the editor's blocks (the module's
   `TomRichTextCodec`, ids kept) stored as **YAML** in a text section's
-  `content.blocks` (`format: appflowy-doc/1`, §5.3), so the plaintext bundle
-  stays genuinely YAML. What it writes is **normalized** as D6 stores a body
-  (core's `webworkNormalizeTextBlocks`, seam S20): adjacent
-  identically-attributed runs merge, a `webwork_embed` block is stored without
-  children (§3.1), and a valid D29 `web_embed` block's `html` is stored
-  sanitized (D29 §9.3). An unknown block and an unknown inline attribute are
-  written back as they were read. `storeDocumentInSection` writes through
-  core's `webworkWriteTextBody`, so an embed block the edit deleted takes its
-  child slot with it, in the same undo group (§3.3). It is the **editor's**
-  bridge and not a reader: to get a section's *text* — for a search index, a
-  print, an export or a script — use `WebworkRichTextCodec` in
+  `content.blocks` (`format: appflowy-doc/1`, the Webwork strategy, section
+  5.3), so the plaintext bundle stays genuinely YAML. What it writes is
+  **normalized** as D6 stores a body (core's `webworkNormalizeTextBlocks`, seam
+  S20): adjacent identically-attributed runs merge, a `webwork_embed` block is
+  stored without children (D6 §3.1), and a valid D29 `web_embed` block's `html`
+  is stored sanitized (D29 §9.3). An unknown block and an unknown inline
+  attribute are written back as they were read. `storeDocumentInSection` writes
+  through core's `webworkWriteTextBody`, so an embed block the edit deleted
+  takes its child slot with it, in the same undo group (D6 §3.3). It is the
+  **editor's** bridge and not a reader: to get a section's *text* — for a search
+  index, a print, an export or a script — use `WebworkRichTextCodec` in
   `tom_webwork_core`, which walks a body once.
 - **`WebworkDocumentEditor`** — the D6 editor a composition root registers for
   `text` **at depth 0** (a tab, a D5 §5 merge pane): the module's
@@ -37,25 +37,26 @@ registration (`tom_webwork_views`) names one by one.
   undo, a merge or a script is visible in the editor. It keeps **one history,
   the document's** (D2 §7, D6 §4): the editor's undo and redo keys go to the
   `WebworkHistoryCommandSink` the shell binds on the tab's
-  `WebworkContentViewContext.history` — the same call the icon bar, the
-  shell's own Ctrl-Z and Forge's `forge.edit.undo` make; with none bound they
-  pass to the shell's binding. The **shell's formatting group** (D6 §4, the
-  module's tool bar) commands the editor through the sink it registers. The
-  D2 §4.1 block anchor is the block the selection starts in when the section
-  carries its id. It **requires a bounded height**, so it is built only at
-  depth 0, and the §3.7 frame draws the text body instead. Its "/" menu
-  (`WebworkDocumentEditor.menuItemsFor`) makes blocks of the D6 §2.2 set and
-  no other, with "Embed section…" where there is a shell to run it.
+  `WebworkContentViewContext.history` — the same call the icon bar, the shell's
+  own Ctrl-Z and Forge's `forge.edit.undo` make; with none bound they pass to
+  the shell's binding. The **shell's formatting group** (D6 §4, the module's
+  tool bar) commands the editor through the sink it registers. The D2 §4.1 block
+  anchor is the block the selection starts in when the section carries its id.
+  It **requires a bounded height**, so it is built only at depth 0, and the
+  render-scope frame (the Webwork strategy, section 3.7) draws the text body
+  instead. Its "/" menu (`WebworkDocumentEditor.menuItemsFor`) makes blocks of
+  the D6 §2.2 set and no other, with "Embed section…" where there is a shell to
+  run it.
 - **`WebworkTextSectionBody`** — the blocks drawn as widgets, which is what a
-  section embedded **inside a host** gets. It draws what core's one walk of
-  the body hands over (the D5 §7 projection, the same one print and export
-  render), so it covers every block of the D6 §2.2 set and cannot fall behind
-  it. It rebases stored heading levels by the §3.7 depth, which an editor
-  cannot do, and draws an embed at the list depth it sits at (D5 §6). A page
-  break is the module's `TomPageBreakRule`. It is not an HTML target: a D29
-  `web_embed` is drawn in its degrade form. It never calls
-  `onBlockSelected` (D2 §4.1), and renders where nothing bounds its height —
-  the `text` type's unbounded rendering.
+  section embedded **inside a host** gets. It draws what core's one walk of the
+  body hands over (the D5 §7 projection, the same one print and export render),
+  so it covers every block of the D6 §2.2 set and cannot fall behind it. It
+  rebases stored heading levels by the render-scope depth (the Webwork strategy,
+  section 3.7), which an editor cannot do, and draws an embed at the list depth
+  it sits at (D5 §6). A page break is the module's `TomPageBreakRule`. It is not
+  an HTML target: a D29 `web_embed` is drawn in its degrade form. It never calls
+  `onBlockSelected` (D2 §4.1), and renders where nothing bounds its height — the
+  `text` type's unbounded rendering.
 - **The `webwork-embed` block, the editor's plugin** (`webworkEmbedPlugin`, D6
   §3) — a `$ref` payload `[<document-locator>]#<section-uuid>` rendered inline
   through Webwork's own frame (`WebworkSectionView`), the referenced section of

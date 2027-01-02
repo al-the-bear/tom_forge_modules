@@ -3,9 +3,9 @@
 ///
 /// Both are reached unbounded in the running app: a todo or kanban section
 /// embedded in a text host, and — for the checklist — the card's section in
-/// the board's own §7.2 overlay, which draws it through the §3.7 frame. Both
-/// used `Expanded` there and asserted during layout; every test each had put
-/// it in a bounded `Scaffold` body. These are the two cases that would have
+/// the board's own D8 §7.2 overlay, which draws it through the section frame
+/// (the Webwork strategy, section 3.7). Both used `Expanded` there and asserted
+/// during layout; every test each had put it in a bounded `Scaffold` body. These are the two cases that would have
 /// caught it, in the package that owns the bodies.
 library;
 

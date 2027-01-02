@@ -1,15 +1,15 @@
 /// The calendar section's editor (D9 §7): `tom_calendar_ui`'s
 /// [TomCalendarView] over a calendar section.
 ///
-/// The view — the grid, the day list, creating on an empty day, the §4.4
-/// occurrence actions, the §4.3 custom-recurrence badge — is the module's and
-/// shows a host's occurrences. What is Webwork's stays here: the index the
-/// occurrences come from (this section's §5.3 body plus the folder's §6.1
-/// sidecar, followed rather than rebuilt), which of them this section can
-/// write (only its own; a sidecar appointment lives in the annotation store,
-/// which D11 owns writing to), every write through the §2.3 mutation API, the
-/// overlay that opens the section an event belongs to, the D2 §4.1 block
-/// anchor and the D12 §3.3 action focus.
+/// The view — the grid, the day list, creating on an empty day, the D9 §4.4
+/// occurrence actions, the D9 §4.3 custom-recurrence badge — is the module's
+/// and shows a host's occurrences. What is Webwork's stays here: the index the
+/// occurrences come from (this section's strategy section 5.3 body plus the
+/// folder's strategy section 6.1 sidecar, followed rather than rebuilt), which
+/// of them this section can write (only its own; a sidecar appointment lives in
+/// the annotation store, which D11 owns writing to), every write through the
+/// D2 §2.3 mutation API, the overlay that opens the section an event belongs
+/// to, the D2 §4.1 block anchor and the D12 §3.3 action focus.
 library;
 
 import 'dart:async';
@@ -46,13 +46,15 @@ class WebworkCalendarSectionView extends StatefulWidget {
 
   /// The calendar section this view shows and, unless [readOnly], writes to.
   ///
-  /// The view's index is this section's own §5.3 body plus the folder's §6.1
-  /// sidecar ([annotations]) — the D9 §5 *section* scope. The workspace scope
-  /// is the shell's held index and is not this one.
+  /// The view's index is this section's own strategy section 5.3 body plus the
+  /// folder's strategy section 6.1 sidecar ([annotations]) — the D9 §5
+  /// *section* scope. The workspace scope is the shell's held index and is not
+  /// this one.
   final WebworkSection section;
 
-  /// The folder's D11 store, whose appointments (§6.1) join the section's own.
-  /// Null where there is no folder store — a section rendered on its own.
+  /// The folder's D11 store, whose appointments (strategy section 6.1) join the
+  /// section's own. Null where there is no folder store — a section rendered on
+  /// its own.
   final TomAnnotationStore? annotations;
 
   /// Resolves the section an event belongs to, for *opening* an event.
@@ -82,7 +84,8 @@ class WebworkCalendarSectionView extends StatefulWidget {
   onOpenSection;
 
   /// What "today" is and whose days the grid, the day list and the editor
-  /// read (D9 §3.2). The app passes the device's; a test passes a fixed one.
+  /// read (D9 §3 rule 3). The app passes the device's; a test passes a fixed
+  /// one.
   final CalendarClock clock;
 
   /// Hands the D12 §3.3 action table the `webwork.calendar.addAppointment`
@@ -103,7 +106,7 @@ class WebworkCalendarSectionViewState
   final TomCalendarController _calendar = TomCalendarController();
 
   /// This view's index, **owned and followed** rather than rebuilt: built once
-  /// per (section, store) and converged from the document's §8.2 stream and
+  /// per (section, store) and converged from the document's D2 §8.2 stream and
   /// the store's change stream, so an edit — from this view, an undo, a merge,
   /// a script — reaches the day list with no rebuild.
   late WebworkEventIndex _index;
@@ -192,7 +195,8 @@ class WebworkCalendarSectionViewState
   }
 
   /// The occurrences of a day, in the clock's frame: this section's own,
-  /// which it writes, and the §6.1 sidecar's, which it only opens.
+  /// which it writes, and the strategy section 6.1 sidecar's, which it only
+  /// opens.
   List<TomCalendarOccurrence> _occurrencesOn(DateTime day) {
     final section = widget.section;
     return [
@@ -212,7 +216,7 @@ class WebworkCalendarSectionViewState
     ];
   }
 
-  /// Applies [transform] to the section's appointment list as one §2.3
+  /// Applies [transform] to the section's appointment list as one D2 §2.3
   /// write: the inverse and the `updated` stamp come from the mutation the
   /// codec performs, and the followed index folds the emitted change in.
   void _edit(

@@ -20,8 +20,9 @@ Future<bool> webworkOpenUrlExternally(Uri url) =>
 /// The D10 password body, **read-only** in wave 1: the §2.1 field
 /// set drawn inside the common section frame — UserName, URL with the
 /// open-in-browser affordance and Notes in the clear, Password masked with a
-/// momentary reveal — plus the §2.2 foreign fields by name and the §5
-/// footer. Editing, the §6 generator and creation are `wtwoprp32`.
+/// momentary reveal — plus the D10 §2.2 foreign fields by name and the
+/// D10 §5 footer. Editing, the D10 §6 generator and creation are
+/// `wtwoprp32`.
 ///
 /// What it never does:
 ///
@@ -30,7 +31,7 @@ Future<bool> webworkOpenUrlExternally(Uri url) =>
 ///   it in exactly two places: to draw the revealed text, and to hand it to
 ///   the protected clipboard. Nothing else here holds it.
 /// - **Keep it revealed.** A reveal re-masks after [revealFor] (30 s by
-///   default, §5), when the body is disposed — a closed tab, a closed
+///   default, D10 §5), when the body is disposed — a closed tab, a closed
 ///   document — and when the section it draws is replaced.
 /// - **Copy any other way.** Every copy, UserName and URL included, goes
 ///   through the shell's [TomProtectedClipboard], so the D3 §6 auto-clear
@@ -38,7 +39,7 @@ Future<bool> webworkOpenUrlExternally(Uri url) =>
 ///   are no copy buttons at all, not buttons that copy plainly.
 /// - **Show a foreign value.** A field another application wrote is listed by
 ///   name; a protected one is masked, a plain one is a name alone. Attachments
-///   are a count. The values stay on the entry (§2.2).
+///   are a count. The values stay on the entry (D10 §2.2).
 ///
 /// Marked as a [TomEditingSurfaceKind.password] surface so a host offers
 /// no clipboard action over it (D12 §3.1).
@@ -60,7 +61,7 @@ class WebworkPasswordSectionBody extends StatefulWidget {
   /// Opens the URL field's value. Null leaves the body with no open button.
   final WebworkUrlOpener? openUrl;
 
-  /// How long a reveal lasts before the field masks itself again (§5).
+  /// How long a reveal lasts before the field masks itself again (D10 §5).
   final Duration revealFor;
 
   @override
@@ -153,7 +154,7 @@ class _WebworkPasswordSectionBodyState
               value: fields.password == null
                   ? ''
                   : _revealed
-                      // One of the two places the secret is read (§2.3).
+                      // One of the two places the secret is read (D10 §2.3).
                       ? fields.revealPassword()!
                       : TomProtectedValue.mask,
               monospace: _revealed,
@@ -183,7 +184,7 @@ class _WebworkPasswordSectionBodyState
                     key: const Key('webwork-password-copy-password'),
                     icon: Icons.copy,
                     tooltip: 'Copy password',
-                    // The other place (§2.3): straight to the protected
+                    // The other place (D10 §2.3): straight to the protected
                     // clipboard, never held here.
                     onPressed: () => _copy(fields.revealPassword()!),
                   ),
@@ -226,8 +227,8 @@ class _WebworkPasswordSectionBodyState
                 _Field(
                   label: foreign.name,
                   valueKey: Key('webwork-password-foreign-${foreign.name}'),
-                  // §2.2: by name. A protected value is masked; a plain one
-                  // is withheld too — its value was never read.
+                  // D10 §2.2: by name. A protected value is masked; a plain
+                  // one is withheld too — its value was never read.
                   value: foreign.protected ? TomProtectedValue.mask : '',
                   subdued: true,
                 ),
@@ -258,7 +259,7 @@ class _WebworkPasswordSectionBodyState
     );
   }
 
-  /// The §5 footer: "N additional fields from another application are
+  /// The D10 §5 footer: "N additional fields from another application are
   /// preserved", with the attachments counted alongside.
   static String _footer(WebworkPasswordFields fields) {
     final parts = <String>[];

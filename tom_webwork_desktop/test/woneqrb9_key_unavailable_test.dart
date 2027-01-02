@@ -133,7 +133,7 @@ void main() {
       'error': 'PlatformException',
       'code': _deniedCode,
     });
-    // The keychain's prose is not a field: §7.1 keeps the structural facts.
+    // The keychain's prose is not a field: D3 §7.1 keeps the structural facts.
     expect(jsonEncode(events.single.fields),
         isNot(contains('User interaction')));
 

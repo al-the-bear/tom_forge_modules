@@ -100,7 +100,7 @@ Future<void> chooseTarget(
 }
 
 void main() {
-  group('§4 checklist row', () {
+  group('D8 §4 checklist row', () {
     testWidgets('WONEPRPC10-16: promoting a row moves the item into a new '
         'section the host references', (t) async {
       final document = documentWith();
@@ -261,13 +261,13 @@ void main() {
         find.byIcon(Icons.more_horiz),
         findsNothing,
         reason:
-            'readOnly removes the row menu entirely (§4), so there is '
+            'readOnly removes the row menu entirely (D8 §4), so there is '
             'nothing to hide the promotion inside',
       );
     });
   });
 
-  group('§7.2 board overlay', () {
+  group('D8 §7.2 board overlay', () {
     testWidgets('WONEPRPC10-21: an item card offers promotion and it works', (
       t,
     ) async {

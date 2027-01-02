@@ -200,7 +200,7 @@ void main() {
 
     test('WONEPRPC102-6: the history is the *document\'s*, not the host\'s '
         '[0922]', () async {
-      // Two documents open in one workspace, one editor each. §7 scopes a
+      // Two documents open in one workspace, one editor each. D2 §7 scopes a
       // history to a document, so an editor bound to one must not reach the
       // other — the same property the standalone shell has, and the one a
       // single host-level manager would destroy.
@@ -231,8 +231,8 @@ void main() {
 
     test('WONEPRPC102-7: the snapshot follows a replaced model [0922]',
         () async {
-      // A §8.3 merge replaces the model without closing the document, and the
-      // shell drops the stack with it. A cached handle would answer from a
+      // A D1 §8.3 merge replaces the model without closing the document, and
+      // the shell drops the stack with it. A cached handle would answer from a
       // history whose inverses name a model nobody is editing.
       final h = _open('mem:one.webwork');
       addTearDown(h.editor.dispose);
@@ -314,8 +314,9 @@ void main() {
 
   testWidgets('WONEPRPC102-9: buildMain renders the standalone pane [0922]',
       (tester) async {
-    // §2.2: the same widget tree the standalone app renders. A Forge-specific
-    // fork of the UI is the thing this assertion exists to notice.
+    // D12 §2.2: the same widget tree the standalone app renders. A
+    // Forge-specific fork of the UI is the thing this assertion exists to
+    // notice.
     final h = _open('mem:one.webwork');
     addTearDown(h.editor.dispose);
 

@@ -17,7 +17,7 @@ import 'forge_context_target.dart';
 /// It **owns its model**. Forge's text-buffer `ForgeDocument` is not adopted,
 /// [getContent] returns null, and the container is written by Webwork's own
 /// store — so the KDBX serializer and its licence stay inside `tom_webwork_*`
-/// (§2.2, §2.3).
+/// (D12 §2.2, D12 §2.3).
 ///
 /// ## Undo/redo is the seam this class exists for first
 ///
@@ -142,7 +142,7 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   /// Read through [WebworkAppState.undoFor] on every access rather than cached,
   /// because the shell binds a new stack when the locator is re-opened with a
   /// new model — a cached handle would outlive the model its inverses were
-  /// captured against. A §8.3 merge does not: it is an entry in this stack.
+  /// captured against. A D1 §8.3 merge does not: it is an entry in this stack.
   @visibleForTesting
   WebworkUndoStack? get undoStack => app.undoFor(documentLocator);
 
@@ -191,7 +191,7 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   @override
   ForgeComponentSizeHints get sizeHints => const ForgeComponentSizeHints();
 
-  /// The **same tab bodies the standalone app renders** (§2.2): a Webwork
+  /// The **same tab bodies the standalone app renders** (D12 §2.2): a Webwork
   /// document view over the session's [WebworkAppState], showing this
   /// document's section tabs and the one last in front. Forge supplies the
   /// tab, the status line and the menus, so the D4 shell chrome around the
@@ -219,8 +219,8 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
 
   /// Where a command that needs dialogs runs from: this editor's own
   /// rendering, below its [WebworkAppScope]. Null while it is not on screen —
-  /// the §4 module disables such commands then, rather than raising a dialog
-  /// from nowhere.
+  /// the D12 §4 module disables such commands then, rather than raising a
+  /// dialog from nowhere.
   BuildContext? get hostContext => _mainKey.currentContext;
 
   // ── ForgeEditor ──
@@ -235,7 +235,7 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   ///
   /// Forge calls `markClean` after *it* has written an editor's content. It
   /// never writes Webwork's — the container is written by Webwork's own store
-  /// (§2.3), which clears the model's flag when its write lands — so a
+  /// (D12 §2.3), which clears the model's flag when its write lands — so a
   /// `markClean` that cleared it would report unsaved work as saved, and would
   /// be a second way to clear what the store clears (S8). The host is kept
   /// from calling this on a save by [supportedActionIds] carrying the save
@@ -243,8 +243,9 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   @override
   void markClean() => _dirty.value = app.workspace.isDirty(documentLocator);
 
-  /// Null, deliberately (§2.2): a Webwork document is a multi-part container,
-  /// not a single text buffer, so there is no string for Forge to persist.
+  /// Null, deliberately (D12 §2.2): a Webwork document is a multi-part
+  /// container, not a single text buffer, so there is no string for Forge to
+  /// persist.
   @override
   String? getContent() => null;
 
@@ -335,8 +336,8 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
     if (_clipboardSurface != null) ..._clipboardCommands.keys,
   };
 
-  /// §3.2: the same signal. Never a text buffer — a rich-text body is not one
-  /// string and a cell is not the document.
+  /// D12 §3.2: the same signal. Never a text buffer — a rich-text body is not
+  /// one string and a cell is not the document.
   @override
   EditorCapabilities get capabilities => EditorCapabilities(
     hasTextBuffer: false,
@@ -435,7 +436,7 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
     return true;
   }
 
-  // ── Undo history (§2.2) ──
+  // ── Undo history (D12 §2.2) ──
 
   /// Null, **by decision**: the history is not handed to Forge.
   ///
@@ -458,7 +459,7 @@ class ForgeWebworkEditor extends ForgeSchemaEditor
   @override
   void restoreUndoHistoryMetadata(List<Map<String, dynamic>> entries) {}
 
-  // ── View state (§2.2) ──
+  // ── View state (D12 §2.2) ──
 
   /// The version of the map [saveState] writes.
   @visibleForTesting

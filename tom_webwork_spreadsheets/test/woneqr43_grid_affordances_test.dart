@@ -9,6 +9,7 @@
 /// which gesture reaches which write, that each is one undo entry, and what
 /// the grid shows afterwards.
 library;
+// Section references: D7
 
 import 'package:tom_formula/tom_formula.dart';
 import 'package:tom_sheet_ui/tom_sheet_ui.dart';

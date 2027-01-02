@@ -1,8 +1,8 @@
-/// woneprpc11 — the D9 §3.2 timezone boundary in the calendar view: the day
-/// list groups by the local day. The two fields that convert are
+/// woneprpc11 — the D9 §3 rule 2 timezone boundary in the calendar view: the
+/// day list groups by the local day. The two fields that convert are
 /// `tom_calendar_ui`'s and tested there.
 ///
-/// §3 makes UTC the *canonical storage* form and local the *display* form:
+/// D9 §3 makes UTC the *canonical storage* form and local the *display* form:
 /// "the editor converts to the device's local timezone for rendering and
 /// converts user input back to UTC on save". Before this, both fields worked
 /// entirely in UTC — a user in UTC+8 who typed 17:00 stored 17:00Z and the
@@ -10,11 +10,11 @@
 /// rendering one.
 ///
 /// Every assertion is **relative to the running zone**. Asserting in UTC
-/// literals is the blind spot §3.2 exists to name, and the suite that had it
-/// could not see the defect. The suite is additionally run under `TZ=UTC`,
-/// `TZ=Asia/Tokyo` and `TZ=Pacific/Honolulu`; under UTC the two frames coincide
-/// so the assertions stop discriminating, and the tests that need a shift to
-/// mean anything say so and skip.
+/// literals is the blind spot D9 §3 rule 2 exists to name, and the suite that
+/// had it could not see the defect. The suite is additionally run under
+/// `TZ=UTC`, `TZ=Asia/Tokyo` and `TZ=Pacific/Honolulu`; under UTC the two
+/// frames coincide so the assertions stop discriminating, and the tests that
+/// need a shift to mean anything say so and skip.
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
@@ -100,8 +100,8 @@ void main() {
         await t.pumpWidget(calendarHost(section, day));
         await t.pumpAndSettle();
         expect(find.text('Company holiday'), findsNothing,
-            reason: '§3.3: timezone-free, so it does not move a day at either '
-                'end of the world');
+            reason: 'D9 §3 rule 3: timezone-free, so it does not move a day at '
+                'either end of the world');
       }
     });
 
@@ -145,8 +145,8 @@ void main() {
       expect(
         t.widget<TextFormField>(dateField).controller!.text,
         '2026-07-22',
-        reason: '§3.3: the stored date, shown as stored — a date-only instant '
-            'put through an offset moves the day itself',
+        reason: 'D9 §3 rule 3: the stored date, shown as stored — a date-only '
+            'instant put through an offset moves the day itself',
       );
     });
 

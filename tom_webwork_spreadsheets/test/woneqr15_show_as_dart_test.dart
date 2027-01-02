@@ -91,7 +91,7 @@ void main() {
     expect(
       tomEmitCanonicalFragment(section.content),
       before,
-      reason: 'diagnostic only — nothing is stored (§3.3)',
+      reason: 'diagnostic only — nothing is stored (D34 §3.3)',
     );
   });
 

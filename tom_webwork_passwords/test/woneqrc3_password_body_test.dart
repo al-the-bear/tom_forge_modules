@@ -1,8 +1,8 @@
 /// woneqrc3 — the D10 read-only password body: the §2.1 field set in the
 /// clear with the password masked, a thirty-second reveal that masks itself
 /// again (and on dispose), copies that go through the protected clipboard,
-/// the open-in-browser affordance, and the §2.2 foreign fields by name with
-/// their values withheld.
+/// the open-in-browser affordance, and the D10 §2.2 foreign fields by name
+/// with their values withheld.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -98,8 +98,8 @@ String allText(WidgetTester tester) => [
     ].join('\n');
 
 void main() {
-  testWidgets('WONEQRC3-B1: the §2.1 fields are in the clear, the password '
-      'masked, and nothing is editable [1006]', (tester) async {
+  testWidgets('WONEQRC3-B1: the D10 §2.1 fields are in the clear, the '
+      'password masked, and nothing is editable [1006]', (tester) async {
     await tester.pumpWidget(host(login()));
     expect(find.byKey(const Key('webwork-password-username')), findsOneWidget);
     expect(find.text('ada'), findsOneWidget);

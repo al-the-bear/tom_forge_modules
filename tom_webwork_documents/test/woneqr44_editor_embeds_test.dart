@@ -1,18 +1,18 @@
 /// woneqr44 — the D6 residuals that live in the editor package.
 ///
-/// - §2.2 / §2.3 (item 2): an unknown block and an unknown inline attribute
-///   survive `WebworkBlocksCodec` and an editor write, verbatim.
-/// - §2.3 / S20 (item 3): what the editor writes is normalized — adjacent
+/// - D6 §2.2 / D6 §2.3 (item 2): an unknown block and an unknown inline
+///   attribute survive `WebworkBlocksCodec` and an editor write, verbatim.
+/// - D6 §2.3 / S20 (item 3): what the editor writes is normalized — adjacent
 ///   identical runs merged — through core's one merge function.
-/// - §3.1 / D5 §6 (item 5): the editor's embed builder passes the host's real
-///   depth and path, as the read-only text body does: a tab is depth 0, so an
-///   embed in it draws at 1, and a section that embeds itself is a cycle at
+/// - D6 §3.1 / D5 §6 (item 5): the editor's embed builder passes the host's
+///   real depth and path, as the read-only text body does: a tab is depth 0, so
+///   an embed in it draws at 1, and a section that embeds itself is a cycle at
 ///   the first hop.
-/// - §3.1 (item 6): an embed whose `ref` is missing or malformed draws the
+/// - D6 §3.1 (item 6): an embed whose `ref` is missing or malformed draws the
 ///   placeholder in the editor instead of throwing during build.
-/// - §3.3 (item 7): an embed block is selected, moved and deleted as one unit
-///   in the editor, and deleting it removes its child slot in the same undo
-///   group.
+/// - D6 §3.3 (item 7): an embed block is selected, moved and deleted as one
+///   unit in the editor, and deleting it removes its child slot in the same
+///   undo group.
 library;
 
 import 'dart:async';
@@ -177,7 +177,7 @@ Future<void> pumpEditor(
 void main() {
   const codec = WebworkBlocksCodec();
 
-  group('WONEQR44-2: unknown content survives (§2.2, §2.3)', () {
+  group('WONEQR44-2: unknown content survives (D6 §2.2, D6 §2.3)', () {
     test('WONEQR44-2-A: an unknown block and an unknown inline attribute '
         'survive the codec [1004]', () {
       final content = {
@@ -249,7 +249,7 @@ void main() {
     });
   });
 
-  group('WONEQR44-3: the editor writes a normalized delta (§2.3, S20)', () {
+  group('WONEQR44-3: the editor writes a normalized delta (D6 §2.3, S20)', () {
     testWidgets('WONEQR44-3-C: split runs the editor holds are stored merged '
         '[1004]', (tester) async {
       final doc = documentWith(
@@ -419,7 +419,7 @@ void main() {
   });
 
   group('WONEQR44-7: an embed is selected, moved and deleted as one unit '
-      '(§3.3)', () {
+      '(D6 §3.3)', () {
     testWidgets('WONEQR44-7-C: deleting it in the editor removes its slot in '
         'the same undo group [1004]', (tester) async {
       final doc = documentWith(

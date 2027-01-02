@@ -12,7 +12,7 @@ import 'package:tom_ui_support/tom_ui_support.dart';
 import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 
-/// The sentence §5.3 gives a file whose kind has no editor in this build.
+/// The sentence D36 §5.3 gives a file whose kind has no editor in this build.
 const String webworkNoEditorSentence =
     'No editor for this kind of file in this build — shown read-only.';
 

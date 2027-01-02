@@ -144,7 +144,7 @@ void main() {
       expect(
         module.views.map((v) => v.title.value),
         contains('Webwork Search'),
-        reason: 'cross-document search is a module view (§3.2)',
+        reason: 'cross-document search is a module view (D12 §3.2)',
       );
       // wonecmpc31: Explorer, Search, Outline, Categories, Boards, AI Trail,
       // Collaboration; and the status line's sync, annotation and AI

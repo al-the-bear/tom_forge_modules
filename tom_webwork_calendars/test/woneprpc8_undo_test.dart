@@ -3,9 +3,9 @@
 ///
 /// `WebworkCalendarSectionView` used to hand its inverse to an `onEdit` sink that no
 /// production host bound, so "this is undoable" was asserted against a value
-/// only the test could see. The sink is gone: every write goes through the §2.3
-/// API and the owning document's recorder keeps it, which is the same place the
-/// shell's Undo button reads.
+/// only the test could see. The sink is gone: every write goes through the
+/// D2 §2.3 API and the owning document's recorder keeps it, which is the same
+/// place the shell's Undo button reads.
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
@@ -108,7 +108,7 @@ void main() {
         reason: 'and the entry restores the body exactly — the stamp with it');
     expect(stored(section), isEmpty);
 
-    // WONEPRPC99-3: and forward again, on the same terms §4.4's delete is
+    // WONEPRPC99-3: and forward again, on the same terms D9 §4.4's delete is
     // (WONEPRPC8-9). An *added* appointment that cannot be reinstated is the
     // worse of the two to lose, because the user typed it.
     expect(stack.redoCount, 1);
@@ -129,14 +129,14 @@ void main() {
         t, 'r1', at(2026, 7, 22, 9), 'occurrence-delete-one');
 
     expect(stored(section).single.exceptions, [at(2026, 7, 22, 9)],
-        reason: '§4.4 detaches the occurrence as an exception rather than '
+        reason: 'D9 §4.4 detaches the occurrence as an exception rather than '
             'rewriting the series');
     expect(stack.undoCount, 1);
 
     await stack.undo();
     expect(section.content, before);
 
-    // …and forward again, because a §4.4 action the user cannot reinstate is
+    // …and forward again, because a D9 §4.4 action the user cannot reinstate is
     // an escape hatch rather than an edit.
     await stack.redo();
     expect(stored(section).single.exceptions, [at(2026, 7, 22, 9)]);

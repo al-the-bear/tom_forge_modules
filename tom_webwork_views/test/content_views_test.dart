@@ -222,8 +222,8 @@ void main() {
     // here would mean naming `appflowy_editor` in the composition root's
     // tests, which is precisely the dependency the registry seam exists to
     // keep out of everything above the content package.
-    // The §3.7 body is what an *embed* gets, not a tab: a tab draws the
-    // section as itself, at depth 0.
+    // The strategy section 3.7 body is what an *embed* gets, not a tab: a tab
+    // draws the section as itself, at depth 0.
     expect(find.byType(WebworkTextSectionBody), findsNothing);
     expect(find.byType(WebworkSectionView), findsNothing);
   });
@@ -324,7 +324,7 @@ void main() {
     await tester.pump();
 
     // Source mode replaces the rendered document with the shell's editor
-    // over the §3.4 fragment; no registered body is asked for a source form.
+    // over the D1 §3.4 fragment; no registered body is asked for a source form.
     expect(find.byType(WebworkDocumentEditor), findsNothing);
     expect(find.byType(WebworkSectionSourceView), findsOneWidget);
   });

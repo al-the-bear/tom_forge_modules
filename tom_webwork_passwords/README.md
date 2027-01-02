@@ -4,7 +4,7 @@ Webwork's **password content type (C8)** — the Flutter half of D10, **read-onl
 in wave 1**.
 
 The model half is not here, and that is the point. `TomProtectedValue`
-(the secret's type, `tom_crypto`'s), `WebworkPasswordFields` (the typed §2.1
+(the secret's type, `tom_crypto`'s), `WebworkPasswordFields` (the typed D10 §2.1
 view of a section's content), the S9 exclusion predicate and the KDBX entry
 mapping all live outside Flutter — the type in `tom_crypto`, the rest in
 `tom_webwork_core` — because the store, the search index, the serialize
@@ -29,7 +29,7 @@ visitor and the scripting DOM read them and cannot depend on Flutter (D2
   **Foreign fields** (D10 §2.2) — string fields another KDBX application wrote
   on the entry — are listed **by name**: a protected one masked, a plain one
   as its name alone. Their values are never read into the model, so none can
-  be drawn. Attachments are a count. The §5 footer says how many of each are
+  be drawn. Attachments are a count. The D10 §5 footer says how many of each are
   preserved.
 
   The body reads the secret in exactly two places, both through
@@ -39,11 +39,11 @@ visitor and the scripting DOM read them and cannot depend on Flutter (D2
   action over it (D12 §3.1).
 
 - **Read-only, by decision.** Wave 1's goal for passwords is reading: a
-  `.webwork.kdbx` that mixes password sections with other content, and one
-  whose sections are all passwords, both open and show their entries. Editing
-  the fields, the §6 generator and the §3 creation flow are a separate todo
-  (`wtwoprp32`). Nothing here writes a section, so there is no mutation path
-  to hold to the D2 §2.3 API.
+  `.webwork.kdbx` that mixes password sections with other content, and one whose
+  sections are all passwords, both open and show their entries. Editing the
+  fields, the D10 §6 generator and the D10 §3 creation flow are a separate todo
+  (`wtwoprp32`). Nothing here writes a section, so there is no mutation path to
+  hold to the D2 §2.3 API.
 
 - **A plain KeePass database is not a Webwork document.** A KDBX file without
   the `webwork.rootEntry` / `webwork.formatVersion` markers is refused by the

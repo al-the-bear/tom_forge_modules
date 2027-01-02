@@ -14,17 +14,17 @@ the D2 §8.2 change stream of one section — a content type's concern, beside
 the other type packages (`tom_webwork_spreadsheets`, `tom_webwork_todos`),
 which the content-view registration (`tom_webwork_views`) names one by one.
 
-- **The timezone boundary (D9 §3.2)** — every surface reads "now" and the
+- **The timezone boundary (D9 §3 rule 2)** — every surface reads "now" and the
   reader's frame from one `CalendarClock`: `WebworkCalendarSectionView.clock`, which
   the content-view registration sets to the app state's clock — the device's
   clock and zone (`CalendarClock.system`) unless a host or a test supplies
   another. `tom_calendar_ui`'s `TomDateField` and `TomTimeField` are where UTC storage
   becomes the reader's display and back, through the `frame` they are given:
   `frame.wall` for what is shown, `frame.instant` for what is emitted. They
-  are the **only** place it happens — the model, the codec and the §4.2
+  are the **only** place it happens — the model, the codec and the D9 §4.2
   expander stay UTC-only, which is what keeps a sync job and an agent
-  deterministic. The exception is §3.3: an all-day value is timezone-free, so
-  `TomDateField` is given `CalendarTimeFrame.utc` for it, because putting a
+  deterministic. The exception is D9 §3 rule 3: an all-day value is
+  timezone-free, so `TomDateField` is given `CalendarTimeFrame.utc` for it, because putting a
   date-only instant through an offset moves the day itself. The grid follows:
   `WebworkCalendarSectionView` opens on the clock's today, holds its focused and
   selected days as dates in the clock's frame and asks
@@ -64,8 +64,9 @@ which the content-view registration (`tom_webwork_views`) names one by one.
   they cannot share a key.
 - **`WebworkEventIndex` and its entries are in `tom_webwork_core`** —
   the aggregation of the two places an appointment can live (a calendar
-  section's §5.3 body, and the §6.1 sidecar collaboration file keyed by section
-  UUID) plus the §4.2 live recurrence expansion. They moved there for the same
+  section's body — the Webwork strategy, section 5.3 — and the sidecar
+  collaboration file of its section 6.1, keyed by section UUID) plus the
+  D9 §4.2 live recurrence expansion. They moved there for the same
   reason the model did: the D9 §6.2 export is driven from `tom_webwork_ui`,
   which may not name a content-type package, so a shell that needed the
   aggregate could only have computed it a second time. In both cases "open the
@@ -77,9 +78,9 @@ which the content-view registration (`tom_webwork_views`) names one by one.
   sidecar appointment reaches the day list with no rebuild and a parent
   rebuild keeps it. It hands `TomCalendarView` the day's occurrences —
   editable when the appointment is in this section's own body and the view is
-  not `readOnly`, shared when it comes from the §6.1 sidecar — and stores each
-  labelled edit in the section's body through the codec, as one D2 §2.3
-  write with its own inverse. What the view does not edit opens its section
+  not `readOnly`, shared when it comes from the sidecar (the Webwork
+  strategy, section 6.1) — and stores each labelled edit in the section's
+  body through the codec, as one D2 §2.3 write with its own inverse. What the view does not edit opens its section
   over the calendar (the overlay pattern), rendered by Webwork's own
   scope-aware renderer. A tapped row is reported as the D2 §4.1 block anchor
   when the event is this section's and resolves in its body. The add button
@@ -89,7 +90,7 @@ which the content-view registration (`tom_webwork_views`) names one by one.
   constructed in the `tom_calendar_ui` scope, which the composition roots
   mount; its texts and grades are that package's.
   What the view does on a tap — create on an empty day at 09:00, edit a
-  standalone appointment, the §4.4 four-action menu on a series, the
+  standalone appointment, the D9 §4.4 four-action menu on a series, the
   custom-recurrence badge, filling a bounded height and scrolling otherwise
   — is described in `tom_calendar_ui`'s README.
 - **iCalendar (RFC 5545)** export/import is `tom_calendar_model`'s

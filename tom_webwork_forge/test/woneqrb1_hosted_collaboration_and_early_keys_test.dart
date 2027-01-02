@@ -486,7 +486,7 @@ void main() {
         '${device.path}/${TomMediumAnnotationJournal.pathFor(scope)}',
       );
       expect(queue.existsSync(), isTrue,
-          reason: 'the §7.3 queue is in the module\'s data directory');
+          reason: 'the D11 §7.3 queue is in the module\'s data directory');
       expect(queue.listSync(), isNotEmpty);
       first.deactivate();
 

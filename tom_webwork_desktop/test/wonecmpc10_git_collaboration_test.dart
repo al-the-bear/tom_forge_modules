@@ -116,7 +116,7 @@ Future<void> _scenario({
     ),
   );
 
-  // A writes a comment the way the §8.1 panel does, and syncs.
+  // A writes a comment the way the D11 §8.1 panel does, and syncs.
   final edit = await TomCommentEdit.add(
     a.store,
     _section,

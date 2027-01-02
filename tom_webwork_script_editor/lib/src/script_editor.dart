@@ -43,8 +43,8 @@ typedef WebworkScriptEditorOpening = ({
 /// report an error (a name declared nowhere) and another must report none (a
 /// real call on `document`, which only the stub package declares). Together
 /// they show that analysis runs, runs in memory, and sees the script surface;
-/// either failing falls back to §3.7 with the reason, rather than mounting an
-/// editor that underlines every correct script or none of the wrong ones.
+/// either failing falls back to D33 §3.7 with the reason, rather than mounting
+/// an editor that underlines every correct script or none of the wrong ones.
 Future<WebworkScriptEditorOpening> openWebworkDartScriptEditor({
   required Future<void> Function() initializeScopes,
 }) async {

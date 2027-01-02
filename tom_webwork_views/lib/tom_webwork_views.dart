@@ -24,21 +24,23 @@ import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 /// Called by every composition root — the desktop one and the browser one make
 /// the same call — so `tom_webwork_ui` stays on `tom_webwork_core` alone and
 /// never hard-depends on `appflowy_editor` / `pluto_grid` / `table_calendar`
-/// (the §1.2 registry seam), and so the set of registered editors is stated
+/// (the D2 §1.2 registry seam), and so the set of registered editors is stated
 /// once. A root that registered its own copy could ship a build quietly
 /// missing an editor, which is the failure a second root exists to detect.
 ///
 /// Registered types:
 ///
-/// * `text` → [WebworkDocumentEditor], the D6 `appflowy_editor` body, at
-///   depth 0 (a tab, a merge pane); [WebworkTextSectionBody] inside a host,
-///   where the blocks are drawn as widgets so their heading levels can rebase
-///   by the context's §3.7 depth — which an `AppFlowyEditor` cannot do;
+/// * `text` → [WebworkDocumentEditor], the D6 `appflowy_editor` body, at depth
+///   0 (a tab, a merge pane); [WebworkTextSectionBody] inside a host, where the
+///   blocks are drawn as widgets so their heading levels can rebase by the
+///   context's depth (the Webwork strategy, section 3.7) — which an
+///   `AppFlowyEditor` cannot do;
 /// * `spreadsheet` → [WebworkSheetSectionView], `tom_sheet_ui`'s grid over the
 ///   section (edits recalculate and write back through the section body);
-/// * `calendar` → [WebworkCalendarSectionView], which builds and follows its own
-///   [WebworkEventIndex] over the section's §5.3 appointments **and** the
-///   folder's D11 §6.1 sidecar appointments, with the D9 §7 editing surface;
+/// * `calendar` → [WebworkCalendarSectionView], which builds and follows its
+///   own [WebworkEventIndex] over the section's appointments (the Webwork
+///   strategy, section 5.3) **and** the folder's sidecar appointments (the
+///   Webwork strategy, section 6.1), with the D9 §7 editing surface;
 /// * `todo` → [WebworkTodoSectionView], the D8 §4 checklist editor;
 /// * `kanban` → [WebworkBoardView], the D8 §7 board, projecting body items and
 ///   anchored D11 todos alike;
@@ -110,7 +112,8 @@ import 'package:tom_calendar_ui/tom_calendar_ui.dart';
 /// (`WebworkBodyKind.bodyType`); a foreign type nothing registers opens in the
 /// shell's attachment view.
 void registerWebworkContentViews(WebworkSectionEditorHost host) {
-  // The D6 editor at depth 0; the §3.7 read-only body inside a host.
+  // The D6 editor at depth 0; the read-only body (the Webwork strategy,
+  // section 3.7) inside a host.
   //
   // That an embed is read-only is D6 §3.3 as amended: an embed is a view, and
   // the frame's "open in a tab" control is where it is edited.
@@ -120,7 +123,8 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
   // the rebasing: `AppFlowyEditor` renders a heading at the level the block
   // says, and an embed needs it rendered at `depth + level` (D5 §6). A single
   // editor at every depth would silently drop scope-aware rebasing the moment
-  // a section was embedded, which is the one thing §3.7 is for.
+  // a section was embedded, which is the one thing the Webwork strategy's
+  // section 3.7 is for.
   Widget documentBody(BuildContext context, WebworkContentViewContext data) =>
       data.depth == 0
       ? WebworkDocumentEditor(data: data)
@@ -131,9 +135,10 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
 
   host.registry
     ..register(WebworkBodyKind.richtext.bodyType, documentBody)
-    // A container's children are its content (D4 §3.7): each through the
-    // §3.7 frame, embedded children first, then sub-sections — the D5 §7
-    // walk order print uses. The body places the embedded children itself.
+    // A container's children are its content (D4 §1.2): each through the frame
+    // (the Webwork strategy, section 3.7), embedded children first, then
+    // sub-sections — the D5 §7 walk order print uses. The body places the
+    // embedded children itself.
     ..register(
       WebworkBodyKind.container.bodyType,
       (context, data) =>
@@ -202,12 +207,12 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
       ),
     )
     // C9. The D33 §3.7 **degraded** editor — monospaced with line numbers, no
-    // analyzer — which §3.7 calls "part of C9, not an outage": editing,
-    // saving, extraction, serialization and execution all work, and only
-    // authoring assistance is missing. §3's analyzer-backed `tom_dart_editor`
-    // is a separate mount. Unlike every other body here it comes from
-    // `tom_webwork_ui`, because C9 has no Flutter package and cannot have one
-    // — `tom_webwork_scripts` is plain Dart so a run can happen in a worker
+    // analyzer — which §3.7 calls "part of C9, not an outage": editing, saving,
+    // extraction, serialization and execution all work, and only authoring
+    // assistance is missing. D33 §3's analyzer-backed `tom_dart_editor` is a
+    // separate mount. Unlike every other body here it comes from
+    // `tom_webwork_ui`, because C9 has no Flutter package and cannot have one —
+    // `tom_webwork_scripts` is plain Dart so a run can happen in a worker
     // isolate — so D33's UI already lives in the shell beside the §5.4 panel.
     ..register(
       WebworkBodyKind.script.bodyType,
@@ -240,9 +245,10 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
       (context, data) => WebworkCalendarSectionView(
         key: ValueKey(data.section.id),
         onBlockSelected: data.onBlockSelected,
-        // The calendar section's own §5.3 appointments *and* the folder's
-        // §6.1 sidecar appointments. The view builds that index once and
-        // follows both sources itself, so nothing is rebuilt per frame.
+        // The calendar section's own appointments (the Webwork strategy,
+        // section 5.3) *and* the folder's sidecar appointments (the Webwork
+        // strategy, section 6.1). The view builds that index once and follows
+        // both sources itself, so nothing is rebuilt per frame.
         annotations: data.annotations,
         scope: data.scope,
         section: data.section,
@@ -250,7 +256,7 @@ void registerWebworkContentViews(WebworkSectionEditorHost host) {
         onChanged: data.onChanged,
         // D12 §3.3: the new appointment, performed by the calendar.
         onActionFocus: data.onActionFocus,
-        // Today and the reader's frame (D9 §3.2) come from the host's clock;
+        // Today and the reader's frame (D9 §3) come from the host's clock;
         // with none, the device's.
         clock: data.scope.host?.clock ?? CalendarClock.system,
       ),

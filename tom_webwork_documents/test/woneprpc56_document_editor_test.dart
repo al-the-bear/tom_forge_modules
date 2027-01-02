@@ -184,7 +184,7 @@ void main() {
     });
 
     testWidgets(
-        'C56-03: the write goes through the §2.3 mutation API, so the '
+        'C56-03: the write goes through the D2 §2.3 mutation API, so the '
         'document records an inverse [0921]', (tester) async {
       final h = harness(textSection());
       // Installs itself as the document's recorder in its constructor —
@@ -223,7 +223,7 @@ void main() {
       await tester.pump();
 
       expect(undo.undoCount, 1,
-          reason: 'one transaction is one §2.3 write, so it is one entry');
+          reason: 'one transaction is one D2 §2.3 write, so it is one entry');
       expect(firstInsert(h.document), 'Hello world!');
 
       await undo.undo();
@@ -279,7 +279,7 @@ void main() {
     testWidgets(
         'C56-05: the editor is not reloaded by its own write [0921]',
         (tester) async {
-      // The §8.2 event a write emits reaches the shell and comes back as a
+      // The D2 §8.2 event a write emits reaches the shell and comes back as a
       // rebuild. Reloading on that would rebuild the editor state mid-typing
       // and drop the caret.
       final h = harness(textSection());

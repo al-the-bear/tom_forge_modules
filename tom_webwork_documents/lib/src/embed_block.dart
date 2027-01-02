@@ -37,11 +37,11 @@ TomRichTextBlockPlugin webworkEmbedPlugin(WebworkContentViewContext data) {
 }
 
 /// Block component builder for the custom `webwork-embed` block
-/// (strategy §2.3 C1, point s): registered under
+/// (Webwork strategy, section 2.3 C1, point s): registered under
 /// [webworkEmbedBlockType] in the editor's `blockComponentBuilders`,
 /// it renders the referenced section — of any type — inline through
-/// Webwork's own frame ([WebworkSectionView]), scope-aware per §3.7, whose
-/// body comes from the one content-view registry.
+/// Webwork's own frame ([WebworkSectionView]), scope-aware per strategy
+/// section 3.7, whose body comes from the one content-view registry.
 class WebworkEmbedBlockComponentBuilder extends BlockComponentBuilder {
   WebworkEmbedBlockComponentBuilder({
     super.configuration,
@@ -54,8 +54,9 @@ class WebworkEmbedBlockComponentBuilder extends BlockComponentBuilder {
   /// Registry, resolver and rooting document for the embedded render.
   final WebworkRenderScope scope;
 
-  /// The §3.7 depth of the hosting section — `WebworkContentViewContext.depth`,
-  /// 0 in a tab. Embedded sections render one level below it (D5 §6).
+  /// The strategy section 3.7 depth of the hosting section —
+  /// `WebworkContentViewContext.depth`, 0 in a tab. Embedded sections render
+  /// one level below it (D5 §6).
   final int hostDepth;
 
   /// The section ids on the host's rendering path, the host included — D5

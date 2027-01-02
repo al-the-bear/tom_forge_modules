@@ -5,13 +5,14 @@
 /// assert the three things D9 §4.4 and §7 promise a user can do without
 /// opening the file —
 ///
-///  (1) make an event repeat weekly (§4.1 subset through the repeat control);
-///  (2) cancel one occurrence of a series (§4.4, as an `EXDATE`);
-///  (3) flip an event to all-day (§2.2 form conversion);
+///  (1) make an event repeat weekly (D9 §4.1 subset through the repeat
+///      control);
+///  (2) cancel one occurrence of a series (D9 §4.4, as an `EXDATE`);
+///  (3) flip an event to all-day (D9 §2.2 form conversion);
 ///
 /// — plus the rule that governs everything the controls *cannot* express:
-/// an imported RRULE outside the §4.1 subset survives an unrelated edit
-/// byte-identically (§4.3, degrade never delete).
+/// an imported RRULE outside the D9 §4.1 subset survives an unrelated edit
+/// byte-identically (D9 §4.3, degrade never delete).
 library;
 
 import 'package:tom_calendar_model/tom_calendar_model.dart';
@@ -57,7 +58,7 @@ WebworkSection plainSection() => sectionWith([
       },
     ]);
 
-/// A weekly series (§4.1 subset), four occurrences from 22 July.
+/// A weekly series (D9 §4.1 subset), four occurrences from 22 July.
 WebworkSection weeklySection() => sectionWith([
       {
         'id': 'r1',
@@ -68,8 +69,8 @@ WebworkSection weeklySection() => sectionWith([
       },
     ]);
 
-/// A rule Webwork's §4.1 subset cannot express — `BYSETPOS` is outside it, so
-/// the whole rule degrades (§4.3) rather than being partially honoured.
+/// A rule Webwork's D9 §4.1 subset cannot express — `BYSETPOS` is outside it,
+/// so the whole rule degrades (D9 §4.3) rather than being partially honoured.
 const outOfSubset = 'FREQ=MONTHLY;BYDAY=TU;BYSETPOS=2';
 
 WebworkSection customRuleSection() => sectionWith([
@@ -215,7 +216,7 @@ void main() {
       await tester.pumpAndSettle();
       await save(tester);
 
-      // Fixed part order (§2.3's determinism argument applied to the rule):
+      // Fixed part order (D9 §2.3's determinism argument applied to the rule):
       // two ways of building the same rule must produce the same bytes.
       //
       // Monday and Wednesday are the days the user ticked, on the device; the
@@ -239,7 +240,7 @@ void main() {
       await save(tester);
 
       // The round trip is the point: a control that emitted a rule `tryParse`
-      // rejects would silently turn a repeating event into a §4.3 degraded
+      // rejects would silently turn a repeating event into a D9 §4.3 degraded
       // one — visible only as "it stopped repeating".
       final rule = storedById(section, 'a1').recurrenceRule;
       expect(rule, isNotNull);
@@ -346,7 +347,7 @@ void main() {
 
       final series = storedById(section, 'r1');
       expect(series.title, 'Team sync');
-      // §4.4: re-anchoring a series does not un-cancel what was cancelled.
+      // D9 §4.4: re-anchoring a series does not un-cancel what was cancelled.
       expect(series.exceptions, [at(2026, 7, 29, 9)]);
     });
 
@@ -510,7 +511,7 @@ void main() {
           .pumpWidget(host(section, focusedDay: day(2026, 7, 14)));
       await tester.pumpAndSettle();
 
-      // §4.3 renders the base occurrence only, and that occurrence is as
+      // D9 §4.3 renders the base occurrence only, and that occurrence is as
       // cancellable as any other: an unreadable rule is not an unusable event.
       await pickMenu(tester, 'x1', at(2026, 7, 14, 9),
           'occurrence-delete-one');
@@ -539,11 +540,11 @@ void main() {
       final created = storedById(section, mintedId);
       expect(created.title, 'Kickoff');
       expect(created.location, 'Room 2');
-      // D9 §3.2: "tap an empty day" means 09:00 **where the user is**, so the
-      // stored instant is that local hour in UTC. Asserted relative to the
+      // D9 §3 rule 2: "tap an empty day" means 09:00 **where the user is**, so
+      // the stored instant is that local hour in UTC. Asserted relative to the
       // running zone rather than as a literal, which is what makes the
       // assertion true in every zone instead of only in the one it was written
-      // in — the blind spot §3.2 exists to name.
+      // in — the blind spot D9 §3 rule 2 exists to name.
       expect(created.start, DateTime(2026, 7, 22, 9).toUtc());
       expect(created.end, DateTime(2026, 7, 22, 10).toUtc());
     });
@@ -554,8 +555,8 @@ void main() {
       final before = Map<String, Object?>.of(section.content);
       var changes = 0;
       // The editor hands no inverse out (woneprpc8): the write goes through the
-      // §2.3 API, so the document's own recorder is where it lands and where a
-      // test that means "the user can undo this" has to look.
+      // D2 §2.3 API, so the document's own recorder is where it lands and where
+      // a test that means "the user can undo this" has to look.
       final stack = WebworkUndoStack(section.document!);
       addTearDown(stack.dispose);
       await tester.pumpWidget(host(section, onChanged: () => changes++));
@@ -606,8 +607,8 @@ void main() {
           find.byKey(const ValueKey('appointment-location')), '');
       await save(tester);
 
-      // §2.3 omits empty optional fields; an emitted `location: ''` would be a
-      // byte difference with no meaning behind it.
+      // D9 §2.3 omits empty optional fields; an emitted `location: ''` would be
+      // a byte difference with no meaning behind it.
       final map =
           (section.content['appointments']! as List).first as Map<String, Object?>;
       expect(map.containsKey('location'), isFalse);

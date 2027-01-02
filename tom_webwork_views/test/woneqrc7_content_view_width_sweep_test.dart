@@ -10,7 +10,8 @@
 /// the checklist, the board, the script body, the D10 read-only password body
 /// and the fallback, each reached through the real `registerWebworkContentViews`
 /// — woneprpd81's shape — and each pumped **as a tab** (depth 0, the section's
-/// own editor) and **embedded** inside a text host (the §3.7 frame at depth 1).
+/// own editor) and **embedded** inside a text host (the section frame of the
+/// Webwork strategy, section 3.7, at depth 1).
 ///
 /// `tester.takeException()` is the whole assertion, and there are no goldens,
 /// for qr8's reason: what is asserted is "this fits", one bit per pump, not

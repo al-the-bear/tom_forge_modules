@@ -1,11 +1,11 @@
 /// wonetesta3 — a todo item can be deleted, and the delete is one undo entry.
 ///
-/// The user's report of 2026-10-11: a todo section had an add button and no
-/// way to remove an item; the row menu offered status, priority, due date and
+/// The user's report of 2026-10-11: a todo section had an add button and no way
+/// to remove an item; the row menu offered status, priority, due date and
 /// promotion. Three paths now delete (D8 §4): the row menu's "Delete todo",
 /// Backspace in an emptied title, and Cmd/Ctrl+Shift+Backspace on any row. All
-/// three write through the checklist's one §2.3 path, so each is one entry in
-/// the document's history; and an item something else names — another todo's
+/// three write through the checklist's one D2 §2.3 path, so each is one entry
+/// in the document's history; and an item something else names — another todo's
 /// dependency, a board's pin — is deleted only after the user has been told.
 library;
 

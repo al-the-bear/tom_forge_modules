@@ -1,6 +1,6 @@
 /// D36 §9: Webwork as the host of `tom_file_editors`' file editors — one
 /// file tab, its session, the shell's undo and notices, the protected
-/// clipboard — and of the Markdown view's links into the workspace (§8.1).
+/// clipboard — and of the Markdown view's links into the workspace (D36 §8.1).
 library;
 
 import 'package:material_ui/material_ui.dart';

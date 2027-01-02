@@ -2,13 +2,13 @@
 /// anchor, and reports **nothing** for the ones that are not its own.
 ///
 /// This view is the one of the four whose contents are not a projection of a
-/// single body. `WebworkEventIndex` aggregates the calendar section's own §5.3
-/// appointments *and* the folder's §6.1 sidecar appointments, which are
-/// anchored on other sections entirely and live in the collaboration store
-/// rather than in any `content.appointments`. A reporter that forwarded
-/// whatever row was tapped would therefore hand the shell an id belonging to a
-/// different section — an anchor that resolves nowhere, on a section that
-/// never held it.
+/// single body. `WebworkEventIndex` aggregates the calendar section's own
+/// appointments (the Webwork strategy, section 5.3) *and* the folder's sidecar
+/// appointments (its section 6.1), which are anchored on other sections
+/// entirely and live in the collaboration store rather than in any
+/// `content.appointments`. A reporter that forwarded whatever row was tapped
+/// would therefore hand the shell an id belonging to a different section — an
+/// anchor that resolves nowhere, on a section that never held it.
 ///
 /// So both halves are checked before reporting: the event must come from this
 /// section, and its id must resolve in this section's body.
@@ -51,8 +51,9 @@ WebworkSection todoSection() => WebworkSection(
   children: webworkInlineItems([]),
 );
 
-/// A §6.1 sidecar appointment, anchored on the **todo** section — the case a
-/// naive reporter gets wrong, because it shows up in this calendar's day list.
+/// A sidecar appointment (the Webwork strategy, section 6.1), anchored on the
+/// **todo** section — the case a naive reporter gets wrong, because it shows up
+/// in this calendar's day list.
 Future<TomAnnotationStore> annotationStore() async {
   final collab = TomCollaboration();
   collab
@@ -230,12 +231,12 @@ void main() {
     testWidgets('C67-29-B: a calendar renders where nothing bounds it [0921]', (
       tester,
     ) async {
-      // The §3.7 section frame lays a body out inside a `Column`, which gives
-      // every non-flex child an unbounded height. A body built around
-      // `Expanded` does not merely look wrong there — it asserts during
-      // layout, so the section renders as a red box wherever it is embedded,
-      // and no ancestor can fix it because the frame's own `Column`
-      // re-unbounds whatever an ancestor decided.
+      // The section frame (the Webwork strategy, section 3.7) lays a body out
+      // inside a `Column`, which gives every non-flex child an unbounded
+      // height. A body built around `Expanded` does not merely look wrong there
+      // — it asserts during layout, so the section renders as a red box
+      // wherever it is embedded, and no ancestor can fix it because the frame's
+      // own `Column` re-unbounds whatever an ancestor decided.
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(

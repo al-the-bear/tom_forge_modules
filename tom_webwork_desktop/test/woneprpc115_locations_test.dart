@@ -105,8 +105,9 @@ void main() {
   group('L2 what a location entry may not carry', () {
     test('WONEPRPC115-L4: no Password reaches the entry [0923]', () async {
       // The credential for a location is a `tokens` entry keyed by host.
-      // Copying it here would give a secret a second home for §1.3 to defend,
-      // and a second home is where the copies diverge after a revocation.
+      // Copying it here would give a secret a second home for D3 §1.3 to
+      // defend, and a second home is where the copies diverge after a
+      // revocation.
       final secrets = TomInMemorySecretStore();
       final settings = await open(secrets);
       await settings.register(const TomStorageLocation(

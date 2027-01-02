@@ -20,7 +20,7 @@
 /// whole session which of the states the container is in — what the Settings
 /// area leads with.
 ///
-/// **A secret store that fails is a state, not a crash.** The §1.4
+/// **A secret store that fails is a state, not a crash.** The D3 §1.4
 /// bootstrap reaches the platform keychain, and a keychain can be locked,
 /// denied, missing an entitlement, or behind a channel that errors. That is
 /// caught here, logged as `settings.key.unavailable` (the failure's type and
@@ -52,10 +52,10 @@ class WebworkAppSettings implements TomLocationRegistry {
 
   /// The D3 §1.1 **device** half of the pair, or null when this build has none.
   ///
-  /// Held rather than discarded after the §1.4 bootstrap because a second key
-  /// lives in it: §7.1 puts the diagnostics log's location in device settings,
-  /// and the root reconciles that after the container is open. Loaded by the
-  /// bootstrap, so a reader here needs no second read.
+  /// Held rather than discarded after the D3 §1.4 bootstrap because a second
+  /// key lives in it: D3 §7.1 puts the diagnostics log's location in device
+  /// settings, and the root reconciles that after the container is open.
+  /// Loaded by the bootstrap, so a reader here needs no second read.
   final TomDeviceSettings? device;
 
   /// The last value read from (or written to) the container.
@@ -78,9 +78,9 @@ class WebworkAppSettings implements TomLocationRegistry {
   /// The D3 §1.2 `collaboration` group — the per-location backend and container
   /// form the D11 store factory selects on (§4.2, §5).
   ///
-  /// Written only by a completed §5 migration, never by a settings toggle: the
-  /// pin says which backend a folder's annotations *are in*, so flipping it on
-  /// its own would point the folder at a store holding none of them. The
+  /// Written only by a completed D11 §5 migration, never by a settings toggle:
+  /// the pin says which backend a folder's annotations *are in*, so flipping it
+  /// on its own would point the folder at a store holding none of them. The
   /// migration copies first and pins second — see [persistCollaboration].
   TomCollaborationSettings collaboration = TomCollaborationSettings();
 
@@ -138,7 +138,7 @@ class WebworkAppSettings implements TomLocationRegistry {
   /// directory, minting or recovering its key through the D3 §1.4 bootstrap.
   ///
   /// The bootstrap is what makes the container writable on a fresh install:
-  /// §1.3 forbids a plaintext copy, so without a key there is nowhere to put
+  /// D3 §1.3 forbids a plaintext copy, so without a key there is nowhere to put
   /// user settings at all. The key is *minted*, never chosen — a first-launch
   /// passphrase prompt for a file the user has not heard of teaches them to
   /// type one without reading — and its handle goes in device settings while
@@ -205,7 +205,7 @@ class WebworkAppSettings implements TomLocationRegistry {
     return settings;
   }
 
-  /// Runs the §1.4 bootstrap; answers whether the key is registered.
+  /// Runs the D3 §1.4 bootstrap; answers whether the key is registered.
   ///
   /// A [TomSecretStoreException] — the store could not be asked — is the
   /// one failure absorbed: the state becomes [keyUnavailable], the event is
@@ -433,8 +433,8 @@ class WebworkAppSettings implements TomLocationRegistry {
       store = await container.load();
     } on TomKeyRequiredException catch (error) {
       if (!container.hasKey) {
-        // Not locked: there is no key to refuse. The §1.4 bootstrap mints one
-        // at start-up and reports a store that could not, so this is a
+        // Not locked: there is no key to refuse. The D3 §1.4 bootstrap mints
+        // one at start-up and reports a store that could not, so this is a
         // settings object built without a bootstrap whose caller has not
         // registered a key yet.
         storageState = WebworkSettingsStorageState.keyPending;
@@ -644,7 +644,7 @@ class WebworkAppSettings implements TomLocationRegistry {
 
   /// Writes the D35 §10 `agentTools` group — the master switch, the default
   /// scope, the budgets and the audit retention;
-  /// consent is never stored (§5.2).
+  /// consent is never stored (D35 §5.2).
   Future<bool> persistAgentTools(WebworkAgentToolSettings settings) async {
     agentTools = settings;
     return _persist(
@@ -723,8 +723,8 @@ class WebworkAppSettings implements TomLocationRegistry {
   /// Returns whether it landed, which is a report rather than an error: the
   /// in-memory value is already updated, so the running session honours the
   /// change either way. Before a P8 key exists there is nowhere to write it at
-  /// all (§1.3 forbids a plaintext copy), and the settings panel says so rather
-  /// than pretending the edit was saved.
+  /// all (D3 §1.3 forbids a plaintext copy), and the settings panel says so
+  /// rather than pretending the edit was saved.
   ///
   /// **Writes are serialized.** Each one is a whole-file commit of the
   /// container, and two in flight at once race each other's revision: the

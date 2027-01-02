@@ -96,11 +96,11 @@ standalone root builds once per process: the session's document store
 over the D3 §4 commit journal, and **one `TomAnnotationController`** — a
 folder-scoped store per folder, shared by every document Forge has open in it.
 The stores are built by the D11 factory `tom_webwork_desktop` supplies to both
-desktop hosts (`webworkAnnotationStores`): the sidecar in either §4.2 form,
+desktop hosts (`webworkAnnotationStores`): the sidecar in either D11 §4.2 form,
 GitHub Issues for a `github:` folder with a token in the container, and a
 refusal rather than a silent fallback when the configured backend cannot be
-built. The §4.2 converter and the collaboration sync units come from the same
-package, and a folder's container joins the session's loop through
+built. The D11 §4.2 converter and the collaboration sync units come from the
+same package, and a folder's container joins the session's loop through
 `trackUnit`, as the standalone shell's does. Pass `dataDirectory:` — in the
 production host the settings directory — and the D11 §7.3 annotation queue,
 the §7.1.1 unpushed queue and the commit journal live under it; without it they

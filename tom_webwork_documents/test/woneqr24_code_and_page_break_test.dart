@@ -2,7 +2,7 @@
 ///
 /// D6 §2.2 lists both; until this the editor package drew neither (it ships
 /// no component for them), so a stored one was its generic placeholder and
-/// the formatting group's §4 table said "not offered". These cases stand the
+/// the formatting group's D6 §4 table said "not offered". These cases stand the
 /// real shell up over the real editor and press the two new controls, and
 /// what is asserted is the SECTION: each writes through the D2 §2.3 mutation
 /// API as one undo entry, like every other command.

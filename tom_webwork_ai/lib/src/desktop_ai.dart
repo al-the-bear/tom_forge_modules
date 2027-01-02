@@ -17,7 +17,7 @@ import 'wiring.dart';
 ///
 /// A function of the settings rather than a list, because two of its inputs
 /// are settings: the hosted transport is pinned to the workspace
-/// `ai.hostedWorkspace` names (§9), the standalone one runs on the Node
+/// `ai.hostedWorkspace` names (D13 §9), the standalone one runs on the Node
 /// `ai.nodePath` names or the search finds, and a list built before the
 /// settings container is read could only ever be unpinned and undirected.
 typedef WebworkAiTransportsFor =
@@ -84,8 +84,8 @@ WebworkAiTransportsFor webworkDesktopAiTransports({
 /// The selector is built unpinned — the pin is a setting, read after the
 /// first frame — and [repin] rebuilds it when `ai.hostedWorkspace` or
 /// `ai.nodePath` changes. Every selector step runs after the ones already
-/// asked for, then calls [onChanged], because the §8 gate reads the provider
-/// live and the affordances only re-enable when something notifies.
+/// asked for, then calls [onChanged], because the D13 §8 gate reads the
+/// provider live and the affordances only re-enable when something notifies.
 class WebworkDesktopAi {
   WebworkDesktopAi({
     required this.transportsFor,

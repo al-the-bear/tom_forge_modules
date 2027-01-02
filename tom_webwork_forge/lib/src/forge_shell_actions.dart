@@ -36,7 +36,7 @@ abstract interface class WebworkForgeLocations
 /// - **a printer** — the desktop print path ([tomPrintHtmlWithPlatform]);
 /// - **the clipboard** — the desktop two-flavor channel
 ///   ([webworkRichClipboard.place]). Forge's own `ForgeClipboard` carries text
-///   only, and §7 forbids the shortcut of placing just the plain flavor.
+///   only, and D5 §7 forbids the shortcut of placing just the plain flavor.
 ///
 /// Opening, creating and converting documents are the shell's own flows
 /// (`runWebworkOpen`, `runWebworkCreate`, `runWebworkSaveAs`) into the

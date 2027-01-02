@@ -1,13 +1,16 @@
-/// swb2 — SP-DOC validation experiment (strategy §2.3 C1, §3.7, §9 item 2).
+/// swb2 — SP-DOC validation experiment (Webwork strategy, sections 2.3 C1
+/// and 3.7; strategy decision history, section 3 item 2).
 ///
 /// Confirms the "reuse `appflowy_editor`, own persistence" trial decision:
 ///
 /// 1. JSON↔YAML on save — the editor's block JSON round-trips losslessly
-///    through the YAML encoding stored in `content.blocks` (§5.3);
+///    through the YAML encoding stored in `content.blocks` (strategy
+///    section 5.3);
 /// 2. a custom `webwork-embed` block (BlockComponentBuilder +
 ///    SelectionMenuItem) whose payload is a `$ref` renders another section
 ///    inline — a text section and a non-text (todo) section — scope-aware
-///    per §3.7 (headline levels/indentation rebased to the host);
+///    per strategy section 3.7 (headline levels/indentation rebased to the
+///    host);
 /// 3. nested embeds compose through the referenced sections' own content —
 ///    an embed node carries no children (D6 §3.1);
 /// 4. no hidden Rust/cloud coupling surfaces.
@@ -358,7 +361,7 @@ void main() {
 
     testWidgets(
       'SWB2-08: scope-aware rebasing — headline levels rebased to host '
-      '(§3.7) [2026-07-20]',
+      '(strategy section 3.7) [2026-07-20]',
       (tester) async {
         final doc = sampleDoc();
         final editorState = EditorState(

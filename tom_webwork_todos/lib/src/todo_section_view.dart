@@ -5,7 +5,7 @@
 /// selecting — is the module's and edits a plain list of items. This binding
 /// reads the list from the section body and writes each edit back through
 /// [WebworkTodoCodec.storeListInSection], so the open document and every
-/// cross-cutting index (the D8 §8 `WebworkItemIndex`, D5 print, search) see
+/// cross-cutting index (the D8 §3.3 `WebworkItemIndex`, D5 print, search) see
 /// the body the editor sees; there is no second model of the list. What is
 /// Webwork's stays here: promotion (D8 §3.4), what else in the document names
 /// a todo, the todos a dependency may name, and moving and copying between
@@ -62,7 +62,7 @@ class WebworkTodoSectionView extends StatefulWidget {
   /// `content.items`.
   final ValueChanged<String?>? onBlockSelected;
 
-  /// Mints the UUID for a §3.4 promotion's new section; production leaves it
+  /// Mints the UUID for a D8 §3.4 promotion's new section; production leaves it
   /// null and gets a v4.
   final String Function()? newSectionId;
 
@@ -76,7 +76,7 @@ class _WebworkTodoSectionViewState extends State<WebworkTodoSectionView>
 
   WebworkTodoList get _list => _codec.listFromSection(widget.section);
 
-  /// Applies [edit] to the section's list as one §2.3 write. The inverse
+  /// Applies [edit] to the section's list as one D2 §2.3 write. The inverse
   /// reaches the document's recorder on its own; the write owns the
   /// `updated` stamp.
   void _apply(TomChecklistEdit edit) {

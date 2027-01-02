@@ -67,7 +67,7 @@ void main() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   });
 
-  group('WONEPRPD129 §5 keys', () {
+  group('WONEPRPD129 D12 §5 keys', () {
     testWidgets(
       'WONEPRPD129-1: a missing key is asked for on the shell\'s navigator, '
       'and Webwork keeps it [0930]',
@@ -153,7 +153,7 @@ void main() {
     });
   });
 
-  group('WONEPRPD129 §5 settings', () {
+  group('WONEPRPD129 D12 §5 settings', () {
     testWidgets(
       'WONEPRPD129-3: the config panel is the standalone Configuration '
       'panel, showing every group the hosted state has [0930]',
@@ -216,7 +216,7 @@ void main() {
     );
   });
 
-  group('WONEPRPD129 §6 diagnostics', () {
+  group('WONEPRPD129 D12 §6 diagnostics', () {
     test('WONEPRPD129-4: a failed open is a problem in Forge\'s Problems panel '
         '[0930]', () async {
       final h = _hosted(GlobalKey<NavigatorState>());

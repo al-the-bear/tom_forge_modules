@@ -119,7 +119,7 @@ void main() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   });
 
-  group('WONEQR28 §5 settings and keys persist', () {
+  group('WONEQR28 D12 §5 settings and keys persist', () {
     test('WONEQR28-1: a remembered key and every settings group survive a '
         'restart, in Webwork\'s container [1002]', () async {
       final device = Directory('${dir.path}/device-1')..createSync();

@@ -28,7 +28,7 @@ guarantees over the real transports.
   rebuilt by `repin` when `ai.hostedWorkspace` or `ai.nodePath` changes, the
   session isolates, the notices as sentences, the provider, the retry and the
   server install — every selector step queued behind the last and followed by
-  `onChanged`, so the shell re-reads the §8 gate.
+  `onChanged`, so the shell re-reads the D13 §8 gate.
   `webworkDesktopAiTransports` is the production pair (the hosted VS Code CLI
   server, then the standalone Node child under the root's data directory) and
   `webworkDesktopNodeResolver` the Node search it runs, logged to D3 §7.
@@ -58,7 +58,7 @@ holds that line: only this package and the composition roots declare or import
 - **The tool relay** (`woneqr27_tool_relay_test.dart`, D35 §7.3): a tool call
   made by the far end comes back over the query's own connection and is
   dispatched through `AgentToolBinding.dispatch` — the registry's gates,
-  the password-excluding proxy, the §6 audit — on both transports.
+  the password-excluding proxy, the D35 §6 audit — on both transports.
 - **The binding guard** (`woneprpd140_tool_binding_guard_test.dart`): a binding
   handed to a provider that reports no tool use is refused before anything is
   sent.
@@ -142,7 +142,7 @@ Future<void> main() async {
     );
 
   // The context is assembled from the document regardless of availability:
-  // §4 assembly is a pure, local walk that never reaches the network.
+  // D13 §3 assembly is a pure, local walk that never reaches the network.
   final context = WebworkAiContextAssembler().assemble(document, sectionId);
   print(context.text);
   // # Release notes

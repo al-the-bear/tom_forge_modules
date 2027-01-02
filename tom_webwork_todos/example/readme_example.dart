@@ -38,10 +38,11 @@ void main() {
   // const WebworkTodoCodec().listFromSection(tasks).items.length; // 2
 }
 
-/// A board is the same shape plus the document it projects over and the §3.7
-/// render scope, which the shell hands every content view
-/// (`WebworkAppState.renderScopeFor`) — it carries the `$ref` resolver *and*
-/// the one content-view registry an embedded section is drawn through.
+/// A board is the same shape plus the document it projects over and the render
+/// scope (the Webwork strategy, section 3.7), which the shell hands every
+/// content view (`WebworkAppState.renderScopeFor`) — it carries the `$ref`
+/// resolver *and* the one content-view registry an embedded section is drawn
+/// through.
 Widget board(
   WebworkDocument document,
   WebworkSection boardSection,

@@ -1,7 +1,7 @@
 /// wonetesta13 — D36 §9: the text, `.env` and YAML editors as the shell
 /// hosts them. The editors' own behaviour is `tom_file_editors`'s FILE-ED-*;
 /// what is held here is Webwork's wiring: a text file opens in the text
-/// editor and the shell's Save writes CRLF back, the §6.5 limits and the
+/// editor and the shell's Save writes CRLF back, the D36 §6.5 limits and the
 /// binary refusal, the `.env` Copy reaching the app's protected clipboard,
 /// the shell's Save writing the `.env` edits, a YAML file in Forge's YAML
 /// editor with its history reached by the shell's Undo, and the todo

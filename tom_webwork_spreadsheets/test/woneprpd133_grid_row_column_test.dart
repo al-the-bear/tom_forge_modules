@@ -180,7 +180,7 @@ void main() {
       final key = GlobalKey<WebworkSheetSectionViewState>();
       final state = await pumpGrid(tester, section, key: key);
       webworkRestructureSheet(section, SheetShift.insertRows(0));
-      // The shell repaints on the §8.2 event; a new widget over the same
+      // The shell repaints on the D2 §8.2 event; a new widget over the same
       // section, in the same place, is what that repaint delivers.
       expect(await pumpGrid(tester, section, key: key), same(state));
       expect(find.text('50'), findsOneWidget);

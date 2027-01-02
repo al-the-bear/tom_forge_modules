@@ -1,10 +1,10 @@
 /// woneqr50 item 6 — D12 §4.3 and §4.2, the two halves of the module's
 /// contract that had no test.
 ///
-/// - **§4.3** `deactivate()` cancels the module's subscriptions to the shell
-///   and releases every document state it opened: "no global state persists
-///   across deactivate".
-/// - **§4.2** when embedded, Webwork renders no top-level app shell of its
+/// - **D12 §4.3** `deactivate()` cancels the module's subscriptions to the
+///   shell and releases every document state it opened: "no global state
+///   persists across deactivate".
+/// - **D12 §4.2** when embedded, Webwork renders no top-level app shell of its
 ///   own: `buildMain` is the editor pane, and the D4 chrome around it — the
 ///   shell, the icon bar, the status line, the activity bar and side panel —
 ///   is Forge's to provide.
@@ -76,7 +76,7 @@ void main() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   });
 
-  group('WONEQR50-6 §4.3 deactivate', () {
+  group('WONEQR50-6 D12 §4.3 deactivate', () {
     test('WONEQR50-6-A: deactivate releases every opened document, its editor '
         'and its state [1004]', () async {
       final shell = _shell();
@@ -133,7 +133,7 @@ void main() {
     });
   });
 
-  group('WONEQR50-6 §4.2 no D4 shell when embedded', () {
+  group('WONEQR50-6 D12 §4.2 no D4 shell when embedded', () {
     testWidgets('WONEQR50-6-C: buildMain renders the editor pane and none of '
         'the D4 shell chrome [1004]', (tester) async {
       final module = WebworkForgeModule();

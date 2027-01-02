@@ -173,9 +173,9 @@ class WebworkNativeFilePickers implements WebworkHostFiles {
 /// over every storage tier the device reaches (D3 §2): a folder of its file
 /// system, through the host's [WebworkHostFiles] (the platform's file dialogs
 /// on a desktop, the app's own folder browsed in the app on a phone or
-/// tablet); a GitHub repository, through a `github:` locator (§2.3); and a
+/// tablet); a GitHub repository, through a `github:` locator (D3 §2.3); and a
 /// git repository, on a server or in a folder of the device, through a `git:`
-/// locator (§2.5).
+/// locator (D3 §2.5).
 ///
 /// The choice between them is made **once**, in the `locations` picker: it
 /// lists every registered location as one list, then one "somewhere else"

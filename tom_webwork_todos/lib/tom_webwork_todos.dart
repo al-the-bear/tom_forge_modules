@@ -34,9 +34,9 @@
 ///
 /// Neither editor hands an inverse out. Every write goes through the D2 §2.3
 /// mutation API, so the owning document's recorder — the shell's
-/// `WebworkUndoStack` — already holds it; a §7.1 condition-directed drop, which
-/// writes two bodies, is one entry because the board runs both writes inside
-/// `WebworkDocument.runGroupAsync`.
+/// `WebworkUndoStack` — already holds it; a D8 §7.1 condition-directed drop,
+/// which writes two bodies, is one entry because the board runs both writes
+/// inside `WebworkDocument.runGroupAsync`.
 ///
 /// License: BSD-3-Clause.
 library;

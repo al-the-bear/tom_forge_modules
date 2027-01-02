@@ -1,7 +1,7 @@
 /// woneqr43 and woneqr24 item 6, through the shell: a spreadsheet opened as a
 /// tab hands its D7 §5.3 commands to the section frame's overflow menu (the
 /// touch path), *Embed section in cell…* runs the shell's picker with its
-/// cycle refusal, *Clear cell* leaves the section, and the §2.3 reference
+/// cycle refusal, *Clear cell* leaves the section, and the D7 §2.3 reference
 /// picker lists the sheets of every open document and inserts a reference
 /// that the tab's grid resolves across documents.
 library;

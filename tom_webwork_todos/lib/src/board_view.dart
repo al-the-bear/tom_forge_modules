@@ -6,7 +6,7 @@
 /// is Webwork's: the projection over the document's sections
 /// ([webworkBoardProjection], recomputed on every build, which is what makes a
 /// relative `due` window and a condition-directed drop both correct without a
-/// refresh step, §6); the board body written back through the D2 §2.3
+/// refresh step, D8 §6); the board body written back through the D2 §2.3
 /// mutation API; a condition-directed drop applied through the D8 §3.3
 /// write-through as one undo entry; the §7.2 overlay, promotion and details;
 /// moving and copying todos (D36 §10); and the D12 §3.3 card focus.
@@ -88,7 +88,7 @@ class _CardDrag extends WebworkTodoTransfer implements BoardCardDrag {
 /// anchor — D8 §5.4's `#<section>!<item>` — and it names the todo's section,
 /// which the shell's tab wiring cannot express (a report from a tab names the
 /// tab's own section). A comment about a card is written from the todo's own
-/// editor, which is also where D8 §9.2 puts every edit of one.
+/// editor, which is also where D8 §7.2 puts every edit of one.
 /// `webworkSectionHasBlock` answers false for a `kanban` section for the same
 /// reason, so even a reporter here would have nothing it was allowed to say.
 class WebworkBoardView extends StatefulWidget {
@@ -152,7 +152,7 @@ class WebworkBoardView extends StatefulWidget {
   /// Who a write to an **anchored** todo is attributed to (D11 §1.2).
   ///
   /// Beside [annotations] for the reason the two are a pair: a drop on an
-  /// anchored card stamps the item's `updated` and `edited_by`, and §7.2
+  /// anchored card stamps the item's `updated` and `edited_by`, and D11 §7.2
   /// merges on the stamp with `edited_by` as the human-readable answer to
   /// *who*. A board given the store and not the author writes an edit nobody
   /// can be attributed with.
@@ -165,7 +165,7 @@ class WebworkBoardView extends StatefulWidget {
   /// The `kanban` section holding the board body.
   final WebworkSection section;
 
-  /// Resolves `$ref`s for the §7.2 overlay editor.
+  /// Resolves `$ref`s for the D8 §7.2 overlay editor.
   final WebworkRenderScope scope;
 
   final bool readOnly;
@@ -180,7 +180,7 @@ class WebworkBoardView extends StatefulWidget {
 
   final VoidCallback? onChanged;
 
-  /// Mints the UUID for a §3.4 promotion's new section — injected for the
+  /// Mints the UUID for a D8 §3.4 promotion's new section — injected for the
   /// reason `WebworkTodoSectionView.newSectionId` is.
   final String Function()? newSectionId;
 
@@ -250,7 +250,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     setState(() {});
   }
 
-  /// The sections the board projects over (§6.1).
+  /// The sections the board projects over (D8 §6.1).
   Map<String, WebworkSection> get _scope => webworkBoardScope(
     document: widget.document,
     boardSection: widget.section,
@@ -383,7 +383,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     return true;
   }
 
-  // ── §7.1 condition-directed drop ────────────────────────────────────────
+  // ── D8 §7.1 condition-directed drop ─────────────────────────────────────
 
   /// Why a condition-directed drop of [card] cannot be applied here, before it
   /// is planned; null lets it through.
@@ -393,10 +393,10 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
       return 'The card\'s section is no longer in this document.';
     }
     if (!identical(section.document, widget.document)) {
-      // A transcluded section (§6.1) is part of what the board shows, and its
-      // items are cards — but its writes belong to its own document's history,
-      // and a drop is one gesture with one undo entry here. Edited where it
-      // lives instead, which the overlay offers.
+      // A transcluded section (D8 §6.1) is part of what the board shows, and
+      // its items are cards — but its writes belong to its own document's
+      // history, and a drop is one gesture with one undo entry here. Edited
+      // where it lives instead, which the overlay offers.
       return '“${card.title}” lives in another document that this one '
           'transcludes; change it there. Pinning it into a manual column '
           'works here.';
@@ -404,7 +404,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     return null;
   }
 
-  /// Applies a condition-directed drop (§7.1) the board planned: the derived
+  /// Applies a condition-directed drop (D8 §7.1) the board planned: the derived
   /// facet edit on the **item**, and the un-pin from every manual column, as
   /// one group.
   Future<void> _applyDrop(
@@ -436,7 +436,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     // must not be able to leave the card unpinned with its facets restored.
     //
     // Run inside the document's own async group: both writes go through the
-    // §2.3 API, so each reaches the recorder as it lands, and a group the
+    // D2 §2.3 API, so each reaches the recorder as it lands, and a group the
     // document holds is the only form the undo stack can observe. The D28
     // sync loop, the one async mutator in wave 1, never touches a live
     // document (`webworkMergeDocuments` returns a new object), so nothing
@@ -644,7 +644,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
 
   // ── the condition editor's rows and the pin picker ──────────────────────
 
-  /// The §5.2 grammar's facets as the condition editor's rows.
+  /// The D8 §5.2 grammar's facets as the condition editor's rows.
   static final List<TomBoardFacetRow> _facetRows = [
     // `type` names item types (D1 §3.1 field 2), the stored ones and
     // those computed from a membership or an extension alike.
@@ -710,7 +710,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     return {WebworkMatchKey.category: categories, WebworkMatchKey.tag: tags};
   }
 
-  /// The sections "Pin…" offers (§7.1): the board's scope, password sections
+  /// The sections "Pin…" offers (D8 §7.1): the board's scope, password sections
   /// left out.
   List<BoardRecord> _pinCandidates() => [
     for (final section in _scope.values)
@@ -751,7 +751,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     ],
   ];
 
-  // ── §7.2 overlay editor ─────────────────────────────────────────────────
+  // ── D8 §7.2 overlay editor ──────────────────────────────────────────────
 
   Future<void> _openCard(BoardCard card) async {
     if (card.kind == BoardCardKind.placeholder) {
@@ -760,8 +760,8 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
     }
     final section = card.section;
     if (section == null) return;
-    // §7.2: an item card opens its todo section *with the item focused*. Only
-    // a body item is a row of that section; an anchored todo hangs on the
+    // D8 §7.2: an item card opens its todo section *with the item focused*.
+    // Only a body item is a row of that section; an anchored todo hangs on the
     // section from outside and has no row to focus.
     final focus =
         card.kind == BoardCardKind.item &&
@@ -830,7 +830,7 @@ class _WebworkBoardViewState extends State<WebworkBoardView> {
       ),
     );
     // The overlay edits the section directly, so the board re-projects on
-    // close (§7.2) — that is the whole of "re-project", since the projection
+    // close (D8 §7.2) — that is the whole of "re-project", since the projection
     // is computed in build.
     if (mounted) setState(() {});
   }

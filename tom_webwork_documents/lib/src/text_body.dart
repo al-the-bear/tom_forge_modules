@@ -7,11 +7,11 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 /// The `text` content type's registered body (D6): the stored
 /// `content.blocks` drawn as widgets.
 ///
-/// **It lives here, and the §3.7 frame does not.** The frame dispatches over
-/// every section type and so belongs to none of them; this renders one type's
-/// blocks and belongs to exactly the package that owns that type; one file
-/// for both would put a second, partial type switch in the shell beside its
-/// registry.
+/// **It lives here, and the frame (the Webwork strategy, section 3.7) does
+/// not.** The frame dispatches over every section type and so belongs to none
+/// of them; this renders one type's blocks and belongs to exactly the package
+/// that owns that type; one file for both would put a second, partial type
+/// switch in the shell beside its registry.
 ///
 /// Read-only by nature. `WebworkContentViewContext.readOnly` is not consulted
 /// because there is nothing here to withhold — this draws blocks and offers no
@@ -79,8 +79,9 @@ class WebworkTextSectionBody extends StatelessWidget {
     WebworkSerializedBlock block,
     int ordinal,
   ) => switch (block) {
-    // The projection's level counts the section headline as 1; the
-    // stored level is one less, and §3.7 rebases that into the host.
+    // The projection's level counts the section headline as 1; the stored level
+    // is one less, and the scope-aware frame (the Webwork strategy,
+    // section 3.7) rebases that into the host.
     WebworkHeadingBlock(:final level, :final text) => WebworkHeadline(
       heading: WebworkRebasedHeading.under(data.depth, level - 1),
       text: text,

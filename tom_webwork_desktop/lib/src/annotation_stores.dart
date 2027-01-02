@@ -38,11 +38,11 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 
 /// Builds the store a desktop host uses for [scope] on [backend].
 ///
-/// It reads no settings. The §5 backend and the §4.2 form the settings ask
+/// It reads no settings. The D11 §5 backend and the D11 §4.2 form the settings ask
 /// for are both handed over by the controller, which is the one reader of the
 /// D3 §1.2 `collaboration` group.
 /// [journalMedium] backs the D11 §7.3 offline queue and is **required**, for
-/// the same reason the D3 §4 commit journal's directory is: §7.3's contract is
+/// the same reason the D3 §4 commit journal's directory is: D11 §7.3's contract is
 /// that a write made while GitHub is unreachable is *durable*, and an
 /// in-memory queue cannot fail that property because it cannot be asked about
 /// it. Until this was threaded, every shipped build silently used the memory
@@ -54,7 +54,7 @@ import 'package:tom_webwork_ui/tom_webwork_ui.dart';
 /// folder switched to the sidecar backend would get a
 /// `TomSidecarAnnotationStore` over a **local directory named
 /// `github:owner/repo/…`** — silently, with no warning, from a shipped UI
-/// button, and the §5 pin was then written so the next launch resolved the
+/// button, and the D11 §5 pin was then written so the next launch resolved the
 /// folder to it. The set is resolved per scope exactly as
 /// `WebworkDocumentStore.storageFor` resolves it, and a folder no backend
 /// handles is refused rather than served by whichever one happened to be
@@ -70,7 +70,7 @@ TomAnnotationStoreFactory webworkAnnotationStores({
       switch (backend) {
         case TomAnnotationBackend.githubIssues:
           // No `container`: the Issues backend keeps no collaboration file, so
-          // there is no §4.2 form for a conversion action to move along. Stated
+          // there is no D11 §4.2 form for a conversion action to move along. Stated
           // as a null rather than as a default form, because "this folder's
           // annotations are not in a file" is a different fact from "they are
           // in the plaintext one".
@@ -179,9 +179,9 @@ Future<TomAnnotationStore> _issueStore({
 /// always wins, because a folder that already holds an encrypted sidecar and a
 /// setting that says plaintext must not produce a second file beside the first.
 /// Only when the folder holds neither does the configured value decide, and
-/// only when that is absent does the §4.2 fallback ("KDBX if the folder holds a
+/// only when that is absent does the D11 §4.2 fallback ("KDBX if the folder holds a
 /// KDBX document") apply.
-/// The §4.1 **both-present** warning travels back with the store rather than
+/// The D11 §4.1 **both-present** warning travels back with the store rather than
 /// being recomputed or dropped: discovery already knows, and this is the only
 /// place that runs it.
 ///
@@ -204,8 +204,8 @@ Future<TomAnnotationStoreResult> _sidecarStore({
   required TomCollaborationForm? configured,
   required TomBundleMedium journalMedium,
 }) async {
-  // D11 §7.4: where a mutation is kept while the sync loop owns the
-  // container and has not pushed it. On the device, beside the §7.3 queue
+  // D11 §7.1.1: where a mutation is kept while the sync loop owns the
+  // container and has not pushed it. On the device, beside the D11 §7.3 queue
   // and under a name of its own.
   final pending = TomMediumAnnotationJournal(
     medium: journalMedium,
@@ -218,7 +218,7 @@ Future<TomAnnotationStoreResult> _sidecarStore({
   final choice = await tomCollaborationFormFor(
     storage: storage,
     scope: scope,
-    // §4.2's fallback picks plaintext for a folder holding no KDBX document.
+    // D11 §4.2's fallback picks plaintext for a folder holding no KDBX document.
     // On a remote folder that form cannot exist at all, so the fallback is
     // told which of the two is actually available rather than being
     // second-guessed afterwards: one possible form is not a choice, and

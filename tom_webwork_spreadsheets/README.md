@@ -1,33 +1,33 @@
 # tom_webwork_spreadsheets
 
-Webwork's **spreadsheet content type** as a section binding (D7, strategy §2.3
-C2): `WebworkSheetSectionView` puts a spreadsheet section into `tom_sheet_ui`'s
-grid and is the grid's editor. The grid, its formula bar, its clipboard, its
-row heights and its *Show as Dart* panel are the module's; what is Webwork's
-here is the section:
+Webwork's **spreadsheet content type** as a section binding (D7, the Webwork
+strategy, section 2.3 C2): `WebworkSheetSectionView` puts a spreadsheet section
+into `tom_sheet_ui`'s grid and is the grid's editor. The grid, its formula bar,
+its clipboard, its row heights and its *Show as Dart* panel are the module's;
+what is Webwork's here is the section:
 
-- **Reading and writing the body.** The view reads the §5.3 body through core's
-  `WebworkSheetCodec` — or, where the render scope carries the shell's
-  `WebworkSheetEngines`, takes the sheet and its engine from it, so an edit
-  here recalculates every open sheet that reads this one and the grid repaints
-  when an edit elsewhere changed one of its cells (D7 §2.3). It implements
-  `TomSheetEditor`: a typed edit is stored with `storeSheetInSection`, paste,
-  fill, clear, row heights and column widths go through
-  `tom_webwork_structure`'s operations (`webworkPasteSheetCells`,
+- **Reading and writing the body.** The view reads the body (the Webwork
+  strategy, section 5.3) through core's `WebworkSheetCodec` — or, where the
+  render scope carries the shell's `WebworkSheetEngines`, takes the sheet and
+  its engine from it, so an edit here recalculates every open sheet that reads
+  this one and the grid repaints when an edit elsewhere changed one of its cells
+  (D7 §2.3). It implements `TomSheetEditor`: a typed edit is stored with
+  `storeSheetInSection`, paste, fill, clear, row heights and column widths go
+  through `tom_webwork_structure`'s operations (`webworkPasteSheetCells`,
   `webworkFillSheetCells`, …), each one undo group, and a row or column
-  operation goes to the render scope's `restructureSheet` where there is a
-  shell — so other open documents and the annotation anchors follow, as one
-  Undo — and to `webworkRestructureSheet` where there is not. The view
-  **reloads** when the body is rewritten by anything else — an undo, a merge,
-  a script, a row operation — rather than writing back the copy it held.
+  operation goes to the render scope's `restructureSheet` where there is a shell
+  — so other open documents and the annotation anchors follow, as one Undo — and
+  to `webworkRestructureSheet` where there is not. The view **reloads** when the
+  body is rewritten by anything else — an undo, a merge, a script, a row
+  operation — rather than writing back the copy it held.
 - **Section cells** (D7 §5.2). A `$ref` cell is drawn through the shell's
-  `WebworkEmbedView` at §3.7 depth 3, scrolling within its row (4× the base
-  height unless the row says otherwise); it takes no typing, its reference
-  shows read-only in the formula bar, and *Open section* opens it as a tab. A
-  copy carries a section cell's plain text, and a paste makes another
-  transclusion of the same section with the slot it needs, rebased into
-  another document, or is refused — "Not pasted" — when the section would
-  embed the sheet in itself.
+  `WebworkEmbedView` at render depth 3 (the Webwork strategy, section 3.7),
+  scrolling within its row (4× the base height unless the row says otherwise);
+  it takes no typing, its reference shows read-only in the formula bar, and
+  *Open section* opens it as a tab. A copy carries a section cell's plain text,
+  and a paste makes another transclusion of the same section with the slot it
+  needs, rebased into another document, or is refused — "Not pasted" — when the
+  section would embed the sheet in itself.
 - **References between sheets** (D7 §2.3). A cross-section reference shows its
   target's headline as a tooltip on the cell and in the bar
   (`webworkFormulaReferenceHeadlines`); the bar's *Insert a reference* runs
