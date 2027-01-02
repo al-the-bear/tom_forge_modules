@@ -5,7 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_editors_shared/tom_editors_shared.dart'
-    show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
+    show
+        EditorCapabilities,
+        EditorStateSnapshot,
+        StandardEditingActions,
+        TomUndoStack;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_document_format/tom_document_format.dart'
     show TomDocumentForm;
@@ -113,8 +117,9 @@ class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
   /// differs from it.
   late String _saved;
 
-  final _undo = <Sheet>[];
-  final _redo = <Sheet>[];
+  /// The history: each edit as the sheet before and after it, undone by
+  /// putting back the one and redone by putting back the other.
+  final _history = TomUndoStack<({Sheet before, Sheet after})>();
   final _dirty = ValueNotifier<bool>(false);
   final _revision = ValueNotifier<int>(0);
   final _states = StreamController<void>.broadcast();
@@ -152,9 +157,9 @@ class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
 
   /// The grid edited the sheet: the state before is one undo step.
   void _edited() {
-    _undo.add(_before);
-    _redo.clear();
-    _before = _sheet.copy();
+    final after = _sheet.copy();
+    _history.push((before: _before, after: after));
+    _before = after.copy();
     _changed();
   }
 
@@ -219,8 +224,7 @@ class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
   @override
   bool replaceContent(String content) {
     if (_section != null) return false;
-    _undo.clear();
-    _redo.clear();
+    _history.clear();
     _restore(codec.decode(content));
     _saved = _snapshot();
     _changed();
@@ -268,14 +272,14 @@ class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
   EditorStateSnapshot get stateSnapshot => EditorStateSnapshot(
     hasContent: _sheet.cells.isNotEmpty,
     isEditable: _mayEdit,
-    canUndo: _mayEdit && _undo.isNotEmpty,
-    canRedo: _mayEdit && _redo.isNotEmpty,
+    canUndo: _mayEdit && _history.canUndo,
+    canRedo: _mayEdit && _history.canRedo,
   );
 
   @override
   bool isActionEnabled(String actionId) => switch (actionId) {
-    StandardEditingActions.undoActionId => _mayEdit && _undo.isNotEmpty,
-    StandardEditingActions.redoActionId => _mayEdit && _redo.isNotEmpty,
+    StandardEditingActions.undoActionId => _mayEdit && _history.canUndo,
+    StandardEditingActions.redoActionId => _mayEdit && _history.canRedo,
     StandardEditingActions.saveActionId => _section != null && _mayEdit,
     _ => false,
   };
@@ -288,11 +292,9 @@ class ForgeSheetEditor extends ForgeEditor implements ForgeEditorOfType {
       return true;
     }
     if (actionId == StandardEditingActions.undoActionId) {
-      _redo.add(_sheet.copy());
-      _restore(_undo.removeLast());
+      _history.undo((edit) => _restore(edit.before));
     } else {
-      _undo.add(_sheet.copy());
-      _restore(_redo.removeLast());
+      _history.redo((edit) => _restore(edit.after));
     }
     return true;
   }

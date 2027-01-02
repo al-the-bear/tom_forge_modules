@@ -6,7 +6,10 @@
 /// - SE-2: the type's grade: read opens read-only, none withholds it;
 /// - SE-3: an edit of the grid is one step of the editor's history, the file
 ///   is written back as CSV, and saving marks it clean;
-/// - SE-4: read-only, the grid has no editor and nothing changes.
+/// - SE-4: read-only, the grid has no editor and nothing changes;
+/// - SE-5: undo and redo walk the history one edit at a time, and an edit
+///   after an undo ends the redo future;
+/// - SE-6: the history keeps the newest 100 edits (TomUndoStack's bound).
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -134,6 +137,61 @@ void main() {
       editor.sheet.cells[CellAddress.parse('B1')],
       isA<FormulaCell>().having((c) => c.value, 'value', 'b'),
     );
+  });
+
+  testWidgets('SE-5: undo and redo restore each edit in turn; an edit after '
+      'an undo leaves nothing to redo [0102]', (tester) async {
+    final editor = _editor();
+    final grid = await _pump(tester, editor);
+    final at = CellAddress.parse('B2');
+    Future<void> put(String text) async {
+      await grid.editor!.paste(SheetClip.fromText(text, at: at), at);
+      await tester.pumpAndSettle();
+    }
+
+    Object? value() => editor.sheet.cells[at]!.value;
+    await put('4');
+    await put('5');
+    await put('6');
+    expect(value(), 6);
+
+    for (final expected in [5, 4, 3]) {
+      expect(editor.executeAction(_undo), isTrue);
+      expect(value(), expected);
+    }
+    expect(editor.isActionEnabled(_undo), isFalse);
+    expect(editor.getContent(), _csv);
+
+    for (final expected in [4, 5, 6]) {
+      expect(editor.executeAction(_redo), isTrue);
+      expect(value(), expected);
+    }
+    expect(editor.isActionEnabled(_redo), isFalse);
+
+    expect(editor.executeAction(_undo), isTrue);
+    expect(editor.isActionEnabled(_redo), isTrue);
+    await put('7');
+    expect(editor.isActionEnabled(_redo), isFalse, reason: 'future ended');
+    expect(editor.executeAction(_undo), isTrue);
+    expect(value(), 5);
+  });
+
+  testWidgets('SE-6: the history keeps the newest 100 edits [0102]', (
+    tester,
+  ) async {
+    final editor = _editor();
+    final grid = await _pump(tester, editor);
+    final at = CellAddress.parse('B2');
+    for (var i = 1; i <= 101; i++) {
+      await grid.editor!.paste(SheetClip.fromText('$i', at: at), at);
+    }
+    await tester.pumpAndSettle();
+    var undone = 0;
+    while (editor.executeAction(_undo)) {
+      undone++;
+    }
+    expect(undone, 100);
+    expect(editor.sheet.cells[at]!.value, 1, reason: 'the oldest edit stays');
   });
 
   testWidgets('SE-4: read-only, the grid takes no edit and the history is '

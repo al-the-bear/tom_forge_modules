@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Re-exports `TomUndoStack` (`tom_undo`), the stack every editor's history runs on, so an editor with a history of its own (the sheet, board and contacts adapters) keeps it there without a dependency of its own (tom_forge forgeundo1).
+
 ## 0.2.0
 
 - **Texts in the package's resource file** (webwork 05d_woneb4):

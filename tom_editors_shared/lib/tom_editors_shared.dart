@@ -50,6 +50,9 @@ export 'src/text_editing/history/forge_caret_at_change.dart';
 export 'src/text_editing/history/forge_editor_owns_undo.dart';
 export 'src/text_editing/history/forge_text_history.dart';
 export 'src/text_editing/history/forge_undo_depth.dart';
+// The stack every editor's history runs on (tom_undo): an editor with a
+// history of its own (a grid, a board, a contact list) keeps it here.
+export 'package:tom_undo/tom_undo.dart' show TomUndoStack;
 export 'src/text_editing/editor_shortcut_map.dart';
 export 'src/text_editing/forge_text_field.dart';
 export 'src/text_editing/integrations/base_standalone_integration.dart';

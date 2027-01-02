@@ -7,7 +7,11 @@ import 'package:tom_contacts_model/tom_contacts_model.dart';
 import 'package:tom_contacts_ui/tom_contacts_ui.dart';
 import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_editors_shared/tom_editors_shared.dart'
-    show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
+    show
+        EditorCapabilities,
+        EditorStateSnapshot,
+        StandardEditingActions,
+        TomUndoStack;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_document_format/tom_document_format.dart'
     show TomDocumentForm;
@@ -110,8 +114,12 @@ class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
 
   late List<Contact> _contacts;
   late String _saved;
-  final _undo = <List<Contact>>[];
-  final _redo = <List<Contact>>[];
+
+  /// The history: each edit as the contacts before and after it (the list is
+  /// replaced, never changed), undone by taking the one and redone by taking
+  /// the other.
+  final _history =
+      TomUndoStack<({List<Contact> before, List<Contact> after})>();
   final _dirty = ValueNotifier<bool>(false);
   final _states = StreamController<void>.broadcast();
 
@@ -158,8 +166,7 @@ class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
 
   /// Makes [next] the contacts, one step of the history.
   void _apply(List<Contact> next) {
-    _undo.add(_contacts);
-    _redo.clear();
+    _history.push((before: _contacts, after: next));
     _contacts = next;
     _changed();
   }
@@ -276,8 +283,7 @@ class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
   @override
   bool replaceContent(String content) {
     if (_section != null) return false;
-    _undo.clear();
-    _redo.clear();
+    _history.clear();
     _contacts = codec.decode(content).contacts;
     _saved = _snapshot();
     _view.value = const _ContactsView();
@@ -326,14 +332,14 @@ class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
   EditorStateSnapshot get stateSnapshot => EditorStateSnapshot(
     hasContent: _contacts.isNotEmpty,
     isEditable: _mayEdit,
-    canUndo: _mayEdit && _undo.isNotEmpty,
-    canRedo: _mayEdit && _redo.isNotEmpty,
+    canUndo: _mayEdit && _history.canUndo,
+    canRedo: _mayEdit && _history.canRedo,
   );
 
   @override
   bool isActionEnabled(String actionId) => switch (actionId) {
-    StandardEditingActions.undoActionId => _mayEdit && _undo.isNotEmpty,
-    StandardEditingActions.redoActionId => _mayEdit && _redo.isNotEmpty,
+    StandardEditingActions.undoActionId => _mayEdit && _history.canUndo,
+    StandardEditingActions.redoActionId => _mayEdit && _history.canRedo,
     StandardEditingActions.saveActionId => _section != null && _mayEdit,
     _ => false,
   };
@@ -346,11 +352,9 @@ class ForgeContactsEditor extends ForgeEditor implements ForgeEditorOfType {
       return true;
     }
     if (actionId == StandardEditingActions.undoActionId) {
-      _redo.add(_contacts);
-      _contacts = _undo.removeLast();
+      _history.undo((edit) => _contacts = edit.before);
     } else {
-      _undo.add(_contacts);
-      _contacts = _redo.removeLast();
+      _history.redo((edit) => _contacts = edit.after);
     }
     _changed();
     return true;

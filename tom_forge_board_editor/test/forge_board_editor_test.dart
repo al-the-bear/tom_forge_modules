@@ -6,6 +6,9 @@
 ///   a column added is another; undo and redo walk them; Save writes the
 ///   body and the items into the container and marks the editor clean.
 /// - BE-2: read-only, nothing changes and Undo, Redo and Save are refused.
+/// - BE-3: undo and redo walk the history one edit at a time, and an edit
+///   after an undo ends the redo future;
+/// - BE-4: the history keeps the newest 100 edits (TomUndoStack's bound).
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -146,6 +149,51 @@ void main() {
       hasLength(3),
       reason: 'the pin left the manual column, the column is kept',
     );
+  });
+
+  test('BE-3: undo and redo restore each edit in turn; an edit after an '
+      'undo leaves nothing to redo [0102]', () async {
+    final editor = _editor(await _document(TomMemoryFileSystem()));
+    String name() => editor.board.columns.first.name;
+    void rename(String to) =>
+        editor.editBoard((b) => b.columns.first.name = to);
+    const undo = StandardEditingActions.undoActionId;
+    const redo = StandardEditingActions.redoActionId;
+
+    rename('A');
+    rename('B');
+    rename('C');
+    for (final expected in ['B', 'A', 'Open']) {
+      expect(editor.executeAction(undo), isTrue);
+      expect(name(), expected);
+    }
+    expect(editor.isActionEnabled(undo), isFalse);
+    expect(editor.isDirty.value, isFalse, reason: 'back to the document');
+    for (final expected in ['A', 'B', 'C']) {
+      expect(editor.executeAction(redo), isTrue);
+      expect(name(), expected);
+    }
+    expect(editor.isActionEnabled(redo), isFalse);
+
+    expect(editor.executeAction(undo), isTrue);
+    expect(editor.isActionEnabled(redo), isTrue);
+    rename('D');
+    expect(editor.isActionEnabled(redo), isFalse, reason: 'future ended');
+    expect(editor.executeAction(undo), isTrue);
+    expect(name(), 'B');
+  });
+
+  test('BE-4: the history keeps the newest 100 edits [0102]', () async {
+    final editor = _editor(await _document(TomMemoryFileSystem()));
+    for (var i = 1; i <= 101; i++) {
+      editor.editBoard((b) => b.columns.first.name = 'Column $i');
+    }
+    var undone = 0;
+    while (editor.executeAction(StandardEditingActions.undoActionId)) {
+      undone++;
+    }
+    expect(undone, 100);
+    expect(editor.board.columns.first.name, 'Column 1');
   });
 
   testWidgets('BE-2: read-only changes nothing [1229]', (tester) async {

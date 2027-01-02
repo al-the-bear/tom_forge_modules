@@ -9,7 +9,11 @@ import 'package:tom_core_kernel_base/tom_core_kernel_base.dart' show TomScope;
 import 'package:tom_document_format/tom_document_format.dart'
     show TomDocumentForm;
 import 'package:tom_editors_shared/tom_editors_shared.dart'
-    show EditorCapabilities, EditorStateSnapshot, StandardEditingActions;
+    show
+        EditorCapabilities,
+        EditorStateSnapshot,
+        StandardEditingActions,
+        TomUndoStack;
 import 'package:tom_forge_core/tom_forge_core.dart' show FileHandlingResult;
 import 'package:tom_forge_kit/tom_forge_kit.dart';
 import 'package:tom_forge_section_documents/tom_forge_section_documents.dart';
@@ -80,8 +84,11 @@ class ForgeBoardEditor extends ForgeEditor implements ForgeEditorOfType {
 
   late _BoardState _state;
   late String _saved;
-  final _undo = <_BoardState>[];
-  final _redo = <_BoardState>[];
+
+  /// The history: each edit as the state before and after it (a state is
+  /// replaced, never changed), undone by taking the one and redone by taking
+  /// the other.
+  final _history = TomUndoStack<({_BoardState before, _BoardState after})>();
   final _dirty = ValueNotifier<bool>(false);
   final _revision = ValueNotifier<int>(0);
   final _states = StreamController<void>.broadcast();
@@ -163,8 +170,7 @@ class ForgeBoardEditor extends ForgeEditor implements ForgeEditorOfType {
   /// Makes [next] the state, one step of the history.
   void _apply(_BoardState next) {
     if (next.snapshot == _state.snapshot) return;
-    _undo.add(_state);
-    _redo.clear();
+    _history.push((before: _state, after: next));
     _state = next;
     _revision.value++;
     _changed();
@@ -327,14 +333,14 @@ class ForgeBoardEditor extends ForgeEditor implements ForgeEditorOfType {
   EditorStateSnapshot get stateSnapshot => EditorStateSnapshot(
     hasContent: true,
     isEditable: _mayEdit,
-    canUndo: _mayEdit && _undo.isNotEmpty,
-    canRedo: _mayEdit && _redo.isNotEmpty,
+    canUndo: _mayEdit && _history.canUndo,
+    canRedo: _mayEdit && _history.canRedo,
   );
 
   @override
   bool isActionEnabled(String actionId) => switch (actionId) {
-    StandardEditingActions.undoActionId => _mayEdit && _undo.isNotEmpty,
-    StandardEditingActions.redoActionId => _mayEdit && _redo.isNotEmpty,
+    StandardEditingActions.undoActionId => _mayEdit && _history.canUndo,
+    StandardEditingActions.redoActionId => _mayEdit && _history.canRedo,
     StandardEditingActions.saveActionId => _mayEdit,
     _ => false,
   };
@@ -346,11 +352,9 @@ class ForgeBoardEditor extends ForgeEditor implements ForgeEditorOfType {
       case StandardEditingActions.saveActionId:
         unawaited(_save());
       case StandardEditingActions.undoActionId:
-        _redo.add(_state);
-        _state = _undo.removeLast();
+        _history.undo((edit) => _state = edit.before);
       default:
-        _undo.add(_state);
-        _state = _redo.removeLast();
+        _history.redo((edit) => _state = edit.after);
     }
     _revision.value++;
     _changed();

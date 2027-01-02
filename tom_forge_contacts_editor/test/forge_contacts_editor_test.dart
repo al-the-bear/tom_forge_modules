@@ -8,7 +8,10 @@
 ///   edited, added and deleted is one history step each, written back as
 ///   vCard, and saving marks the file clean;
 /// - CT-4: read-only, the list offers no New, the view no Edit or Delete,
-///   and nothing changes.
+///   and nothing changes;
+/// - CT-5: undo and redo walk the history one edit at a time, and an edit
+///   after an undo ends the redo future;
+/// - CT-6: the history keeps the newest 100 edits (TomUndoStack's bound).
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -164,6 +167,56 @@ void main() {
     expect(back.map((c) => c.displayName), ['Ada King', 'Alan Turing']);
     editor.markClean();
     expect(editor.isDirty.value, isFalse);
+  });
+
+  test('CT-5: undo and redo restore each edit in turn; an edit after an '
+      'undo leaves nothing to redo [0102]', () {
+    final editor = _editor();
+    String name() => editor.contacts.first.displayName;
+    void rename(String to) {
+      final ada = editor.contacts.first;
+      editor
+        ..edit(ada)
+        ..finishEditing(ada.copyWith(fn: ContactValue(to)));
+    }
+
+    rename('A');
+    rename('B');
+    rename('C');
+    for (final expected in ['B', 'A', 'Ada Lovelace']) {
+      expect(editor.executeAction(_undo), isTrue);
+      expect(name(), expected);
+    }
+    expect(editor.isActionEnabled(_undo), isFalse);
+    expect(editor.getContent(), _vcf);
+    for (final expected in ['A', 'B', 'C']) {
+      expect(editor.executeAction(_redo), isTrue);
+      expect(name(), expected);
+    }
+    expect(editor.isActionEnabled(_redo), isFalse);
+
+    expect(editor.executeAction(_undo), isTrue);
+    expect(editor.isActionEnabled(_redo), isTrue);
+    rename('D');
+    expect(editor.isActionEnabled(_redo), isFalse, reason: 'future ended');
+    expect(editor.executeAction(_undo), isTrue);
+    expect(name(), 'B');
+  });
+
+  test('CT-6: the history keeps the newest 100 edits [0102]', () {
+    final editor = _editor();
+    for (var i = 1; i <= 101; i++) {
+      final ada = editor.contacts.first;
+      editor
+        ..edit(ada)
+        ..finishEditing(ada.copyWith(fn: ContactValue('Ada $i')));
+    }
+    var undone = 0;
+    while (editor.executeAction(_undo)) {
+      undone++;
+    }
+    expect(undone, 100);
+    expect(editor.contacts.first.displayName, 'Ada 1');
   });
 
   testWidgets('CT-4: read-only, no New, Edit or Delete, and nothing changes '
